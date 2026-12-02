@@ -54,6 +54,8 @@
       el.classList.add("is-in");
     });
   }
+  /* confirme au <head> que ce script tourne : sinon il retire html.js après 3 s et rien ne reste masqué */
+  document.documentElement.classList.add("js-ok");
 
   /* ---- Navigation de la carte (section active) -------------------------- */
   var menuLinks = document.querySelectorAll(".menu-nav a[href^='#']");
@@ -118,8 +120,8 @@
       };
 
       if (!endpoint || endpoint === "#") {
-        // Pas encore de point de terminaison serveur : on confirme simplement la saisie.
-        done(true, "Merci ! Votre message a bien été enregistré. Nous revenons vers vous rapidement.");
+        // Pas encore de point de terminaison serveur : on le dit franchement, rien n'est envoyé.
+        done(false, "Ce formulaire n'est pas encore relié à un service d'envoi : votre message n'a pas été transmis. Appelez-nous au 03 87 00 66 62 (Freyming-Merlebach, Saint-Avold) ou au 03 87 87 54 32 (Forbach).");
         return;
       }
 
@@ -144,9 +146,33 @@
     } catch (err) {
       seen = false;
     }
-    if (!seen) cookie.classList.add("is-visible");
+    if (!seen) {
+      cookie.classList.add("is-visible");
+      /* Trois états : carte (bureau, au chargement) → pastille « is-mini » (d'emblée sur mobile, après 6 s
+         ou au premier défilement) → effacée « is-away » (premier défilement, 6 s sur mobile, 12 s sur bureau).
+         Elle ne reste jamais sur un bouton ; le focus clavier la ramène (CSS :focus-within). */
+      var mobile = window.matchMedia && window.matchMedia("(max-width: 820px)").matches;
+      if (mobile) cookie.classList.add("is-mini");
+      var timers = [];
+      var settle = function (away) {
+        cookie.classList.add("is-mini");
+        if (away) cookie.classList.add("is-away");
+      };
+      timers.push(setTimeout(function () { settle(mobile); }, 6000));
+      timers.push(setTimeout(function () { settle(true); }, 12000));
+      var shrink = function () {
+        if ((window.pageYOffset || document.documentElement.scrollTop || 0) > 60) {
+          settle(true);
+          timers.forEach(clearTimeout);
+          window.removeEventListener("scroll", shrink);
+        }
+      };
+      window.addEventListener("scroll", shrink, { passive: true });
+    }
     var ok = cookie.querySelector("button");
     if (ok) {
+      /* libellé court « OK » pour la pastille repliée (mobile) ; le libellé complet reste le nom accessible */
+      ok.innerHTML = '<span class="cookie__full">' + ok.textContent + '</span><span class="cookie__short" aria-hidden="true">OK</span>';
       ok.addEventListener("click", function () {
         cookie.classList.remove("is-visible");
         try {

@@ -256,7 +256,7 @@
   }
 
   /* ---------- modale d'options ---------- */
-  var modal, modalItem;
+  var modal, modalItem, lastFocus = null;
   function onAdd(id) {
     var found = findItem(id);
     if (!found) return;
@@ -283,14 +283,18 @@
     }).join("");
     $("#modal-qty").value = 1;
     $("#modal-note").value = "";
+    lastFocus = document.activeElement;
     modal.hidden = false;
     document.body.classList.add("modal-open");
     setTimeout(function () { var f = $("input[type=radio]:checked", modal) || $("#modal-qty"); f && f.focus(); }, 30);
   }
   function closeModal() {
-    if (!modal) return;
+    if (!modal || modal.hidden) return;
     modal.hidden = true;
     document.body.classList.remove("modal-open");
+    /* le focus revient au bouton qui a ouvert la modale */
+    if (lastFocus && lastFocus.focus && document.contains(lastFocus)) lastFocus.focus();
+    lastFocus = null;
   }
   function confirmModal() {
     var options = {};
@@ -390,11 +394,26 @@
     }).join("") + "</div>";
     $$("button", box).forEach(function (b) { b.addEventListener("click", function () { onAdd(b.getAttribute("data-id")); }); });
   }
+  var drawerOpener = null;
   function toggleDrawer(open) {
     var d = $("#panier");
     var isOpen = typeof open === "boolean" ? open : !d.classList.contains("is-open");
+    if (isOpen === d.classList.contains("is-open")) return;
     d.classList.toggle("is-open", isOpen);
     document.body.classList.toggle("drawer-open", isOpen);
+    /* tiroir mobile : exposé comme boîte de dialogue, focus à l'ouverture puis rendu à la fermeture */
+    if (isOpen) {
+      drawerOpener = document.activeElement;
+      d.setAttribute("role", "dialog");
+      d.setAttribute("aria-modal", "true");
+      var x = $("#panier-fermer");
+      if (x) x.focus();
+    } else {
+      d.removeAttribute("role");
+      d.removeAttribute("aria-modal");
+      if (drawerOpener && drawerOpener.focus && document.contains(drawerOpener)) drawerOpener.focus();
+      drawerOpener = null;
+    }
   }
 
   /* ---------- étape 3 : coordonnées & envoi ---------- */
@@ -574,7 +593,18 @@
     $("#modal-minus").addEventListener("click", function () { var q = $("#modal-qty"); q.value = Math.max(1, (parseInt(q.value, 10) || 1) - 1); });
     $("#modal-plus").addEventListener("click", function () { var q = $("#modal-qty"); q.value = (parseInt(q.value, 10) || 1) + 1; });
     document.addEventListener("keydown", function (e) {
-      if (e.key === "Escape") { closeModal(); toggleDrawer(false); }
+      if (e.key === "Escape") { closeModal(); toggleDrawer(false); return; }
+      if (e.key !== "Tab") return;
+      /* le focus reste dans la modale ou dans le tiroir ouverts (Tab / Maj+Tab bouclent) */
+      var box = (modal && !modal.hidden) ? modal : ($("#panier").classList.contains("is-open") ? $("#panier") : null);
+      if (!box) return;
+      var f = $$("a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex='-1'])", box)
+        .filter(function (el) { return el.offsetWidth || el.offsetHeight; });
+      if (!f.length) return;
+      var first = f[0], last = f[f.length - 1];
+      if (!box.contains(document.activeElement)) { e.preventDefault(); first.focus(); }
+      else if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+      else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
     });
 
     $("#cart-bar").addEventListener("click", function () { toggleDrawer(true); });
@@ -592,7 +622,12 @@
     });
 
     setStep(state.secteur ? 2 : 1);
-    if (state.secteur && (qs || state.cart.length)) {
+    /* #cat-… : les sections sont créées ici, après le chargement du JSON : le navigateur ne peut pas défiler seul */
+    var hid = location.hash.length > 1 ? decodeURIComponent(location.hash.slice(1)) : "";
+    var hel = /^cat-/.test(hid) ? document.getElementById(hid) : null;
+    if (hel) {
+      setTimeout(function () { scrollTo(hel); }, 150);
+    } else if (state.secteur && (qs || state.cart.length)) {
       // Secteur déjà connu : on amène directement le client sur la carte.
       setTimeout(function () { scrollTo($("#carte")); }, 150);
     }

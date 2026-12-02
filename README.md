@@ -11,6 +11,25 @@ grands arrondis, navigation fine et translucide, texte court. La page d'accueil 
 keynote : le produit, la pizza carrée (+27 % de surface), le fait maison, la commande en trois
 minutes, la carte, les restaurants, la note 4,8 / 5.
 
+### Relief et profondeur
+
+Le design « keynote » seul paraissait plat. `assets/css/depth.css` (chargé après `style.css`, avec
+la liste de ses surcharges en tête de fichier) ajoute de la matière sans changer la structure :
+
+- **Lumière et ombres** : trois niveaux d'élévation, liseré de lumière sur les bords, papier
+  grainé, boutons rouge laqué, panneaux d'horaires en creux.
+- **Feuilles qui s'empilent** : les sections se recouvrent comme des feuilles ; sur la page
+  d'accueil elles se superposent en défilant (écran ≥ 768 px).
+- **Photos en paquet** : le haut de page montre la photo en grand, en cartes inclinées avec une
+  lueur rouge au sol.
+- **Scène « +27 % »** : une scène épinglée (carré, cercle, compteur jusqu'à 27) pilotée par le
+  défilement, qui passe du papier à la nuit.
+- **Mouvement** : barre de progression rouge fine, inclinaison et aimant sur les boutons,
+  lumière qui suit le pointeur sur les cartes sombres (souris uniquement).
+- **Secours** : `assets/js/fx.js` n'active ses effets qu'après une initialisation réussie. Sans
+  JavaScript, si le script est bloqué ou avec `prefers-reduced-motion`, la scène et les cartes
+  restent lisibles dans leur état final. Contraste du texte blanc sur le rouge : 4,75:1 minimum.
+
 ## Pages
 
 | Fichier                 | Contenu                                                                                   |
@@ -26,11 +45,14 @@ minutes, la carte, les restaurants, la note 4,8 / 5.
 
 ```
 assets/
-  css/style.css   # design system « keynote » : noir / blanc / rouge signature, Inter, tuiles plates, responsive
+  css/style.css   # design system « keynote » : noir / blanc / rouge signature, Inter, responsive
+  css/depth.css   # relief : élévation, grain, feuilles empilées, scène épinglée, lumière (chargé après style.css)
+  js/fx.js        # scène au défilement, pile de feuilles, barre de progression, inclinaison, lumière du pointeur
   js/main.js      # menu mobile, apparition au défilement, statut ouvert/fermé, formulaires, bandeau cookies
   js/order.js     # moteur de commande (carte, options, panier, créneaux, confirmation)
   data/menu.json  # carte, prix, options, secteurs, horaires, frais de livraison, réglages de commande
   img/            # photos du site existant, optimisées
+  img/fx/         # textures et visuels du relief (webp, 1,3 Mo au total)
 ```
 
 ## Commande en ligne
