@@ -1,6 +1,8 @@
 {
   "_commentaire": "Carte et tarifs INDICATIFS à valider par O'Cadre avant mise en ligne. Tant que 'tarifs_valides' est false, une mention 'tarifs indicatifs' est affichée sur la page de commande. Les prix sont en euros TTC.",
   "tarifs_valides": false,
+  "livraison_validee": false,
+  "_commentaire_livraison": "Frais, minimum et seuil de gratuité de livraison ci-dessous : valeurs de travail, NON confirmées par O'Cadre. Tant que livraison_validee est false, la page de commande ne les affiche pas, ne les applique pas et dit que les conditions de livraison sont à confirmer avec le restaurant. Passer à true une fois les valeurs confirmées.",
   "devise": "€",
   "commande": {
     "endpoint": "",

@@ -20,6 +20,7 @@
   <script>document.documentElement.classList.add("js");setTimeout(function(){var h=document.documentElement;if(!h.classList.contains("js-ok"))h.classList.remove("js")},3000)</script><!-- indique que le JS tourne (les révélations ne masquent rien sans JS) ; si main.js ne confirme rien (js-ok) au bout de 3 s, ce mode est retiré et tout le contenu reste lisible -->
   <link rel="stylesheet" href="assets/css/style.css">
   <link rel="stylesheet" href="assets/css/depth.css"><!-- MATIÈRE : couche relief / matière, chargée après style.css -->
+  <link rel="stylesheet" href="assets/css/identite.css"><!-- LE CADRE : identité (repères d\'angle, carré + rond, tampon, voix), chargée après depth.css -->
 </head>
 <body class="">
 <a class="skip-link" href="#main">Aller au contenu</a>
@@ -52,6 +53,7 @@
     <span class="eyebrow">La carte O'Cadre</span>
     <h1 class="title">De goûteuses pizzas, des pâtes maison et de <em>délicieux desserts</em></h1>
     <p class="lead">Un vaste choix de pizzas, flamms, spécialités italiennes, pâtes et raviolis frais faits maison, avec un large choix de sauces et de fromages pour les accompagner.</p>
+    <p class="sigline"><span>Carré</span><span>Maison</span><span>Depuis 2008</span></p>
   </div>
 </section>
 
@@ -70,11 +72,11 @@
 <section class="menu-section" id="pizzas">
   <div class="wrap">
     <div class="menu-section__grid">
-      <figure class="reveal" data-tilt><img src="assets/img/fx/cat-pizza.webp" alt="Pizzas & flamms O'Cadre" loading="lazy" width="400" height="285"></figure>
+      <figure class="cd reveal" data-tilt><img src="assets/img/fx/cat-pizza.webp" alt="Pizzas & flamms O'Cadre" loading="lazy" width="627" height="627"></figure>
       <div class="reveal">
         <span class="eyebrow">35 pizzas · 8 flamms</span>
         <h2>Pizzas &amp; flamms</h2>
-        <p class="lead">Les restaurants O'Cadre vous proposent 35 pizzas et 8 flamms, en pâte fine ou pâte épaisse, pour tous les goûts. Et parce qu'une bonne idée mérite d'être partagée : nos pizzas sont carrées, donc plus généreuses qu'une pizza ronde classique.</p>
+        <p class="lead">Les restaurants O'Cadre vous proposent 35 pizzas et 8 flamms, en pâte fine ou pâte épaisse, pour tous les goûts. Nos pizzas sont carrées, donc plus généreuses qu'une pizza ronde classique.</p>
         <ul class="chips"><li>Pâte fine ou pâte épaisse</li><li>35 recettes de pizzas</li><li>8 flamms</li><li>Pizzas carrées</li><li>Pizzas sucrées en dessert</li></ul>
         <p style="margin-top:26px"><a class="btn btn--dark btn--sm" href="commander.html#cat-pizzas">Commander <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></p>
       </div>
@@ -84,11 +86,11 @@
 <section class="menu-section" id="pates">
   <div class="wrap">
     <div class="menu-section__grid">
-      <figure class="reveal" data-tilt><img src="assets/img/fx/cat-pate.webp" alt="Pâtes fraîches O'Cadre" loading="lazy" width="400" height="285"></figure>
+      <figure class="cd reveal" data-tilt><img src="assets/img/fx/cat-pate.webp" alt="Pâtes fraîches O'Cadre" loading="lazy" width="627" height="627"></figure>
       <div class="reveal">
         <span class="eyebrow">Composez vos pâtes</span>
         <h2>Pâtes fraîches</h2>
-        <p class="lead">Parce que tout est fait maison, nous vous proposons de succulentes pâtes fraîches à l'italienne. Choisissez vos pâtes, la sauce et le fromage qui vous font envie : chaque assiette est préparée à la commande.</p>
+        <p class="lead">Parce que tout est fait maison, nous vous proposons de succulentes pâtes fraîches à l'italienne. Choisissez vos pâtes, la sauce et le fromage qui vous font envie.</p>
         <ul class="chips"><li>Pâtes fraîches maison</li><li>Sauce au choix</li><li>Fromage au choix</li><li>Fusilis saumon & câpres</li><li>Penne aux aubergines</li></ul>
         <p style="margin-top:26px"><a class="btn btn--dark btn--sm" href="commander.html#cat-pates">Commander <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></p>
       </div>
@@ -98,7 +100,7 @@
 <section class="menu-section" id="raviolis">
   <div class="wrap">
     <div class="menu-section__grid">
-      <figure class="reveal" data-tilt><img src="assets/img/fx/cat-ravioli.webp" alt="Raviolis maison O'Cadre" loading="lazy" width="400" height="285"></figure>
+      <figure class="cd reveal" data-tilt><img src="assets/img/fx/cat-ravioli.webp" alt="Raviolis maison O'Cadre" loading="lazy" width="627" height="627"></figure>
       <div class="reveal">
         <span class="eyebrow">Trois farces</span>
         <h2>Raviolis maison</h2>
@@ -112,7 +114,7 @@
 <section class="menu-section" id="specialites">
   <div class="wrap">
     <div class="menu-section__grid">
-      <figure class="reveal" data-tilt><img src="assets/img/fx/cat-specialite.webp" alt="Spécialités italiennes O'Cadre" loading="lazy" width="400" height="285"></figure>
+      <figure class="cd reveal" data-tilt><img src="assets/img/fx/cat-specialite.webp" alt="Spécialités italiennes O'Cadre" loading="lazy" width="627" height="627"></figure>
       <div class="reveal">
         <span class="eyebrow">Arancinis &amp; lasagnes</span>
         <h2>Spécialités italiennes</h2>
@@ -126,7 +128,7 @@
 <section class="menu-section" id="salades">
   <div class="wrap">
     <div class="menu-section__grid">
-      <figure class="reveal" data-tilt><img src="assets/img/fx/cat-salade.webp" alt="Salades fraîcheur O'Cadre" loading="lazy" width="400" height="285"></figure>
+      <figure class="cd reveal" data-tilt><img src="assets/img/fx/cat-salade.webp" alt="Salades fraîcheur O'Cadre" loading="lazy" width="627" height="627"></figure>
       <div class="reveal">
         <span class="eyebrow">Produits frais</span>
         <h2>Salades fraîcheur</h2>
@@ -140,7 +142,7 @@
 <section class="menu-section" id="desserts">
   <div class="wrap">
     <div class="menu-section__grid">
-      <figure class="reveal" data-tilt><img src="assets/img/fx/cat-dessert.webp" alt="Desserts O'Cadre" loading="lazy" width="400" height="285"></figure>
+      <figure class="cd reveal" data-tilt><img src="assets/img/fx/cat-dessert.webp" alt="Desserts O'Cadre" loading="lazy" width="627" height="627"></figure>
       <div class="reveal">
         <span class="eyebrow">La note sucrée</span>
         <h2>Desserts</h2>
@@ -161,7 +163,7 @@
     </div>
     <div class="order-strip__grid">
       <article class="sector reveal">
-        <div class="sector__top"><h3 class="sector__name">Forbach</h3><span class="sector__tag">Sur place · Livraison</span></div>
+        <div class="sector__top"><h3 class="sector__name">Forbach</h3><span class="sector__tag">Livraison · À emporter</span></div>
         <p class="sector__addr">40 rue Nationale, 57600 Forbach<br>11h30 – 14h00 &amp; 17h30 – 22h00 · fermé le dimanche midi</p>
         <div class="sector__actions">
           <a class="btn btn--primary btn--sm" href="commander.html?secteur=forbach">Commander à Forbach</a>
@@ -169,7 +171,7 @@
         </div>
       </article>
       <article class="sector reveal">
-        <div class="sector__top"><h3 class="sector__name">Freyming-Merlebach</h3><span class="sector__tag">Sur place · Livraison</span></div>
+        <div class="sector__top"><h3 class="sector__name">Freyming-Merlebach</h3><span class="sector__tag">Livraison · À emporter</span></div>
         <p class="sector__addr">34 rue Nationale, 57800 Betting<br>11h30 – 14h00 &amp; 17h30 – 22h00 · fermé samedi midi et dimanche midi</p>
         <div class="sector__actions">
           <a class="btn btn--primary btn--sm" href="commander.html?secteur=merlebach">Commander à Merlebach</a>
@@ -210,6 +212,13 @@
 </main>
 <footer class="site-footer">
   <div class="wrap">
+    <div class="footer-sign">
+      <p class="footer-sign__big">Carré.<br>Maison.<br><em>Depuis 2008.</em></p>
+      <div class="footer-sign__side">
+        <p>Goûtez la différence.</p>
+        <a class="btn btn--primary" href="commander.html">Commander</a>
+      </div>
+    </div>
     <div class="footer-grid">
       <div class="footer-brand">
         <img src="assets/img/logo.png" alt="O'Cadre pizzas &amp; pâtes" width="578" height="255">
@@ -273,5 +282,6 @@
 </div>
 <script src="assets/js/main.js" defer></script>
 <script src="assets/js/fx.js" defer></script><!-- MATIÈRE : parallaxe, pile de cartes, tilt 3D -->
+<script src="assets/js/ident.js" defer></script><!-- LE CADRE : âge calculé (optionnel, repli statique dans le HTML) -->
 </body>
 </html>

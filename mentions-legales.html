@@ -20,6 +20,7 @@
   <script>document.documentElement.classList.add("js");setTimeout(function(){var h=document.documentElement;if(!h.classList.contains("js-ok"))h.classList.remove("js")},3000)</script><!-- indique que le JS tourne (les révélations ne masquent rien sans JS) ; si main.js ne confirme rien (js-ok) au bout de 3 s, ce mode est retiré et tout le contenu reste lisible -->
   <link rel="stylesheet" href="assets/css/style.css">
   <link rel="stylesheet" href="assets/css/depth.css"><!-- MATIÈRE : couche relief / matière, chargée après style.css -->
+  <link rel="stylesheet" href="assets/css/identite.css"><!-- LE CADRE : identité (repères d\'angle, carré + rond, tampon, voix), chargée après depth.css -->
 </head>
 <body class="">
 <a class="skip-link" href="#main">Aller au contenu</a>
@@ -50,6 +51,7 @@
     <nav class="crumbs" aria-label="Fil d'Ariane"><a href="index.html">Accueil</a><span>/</span><span>Mentions légales</span></nav>
     <span class="eyebrow">Informations légales</span>
     <h1 class="title">Mentions <em>légales</em></h1>
+    <p class="sigline sigline--quiet-all"><span>Carré</span><span>Maison</span><span>Depuis 2008</span></p>
   </div>
 </section>
 
@@ -110,6 +112,13 @@
 </main>
 <footer class="site-footer">
   <div class="wrap">
+    <div class="footer-sign">
+      <p class="footer-sign__big">Carré.<br>Maison.<br><em>Depuis 2008.</em></p>
+      <div class="footer-sign__side">
+        <p>Goûtez la différence.</p>
+        <a class="btn btn--primary" href="commander.html">Commander</a>
+      </div>
+    </div>
     <div class="footer-grid">
       <div class="footer-brand">
         <img src="assets/img/logo.png" alt="O'Cadre pizzas &amp; pâtes" width="578" height="255">
@@ -173,5 +182,6 @@
 </div>
 <script src="assets/js/main.js" defer></script>
 <script src="assets/js/fx.js" defer></script><!-- MATIÈRE : parallaxe, pile de cartes, tilt 3D -->
+<script src="assets/js/ident.js" defer></script><!-- LE CADRE : âge calculé (optionnel, repli statique dans le HTML) -->
 </body>
 </html>

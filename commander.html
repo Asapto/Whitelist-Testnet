@@ -20,6 +20,7 @@
   <script>document.documentElement.classList.add("js");setTimeout(function(){var h=document.documentElement;if(!h.classList.contains("js-ok"))h.classList.remove("js")},3000)</script><!-- indique que le JS tourne (les révélations ne masquent rien sans JS) ; si main.js ne confirme rien (js-ok) au bout de 3 s, ce mode est retiré et tout le contenu reste lisible -->
   <link rel="stylesheet" href="assets/css/style.css">
   <link rel="stylesheet" href="assets/css/depth.css"><!-- MATIÈRE : couche relief / matière, chargée après style.css -->
+  <link rel="stylesheet" href="assets/css/identite.css"><!-- LE CADRE : identité (repères d\'angle, carré + rond, tampon, voix), chargée après depth.css -->
 </head>
 <body class="page-commander">
 <a class="skip-link" href="#main">Aller au contenu</a>
@@ -49,7 +50,7 @@
   <div class="wrap">
     <div>
       <span class="eyebrow">Commande en ligne · sans inscription</span>
-      <h1>Votre commande, <em>en trois minutes</em></h1>
+      <h1>Votre commande, <em>sans inscription</em></h1>
     </div>
     <ol class="stepper" data-edge aria-label="Étapes de la commande">
       <li class="is-current">Où &amp; quand</li>
@@ -59,12 +60,12 @@
     </ol>
   </div>
 </section>
-<p class="tarifs-notice" id="tarifs-notice" hidden>Carte et tarifs indicatifs, en cours de validation par le restaurant.</p>
+<p class="tarifs-notice" id="tarifs-notice">Carte et tarifs indicatifs, en cours de validation par le restaurant.</p>
 
 <div class="wrap order-layout">
   <div class="order-main">
 
-    <section class="etape" id="etape-ou" aria-labelledby="t-etape1">
+    <section class="etape cd" id="etape-ou" aria-labelledby="t-etape1">
       <div class="etape__head">
         <h2 id="t-etape1">Livraison ou à emporter ?</h2>
         <p>Nous vous rattachons au restaurant le plus proche.</p>
@@ -91,11 +92,12 @@
         <input id="recherche" type="search" placeholder="Rechercher un plat, un ingrédient…" aria-label="Rechercher dans la carte">
         <nav class="carte-nav" id="carte-nav" aria-label="Catégories"></nav>
       </div>
+      <p class="carte-partielle">Sélection proposée à la commande en ligne : la carte complète compte 35 pizzas et 8 flamms, en pâte fine ou pâte épaisse. <a href="carte.html">Voir la carte</a></p>
       <div id="carte-liste"><p class="panier__vide">Chargement de la carte…</p></div>
       <noscript><p class="panier__vide">La commande en ligne demande JavaScript. Commandez par téléphone : <a href="tel:+33387875432">03 87 87 54 32</a> (Forbach) ou <a href="tel:+33387006662">03 87 00 66 62</a> (Freyming-Merlebach, Saint-Avold).</p></noscript>
     </section>
 
-    <section class="etape" id="etape-coordonnees" aria-labelledby="t-etape3" hidden>
+    <section class="etape cd" id="etape-coordonnees" aria-labelledby="t-etape3" hidden>
       <div class="etape__head">
         <h2 id="t-etape3">Vos coordonnées</h2>
         <p id="recap-mode"></p>
@@ -158,10 +160,10 @@
       </form>
     </section>
 
-    <section class="etape" id="confirmation" aria-live="polite" hidden></section>
+    <section class="etape cd" id="confirmation" aria-live="polite" hidden></section>
   </div>
 
-  <aside class="panier" id="panier" aria-label="Votre panier">
+  <aside class="panier cd" id="panier" aria-label="Votre panier">
     <div class="panier__head">
       <h2>Panier <span id="panier-count">0</span></h2>
       <small id="recap-mode-aside"></small>
@@ -209,6 +211,13 @@
 </main>
 <footer class="site-footer">
   <div class="wrap">
+    <div class="footer-sign">
+      <p class="footer-sign__big">Carré.<br>Maison.<br><em>Depuis 2008.</em></p>
+      <div class="footer-sign__side">
+        <p>Goûtez la différence.</p>
+        <a class="btn btn--primary" href="commander.html">Commander</a>
+      </div>
+    </div>
     <div class="footer-grid">
       <div class="footer-brand">
         <img src="assets/img/logo.png" alt="O'Cadre pizzas &amp; pâtes" width="578" height="255">
@@ -272,5 +281,6 @@
 </div>
 <script src="assets/js/main.js" defer></script>
 <script src="assets/js/fx.js" defer></script><!-- MATIÈRE : parallaxe, pile de cartes, tilt 3D -->
+<script src="assets/js/ident.js" defer></script><!-- LE CADRE : âge calculé (optionnel, repli statique dans le HTML) -->
 </body>
 </html>

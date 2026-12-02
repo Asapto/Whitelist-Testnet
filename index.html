@@ -17,10 +17,11 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="preload" as="image" href="assets/img/fx/hero.webp" fetchpriority="high">
+  <link rel="preload" as="image" href="assets/img/fx/pizza-square.webp" fetchpriority="high">
   <script>document.documentElement.classList.add("js");setTimeout(function(){var h=document.documentElement;if(!h.classList.contains("js-ok"))h.classList.remove("js")},3000)</script><!-- indique que le JS tourne (les révélations ne masquent rien sans JS) ; si main.js ne confirme rien (js-ok) au bout de 3 s, ce mode est retiré et tout le contenu reste lisible -->
   <link rel="stylesheet" href="assets/css/style.css">
   <link rel="stylesheet" href="assets/css/depth.css"><!-- MATIÈRE : couche relief / matière, chargée après style.css -->
+  <link rel="stylesheet" href="assets/css/identite.css"><!-- LE CADRE : identité (repères d\'angle, carré + rond, tampon, voix), chargée après depth.css -->
 </head>
 <body class="">
 <a class="skip-link" href="#main">Aller au contenu</a>
@@ -46,27 +47,56 @@
 </header>
 <main id="main">
 
-<!-- MATIÈRE · Héros : un sujet clair dès le premier écran (grande photo flottante, titre, bouton) ; pile de cartes photo en parallaxe (fx.js, jamais indispensable) -->
+<!-- LE CADRE · Premier écran : le rond (le O) dans le carré (la pizza). La photo est carrée, l'anneau rouge
+     est inscrit, les quatre coins hachurés sont les « +27 % » (4/π = 1,27). Le tampon « Depuis 2008 » affiche
+     l'âge calculé par ident.js (repli statique : 18). Tout est en SVG + CSS : sans JS, la figure est complète. -->
 <section class="slide slide--black hero-apple hero-mat" data-hero>
   <div class="hero-mat__bg" aria-hidden="true"><span class="hero-mat__spot"></span><span class="hero-mat__floor"></span></div>
   <div class="wrap hero-mat__grid">
     <div class="hero-mat__copy">
-      <span class="eyebrow">O'Cadre · Pizzas &amp; pâtes</span>
-      <h1 class="headline headline--xl">Goûtez la<br>différence.</h1>
-      <p class="subhead">Pizzas carrées, flamms et pâtes fraîches. Faites maison, depuis 2008.</p>
+      <span class="eyebrow">Carré · Maison · Depuis 2008</span>
+      <h1 class="headline headline--xl">Chez O'Cadre,<br>la pizza est <em>carrée</em></h1>
+      <p class="subhead">Goûtez la différence : pizzas carrées, flamms et pâtes fraîches, faites maison.</p>
       <div class="links hero-mat__cta">
         <a class="btn btn--primary btn--lg" data-magnet href="commander.html">Commander <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
         <a class="btn btn--ghost btn--lg" href="commander.html#carte">Voir la carte et les prix</a>
       </div>
       <p class="hero-status" data-edge><span class="dot" aria-hidden="true"></span><span data-open-status>Ouvert tous les jours, midi et soir</span></p>
     </div>
-    <div class="deck" data-deck>
-      <figure class="deck__card deck__card--r"><img src="assets/img/fx/pizza.webp" alt="Le coin d'une pizza carrée O'Cadre" width="1280" height="912" loading="lazy"></figure>
-      <figure class="deck__card deck__card--main"><img src="assets/img/fx/hero.webp" alt="Une flamm O'Cadre servie sur ardoise" width="1440" height="956" fetchpriority="high"></figure>
-      <figure class="deck__card deck__card--l"><img src="assets/img/fx/desserts.webp" alt="Desserts maison O'Cadre" width="1200" height="828" loading="lazy"></figure>
-      <span class="chip chip--a" aria-hidden="true"><i></i>Fait maison</span>
-      <span class="chip chip--b" aria-hidden="true">Depuis 2008</span>
-      <span class="chip chip--c" aria-hidden="true">Flamm · pâte fine</span>
+    <div class="cadre-hero" data-cadre-hero>
+      <figure class="cadre-fig">
+        <svg class="cadre-svg" viewBox="-24 -24 648 648" role="img" aria-label="Une pizza carrée dans un cadre rouge. Un anneau rouge est tracé à l'intérieur du carré ; les quatre coins hachurés montrent la surface en plus du carré par rapport au rond.">
+          <defs>
+            <clipPath id="ch-sq"><rect width="600" height="600"/></clipPath>
+            <filter id="ch-sharp" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB"><feConvolveMatrix order="3" kernelMatrix="0 -0.4 0 -0.4 2.6 -0.4 0 -0.4 0" divisor="1" preserveAlpha="true"/></filter>
+            <linearGradient id="ch-red" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff5470"/><stop offset="1" stop-color="#c10d27"/></linearGradient>
+            <pattern id="ch-hatch" width="12" height="12" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="12" height="12" fill="#0a0909" fill-opacity=".2"/><rect width="2.2" height="12" fill="#f23a52" fill-opacity=".62"/></pattern>
+          </defs>
+          <g clip-path="url(#ch-sq)">
+            <image href="assets/img/fx/pizza-square.webp" width="600" height="600" preserveAspectRatio="xMidYMid slice" filter="url(#ch-sharp)"/>
+            <path class="ch-veil" fill="url(#ch-hatch)" fill-rule="evenodd" d="M0 0H600V600H0Z M300 6A294 294 0 1 0 300 594A294 294 0 1 0 300 6Z"/>
+          </g>
+          <rect class="ch-edge" width="600" height="600"/>
+          <circle class="ch-ring" cx="300" cy="300" r="294" pathLength="1" transform="rotate(-90 300 300)"/>
+          <circle class="ch-hi" cx="300" cy="300" r="289"/>
+          <path class="ch-br" d="M-14 44V-14H44M556-14H614V44M614 556V614H556M44 614H-14V556"/>
+        </svg>
+        <figcaption class="cadre-cap"><b><i>+</i>27&nbsp;%</b><span>de surface, à largeur égale. Les quatre coins que le rond n'a pas.</span></figcaption>
+      </figure>
+      <div class="cadre-stamp" role="img" aria-label="Depuis 2008 : 18 ans">
+        <svg viewBox="0 0 160 160" aria-hidden="true">
+          <defs>
+            <linearGradient id="st-red" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e51d3c"/><stop offset=".5" stop-color="#cb1330"/><stop offset="1" stop-color="#a60c21"/></linearGradient>
+            <path id="st-path" d="M80 80m-57 0a57 57 0 1 1 114 0a57 57 0 1 1 -114 0"/>
+          </defs>
+          <circle class="st-disc" cx="80" cy="80" r="78"/>
+          <circle class="st-line" cx="80" cy="80" r="72"/>
+          <circle class="st-line" cx="80" cy="80" r="41"/>
+          <g class="st-crown"><text class="st-txt"><textPath href="#st-path" textLength="352" lengthAdjust="spacing">O'CADRE · DEPUIS 2008 · O'CADRE · DEPUIS 2008 ·</textPath></text></g>
+          <text class="st-age" x="80" y="88" data-age>18</text>
+          <text class="st-ans" x="80" y="108">ans</text>
+        </svg>
+      </div>
     </div>
   </div>
 </section>
@@ -87,7 +117,7 @@
     <div class="wrap scene__grid">
       <div class="scene__copy">
         <span class="eyebrow">Carrée.</span>
-        <h2 class="headline" id="scene-title">Plus de surface.<br><em>Plus de garniture.</em></h2>
+        <h2 class="headline" id="scene-title">Plus de surface.<br><em>Plus de quantité</em></h2>
         <div class="scene__steps">
           <p class="scene__step scene__step--1">Prenez une pizza ronde. Posez-la dans un carré de même largeur.</p>
           <p class="scene__step scene__step--2">Regardez les quatre coins&nbsp;: le rond n'occupe que 78,5&nbsp;% du carré.</p>
@@ -116,6 +146,7 @@
           <path class="art__edge" style="--c:var(--c1)" d="M60 60H300A240 240 0 0 0 60 300Z"/><path class="art__edge" style="--c:var(--c2)" d="M540 60V300A240 240 0 0 0 300 60Z"/><path class="art__edge" style="--c:var(--c3)" d="M540 540H300A240 240 0 0 0 540 300Z"/><path class="art__edge" style="--c:var(--c4)" d="M60 540V300A240 240 0 0 0 300 540Z"/>
           <g class="art__round" clip-path="url(#sc-ci)"><use href="#scene-pz"/><rect x="60" y="60" width="480" height="480" fill="url(#sc-shine)"/></g>
           <rect class="art__sq" x="60" y="60" width="480" height="480" rx="12" pathLength="1"/>
+          <path class="art__br" d="M46 90V46H90M510 46H554V90M554 510V554H510M90 554H46V510"/>
           <circle class="art__ci" cx="300" cy="300" r="240" pathLength="1"/>
           <g class="art__plus" style="--c:var(--c1)"><circle cx="112" cy="112" r="17"/><path d="M112 103v18M103 112h18"/></g>
           <g class="art__plus" style="--c:var(--c2)"><circle cx="488" cy="112" r="17"/><path d="M488 103v18M479 112h18"/></g>
@@ -128,15 +159,41 @@
   </div>
 </section>
 
-<!-- Chiffres : plaques en relief sur une feuille de papier posée sur la scène -->
-<section class="slide slide--white sheet sheet--paper sheet--compact" id="chiffres" aria-label="O'Cadre en chiffres">
+<!-- LE CADRE · La voix en trois mots, puis la carte d'identité d'O'Cadre. Chaque champ vient du site d'origine
+     ou de notre arithmétique (+27 %, 2008 + âge) ; rien d'autre n'est affirmé. -->
+<section class="slide slide--white sheet sheet--paper ident" id="chiffres" aria-labelledby="ident-title">
   <div class="wrap">
-    <div class="stats">
-      <div class="stat reveal"><strong data-count="27" data-prefix="+" data-suffix=" %">+27 %</strong><span>de surface par rapport à une pizza ronde de même largeur</span></div>
-      <div class="stat reveal"><strong data-count="35">35</strong><span>recettes de pizzas, en pâte fine ou épaisse</span></div>
-      <div class="stat reveal"><strong data-count="8">8</strong><span>flamms, crème et oignons sur pâte fine</span></div>
-      <div class="stat reveal"><strong>2008</strong><span>l'année où tout a commencé, en Moselle-Est</span></div>
+    <h2 class="visually-hidden" id="ident-title">O'Cadre en trois mots, et sa carte d'identité</h2>
+    <ul class="triad">
+      <li class="triad__item cd reveal"><span class="triad__k">La forme</span><span class="triad__w">Carré.</span><p class="triad__t">Une exclusivité O'Cadre : à largeur égale, 27&nbsp;% de surface en plus qu'une pizza ronde.</p></li>
+      <li class="triad__item cd reveal"><span class="triad__k">La cuisine</span><span class="triad__w">Maison.</span><p class="triad__t">Tous nos produits sont élaborés sur place et faits maison.</p></li>
+      <li class="triad__item cd reveal"><span class="triad__k">Depuis</span><span class="triad__w">2008.</span><p class="triad__t">Des restaurants pizzerias implantés dans les secteurs de Forbach, Freyming-Merlebach et Saint-Avold.</p></li>
+    </ul>
+    <div class="years cd reveal" data-years-wrap>
+      <p class="years__lead"><b><span data-age>18</span>&nbsp;ans</b> <span>Un carré par année depuis 2008.</span></p>
+      <div class="years__line">
+        <span class="years__from">2008</span>
+        <div class="years__row" data-years role="img" aria-label="Un carré par année depuis 2008, le dernier rond pour l'année en cours"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span class="is-now"></span></div>
+        <span class="years__to">Aujourd'hui</span>
+      </div>
     </div>
+    <article class="idcard cd reveal" aria-labelledby="idcard-title">
+      <div class="idcard__head"><span id="idcard-title">Carte d'identité</span><span>O'Cadre · pizzas &amp; pâtes</span></div>
+      <div class="idcard__body">
+        <figure class="idcard__photo cd"><img src="assets/img/logo.png" alt="O'Cadre pizzas &amp; pâtes" width="578" height="255" loading="lazy"></figure>
+        <dl class="idcard__fields">
+          <div><dt>Nom</dt><dd>O'Cadre</dd></div>
+          <div><dt>Depuis</dt><dd>2008 <small>· <span data-age>18</span>&nbsp;ans</small></dd></div>
+          <div><dt>Forme</dt><dd>Carrée <span class="big">+27&nbsp;%</span><small class="blk">de surface sur un rond de même largeur</small></dd></div>
+          <div><dt>Cuisine</dt><dd>Faite maison, sur place</dd></div>
+          <div><dt>Carte</dt><dd>35 pizzas, 8 flamms <small>· pâte fine ou épaisse</small></dd></div>
+          <div><dt>Service</dt><dd>Sur place, à emporter, livré</dd></div>
+          <div class="wide"><dt>Secteur</dt><dd>Forbach · Freyming-Merlebach (Betting) · Saint-Avold</dd></div>
+          <div><dt>Note</dt><dd>4,8 / 5 <small>· 42 avis clients</small></dd></div>
+          <div><dt>Slogan</dt><dd>Goûtez la différence.</dd></div>
+        </dl>
+      </div>
+    </article>
   </div>
 </section>
 
@@ -147,16 +204,16 @@
   <div class="wrap duo duo--rev">
     <div class="duo__text">
       <span class="eyebrow reveal">Fait maison.</span>
-      <h2 class="headline reveal">Tout est préparé<br>sur place. Tout.</h2>
+      <h2 class="headline reveal">Tout est préparé<br>sur place. Tout</h2>
       <p class="subhead reveal">Pâtes fraîches, raviolis, arancinis, lasagnes, tiramisu. Des produits frais, cuisinés dans nos restaurants.</p>
     </div>
     <div class="bento duo__tiles">
       <a class="tile tile--lift reveal" data-tilt href="commander.html#cat-pates">
-        <div class="tile__media"><img src="assets/img/fx/pates.webp" alt="Pâtes fraîches O'Cadre" loading="lazy" width="1280" height="912"><span class="sticker sticker--red">Fait maison</span></div>
-        <div class="tile__body"><h3>Pâtes fraîches à composer</h3><p>Vos pâtes, votre sauce, votre fromage. Préparées à la commande.</p><span class="link-arrow">Commander <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></div>
+        <div class="tile__media cd"><img src="assets/img/fx/pates.webp" alt="Pâtes fraîches O'Cadre" loading="lazy" width="1280" height="912"><span class="sticker sticker--red">Fait maison</span></div>
+        <div class="tile__body"><h3>Pâtes fraîches à composer</h3><p>Vos pâtes, votre sauce, votre fromage. Faites maison, sur place.</p><span class="link-arrow">Commander <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></div>
       </a>
       <a class="tile tile--lift reveal" data-tilt href="commander.html#cat-raviolis">
-        <div class="tile__media"><img src="assets/img/fx/raviolis.webp" alt="Raviolis maison O'Cadre" loading="lazy" width="1280" height="912"><span class="sticker">Lardons · saumon · champignons</span></div>
+        <div class="tile__media cd"><img src="assets/img/fx/raviolis.webp" alt="Raviolis maison O'Cadre" loading="lazy" width="1280" height="912"><span class="sticker">Lardons · saumon · champignons</span></div>
         <div class="tile__body"><h3>Raviolis maison</h3><p>Lardons, saumon ou champignons. Préparés sur place, avec la sauce et le fromage de votre choix.</p><span class="link-arrow">Commander <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></div>
       </a>
     </div>
@@ -167,7 +224,7 @@
   <div class="wrap duo">
     <div class="duo__text">
       <span class="eyebrow reveal">Commande en ligne</span>
-      <h2 class="headline reveal">Trois minutes.<br><em>Zéro inscription.</em></h2>
+      <h2 class="headline reveal">Sans inscription.<br><em>Sans détour</em></h2>
       <p class="subhead reveal">Votre code postal, votre carte, votre créneau. La commande part en un geste.</p>
       <div class="links reveal">
         <a class="btn btn--primary btn--lg" href="commander.html">Commander maintenant</a>
@@ -175,7 +232,7 @@
     </div>
     <div class="duo__steps">
       <div class="tile tile--dark tile--step reveal" data-edge><div class="tile__body"><span class="tile__num">01</span><h3>Votre secteur</h3><p>Tapez votre code postal : on vous rattache à Forbach, Freyming-Merlebach ou Saint-Avold. Livraison ou à emporter.</p></div></div>
-      <div class="tile tile--dark tile--step reveal" data-edge><div class="tile__body"><span class="tile__num">02</span><h3>Votre repas</h3><p>La carte complète avec les prix. Pâte fine ou épaisse, sauces, fromages, quantités.</p></div></div>
+      <div class="tile tile--dark tile--step reveal" data-edge><div class="tile__body"><span class="tile__num">02</span><h3>Votre repas</h3><p>La carte avec les prix indicatifs. Pâte fine ou épaisse, sauces, fromages, quantités.</p></div></div>
       <div class="tile tile--dark tile--step reveal" data-edge><div class="tile__body"><span class="tile__num">03</span><h3>Votre créneau</h3><p>Choisissez l'heure. Confirmez par SMS ou par téléphone. C'est tout.</p></div></div>
     </div>
   </div>
@@ -184,31 +241,31 @@
 <section class="slide slide--gray stack-card stack-card--free sc-paper2" id="carte">
   <div class="wrap">
     <span class="eyebrow reveal">La carte</span>
-    <h2 class="headline reveal">Pour tous les goûts.</h2>
+    <h2 class="headline reveal">Pour tous les goûts</h2>
     <p class="subhead reveal">Six familles, un seul principe : des produits frais cuisinés sur place.</p>
     <div class="bento bento--3">
       <a class="tile tile--lift reveal" data-tilt href="commander.html#cat-pizzas">
-        <div class="tile__media"><img src="assets/img/fx/cat-pizza.webp" alt="Pizzas & flamms O'Cadre" loading="lazy" width="400" height="285"><span class="sticker"><b>01</b> Fine ou épaisse</span></div>
+        <div class="tile__media cd"><img src="assets/img/fx/cat-pizza.webp" alt="Pizzas & flamms O'Cadre" loading="lazy" width="400" height="285"><span class="sticker"><b>01</b> Fine ou épaisse</span></div>
         <div class="tile__body"><h3>Pizzas &amp; flamms</h3><p>35 pizzas, 8 flamms. Fine ou épaisse.</p><span class="link-arrow">Commander <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></div>
       </a>
       <a class="tile tile--lift reveal" data-tilt href="commander.html#cat-pates">
-        <div class="tile__media"><img src="assets/img/fx/cat-pate.webp" alt="Pâtes fraîches O'Cadre" loading="lazy" width="400" height="285"><span class="sticker"><b>02</b> À composer</span></div>
+        <div class="tile__media cd"><img src="assets/img/fx/cat-pate.webp" alt="Pâtes fraîches O'Cadre" loading="lazy" width="400" height="285"><span class="sticker"><b>02</b> À composer</span></div>
         <div class="tile__body"><h3>Pâtes fraîches</h3><p>À composer : pâtes, sauce, fromage.</p><span class="link-arrow">Commander <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></div>
       </a>
       <a class="tile tile--lift reveal" data-tilt href="commander.html#cat-raviolis">
-        <div class="tile__media"><img src="assets/img/fx/cat-ravioli.webp" alt="Raviolis maison O'Cadre" loading="lazy" width="400" height="285"><span class="sticker"><b>03</b> Faits maison</span></div>
+        <div class="tile__media cd"><img src="assets/img/fx/cat-ravioli.webp" alt="Raviolis maison O'Cadre" loading="lazy" width="400" height="285"><span class="sticker"><b>03</b> Faits maison</span></div>
         <div class="tile__body"><h3>Raviolis maison</h3><p>Lardons, saumon, champignons.</p><span class="link-arrow">Commander <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></div>
       </a>
       <a class="tile tile--lift reveal" data-tilt href="commander.html#cat-specialites">
-        <div class="tile__media"><img src="assets/img/fx/cat-specialite.webp" alt="Spécialités O'Cadre" loading="lazy" width="400" height="285"><span class="sticker"><b>04</b> Arancinis · lasagnes</span></div>
+        <div class="tile__media cd"><img src="assets/img/fx/cat-specialite.webp" alt="Spécialités O'Cadre" loading="lazy" width="400" height="285"><span class="sticker"><b>04</b> Arancinis · lasagnes</span></div>
         <div class="tile__body"><h3>Spécialités</h3><p>Arancinis, lasagnes, escalopes.</p><span class="link-arrow">Commander <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></div>
       </a>
       <a class="tile tile--lift reveal" data-tilt href="commander.html#cat-salades">
-        <div class="tile__media"><img src="assets/img/fx/cat-salade.webp" alt="Salades O'Cadre" loading="lazy" width="400" height="285"><span class="sticker"><b>05</b> Produits frais</span></div>
+        <div class="tile__media cd"><img src="assets/img/fx/cat-salade.webp" alt="Salades O'Cadre" loading="lazy" width="400" height="285"><span class="sticker"><b>05</b> Produits frais</span></div>
         <div class="tile__body"><h3>Salades</h3><p>Vosgienne, Océane, Niçoise…</p><span class="link-arrow">Commander <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></div>
       </a>
       <a class="tile tile--lift reveal" data-tilt href="commander.html#cat-desserts">
-        <div class="tile__media"><img src="assets/img/fx/cat-dessert.webp" alt="Desserts O'Cadre" loading="lazy" width="400" height="285"><span class="sticker"><b>06</b> Tiramisu</span></div>
+        <div class="tile__media cd"><img src="assets/img/fx/cat-dessert.webp" alt="Desserts O'Cadre" loading="lazy" width="400" height="285"><span class="sticker"><b>06</b> Tiramisu</span></div>
         <div class="tile__body"><h3>Desserts</h3><p>Pizza Nutella Banane, tiramisu.</p><span class="link-arrow">Commander <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></div>
       </a>
     </div>
@@ -220,13 +277,14 @@
 <section class="slide slide--white sheet sheet--paper" id="restaurants">
   <div class="wrap">
     <span class="eyebrow reveal">Nos restaurants</span>
-    <h2 class="headline reveal">Trois adresses.<br>Une seule exigence.</h2>
-    <p class="subhead reveal">Sur place dans un cadre moderne, à emporter au comptoir, ou livré chez vous.</p>
+    <h2 class="headline headline--towns reveal">Forbach.<br>Freyming-Merlebach.<br>Saint-Avold</h2>
+    <p class="subhead reveal">Sur place dans un cadre moderne et chaleureux, à emporter ou livré.</p>
     <div class="restos">
-      <article class="resto reveal">
-        <div class="resto__head"><span class="resto__city">Forbach</span><h3 class="resto__name">O'Cadre Forbach</h3></div>
+      <article class="resto cd reveal">
+        <div class="resto__head"><span class="resto__cp" aria-hidden="true">57600</span><span class="resto__city">Forbach</span><h3 class="resto__name">O'Cadre Forbach</h3></div>
         <address>40 rue Nationale<br>57600 Forbach</address>
         <a class="resto__phone" href="tel:+33387875432"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6.2 6.2l1.3-1.3a2 2 0 0 1 2.1-.5c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z"/></svg> 03 87 87 54 32</a>
+        <div class="hrule" aria-hidden="true"><span class="hrule__bar hrule__bar--midi"></span><span class="hrule__bar hrule__bar--soir"></span><i style="--x:0%">11h</i><i style="--x:25%">14h</i><i style="--x:50%">17h</i><i style="--x:75%">20h</i><i style="--x:100%">23h</i></div>
         <ul class="hours">
   <li><span>Midi</span><span>11h30 – 14h00</span></li>
   <li><span>Soir</span><span>17h30 – 22h00</span></li>
@@ -238,10 +296,11 @@
           <a class="btn btn--outline btn--sm" href="https://www.google.com/maps/search/?api=1&query=40+rue+Nationale+57600+Forbach" target="_blank" rel="noopener">Itinéraire</a>
         </div>
       </article>
-      <article class="resto reveal">
-        <div class="resto__head"><span class="resto__city">Freyming-Merlebach</span><h3 class="resto__name">O'Cadre Betting</h3></div>
+      <article class="resto cd reveal">
+        <div class="resto__head"><span class="resto__cp" aria-hidden="true">57800</span><span class="resto__city">Freyming-Merlebach</span><h3 class="resto__name">O'Cadre Betting</h3></div>
         <address>34 rue Nationale<br>57800 Betting</address>
         <a class="resto__phone" href="tel:+33387006662"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6.2 6.2l1.3-1.3a2 2 0 0 1 2.1-.5c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z"/></svg> 03 87 00 66 62</a>
+        <div class="hrule" aria-hidden="true"><span class="hrule__bar hrule__bar--midi"></span><span class="hrule__bar hrule__bar--soir"></span><i style="--x:0%">11h</i><i style="--x:25%">14h</i><i style="--x:50%">17h</i><i style="--x:75%">20h</i><i style="--x:100%">23h</i></div>
         <ul class="hours">
   <li><span>Midi</span><span>11h30 – 14h00</span></li>
   <li><span>Soir</span><span>17h30 – 22h00</span></li>
@@ -253,10 +312,11 @@
           <a class="btn btn--outline btn--sm" href="https://www.google.com/maps/search/?api=1&query=34+rue+Nationale+57800+Betting" target="_blank" rel="noopener">Itinéraire</a>
         </div>
       </article>
-      <article class="resto reveal">
-        <div class="resto__head"><span class="resto__city">Saint-Avold</span><h3 class="resto__name">O'Cadre Saint-Avold</h3></div>
+      <article class="resto cd reveal">
+        <div class="resto__head"><span class="resto__cp" aria-hidden="true">57500</span><span class="resto__city">Saint-Avold</span><h3 class="resto__name">O'Cadre Saint-Avold</h3></div>
         <address>Secteur Saint-Avold<br>Livraison &amp; à emporter</address>
         <a class="resto__phone" href="tel:+33387006662"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6.2 6.2l1.3-1.3a2 2 0 0 1 2.1-.5c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z"/></svg> 03 87 00 66 62</a>
+        <div class="hrule" aria-hidden="true"><span class="hrule__bar hrule__bar--midi"></span><span class="hrule__bar hrule__bar--soir"></span><i style="--x:0%">11h</i><i style="--x:25%">14h</i><i style="--x:50%">17h</i><i style="--x:75%">20h</i><i style="--x:100%">23h</i></div>
         <ul class="hours">
   <li><span>Midi</span><span>11h30 – 14h00</span></li>
   <li><span>Soir</span><span>17h30 – 22h00</span></li>
@@ -281,17 +341,17 @@
     <div class="reviews">
       <article class="review reveal">
         <span class="stars" aria-label="5 sur 5"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2.5l2.9 6.2 6.8.8-5 4.6 1.3 6.7L12 17.5l-6 3.3 1.3-6.7-5-4.6 6.8-.8z"/></svg><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2.5l2.9 6.2 6.8.8-5 4.6 1.3 6.7L12 17.5l-6 3.3 1.3-6.7-5-4.6 6.8-.8z"/></svg><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2.5l2.9 6.2 6.8.8-5 4.6 1.3 6.7L12 17.5l-6 3.3 1.3-6.7-5-4.6 6.8-.8z"/></svg><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2.5l2.9 6.2 6.8.8-5 4.6 1.3 6.7L12 17.5l-6 3.3 1.3-6.7-5-4.6 6.8-.8z"/></svg><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2.5l2.9 6.2 6.8.8-5 4.6 1.3 6.7L12 17.5l-6 3.3 1.3-6.7-5-4.6 6.8-.8z"/></svg></span>
-        <blockquote>Depuis notre retour sur Forbach, nous avons mangé toute une semaine, midi et soir chez eux. Propre, professionnel, et surtout toujours un mot gentil. Produits de très bonne qualité. Aujourd'hui, j'ai fait livrer : au top !</blockquote>
+        <blockquote>Depuis notre retour sur Forbach au mois d'avril, nous avons mangé toute une semaine, midi et soir chez eux. Propre, professionnel, et surtout : toujours un mot gentil. Produits de très bonne qualité. Aujourd'hui, j'ai fait livrer : au top ! Félicitations à toute l'équipe.</blockquote>
         <cite>Claudia H.</cite>
       </article>
       <article class="review reveal">
         <span class="stars" aria-label="5 sur 5"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2.5l2.9 6.2 6.8.8-5 4.6 1.3 6.7L12 17.5l-6 3.3 1.3-6.7-5-4.6 6.8-.8z"/></svg><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2.5l2.9 6.2 6.8.8-5 4.6 1.3 6.7L12 17.5l-6 3.3 1.3-6.7-5-4.6 6.8-.8z"/></svg><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2.5l2.9 6.2 6.8.8-5 4.6 1.3 6.7L12 17.5l-6 3.3 1.3-6.7-5-4.6 6.8-.8z"/></svg><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2.5l2.9 6.2 6.8.8-5 4.6 1.3 6.7L12 17.5l-6 3.3 1.3-6.7-5-4.6 6.8-.8z"/></svg><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2.5l2.9 6.2 6.8.8-5 4.6 1.3 6.7L12 17.5l-6 3.3 1.3-6.7-5-4.6 6.8-.8z"/></svg></span>
-        <blockquote>Après avoir goûté la pizza Nutella Banane de Betting, j'ai essayé toutes les pizzas Nutella des pizzerias du coin. Aucune n'arrive à la cheville de celle du O'Cadre.</blockquote>
+        <blockquote>La meilleure pizzeria du monde pour moi. Après avoir goûté la pizza Nutella Banane de Betting, j'ai essayé toutes les pizzas Nutella des pizzerias du coin. Aucune n'arrive à la cheville de celle du O'Cadre…</blockquote>
         <cite>Aimé J.</cite>
       </article>
       <article class="review reveal">
         <span class="stars" aria-label="5 sur 5"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2.5l2.9 6.2 6.8.8-5 4.6 1.3 6.7L12 17.5l-6 3.3 1.3-6.7-5-4.6 6.8-.8z"/></svg><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2.5l2.9 6.2 6.8.8-5 4.6 1.3 6.7L12 17.5l-6 3.3 1.3-6.7-5-4.6 6.8-.8z"/></svg><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2.5l2.9 6.2 6.8.8-5 4.6 1.3 6.7L12 17.5l-6 3.3 1.3-6.7-5-4.6 6.8-.8z"/></svg><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2.5l2.9 6.2 6.8.8-5 4.6 1.3 6.7L12 17.5l-6 3.3 1.3-6.7-5-4.6 6.8-.8z"/></svg><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2.5l2.9 6.2 6.8.8-5 4.6 1.3 6.7L12 17.5l-6 3.3 1.3-6.7-5-4.6 6.8-.8z"/></svg></span>
-        <blockquote>Super service, délai de livraison respecté, pizza très très très bonne, vraiment une dinguerie… Je recommande à 100 000 %.</blockquote>
+        <blockquote>Super service, délai de livraison respecté, pizza très très très bonne, vraiment une dinguerie… Bravo, je recommande à 100 000 %.</blockquote>
         <cite>Aïcha</cite>
       </article>
     </div>
@@ -319,6 +379,13 @@
 </main>
 <footer class="site-footer">
   <div class="wrap">
+    <div class="footer-sign">
+      <p class="footer-sign__big">Carré.<br>Maison.<br><em>Depuis 2008.</em></p>
+      <div class="footer-sign__side">
+        <p>Goûtez la différence.</p>
+        <a class="btn btn--primary" href="commander.html">Commander</a>
+      </div>
+    </div>
     <div class="footer-grid">
       <div class="footer-brand">
         <img src="assets/img/logo.png" alt="O'Cadre pizzas &amp; pâtes" width="578" height="255">
@@ -382,5 +449,6 @@
 </div>
 <script src="assets/js/main.js" defer></script>
 <script src="assets/js/fx.js" defer></script><!-- MATIÈRE : parallaxe, pile de cartes, tilt 3D -->
+<script src="assets/js/ident.js" defer></script><!-- LE CADRE : âge calculé (optionnel, repli statique dans le HTML) -->
 </body>
 </html>

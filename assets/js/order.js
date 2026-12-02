@@ -61,9 +61,11 @@
   function subtotal() {
     return state.cart.reduce(function (sum, l) { return sum + l.prix * l.qty; }, 0);
   }
+  /* Frais / minimum / seuil de gratuité : utilisés seulement une fois confirmés par O'Cadre (menu.json : livraison_validee) */
+  function livraisonValidee() { return MENU.livraison_validee === true; }
   function deliveryFee() {
     var s = sector();
-    if (!s || state.mode !== "livraison" || !state.cart.length) return 0;
+    if (!livraisonValidee() || !s || state.mode !== "livraison" || !state.cart.length) return 0;
     var liv = s.livraison || {};
     if (liv.gratuite_des && subtotal() >= liv.gratuite_des) return 0;
     return liv.frais || 0;
@@ -72,7 +74,7 @@
   function count() { return state.cart.reduce(function (n, l) { return n + l.qty; }, 0); }
   function minimumOk() {
     var s = sector();
-    if (!s || state.mode !== "livraison") return true;
+    if (!livraisonValidee() || !s || state.mode !== "livraison") return true;
     return subtotal() >= ((s.livraison || {}).minimum || 0);
   }
 
@@ -134,8 +136,10 @@
       '<span class="pill ' + (open ? "pill--ok" : "pill--off") + '">' + (open ? "Ouvert en ce moment" : "Fermé en ce moment") + "</span></div>" +
       "<p>" + esc(s.adresse) + ' · <a href="tel:' + esc(s.tel_lien) + '">' + esc(s.telephone) + "</a></p>" +
       (state.mode === "livraison"
-        ? "<p>Livraison " + money(liv.frais || 0) + (liv.gratuite_des ? ", offerte dès " + money(liv.gratuite_des) : "") + (liv.minimum ? " · minimum " + money(liv.minimum) : "") + "</p>"
-        : "<p>À emporter : votre commande vous attend au comptoir à l'heure choisie.</p>");
+        ? (livraisonValidee()
+          ? "<p>Livraison " + money(liv.frais || 0) + (liv.gratuite_des ? ", offerte dès " + money(liv.gratuite_des) : "") + (liv.minimum ? " · minimum " + money(liv.minimum) : "") + "</p>"
+          : "<p>Livraison : conditions à confirmer avec le restaurant.</p>")
+        : "<p>À emporter : retrait au restaurant à l'heure choisie.</p>");
     next.disabled = false;
   }
 
@@ -196,8 +200,8 @@
     daySel.onchange = fillTimes;
     fillTimes();
     $("#slot-help").textContent = state.mode === "livraison"
-      ? "Créneau de livraison souhaité (préparation + trajet : environ " + (MENU.commande.delai_preparation_min || 30) + " min)."
-      : "Heure de retrait au restaurant (préparation : environ " + (MENU.commande.delai_preparation_min || 30) + " min).";
+      ? "Créneau de livraison souhaité."
+      : "Heure de retrait souhaitée au restaurant.";
   }
 
   /* ---------- étape 2 : carte ---------- */
@@ -356,7 +360,7 @@
     }
     var fee = deliveryFee();
     $("#panier-sous-total").textContent = money(subtotal());
-    $("#panier-livraison").textContent = state.mode === "livraison" ? (fee ? money(fee) : "Offerte") : "—";
+    $("#panier-livraison").textContent = state.mode === "livraison" ? (!livraisonValidee() ? "À confirmer" : (!state.cart.length ? "—" : (fee ? money(fee) : "Offerte"))) : "—";
     $("#panier-livraison-row").hidden = state.mode !== "livraison";
     $("#panier-total").textContent = money(total());
     $("#panier-count").textContent = n;
@@ -365,7 +369,7 @@
     $("#cart-bar").classList.toggle("is-visible", n > 0);
 
     var warn = $("#panier-minimum");
-    if (!state.cart.length) {
+    if (!state.cart.length || !livraisonValidee()) {
       warn.hidden = true;
     } else if (s && state.mode === "livraison" && !minimumOk()) {
       var liv = s.livraison;
@@ -430,7 +434,7 @@
   function renderRecap() {
     $("#recap-lignes").innerHTML = state.cart.map(function (l) {
       return "<li><span>" + l.qty + " × " + esc(l.nom) + (optLabel(l.options) ? " <em>(" + esc(optLabel(l.options)) + ")</em>" : "") + "</span><span>" + money(l.prix * l.qty) + "</span></li>";
-    }).join("") + (deliveryFee() ? "<li><span>Livraison</span><span>" + money(deliveryFee()) + "</span></li>" : "");
+    }).join("") + (deliveryFee() ? "<li><span>Livraison</span><span>" + money(deliveryFee()) + "</span></li>" : (state.mode === "livraison" && !livraisonValidee() ? "<li><span>Livraison</span><span>À confirmer</span></li>" : ""));
     $("#recap-total").textContent = money(total());
   }
   function orderText(order) {
@@ -445,6 +449,7 @@
       lines.push(l.qty + " x " + l.nom + (optLabel(l.options) ? " (" + optLabel(l.options) + ")" : "") + (l.note ? " – " + l.note : "") + " : " + money(l.prix * l.qty));
     });
     if (order.livraison) lines.push("Livraison : " + money(order.livraison));
+    else if (order.mode === "livraison" && !livraisonValidee()) lines.push("Livraison : frais à confirmer avec le restaurant");
     lines.push("TOTAL : " + money(order.total));
     lines.push("");
     lines.push(order.client.prenom + " " + order.client.nom + " · " + order.client.telephone);
@@ -499,8 +504,8 @@
       "<h2>" + (sent ? "Commande envoyée !" : "Votre commande est prête à être confirmée") + "</h2>" +
       "<p class=\"confirm__num\">N° <strong>" + esc(order.numero) + "</strong> · " + esc(order.creneau.jour) + " à " + esc(order.creneau.heure) + " · " + (order.mode === "livraison" ? "livraison" : "à emporter") + "</p>" +
       (sent
-        ? "<p>" + esc(s.restaurant) + " a bien reçu votre commande. Vous recevrez un appel uniquement en cas de question.</p>"
-        : "<p>Dernière étape : transmettez votre commande au restaurant en un geste. L'équipe de " + esc(s.restaurant) + " la confirme immédiatement.</p>" +
+        ? "<p>" + esc(s.restaurant) + " a bien reçu votre commande.</p>"
+        : "<p>Dernière étape : transmettez votre commande au restaurant en un geste, par SMS ou par téléphone.</p>" +
           '<div class="confirm__actions">' +
           (MENU.commande.sms_commande ? '<a class="btn btn--primary" href="' + smsHref + '">Envoyer par SMS</a>' : "") +
           '<a class="btn btn--dark" href="tel:' + esc(s.tel_lien) + '">Appeler le ' + esc(s.telephone) + "</a>" +
@@ -547,7 +552,7 @@
     var qm = param("mode");
     if (qm === "livraison" || qm === "emporter") state.mode = qm;
 
-    if (!MENU.tarifs_valides) $("#tarifs-notice").hidden = false;
+    $("#tarifs-notice").hidden = !!MENU.tarifs_valides;
 
     renderSectors();
     renderSectorInfo();

@@ -1,0 +1,1301 @@
+/* ==========================================================================
+   O'Cadre — LE CADRE · l'identité (couche chargée APRÈS depth.css, sur toutes les pages)
+
+   Idée : le rond du O rencontre le carré de la pizza. Cette tension (rond / carré) est la
+   signature du site, dessinée avec des formes simples, jamais avec le logo :
+     - le CADRE : quatre repères d'angle rouges (comme un viseur) posés sur les photos, les
+       cartes, les boutons ; ils « se verrouillent » quand l'élément apparaît (.cd)
+     - le O DANS LE CARRÉ : un anneau rouge inscrit dans un carré, en puce, en premier écran et
+       autour de la signature du pied de page ; ce qui reste dans les quatre coins, c'est le
+       « +27 % » (4/π = 1,27)
+     - le POINT CARRÉ : chaque titre se ferme par un petit carré rouge (.headline, .title)
+     - le TAMPON « Depuis 2008 » (le seul) avec l'âge calculé (ident.js, repli statique : 18), et la
+       FRISE « un carré par année » (18 carrés + un rond pour l'année en cours)
+     - la PLAQUE : le code postal du secteur sur chaque carte de restaurant, et la règle des horaires
+     - la RÈGLE DE CADRAGE : toutes les photos sont carrées, bords nets, jamais inclinées
+     - la VOIX : trois mots, « Carré. Maison. Depuis 2008. », et la devise « Goûtez la différence. »
+   Le logo (assets/img/logo.png) n'est ni redessiné, ni recoloré, ni déformé.
+
+   Sommaire
+     0. Jetons et emblèmes (SVG en data-URI)
+     1. Le repère d'angle (.cd) et sa « fermeture »
+     2. Puce des surtitres (carré + anneau)
+     3. Premier écran : le carré, le rond, le tampon
+     4. Voix en trois mots, point carré, frise des années, carte d'identité (accueil)
+     5. Règle de cadrage : photos carrées
+     6. Scène, cartes, adresses (plaque postale, règle des horaires), avis
+     7. Pages intérieures : bandeau en cadre
+     8. Pied de page : la signature
+     9. Boutons : verrouillage au survol
+    10. Commande : le panier et les étapes dans le cadre
+    11. Responsive, mouvement réduit, contraste forcé
+
+   SURCHARGES de depth.css (ce que cette couche redéfinit)
+     .eyebrow::before                puce carré + anneau (au lieu du tiret) ; couleur = currentColor
+     .tile__media                    carré 1:1, bords nets (style.css : 4/3, depth.css : 20px)
+     .menu-section figure            carré 1:1, droit (depth.css : incliné de ±1,4°), ::before = repères
+                                     (au lieu de la lueur rouge)
+     .sc-red::before, .sc-black::before   carrés fantômes droits avec un anneau inscrit
+     .hero-mat .deck                 remplacé dans le HTML par .cadre-hero (la pile de photos
+                                     inclinées n'existe plus ; ses règles restent sans effet)
+   ========================================================================== */
+
+/* ----- 0. Jetons et emblèmes ------------------------------------------------ */
+:root {
+  --cd-red: #f23a52; /* repères sur fond sombre */
+  --cd-ink: #b30d25; /* repères sur papier (même rouge d'encre que --red) */
+  --sq-r: 6px; /* rayon des photos : presque droit, le cadre ne s'arrondit pas */
+  /* puce : un carré, un anneau dedans (utilisée en masque : prend la couleur du texte) */
+  --em-mini: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Crect x='1.2' y='1.2' width='17.6' height='17.6' fill='none' stroke='%23000' stroke-width='2'/%3E%3Ccircle cx='10' cy='10' r='5.4' fill='none' stroke='%23000' stroke-width='2.6'/%3E%3C/svg%3E");
+  /* filigranes : carré fin + anneau rouge, sur fond sombre */
+  --em-dark: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 400'%3E%3Crect x='3' y='3' width='394' height='394' fill='none' stroke='%23fff' stroke-opacity='.13' stroke-width='3'/%3E%3Ccircle cx='200' cy='200' r='186' fill='none' stroke='%23f23a52' stroke-opacity='.42' stroke-width='14'/%3E%3C/svg%3E");
+  --em-foot: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 400'%3E%3Crect x='3' y='3' width='394' height='394' fill='none' stroke='%23fff' stroke-opacity='.22' stroke-width='2'/%3E%3Ccircle cx='200' cy='200' r='186' fill='none' stroke='%23ee3b55' stroke-opacity='.88' stroke-width='14'/%3E%3C/svg%3E");
+  --em-paper: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 400'%3E%3Crect x='3' y='3' width='394' height='394' fill='none' stroke='%23b30d25' stroke-opacity='.16' stroke-width='3'/%3E%3Ccircle cx='200' cy='200' r='186' fill='none' stroke='%23b30d25' stroke-opacity='.14' stroke-width='14'/%3E%3C/svg%3E");
+}
+
+/* ----- 1. Le repère d'angle ---------------------------------------------------
+   <élément class="cd"> : quatre équerres rouges aux angles, via ::before (huit dégradés).
+   --cd-len longueur, --cd-w épaisseur, --cd-c couleur, --cd-o décalage vers l'extérieur.
+   Avec .reveal : les repères arrivent écartés et se resserrent quand l'élément apparaît. */
+:where(.cd) {
+  position: relative;
+}
+
+.cd {
+  --cd-len: 22px;
+  --cd-w: 3px;
+  --cd-c: var(--cd-ink);
+  --cd-o: -9px;
+}
+
+.cd--light {
+  --cd-c: var(--cd-red);
+}
+
+.cd--in {
+  --cd-o: 10px;
+  --cd-c: #fff;
+}
+
+.cd::before {
+  content: "";
+  position: absolute;
+  inset: var(--cd-o);
+  z-index: 5;
+  pointer-events: none;
+  background:
+    linear-gradient(var(--cd-c), var(--cd-c)) 0 0 / var(--cd-len) var(--cd-w) no-repeat,
+    linear-gradient(var(--cd-c), var(--cd-c)) 0 0 / var(--cd-w) var(--cd-len) no-repeat,
+    linear-gradient(var(--cd-c), var(--cd-c)) 100% 0 / var(--cd-len) var(--cd-w) no-repeat,
+    linear-gradient(var(--cd-c), var(--cd-c)) 100% 0 / var(--cd-w) var(--cd-len) no-repeat,
+    linear-gradient(var(--cd-c), var(--cd-c)) 0 100% / var(--cd-len) var(--cd-w) no-repeat,
+    linear-gradient(var(--cd-c), var(--cd-c)) 0 100% / var(--cd-w) var(--cd-len) no-repeat,
+    linear-gradient(var(--cd-c), var(--cd-c)) 100% 100% / var(--cd-len) var(--cd-w) no-repeat,
+    linear-gradient(var(--cd-c), var(--cd-c)) 100% 100% / var(--cd-w) var(--cd-len) no-repeat;
+  transition: inset 0.55s var(--ease), opacity 0.4s var(--ease);
+}
+
+/* arrivée : écartés et invisibles, puis verrouillés (main.js pose .is-in ; sans JS rien n'est masqué) */
+.js .cd.reveal:not(.is-in)::before {
+  inset: calc(var(--cd-o) - 18px);
+  opacity: 0;
+}
+
+/* survol : le cadre se resserre d'un cran */
+a.cd:hover::before,
+.cd.cd--hover:hover::before {
+  inset: calc(var(--cd-o) + 4px);
+}
+
+/* repères à l'intérieur d'une photo : jamais hors de l'image */
+.tile__media.cd,
+.menu-section figure.cd {
+  --cd-c: #fff;
+  --cd-o: 10px;
+  --cd-len: 20px;
+  --cd-w: 2.5px;
+}
+
+/* ----- 2. Puce des surtitres : un anneau dans un carré ----------------------------- */
+.eyebrow::before,
+.slide--red .eyebrow::before,
+.sc-red .eyebrow::before {
+  width: 16px;
+  height: 16px;
+  border-radius: 0;
+  background: currentColor;
+  box-shadow: none;
+  -webkit-mask: var(--em-mini) center / contain no-repeat;
+  mask: var(--em-mini) center / contain no-repeat;
+  flex: none;
+}
+
+/* ----- 3. Premier écran : le carré, le rond, le tampon ---------------------------------- */
+.hero-mat .eyebrow {
+  letter-spacing: 0.08em;
+}
+
+/* « Chez O'Cadre, / la pizza est carrée » : deux lignes, même sur grand écran (colonne de texte étroite) */
+@media (min-width: 901px) {
+  .hero-mat .headline--xl {
+    font-size: clamp(44px, min(4.9vw, 10vh, 76px), 76px);
+  }
+}
+
+.cadre-hero {
+  position: relative;
+  width: min(100%, calc(100vh - 262px), 580px);
+  width: min(100%, calc(100svh - 262px), 580px);
+  min-width: 300px;
+  margin: 0 auto;
+  justify-self: center;
+}
+
+.cadre-fig {
+  margin: 0;
+}
+
+.cadre-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+  filter: drop-shadow(0 30px 40px rgba(0, 0, 0, 0.55));
+}
+
+.cadre-svg .ch-ring {
+  fill: none;
+  stroke: url(#ch-red);
+  stroke-width: 14;
+  stroke-dasharray: 1 1;
+  stroke-dashoffset: 0;
+  filter: drop-shadow(0 0 9px rgba(224, 24, 58, 0.55));
+}
+
+.cadre-svg .ch-hi {
+  fill: none;
+  stroke: rgba(255, 255, 255, 0.5);
+  stroke-width: 1.6;
+}
+
+.cadre-svg .ch-br {
+  fill: none;
+  stroke: var(--cd-red);
+  stroke-width: 6;
+  stroke-linejoin: miter;
+}
+
+.cadre-svg .ch-edge {
+  fill: none;
+  stroke: rgba(255, 255, 255, 0.22);
+  stroke-width: 1.5;
+}
+
+.cadre-cap {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  margin: 12px 4px 0 6px;
+  color: #ece6e0;
+  font-size: clamp(15px, 1.2vw, 17px);
+  line-height: 1.35;
+}
+
+.cadre-cap b {
+  flex: none;
+  font-size: clamp(22px, 2.2vw, 30px);
+  font-weight: 700;
+  letter-spacing: -0.04em;
+  color: #fff;
+  font-variant-numeric: tabular-nums;
+}
+
+.cadre-cap b i {
+  font-style: normal;
+  color: var(--cd-red);
+}
+
+/* tampon « Depuis 2008 » : laque rouge, texte en couronne, âge calculé au centre */
+.cadre-stamp {
+  position: absolute;
+  left: -2.5%;
+  bottom: 12%;
+  width: clamp(104px, 11vw, 150px);
+  aspect-ratio: 1;
+  margin: 0;
+  filter: drop-shadow(0 14px 18px rgba(0, 0, 0, 0.5)) drop-shadow(0 0 22px rgba(224, 24, 58, 0.35));
+  transform: rotate(-9deg);
+}
+
+.cadre-stamp svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.cadre-stamp .st-disc {
+  fill: url(#st-red);
+}
+
+.cadre-stamp .st-line {
+  fill: none;
+  stroke: rgba(255, 255, 255, 0.55);
+  stroke-width: 1.2;
+}
+
+.cadre-stamp .st-txt {
+  fill: #fff;
+  font-family: var(--font);
+  font-size: 11.6px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+}
+
+.cadre-stamp .st-age {
+  fill: #fff;
+  font-family: var(--font);
+  font-size: 50px;
+  font-weight: 700;
+  letter-spacing: -0.06em;
+  text-anchor: middle;
+  font-variant-numeric: tabular-nums;
+}
+
+.cadre-stamp .st-ans {
+  fill: #fff;
+  font-family: var(--font);
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.2em;
+  text-anchor: middle;
+  text-transform: uppercase;
+}
+
+/* mise en scène : l'anneau se trace, les coins se hachurent, les repères se verrouillent, le tampon tombe */
+@keyframes ch-draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes ch-fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes ch-snap {
+  from {
+    opacity: 0;
+    transform: scale(1.07);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes ch-stamp {
+  0% {
+    opacity: 0;
+    transform: rotate(-30deg) scale(1.5);
+  }
+  60% {
+    opacity: 1;
+    transform: rotate(-6deg) scale(0.95);
+  }
+  100% {
+    opacity: 1;
+    transform: rotate(-9deg) scale(1);
+  }
+}
+@keyframes ch-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.cadre-svg .ch-ring {
+  animation: ch-draw 1.6s 0.3s cubic-bezier(0.55, 0.1, 0.25, 1) both;
+}
+.cadre-svg .ch-veil {
+  animation: ch-fade 0.9s 1.25s ease-out both;
+}
+.cadre-svg .ch-br {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: ch-snap 0.9s 0.1s var(--ease) both;
+}
+.cadre-stamp {
+  animation: ch-stamp 0.9s 1.5s cubic-bezier(0.3, 1.3, 0.5, 1) both;
+}
+.cadre-stamp .st-crown {
+  transform-origin: 80px 80px;
+  animation: ch-spin 70s linear infinite;
+}
+
+/* ----- 4. Voix en trois mots + carte d'identité (accueil) ---------------------------------- */
+.ident {
+  padding-top: clamp(56px, 8vw, 104px);
+  padding-bottom: clamp(56px, 8vw, 104px);
+}
+
+.triad {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(16px, 2.4vw, 32px);
+  margin: 0 0 clamp(40px, 5vw, 72px);
+  padding: 0;
+  list-style: none;
+}
+
+.triad__item {
+  padding: clamp(22px, 2.2vw, 32px) clamp(14px, 1.6vw, 24px) clamp(22px, 2.2vw, 32px);
+  min-width: 0;
+  text-align: left;
+  --cd-o: 0px;
+  --cd-len: 20px;
+}
+
+.triad__k {
+  display: block;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--red);
+}
+
+.triad__w {
+  display: block;
+  margin: 6px 0 10px;
+  font-size: clamp(44px, 6.1vw, 92px);
+  font-weight: 700;
+  letter-spacing: -0.055em;
+  line-height: 0.95;
+  color: var(--ink);
+  padding-bottom: 0.05em;
+}
+
+.triad__item:nth-child(1) .triad__w {
+  color: var(--red);
+}
+
+.triad__t {
+  margin: 0;
+  max-width: 28ch;
+  font-size: clamp(15px, 1.3vw, 17px);
+  line-height: 1.45;
+  color: var(--gray-text);
+}
+
+/* la carte d'identité */
+.idcard {
+  display: block;
+  text-align: left;
+  background: var(--card);
+  background-image: var(--grain);
+  border-radius: 14px;
+  padding: clamp(18px, 2.6vw, 34px);
+  box-shadow: var(--rim-l), var(--e2);
+  --cd-o: -10px;
+  --cd-len: 30px;
+  --cd-w: 4px;
+}
+
+.idcard__head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding-bottom: 14px;
+  margin-bottom: clamp(18px, 2.4vw, 30px);
+  border-bottom: 2px solid var(--ink);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.idcard__head span:last-child {
+  color: var(--gray-text);
+  font-weight: 600;
+}
+
+.idcard__body {
+  display: grid;
+  grid-template-columns: minmax(200px, 300px) minmax(0, 1fr);
+  gap: clamp(20px, 3.4vw, 48px);
+  align-items: start;
+}
+
+.idcard__photo {
+  position: relative;
+  margin: 0;
+  aspect-ratio: 1;
+  display: grid;
+  place-items: center;
+  background: var(--grain), radial-gradient(70% 60% at 50% 100%, rgba(224, 24, 58, 0.55), transparent 70%), #0a0909;
+  border-radius: var(--sq-r);
+  box-shadow: 0 0 0 1px rgba(60, 36, 12, 0.14), 0 14px 24px -12px rgba(46, 26, 10, 0.55);
+  --cd-o: 10px;
+  --cd-c: var(--cd-red);
+  --cd-len: 22px;
+  --cd-w: 3px;
+}
+
+.idcard__photo img {
+  position: relative;
+  z-index: 2;
+  width: 78%;
+  height: auto;
+}
+
+.idcard__fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0 clamp(18px, 2.6vw, 40px);
+  margin: 0;
+}
+
+.idcard__fields > div {
+  padding: 13px 0 12px;
+  border-bottom: 1px dashed rgba(60, 36, 12, 0.3);
+  min-width: 0;
+}
+
+.idcard__fields > .wide {
+  grid-column: 1 / -1;
+}
+
+.idcard__fields dt {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--gray-text);
+}
+
+.idcard__fields dd {
+  margin: 3px 0 0;
+  font-size: clamp(17px, 1.5vw, 20px);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  line-height: 1.3;
+  color: var(--ink);
+}
+
+.idcard__fields dd .big {
+  margin-left: 6px;
+  color: var(--red);
+  font-weight: 700;
+  font-size: 1.35em;
+  letter-spacing: -0.04em;
+  margin-right: 4px;
+  font-variant-numeric: tabular-nums;
+}
+
+.idcard__fields dd small {
+  font-size: 0.82em;
+  font-weight: 500;
+  color: var(--gray-text);
+  letter-spacing: -0.01em;
+}
+
+.idcard__fields dd small.blk {
+  display: block;
+  margin-top: 1px;
+}
+
+/* ----- 4b. Le point carré : chaque titre se ferme par un petit carré rouge ------------------------------------
+   Remplace le point final (retiré du HTML). Décoratif : un point n'est pas lu, donc rien à annoncer. */
+.headline::after,
+.page-hero .title::after,
+.section .title::after,
+.order-hero h1::after {
+  content: "";
+  display: inline-block;
+  width: 0.15em;
+  height: 0.15em;
+  margin-left: 0.07em;
+  background: var(--red);
+  vertical-align: baseline;
+}
+
+.slide--black .headline::after,
+.slide--red .headline::after,
+.scene .headline::after,
+.hero-mat .headline--xl::after,
+.page-hero .title::after,
+.order-hero h1::after {
+  background: var(--cd-red);
+}
+
+.slide--red .headline::after,
+.sc-red .headline::after {
+  background: #fff;
+}
+
+/* ----- 4c. La frise : un carré par année depuis 2008, un rond pour l'année en cours -------------------------------- */
+.years {
+  margin: 0 0 clamp(40px, 5vw, 72px);
+  padding: clamp(20px, 2.2vw, 30px) clamp(14px, 1.6vw, 24px);
+  --cd-o: 0px;
+  --cd-len: 20px;
+}
+
+.years__lead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 18px;
+  margin: 0 0 18px;
+  color: var(--gray-text);
+  font-size: clamp(15px, 1.3vw, 17px);
+}
+
+.years__lead b {
+  font-size: clamp(34px, 4vw, 52px);
+  font-weight: 700;
+  letter-spacing: -0.05em;
+  line-height: 1;
+  color: var(--red);
+  font-variant-numeric: tabular-nums;
+}
+
+.years__line {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 14px;
+}
+
+.years__from,
+.years__to {
+  justify-self: start;
+  text-align: left;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+
+.years__row {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  gap: clamp(3px, 0.6vw, 8px);
+}
+
+.years__row span {
+  aspect-ratio: 1;
+  background: var(--red);
+  min-width: 0;
+}
+
+.years__row .is-now {
+  background: none;
+  box-shadow: inset 0 0 0 clamp(2px, 0.3vw, 3px) var(--red);
+  border-radius: 50%;
+}
+
+.js .years.reveal:not(.is-in) .years__row span {
+  transform: scale(0.4);
+  opacity: 0;
+}
+
+.years.is-in .years__row span {
+  transition: transform 0.5s var(--ease), opacity 0.4s var(--ease);
+  transition-delay: calc(var(--k, 0) * 28ms);
+}
+
+.years__row span:nth-child(2) { --k: 1; }
+.years__row span:nth-child(3) { --k: 2; }
+.years__row span:nth-child(4) { --k: 3; }
+.years__row span:nth-child(5) { --k: 4; }
+.years__row span:nth-child(6) { --k: 5; }
+.years__row span:nth-child(7) { --k: 6; }
+.years__row span:nth-child(8) { --k: 7; }
+.years__row span:nth-child(9) { --k: 8; }
+.years__row span:nth-child(10) { --k: 9; }
+.years__row span:nth-child(11) { --k: 10; }
+.years__row span:nth-child(12) { --k: 11; }
+.years__row span:nth-child(13) { --k: 12; }
+.years__row span:nth-child(14) { --k: 13; }
+.years__row span:nth-child(15) { --k: 14; }
+.years__row span:nth-child(16) { --k: 15; }
+.years__row span:nth-child(17) { --k: 16; }
+.years__row span:nth-child(18) { --k: 17; }
+.years__row span:nth-child(19) { --k: 18; }
+.years__row span:nth-child(20) { --k: 19; }
+.years__row span:nth-child(21) { --k: 20; }
+.years__row span:nth-child(22) { --k: 21; }
+.years__row span:nth-child(23) { --k: 22; }
+.years__row span:nth-child(24) { --k: 23; }
+.years__row span:nth-child(25) { --k: 24; }
+.years__row span:nth-child(26) { --k: 25; }
+
+/* les trois noms de secteur : un titre de lieu, un peu plus bas que les autres titres */
+.headline--towns {
+  font-size: clamp(34px, min(8.4vw, 9vh), 76px);
+}
+
+/* ----- 5. Règle de cadrage : toutes les photos sont carrées ----------------------------------------------- */
+.tile__media {
+  aspect-ratio: 1 / 1;
+  border-radius: var(--sq-r);
+}
+
+.tile__media img,
+.tile__media::after {
+  border-radius: var(--sq-r);
+}
+
+.menu-section figure,
+.menu-section figure.reveal,
+.menu-section:nth-of-type(even) figure {
+  --rot: 0deg;
+  border-radius: var(--sq-r);
+}
+
+.menu-section figure img {
+  aspect-ratio: 1 / 1;
+  border-radius: var(--sq-r);
+}
+
+.menu-section figure::after {
+  border-radius: var(--sq-r);
+}
+
+/* le ::before de ces figures portait la lueur rouge : il porte maintenant les repères */
+.menu-section figure.cd::before {
+  left: auto;
+  right: auto;
+  bottom: auto;
+  height: auto;
+  filter: none;
+  z-index: 5;
+  inset: var(--cd-o);
+}
+
+.menu-section figure {
+  max-width: min(100%, 520px);
+  width: 100%;
+  justify-self: center;
+}
+
+.tile .sticker {
+  border-radius: 3px;
+}
+
+/* le cadre ne penche pas, ne décale pas : grilles alignées, cartes droites */
+.review.reveal.is-in:nth-child(n) {
+  transform: none;
+}
+.review.reveal.is-in:nth-child(n):hover {
+  transform: translateY(-5px);
+}
+#carte .bento--3 > :nth-child(n),
+.duo__tiles > :nth-child(n),
+.duo__steps .tile--step:nth-child(n) {
+  margin-top: 0;
+  margin-left: 0;
+}
+.duo__tiles .tile__media {
+  aspect-ratio: 1 / 1;
+}
+
+/* ----- 6. Scène, adresses, avis ------------------------------------------------------------------------------ */
+.scene__art .art__br {
+  fill: none;
+  stroke: var(--cd-red);
+  stroke-width: 5;
+}
+
+/* carrés fantômes : droits, avec le rond inscrit (le O dans le carré) */
+.sc-red::before,
+.sc-black::before {
+  transform: none;
+  border-radius: 0;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.14);
+}
+
+.sc-red::before {
+  right: -13%;
+  top: -22%;
+  background: radial-gradient(circle closest-side at 50% 50%, transparent calc(100% - 22px), rgba(255, 255, 255, 0.16) calc(100% - 21px) 100%, transparent 100%),
+    linear-gradient(150deg, rgba(255, 255, 255, 0.14), rgba(255, 255, 255, 0) 55%);
+}
+
+.sc-black::before {
+  left: -5%;
+  bottom: -66%;
+  background: radial-gradient(circle closest-side at 50% 50%, transparent calc(100% - 22px), rgba(242, 58, 82, 0.4) calc(100% - 21px) 100%, transparent 100%),
+    linear-gradient(30deg, rgba(224, 24, 58, 0.22), rgba(224, 24, 58, 0) 60%);
+}
+
+/* adresses : un index, un repère */
+.restos {
+  counter-reset: addr;
+}
+
+.resto {
+  counter-increment: addr;
+  position: relative;
+  --cd-o: -8px;
+}
+
+/* la plaque : le code postal du secteur (menu.json), posé sur le bord haut de la carte, carré, sans arrondi */
+.resto__cp {
+  position: absolute;
+  right: 36px;
+  top: -14px;
+  z-index: 2;
+  padding: 5px 11px 5px 12px;
+  border-radius: 2px;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  line-height: 1.2;
+  color: var(--ink);
+  background: var(--card);
+  box-shadow: 0 0 0 1.5px var(--red), 0 6px 10px -4px rgba(46, 26, 10, 0.35);
+  font-variant-numeric: tabular-nums;
+  pointer-events: none;
+}
+
+/* règle des horaires : 11h → 23h, deux barres (midi 11h30-14h, soir 17h30-22h), même rouge partout */
+.hrule {
+  position: relative;
+  height: 6px;
+  margin: 2px 0 26px;
+  background: rgba(60, 36, 12, 0.13);
+}
+
+.hrule__bar {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  background: var(--red);
+  transform-origin: 0 50%;
+}
+
+.hrule__bar--midi {
+  left: 4.17%;
+  width: 20.83%;
+}
+
+.hrule__bar--soir {
+  left: 54.17%;
+  width: 37.5%;
+}
+
+.hrule i {
+  position: absolute;
+  top: 11px;
+  left: var(--x);
+  transform: translateX(-50%);
+  font-style: normal;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: var(--gray-text);
+  font-variant-numeric: tabular-nums;
+}
+
+.hrule i:first-of-type {
+  transform: none;
+}
+
+.hrule i:last-of-type {
+  transform: translateX(-100%);
+}
+
+.js .resto.reveal:not(.is-in) .hrule__bar {
+  transform: scaleX(0);
+}
+
+.resto.is-in .hrule__bar {
+  transition: transform 0.9s 0.25s var(--ease);
+}
+
+.resto.is-in .hrule__bar--soir {
+  transition-delay: 0.45s;
+}
+
+.score {
+  position: relative;
+  display: inline-block;
+}
+
+/* ----- 7. Pages intérieures : bandeau en cadre -------------------------------------------------------------------------- */
+.page-hero {
+  overflow: hidden;
+}
+
+.page-hero .wrap {
+  position: relative;
+  z-index: 2;
+}
+
+.page-hero .wrap::before {
+  content: "";
+  position: absolute;
+  inset: calc(var(--nav-h) + 16px) 0 20px;
+  pointer-events: none;
+  --cd-len: 26px;
+  --cd-w: 3px;
+  --cd-c: var(--cd-red);
+  background:
+    linear-gradient(var(--cd-c), var(--cd-c)) 0 0 / var(--cd-len) var(--cd-w) no-repeat,
+    linear-gradient(var(--cd-c), var(--cd-c)) 0 0 / var(--cd-w) var(--cd-len) no-repeat,
+    linear-gradient(var(--cd-c), var(--cd-c)) 100% 0 / var(--cd-len) var(--cd-w) no-repeat,
+    linear-gradient(var(--cd-c), var(--cd-c)) 100% 0 / var(--cd-w) var(--cd-len) no-repeat,
+    linear-gradient(var(--cd-c), var(--cd-c)) 0 100% / var(--cd-len) var(--cd-w) no-repeat,
+    linear-gradient(var(--cd-c), var(--cd-c)) 0 100% / var(--cd-w) var(--cd-len) no-repeat,
+    linear-gradient(var(--cd-c), var(--cd-c)) 100% 100% / var(--cd-len) var(--cd-w) no-repeat,
+    linear-gradient(var(--cd-c), var(--cd-c)) 100% 100% / var(--cd-w) var(--cd-len) no-repeat;
+  opacity: 0.85;
+}
+
+.sigline {
+  margin: clamp(18px, 2.4vw, 30px) 0 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: #ff8a9a;
+}
+
+.sigline span + span::before {
+  content: "";
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  margin-right: 14px;
+  border: 1.6px solid currentColor;
+  border-radius: 50%;
+  vertical-align: 1px;
+}
+
+/* ----- 8. Pied de page : la signature -------------------------------------------------------------------------------------- */
+.site-footer {
+  position: relative;
+  overflow: hidden;
+}
+.footer-sign { isolation: isolate; }
+
+.site-footer .wrap {
+  position: relative;
+  z-index: 1;
+}
+
+.footer-sign {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 22px 40px;
+  padding-bottom: clamp(30px, 4vw, 52px);
+  margin-bottom: clamp(30px, 4vw, 52px);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+}
+
+.footer-sign__big {
+  margin: 0;
+  font-size: clamp(40px, 7.2vw, 104px);
+  font-weight: 700;
+  letter-spacing: -0.055em;
+  line-height: 0.96;
+  color: #fff;
+  padding-bottom: 0.05em;
+}
+
+.footer-sign__big em {
+  font-style: normal;
+  color: var(--cd-red);
+}
+
+/* la signature se lit DANS le carré à anneau : la largeur est bornée, rien ne déborde */
+.footer-sign__side {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  gap: 16px;
+  align-content: center;
+  justify-items: center;
+  text-align: center;
+  width: min(300px, 100%);
+  aspect-ratio: 1;
+  padding: 0 34px;
+  flex: none;
+}
+
+.footer-sign__side::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--em-foot) center / 100% 100% no-repeat;
+  pointer-events: none;
+}
+
+.footer-sign__side p {
+  margin: 0;
+  font-size: clamp(18px, 1.7vw, 22px);
+  font-weight: 600;
+  letter-spacing: -0.03em;
+  line-height: 1.2;
+  color: #e9e4de;
+}
+
+/* ----- 9. Boutons : le cadre se verrouille au survol ---------------------------------------------------------------------- */
+.btn--primary {
+  position: relative;
+}
+
+.btn--primary::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 0;
+  pointer-events: none;
+  opacity: 0;
+  --cd-len: 11px;
+  --cd-w: 2.5px;
+  --cd-c: var(--cd-red);
+  background:
+    linear-gradient(var(--cd-c), var(--cd-c)) 0 0 / var(--cd-len) var(--cd-w) no-repeat,
+    linear-gradient(var(--cd-c), var(--cd-c)) 0 0 / var(--cd-w) var(--cd-len) no-repeat,
+    linear-gradient(var(--cd-c), var(--cd-c)) 100% 0 / var(--cd-len) var(--cd-w) no-repeat,
+    linear-gradient(var(--cd-c), var(--cd-c)) 100% 0 / var(--cd-w) var(--cd-len) no-repeat,
+    linear-gradient(var(--cd-c), var(--cd-c)) 0 100% / var(--cd-len) var(--cd-w) no-repeat,
+    linear-gradient(var(--cd-c), var(--cd-c)) 0 100% / var(--cd-w) var(--cd-len) no-repeat,
+    linear-gradient(var(--cd-c), var(--cd-c)) 100% 100% / var(--cd-len) var(--cd-w) no-repeat,
+    linear-gradient(var(--cd-c), var(--cd-c)) 100% 100% / var(--cd-w) var(--cd-len) no-repeat;
+  transition: inset 0.3s var(--ease), opacity 0.25s var(--ease);
+}
+
+@media (hover: hover) {
+  .btn--primary:hover::before {
+    inset: -8px -10px;
+    opacity: 1;
+  }
+}
+
+.btn--primary:focus-visible::before {
+  inset: -8px -10px;
+  opacity: 1;
+}
+
+/* sur papier, les repères d'un bouton rouge passent à l'encre rouge */
+.slide--white .btn--primary::before,
+.sheet--paper .btn--primary::before,
+.slide--gray .btn--primary::before,
+.menu-section .btn--primary::before,
+.section .btn--primary::before,
+.etape .btn--primary::before {
+  --cd-c: var(--cd-ink);
+}
+
+/* ----- 10. Commande : le panier et les étapes dans le cadre ------------------------------------------------------------------ */
+.panier.cd,
+.etape.cd {
+  --cd-o: -7px;
+  --cd-len: 26px;
+}
+
+.order-hero .wrap {
+  position: relative;
+}
+
+.order-hero {
+  overflow: hidden;
+}
+
+.order-hero .wrap > * {
+  position: relative;
+  z-index: 1;
+}
+
+/* ----- 11. Responsive, mouvement réduit, contraste forcé -------------------------------------------------------------------------- */
+@media (max-width: 900px) {
+  .cadre-hero {
+    width: min(100%, 340px);
+    min-width: 0;
+    order: 2;
+  }
+  .cadre-stamp {
+    left: -1%;
+    bottom: 13%;
+    width: clamp(86px, 24vw, 112px);
+  }
+  .cadre-cap {
+    margin-top: 8px;
+    font-size: 14px;
+  }
+  .hero-mat__grid {
+    text-align: center;
+  }
+  .cadre-cap {
+    text-align: left;
+  }
+}
+
+@media (max-width: 760px) {
+  /* accueil : les six familles en grille de carrés, deux par ligne (la règle carrée garde les tuiles courtes) */
+  #carte .bento--3 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+  #carte .tile {
+    padding: 6px;
+  }
+  #carte .tile__body {
+    padding: 10px 6px 8px;
+    gap: 4px;
+  }
+  #carte .tile__body h3 {
+    font-size: 16px;
+    letter-spacing: -0.02em;
+  }
+  #carte .tile__body p {
+    font-size: 13px;
+    line-height: 1.35;
+  }
+  #carte .tile .sticker {
+    left: 8px;
+    top: 8px;
+    max-width: calc(100% - 16px);
+    padding: 4px 8px;
+    font-size: 10.5px;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+  .triad {
+    grid-template-columns: 1fr;
+    gap: 6px;
+    margin-bottom: 36px;
+  }
+  .triad__item {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    padding: 14px 0 18px;
+    border-bottom: 1px solid rgba(60, 36, 12, 0.18);
+  }
+  .triad__w {
+    font-size: clamp(52px, 17vw, 84px);
+  }
+  .triad__t {
+    max-width: 36ch;
+  }
+  .years__line {
+    grid-template-columns: 1fr 1fr;
+    row-gap: 8px;
+  }
+  .years__row {
+    grid-column: 1 / -1;
+    order: -1;
+  }
+  .years__to {
+    justify-self: end;
+    text-align: right;
+  }
+  .idcard__body {
+    grid-template-columns: 1fr;
+  }
+  .idcard__photo {
+    max-width: 240px;
+  }
+  .idcard__fields {
+    grid-template-columns: 1fr;
+  }
+  .idcard__fields > .wide {
+    grid-column: auto;
+  }
+  .footer-sign__big {
+    font-size: clamp(40px, 13vw, 72px);
+  }
+  .menu-section figure {
+    max-width: 100%;
+  }
+  .page-hero .wrap::before {
+    inset: 2px 0 14px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cadre-svg .ch-ring,
+  .cadre-svg .ch-veil,
+  .cadre-svg .ch-br,
+  .cadre-stamp,
+  .cadre-stamp .st-crown {
+    animation: none;
+  }
+  .cd::before,
+  .btn--primary::before {
+    transition: none;
+  }
+  .js .cd.reveal:not(.is-in)::before {
+    inset: var(--cd-o);
+    opacity: 1;
+  }
+  .js .years.reveal:not(.is-in) .years__row span {
+    transform: none;
+    opacity: 1;
+  }
+  .js .resto.reveal:not(.is-in) .hrule__bar {
+    transform: none;
+  }
+  .years.is-in .years__row span,
+  .resto.is-in .hrule__bar {
+    transition: none;
+  }
+}
+
+@media (forced-colors: active) {
+  .cd::before,
+  .btn--primary::before,
+  .page-hero .wrap::before {
+    display: none;
+  }
+  .eyebrow::before {
+    background: CanvasText;
+  }
+}
+
+
+/* ==========================================================================
+   12. Corrections après relecture (QA) : voir README, « Relecture »
+   ========================================================================== */
+
+/* Le point carré ne passe plus seul à la ligne : sa largeur nette est nulle (carré + marge = 0),
+   il reste donc toujours collé au dernier mot. */
+.headline::after,
+.page-hero .title::after,
+.section .title::after,
+.order-hero h1::after {
+  margin-right: -0.22em;
+}
+
+/* Cible d'ancre sous l'en-tête fixe */
+#confidentialite {
+  scroll-margin-top: 76px;
+}
+
+/* La carte de commande en ligne n'est qu'une sélection : un mot, une seule ligne */
+.carte-partielle {
+  margin: 0 0 14px;
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--gray-text, #5f5a55);
+}
+
+.carte-partielle a {
+  color: var(--red);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* Mentions légales : pas de signature de marque sur une page juridique */
+.sigline--quiet-all {
+  display: none;
+}
+
+@media (max-width: 760px) {
+  /* la voix « Carré · Maison · Depuis 2008 » reste au premier écran sur téléphone */
+  .hero-mat .eyebrow {
+    display: inline-flex;
+    margin: 0 auto 10px;
+    font-size: 12px;
+    letter-spacing: 0.08em;
+  }
+
+  /* « Carré. Maison. Depuis 2008. » : des repères qui entourent chaque bloc, sans toucher le texte */
+  .triad {
+    gap: 22px;
+  }
+  .triad__item {
+    padding: 24px 22px 24px;
+    border-bottom: 0;
+  }
+
+  /* adresses : de l'air entre les cartes, pour que les repères d'une carte ne touchent pas la suivante */
+  .restos {
+    gap: 34px;
+  }
+
+  /* contact : le formulaire passe avant la signature */
+  .sigline--quiet {
+    display: none;
+  }
+
+  /* cibles tactiles d'au moins 44 px (liens de pied de page, téléphones, itinéraires, sous-menu de la carte) */
+  .skip-link,
+  .brand {
+    min-height: 44px;
+  }
+  .site-footer a,
+  .resto__phone,
+  .link-arrow,
+  .links a:not(.btn),
+  .crumbs a,
+  .menu-nav a,
+  .cookie a,
+  .crumbs {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    min-height: 44px;
+  }
+  .carte-partielle a,
+  .prose dd a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+  }
+  .menu-nav a {
+    padding-top: 0;
+    padding-bottom: 0;
+  }
+  /* bouton cookies : la pastille garde sa taille, la zone tactile (44 px) déborde sans rien recouvrir d'autre */
+  .cookie .btn {
+    position: relative;
+  }
+  .cookie .btn::after {
+    content: "";
+    position: absolute;
+    inset: -8px -6px;
+  }
+}
+
+/* contraste forcé : le logo (texte blanc) reste lisible sur une pastille sombre */
+@media (forced-colors: active) {
+  .brand {
+    forced-color-adjust: none;
+    background: #111;
+    padding: 4px 8px;
+    border-radius: 6px;
+  }
+}
+
+/* commande : la place des secteurs est réservée avant l'arrivée de la carte (pas de saut de page au chargement) */
+#secteurs {
+  min-height: 102px;
+}
+@media (max-width: 760px) {
+  #secteurs {
+    min-height: 253px;
+  }
+}

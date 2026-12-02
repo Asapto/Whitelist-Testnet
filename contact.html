@@ -20,6 +20,7 @@
   <script>document.documentElement.classList.add("js");setTimeout(function(){var h=document.documentElement;if(!h.classList.contains("js-ok"))h.classList.remove("js")},3000)</script><!-- indique que le JS tourne (les révélations ne masquent rien sans JS) ; si main.js ne confirme rien (js-ok) au bout de 3 s, ce mode est retiré et tout le contenu reste lisible -->
   <link rel="stylesheet" href="assets/css/style.css">
   <link rel="stylesheet" href="assets/css/depth.css"><!-- MATIÈRE : couche relief / matière, chargée après style.css -->
+  <link rel="stylesheet" href="assets/css/identite.css"><!-- LE CADRE : identité (repères d\'angle, carré + rond, tampon, voix), chargée après depth.css -->
 </head>
 <body class="">
 <a class="skip-link" href="#main">Aller au contenu</a>
@@ -52,6 +53,7 @@
     <span class="eyebrow">Événements &amp; contact</span>
     <h1 class="title">Pour chaque événement, O'Cadre a <em>la solution</em></h1>
     <p class="lead">Un repas d'affaires, un banquet pour un départ à la retraite, une soirée spéciale, un apéritif festif, un comité d'entreprise… Faites-nous part de vos désirs et de vos besoins, nous mettrons tout en œuvre pour vous satisfaire.</p>
+    <p class="sigline sigline--quiet"><span>Carré</span><span>Maison</span><span>Depuis 2008</span></p>
   </div>
 </section>
 
@@ -172,6 +174,13 @@
 </main>
 <footer class="site-footer">
   <div class="wrap">
+    <div class="footer-sign">
+      <p class="footer-sign__big">Carré.<br>Maison.<br><em>Depuis 2008.</em></p>
+      <div class="footer-sign__side">
+        <p>Goûtez la différence.</p>
+        <a class="btn btn--primary" href="commander.html">Commander</a>
+      </div>
+    </div>
     <div class="footer-grid">
       <div class="footer-brand">
         <img src="assets/img/logo.png" alt="O'Cadre pizzas &amp; pâtes" width="578" height="255">
@@ -235,5 +244,6 @@
 </div>
 <script src="assets/js/main.js" defer></script>
 <script src="assets/js/fx.js" defer></script><!-- MATIÈRE : parallaxe, pile de cartes, tilt 3D -->
+<script src="assets/js/ident.js" defer></script><!-- LE CADRE : âge calculé (optionnel, repli statique dans le HTML) -->
 </body>
 </html>
