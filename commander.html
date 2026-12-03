@@ -3,32 +3,33 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Commander en ligne — Pizzeria O'Cadre Forbach, Freyming-Merlebach, Saint-Avold</title>
-  <meta name="description" content="Commandez vos pizzas carrées, pâtes fraîches et desserts O'Cadre en ligne, sans créer de compte : livraison ou à emporter, créneau au choix, confirmation en un geste.">
+  <title>Commander en ligne · O’Cadre Forbach, Freyming-Merlebach, Saint-Avold</title>
+  <meta name="description" content="Commandez vos pizzas carrées, pâtes fraîches et desserts O’Cadre en ligne, sans créer de compte : livraison ou à emporter, créneau au choix, vous la transmettez par téléphone.">
   <link rel="canonical" href="https://ocadre.com/commander.html">
-  <meta name="theme-color" content="#0a0909">
+  <meta name="theme-color" content="#0c0b0b">
   <meta property="og:type" content="website">
-  <meta property="og:title" content="Commander en ligne — Pizzeria O'Cadre Forbach, Freyming-Merlebach, Saint-Avold">
-  <meta property="og:description" content="Commandez vos pizzas carrées, pâtes fraîches et desserts O'Cadre en ligne, sans créer de compte : livraison ou à emporter, créneau au choix, confirmation en un geste.">
+  <meta property="og:title" content="Commander en ligne · O’Cadre Forbach, Freyming-Merlebach, Saint-Avold">
+  <meta property="og:description" content="Commandez vos pizzas carrées, pâtes fraîches et desserts O’Cadre en ligne, sans créer de compte : livraison ou à emporter, créneau au choix, vous la transmettez par téléphone.">
   <meta property="og:image" content="https://ocadre.com/assets/img/hero.jpg">
   <meta property="og:locale" content="fr_FR">
   <link rel="icon" type="image/png" sizes="32x32" href="assets/img/favicon-32.png">
   <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <script>document.documentElement.classList.add("js");setTimeout(function(){var h=document.documentElement;if(!h.classList.contains("js-ok"))h.classList.remove("js")},3000)</script><!-- indique que le JS tourne (les révélations ne masquent rien sans JS) ; si main.js ne confirme rien (js-ok) au bout de 3 s, ce mode est retiré et tout le contenu reste lisible -->
-  <link rel="stylesheet" href="assets/css/style.css">
-  <link rel="stylesheet" href="assets/css/depth.css"><!-- MATIÈRE : couche relief / matière, chargée après style.css -->
-  <link rel="stylesheet" href="assets/css/identite.css"><!-- LE CADRE : identité (repères d\'angle, carré + rond, tampon, voix), chargée après depth.css -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300..700&amp;family=Unbounded:wght@300..700&amp;display=swap" rel="stylesheet"><!-- une seule requête : Inter (axe optique) + Unbounded (mot-signature et grands chiffres) -->
+  <script>document.documentElement.classList.add("js");setTimeout(function(){var h=document.documentElement;if(!h.classList.contains("js-ok"))h.classList.remove("js")},3000)</script><!-- html.js : le JS tourne (bouton de menu mobile). Si main.js ne confirme pas (js-ok) en 3 s, la classe est retirée et rien ne reste masqué -->
+  <link rel="stylesheet" href="assets/css/ocadre.css">
+  <script>(function(){var h=document.documentElement,ok=/^(forbach|merlebach|saint-avold)$/,m=/[?&]secteur=([^&#]*)/.exec(location.search),s=m?m[1]:"";try{if(!s)s=(JSON.parse(localStorage.getItem("ocadre-order")||"{}").secteur)||""}catch(e){}if(ok.test(s))h.classList.add("is-located");setTimeout(function(){var b=document.body;if(b&&!b.classList.contains("order-ready"))h.classList.add("order-failed")},4000)})()</script><!-- secteur déjà connu (lien de l'accueil, visite précédente) : l'étape 1 est repliée AVANT le premier affichage, rien ne saute à l'arrivée de la carte. Et si order.js n'a pas confirmé en 4 s : les commandes mortes sont masquées, il reste les deux numéros (.order-failed) -->
+  <noscript><style>.order-hero .chooser,.order-body,.cart-dock,.order-hero .ctx{display:none!important}</style></noscript><!-- sans JavaScript : le titre et les deux numéros, rien de mort à l'écran -->
 </head>
 <body class="page-commander">
 <a class="skip-link" href="#main">Aller au contenu</a>
 <header class="site-header">
   <div class="wrap">
-    <a class="brand" href="index.html" aria-label="O'Cadre, pizzas et pâtes — accueil">
-      <img src="assets/img/logo.png" alt="O'Cadre pizzas &amp; pâtes" width="578" height="255">
+    <a class="brand" href="index.html" aria-label="O’Cadre, pizzas et pâtes&nbsp;: accueil">
+      <img src="assets/img/logo.png" alt="O’Cadre pizzas &amp; pâtes" width="578" height="255">
     </a>
+    <a class="nav-fallback" href="#pied">Menu</a>
     <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="nav" aria-label="Ouvrir le menu">
       <span></span><span></span><span></span>
     </button>
@@ -40,247 +41,244 @@
         <li><a href="avis.html">Avis</a></li>
         <li><a href="contact.html">Événements &amp; contact</a></li>
       </ul>
-      <a class="btn btn--primary btn--sm" href="commander.html">Commander</a>
+      <a class="btn btn--paper btn--sm" href="commander.html" aria-current="page">Commander</a>
+      <div class="nav__calls">
+        <a href="tel:+33387875432"><span>Forbach</span><b>03&nbsp;87&nbsp;87&nbsp;54&nbsp;32</b></a>
+        <a href="tel:+33387006662"><span>Freyming&#8209;Merlebach et Saint&#8209;Avold</span><b>03&nbsp;87&nbsp;00&nbsp;66&nbsp;62</b></a>
+      </div>
     </nav>
   </div>
 </header>
 <main id="main">
 
-<section class="order-hero">
-  <div class="wrap">
-    <div>
-      <span class="eyebrow">Commande en ligne · sans inscription</span>
-      <h1>Votre commande, <em>sans inscription</em></h1>
+<!-- 1 · L'OUVERTURE EST L'ÉTAPE 1 : mode, code postal, trois carrés de secteur.
+     Sous 900 px, une fois le secteur validé, elle se replie en une ligne de contexte (« Modifier » la rouvre). -->
+<section class="band band--night order-hero" aria-labelledby="t-commande">
+  <div class="wrap order-hero__grid">
+    <div class="order-hero__say">
+      <ol class="stepper" aria-label="Étapes de la commande">
+        <li class="is-current" aria-current="step"><b>1</b><span>Secteur</span></li>
+        <li><b>2</b><span>La carte</span></li>
+        <li><b>3</b><span>Coordonnées</span></li>
+        <li><b>4</b><span>Envoi</span></li>
+      </ol>
+      <h1 id="t-commande">Votre commande, <em>sans inscription.</em></h1>
+      <p class="lead">Votre secteur, votre repas, votre créneau. Vous la transmettez par téléphone.</p>
+      <p class="ctx" id="ctx"><span class="ctx__cp tnum" id="ctx-cp"></span><span class="ctx__label" id="ctx-label"></span><button type="button" class="ctx__edit" id="ctx-edit">Modifier</button></p>
+      <p class="order-nojs order-fallback">La carte n’a pas pu être chargée. Commandez par téléphone&nbsp;: <a class="link" href="tel:+33387875432">03&nbsp;87&nbsp;87&nbsp;54&nbsp;32</a> (Forbach) ou <a class="link" href="tel:+33387006662">03&nbsp;87&nbsp;00&nbsp;66&nbsp;62</a> (Freyming&#8209;Merlebach, Saint&#8209;Avold).</p>
+      <noscript><p class="order-nojs">La commande en ligne demande JavaScript. Commandez par téléphone&nbsp;: <a class="link" href="tel:+33387875432">03&nbsp;87&nbsp;87&nbsp;54&nbsp;32</a> (Forbach) ou <a class="link" href="tel:+33387006662">03&nbsp;87&nbsp;00&nbsp;66&nbsp;62</a> (Freyming&#8209;Merlebach, Saint&#8209;Avold).</p></noscript>
     </div>
-    <ol class="stepper" data-edge aria-label="Étapes de la commande">
-      <li class="is-current">Où &amp; quand</li>
-      <li>La carte</li>
-      <li>Coordonnées</li>
-      <li>Confirmation</li>
-    </ol>
-  </div>
-</section>
-<p class="tarifs-notice" id="tarifs-notice">Carte et tarifs indicatifs, en cours de validation par le restaurant.</p>
 
-<div class="wrap order-layout">
-  <div class="order-main">
-
-    <section class="etape cd" id="etape-ou" aria-labelledby="t-etape1">
-      <div class="etape__head">
-        <h2 id="t-etape1">Livraison ou à emporter ?</h2>
-        <p>Nous vous rattachons au restaurant le plus proche.</p>
-      </div>
-      <div class="mode-toggle" role="group" aria-label="Mode de commande">
-        <button type="button" class="mode-pick is-active" data-mode="livraison" aria-pressed="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="17" r="3"/><circle cx="18" cy="17" r="3"/><path d="M6 17h6l3-8h3M9 9h4"/></svg> Livraison</button>
-        <button type="button" class="mode-pick" data-mode="emporter" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9l1.5-5h15L21 9M3 9v11h18V9M3 9a3 3 0 0 0 6 0 3 3 0 0 0 6 0 3 3 0 0 0 6 0M9 20v-6h6v6"/></svg> À emporter</button>
+    <section class="chooser etape" id="etape-ou" aria-labelledby="t-etape1">
+      <h2 id="t-etape1" class="visually-hidden">Livraison ou à emporter&#8239;?</h2>
+      <div class="seg mode-toggle" role="group" aria-label="Mode de commande">
+        <button type="button" class="mode-pick is-active" data-mode="livraison" aria-pressed="true">Livraison</button>
+        <button type="button" class="mode-pick" data-mode="emporter" aria-pressed="false">À emporter</button>
       </div>
       <div class="cp-row">
-        <label for="cp" class="card__kicker">Votre code postal ou votre commune</label>
-        <input id="cp" type="text" inputmode="numeric" autocomplete="postal-code" placeholder="57600, Forbach, Betting…">
+        <label for="cp" class="label label--plain">Code postal ou commune</label>
+        <input id="cp" type="text" autocomplete="postal-code" autocapitalize="words" spellcheck="false" placeholder="57600, Forbach, Betting…" aria-describedby="cp-msg">
         <div class="cp-msg" id="cp-msg" aria-live="polite"></div>
       </div>
-      <div class="sector-grid" id="secteurs"></div>
-      <div class="secteur-info" id="secteur-info" hidden></div>
+      <!-- les trois carrés sont dans le HTML (pas de saut à l'arrivée du JSON) ; order.js les régénère à l'identique -->
+      <div class="sectors sector-grid" id="secteurs">
+        <button type="button" class="sector sector-pick" data-secteur="forbach" aria-pressed="false"><span class="sector__cp">57600</span><span class="sector__name sector-pick__name">Forbach</span></button>
+        <button type="button" class="sector sector-pick" data-secteur="merlebach" aria-pressed="false"><span class="sector__cp">57800</span><span class="sector__name sector-pick__name">Freyming&#8209;<wbr>Merlebach</span></button>
+        <button type="button" class="sector sector-pick" data-secteur="saint-avold" aria-pressed="false"><span class="sector__cp">57500</span><span class="sector__name sector-pick__name">Saint&#8209;<wbr>Avold</span></button>
+      </div>
+      <div class="secteur-info" id="secteur-info"></div>
       <div class="etape__foot">
-        <button type="button" class="btn btn--primary" id="etape1-suivant" disabled>Voir la carte <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+        <button type="button" class="btn btn--paper btn--lg btn--block" id="etape1-suivant" disabled>Voir la carte <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M6 13l6 6 6-6"/></svg></button>
       </div>
     </section>
+  </div>
+</section>
 
-    <section id="carte" aria-labelledby="t-carte">
-      <h2 id="t-carte" class="visually-hidden">La carte</h2>
-      <div class="carte-tools">
-        <input id="recherche" type="search" placeholder="Rechercher un plat, un ingrédient…" aria-label="Rechercher dans la carte">
-        <nav class="carte-nav" id="carte-nav" aria-label="Catégories"></nav>
-      </div>
-      <p class="carte-partielle">Sélection proposée à la commande en ligne : la carte complète compte 35 pizzas et 8 flamms, en pâte fine ou pâte épaisse. <a href="carte.html">Voir la carte</a></p>
-      <div id="carte-liste"><p class="panier__vide">Chargement de la carte…</p></div>
-      <noscript><p class="panier__vide">La commande en ligne demande JavaScript. Commandez par téléphone : <a href="tel:+33387875432">03 87 87 54 32</a> (Forbach) ou <a href="tel:+33387006662">03 87 00 66 62</a> (Freyming-Merlebach, Saint-Avold).</p></noscript>
-    </section>
+<!-- 2 · LA CARTE (papier) et LE PANIER (le seul objet noir de la page) -->
+<div class="band band--paper band--sheet order-body">
+  <div class="wrap order-layout">
+    <div class="order-main">
 
-    <section class="etape cd" id="etape-coordonnees" aria-labelledby="t-etape3" hidden>
-      <div class="etape__head">
-        <h2 id="t-etape3">Vos coordonnées</h2>
-        <p id="recap-mode"></p>
-      </div>
-      <div class="recap">
-        <p>Votre commande</p>
-        <ul id="recap-lignes"></ul>
-        <div class="recap__total"><span>Total</span><span id="recap-total"></span></div>
-      </div>
-      <form id="form-commande" class="form-grid" novalidate>
-        <div class="field">
-          <label for="jour">Jour *</label>
-          <select id="jour" name="jour" required></select>
-        </div>
-        <div class="field">
-          <label for="heure">Heure *</label>
-          <select id="heure" name="heure" required></select>
-        </div>
-        <p class="slot-help" id="slot-help"></p>
-        <div class="field">
-          <label for="prenom">Prénom *</label>
-          <input id="prenom" name="prenom" type="text" autocomplete="given-name" required>
-        </div>
-        <div class="field">
-          <label for="nom">Nom *</label>
-          <input id="nom" name="nom" type="text" autocomplete="family-name" required>
-        </div>
-        <div class="field field--full">
-          <label for="telephone">Téléphone *</label>
-          <input id="telephone" name="telephone" type="tel" autocomplete="tel" inputmode="tel" required placeholder="06 12 34 56 78">
-        </div>
-        <div class="field field--full livraison-only">
-          <label for="adresse">Adresse de livraison *</label>
-          <input id="adresse" name="adresse" type="text" autocomplete="street-address" placeholder="N° et rue, bâtiment, étage…">
-        </div>
-        <div class="field livraison-only">
-          <label for="cp2">Code postal *</label>
-          <input id="cp2" name="cp" type="text" inputmode="numeric" autocomplete="postal-code">
-        </div>
-        <div class="field livraison-only">
-          <label for="ville">Ville *</label>
-          <input id="ville" name="ville" type="text" autocomplete="address-level2">
-        </div>
-        <div class="field field--full">
-          <label>Paiement *</label>
-          <div class="radios">
-            <input type="radio" name="paiement" id="pay-cb" value="Carte bancaire" checked><label for="pay-cb">Carte bancaire</label>
-            <input type="radio" name="paiement" id="pay-esp" value="Espèces"><label for="pay-esp">Espèces</label>
-            <input type="radio" name="paiement" id="pay-tr" value="Tickets restaurant"><label for="pay-tr">Tickets restaurant</label>
+      <section id="carte" aria-labelledby="t-carte">
+        <h2 id="t-carte" class="visually-hidden">La carte</h2>
+        <div class="carte-tools">
+          <nav class="carte-nav" id="carte-nav" aria-label="Catégories">
+            <a href="#cat-pizzas">Pizzas</a><a href="#cat-flamms">Flamms</a><a href="#cat-pates">Pâtes fraîches</a><a href="#cat-raviolis">Raviolis maison</a><a href="#cat-specialites">Spécialités</a><a href="#cat-salades">Salades</a><a href="#cat-desserts">Desserts</a><a href="#cat-boissons">Boissons</a>
+          </nav>
+          <div class="carte-search">
+            <input id="recherche" type="search" placeholder="Rechercher" aria-label="Rechercher un plat ou un ingrédient dans la carte">
           </div>
         </div>
-        <div class="field field--full">
-          <label for="note">Précisions (optionnel)</label>
-          <input id="note" name="note" type="text" placeholder="Interphone, allergies, sans oignons…">
-        </div>
-        <div class="form-foot">
-          <button type="button" class="btn btn--outline" id="retour-carte">Modifier ma commande</button>
-          <button type="submit" class="btn btn--primary">Valider ma commande <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
-        </div>
-      </form>
-    </section>
+        <p class="fineprint carte-partielle">Sélection proposée à la commande en ligne&nbsp;: la carte complète compte 35&nbsp;pizzas et 8&nbsp;flamms, en pâte fine ou pâte épaisse. <a class="link" href="carte.html">Voir la carte</a></p>
+        <div id="carte-liste"><p class="carte-etat">Chargement de la carte…</p></div>
+        <p class="carte-vide" id="carte-vide" hidden>Aucun plat ne correspond. <button type="button" class="link" id="carte-vide-reset">Effacer la recherche</button></p>
+        <p class="fineprint tarifs-notice" id="tarifs-notice">Carte et prix indicatifs, en cours de validation par le restaurant.</p>
+      </section>
 
-    <section class="etape cd" id="confirmation" aria-live="polite" hidden></section>
+      <section class="checkout etape" id="etape-coordonnees" aria-labelledby="t-etape3" hidden>
+        <div class="etape__head">
+          <p class="label" id="recap-mode"></p>
+          <h2 id="t-etape3" tabindex="-1">Vos <em>coordonnées.</em></h2>
+        </div>
+        <div class="recap">
+          <p class="label label--plain">Votre commande</p>
+          <ul id="recap-lignes"></ul>
+          <div class="recap__total"><span id="recap-total-label">Total</span><span class="tnum" id="recap-total"></span></div>
+        </div>
+        <form id="form-commande" class="form-grid" novalidate>
+          <div class="field field--full slots-field">
+            <span class="field__label" id="slot-help">Créneau souhaité</span>
+            <div class="slots" id="slots"></div>
+            <p class="form-msg is-err" id="slots-msg" role="alert"></p>
+            <!-- les deux listes restent la source du formulaire ; les touches ci-dessus les pilotent -->
+            <div class="slots-native" aria-hidden="true">
+              <label for="jour">Jour</label>
+              <select id="jour" name="jour" required tabindex="-1"></select>
+              <label for="heure">Heure</label>
+              <select id="heure" name="heure" required tabindex="-1"></select>
+            </div>
+          </div>
+          <div class="field">
+            <label for="prenom">Prénom *</label>
+            <input id="prenom" name="prenom" type="text" autocomplete="given-name" required>
+          </div>
+          <div class="field">
+            <label for="nom">Nom *</label>
+            <input id="nom" name="nom" type="text" autocomplete="family-name" required>
+          </div>
+          <div class="field field--full">
+            <label for="telephone">Téléphone *</label>
+            <input id="telephone" name="telephone" type="tel" autocomplete="tel" inputmode="tel" required pattern="[0-9 +.\(\)\-]{10,20}" placeholder="06 12 34 56 78">
+          </div>
+          <div class="field field--full livraison-only">
+            <label for="adresse">Adresse de livraison *</label>
+            <input id="adresse" name="adresse" type="text" autocomplete="street-address" placeholder="N° et rue, bâtiment, étage…">
+          </div>
+          <div class="field livraison-only">
+            <label for="cp2">Code postal *</label>
+            <input id="cp2" name="cp" type="text" inputmode="numeric" autocomplete="postal-code">
+          </div>
+          <div class="field livraison-only">
+            <label for="ville">Ville *</label>
+            <input id="ville" name="ville" type="text" autocomplete="address-level2">
+          </div>
+          <div class="field field--full">
+            <span class="field__label" id="pay-label">Paiement prévu *</span>
+            <div class="radios" role="radiogroup" aria-labelledby="pay-label">
+              <input type="radio" name="paiement" id="pay-cb" value="Carte bancaire" checked><label for="pay-cb">Carte bancaire</label>
+              <input type="radio" name="paiement" id="pay-esp" value="Espèces"><label for="pay-esp">Espèces</label>
+              <input type="radio" name="paiement" id="pay-tr" value="Tickets restaurant"><label for="pay-tr">Tickets restaurant</label>
+            </div>
+            <p class="field__help">Aucun paiement en ligne&nbsp;: vous indiquez seulement le moyen prévu.</p>
+          </div>
+          <div class="field field--full">
+            <label for="note">Précisions (facultatif)</label>
+            <input id="note" name="note" type="text" placeholder="Interphone, allergies, sans oignons…">
+          </div>
+          <p class="form-msg is-err field--full" id="form-msg" role="alert"></p>
+          <div class="form-foot">
+            <button type="button" class="btn btn--outline btn--lg" id="retour-carte">Modifier ma commande</button>
+            <button type="submit" class="btn btn--primary btn--lg">Valider ma commande <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+          </div>
+          <p class="fineprint field--full">* Champs obligatoires. Rien n’est envoyé à cette étape&nbsp;: vous transmettez la commande au restaurant à l’écran suivant.</p>
+        </form>
+      </section>
+    </div>
+
+    <aside class="panier" id="panier" aria-label="Votre commande">
+      <div class="panier__head">
+        <h2>Votre commande <span class="panier__n tnum" id="panier-count">0</span></h2>
+        <small id="recap-mode-aside"></small>
+        <button type="button" id="panier-fermer" aria-label="Fermer la commande"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+      </div>
+      <div class="panier__body">
+        <div id="panier-lignes">
+          <div class="panier__vide">
+            <svg class="mark" viewBox="0 0 48 48" fill="none" aria-hidden="true"><rect x="3" y="3" width="42" height="42" rx="3" stroke="currentColor" stroke-width="2"/><circle cx="24" cy="24" r="13" stroke="currentColor" stroke-width="3.5"/></svg>
+            <strong>Rien dans le cadre.</strong>
+            <span>Touchez <i class="plus-ex" aria-hidden="true">+</i><span class="visually-hidden">le bouton plus</span> sur un plat pour commencer.</span>
+          </div>
+        </div>
+        <div class="suggestions" id="suggestions" hidden></div>
+      </div>
+      <div class="panier__foot">
+        <div class="row"><span>Sous-total</span><span class="tnum" id="panier-sous-total">0,00&#8239;€</span></div>
+        <div class="row" id="panier-livraison-row"><span>Livraison</span><span id="panier-livraison">À confirmer</span></div>
+        <div class="row row--total"><span id="panier-total-label">Total</span><span class="tnum" id="panier-total">0,00&#8239;€</span></div>
+        <div class="panier__minimum" id="panier-minimum" hidden></div>
+        <button type="button" class="btn btn--primary btn--lg btn--block" id="panier-commander" disabled><span>Commander</span><b class="tnum" id="panier-cta-total"></b><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+        <p class="panier__fine">Sans inscription. Prix indicatifs&nbsp;: le restaurant confirme le total à la commande.</p>
+      </div>
+    </aside>
   </div>
-
-  <aside class="panier cd" id="panier" aria-label="Votre panier">
-    <div class="panier__head">
-      <h2>Panier <span id="panier-count">0</span></h2>
-      <small id="recap-mode-aside"></small>
-      <button type="button" id="panier-fermer" aria-label="Fermer le panier">×</button>
-    </div>
-    <div class="panier__body">
-      <div id="panier-lignes"></div>
-      <div class="suggestions" id="suggestions" hidden></div>
-    </div>
-    <div class="panier__foot">
-      <div class="row"><span>Sous-total</span><span id="panier-sous-total">0,00 €</span></div>
-      <div class="row" id="panier-livraison-row"><span>Livraison</span><span id="panier-livraison">—</span></div>
-      <div class="row row--total"><span>Total</span><span id="panier-total">0,00 €</span></div>
-      <div class="panier__minimum" id="panier-minimum" hidden></div>
-      <button type="button" class="btn btn--primary" id="panier-commander" disabled>Commander <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
-    </div>
-  </aside>
 </div>
 
+<!-- 3 · L'ENVOI : scène noire, le ticket est le seul objet de papier. Rempli par order.js. -->
+<section class="band band--night stage" id="confirmation" aria-live="polite" hidden></section>
+
 <div class="drawer-backdrop" id="drawer-backdrop"></div>
-<button type="button" class="cart-bar" id="cart-bar"><span id="bar-count">0 article</span><span>Voir le panier · <strong id="bar-total">0,00 €</strong></span></button>
-<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<!-- le quai du panier : toujours présent sous 900 px -->
+<div class="cart-dock">
+  <button type="button" class="cart-bar is-empty" id="cart-bar" aria-haspopup="dialog"><span class="cart-bar__n tnum" id="bar-count">0</span><span class="cart-bar__label">Voir la commande<small id="bar-ctx">Livré ou à emporter</small></span><strong class="tnum" id="bar-total">0,00&#8239;€</strong></button>
+</div>
+<div class="toast visually-hidden" id="toast" role="status" aria-live="polite"></div>
 
 <div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title" hidden>
   <div class="modal__box">
     <div class="modal__head">
-      <div><h2 id="modal-title"></h2><p id="modal-desc"></p></div>
-      <div style="display:flex;gap:10px;align-items:center"><span id="modal-price"></span><button type="button" id="modal-close" aria-label="Fermer">×</button></div>
+      <div class="modal__ttl"><h2 id="modal-title"></h2><p id="modal-desc"></p><span class="tnum" id="modal-price"></span></div>
+      <button type="button" id="modal-close" aria-label="Fermer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
     </div>
-    <div id="modal-options"></div>
-    <div class="modal__note">
-      <label for="modal-note">Précision (optionnel)</label>
-      <input id="modal-note" type="text" placeholder="Sans olives, bien cuite…">
+    <div class="modal__scroll">
+      <div id="modal-options"></div>
+      <div class="modal__note field">
+        <label for="modal-note">Précision (facultatif)</label>
+        <input id="modal-note" type="text" placeholder="Sans olives, bien cuite…">
+      </div>
     </div>
     <div class="modal__foot">
-      <div class="qty"><button type="button" id="modal-minus" aria-label="Moins">−</button><input id="modal-qty" type="number" min="1" value="1" aria-label="Quantité"><button type="button" id="modal-plus" aria-label="Plus">+</button></div>
-      <div style="display:flex;gap:8px">
-        <button type="button" class="btn btn--outline btn--sm" id="modal-cancel">Annuler</button>
-        <button type="button" class="btn btn--primary btn--sm" id="modal-ok">Ajouter au panier</button>
-      </div>
+      <div class="qty"><button type="button" id="modal-minus" aria-label="Moins">−</button><input class="tnum" id="modal-qty" type="number" min="1" max="20" value="1" aria-label="Quantité"><button type="button" id="modal-plus" aria-label="Plus">+</button></div>
+      <button type="button" class="btn btn--primary btn--lg" id="modal-ok"><span>Ajouter</span><b class="tnum"></b></button>
     </div>
   </div>
 </div>
 <script src="assets/js/order.js" defer></script>
 </main>
-<footer class="site-footer">
+<footer class="site-footer" id="pied">
   <div class="wrap">
-    <div class="footer-sign">
-      <p class="footer-sign__big">Carré.<br>Maison.<br><em>Depuis 2008.</em></p>
-      <div class="footer-sign__side">
-        <p>Goûtez la différence.</p>
-        <a class="btn btn--primary" href="commander.html">Commander</a>
+    <p class="foot-ev"><span><b>Banquet, repas d’affaires, comité d’entreprise ou apéritif festif&#8239;?</b> Pour chaque événement, O’Cadre vous propose ses solutions.</span> <a class="more" href="contact.html">Demander un devis <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></p>
+    <div class="foot-cols">
+      <div class="foot-brand">
+        <img src="assets/img/logo.png" alt="O’Cadre pizzas &amp; pâtes" width="578" height="255" loading="lazy">
+        <p>Restaurants pizzerias depuis 2008 en Moselle&#8209;Est.</p>
       </div>
+      <ul class="foot-restos">
+        <li><b>Forbach</b> <span>40 rue Nationale, 57600 Forbach</span> <a href="tel:+33387875432">03&nbsp;87&nbsp;87&nbsp;54&nbsp;32</a></li>
+        <li><b>Freyming&#8209;Merlebach</b> <span>34 rue Nationale, 57800 Betting</span> <a href="tel:+33387006662">03&nbsp;87&nbsp;00&nbsp;66&nbsp;62</a></li>
+        <li><b>Saint&#8209;Avold</b> <span>Secteur desservi</span> <a href="tel:+33387006662">03&nbsp;87&nbsp;00&nbsp;66&nbsp;62</a></li>
+        <li class="foot-hours"><b>Horaires</b> <span>11&#8239;h&#8239;30&nbsp;–&nbsp;14&#8239;h et 17&#8239;h&#8239;30&nbsp;–&nbsp;22&#8239;h</span> <span>fermé le dimanche midi, et le samedi midi à Betting et Saint&#8209;Avold</span> <span>jours fériés&nbsp;: ouvert le soir</span></li>
+      </ul>
+      <ul class="foot-links">
+        <li><a href="carte.html">La carte</a></li>
+        <li><a href="commander.html">Commander en ligne</a></li>
+        <li><a href="avis.html">Les avis</a></li>
+        <li><a href="contact.html">Événements &amp; contact</a></li>
+        <li><a href="https://www.facebook.com/Ocadre-210727185610210/" target="_blank" rel="noopener">Facebook</a></li>
+        <li><a href="mentions-legales.html">Mentions légales</a></li>
+      </ul>
     </div>
-    <div class="footer-grid">
-      <div class="footer-brand">
-        <img src="assets/img/logo.png" alt="O'Cadre pizzas &amp; pâtes" width="578" height="255">
-        <p>Restaurants pizzerias depuis 2008 en Moselle-Est. Pizzas carrées, pâtes fraîches et raviolis faits maison, sur place, à emporter ou livrés.</p>
-        <div class="footer-social">
-          <a href="https://www.facebook.com/Ocadre-210727185610210/" target="_blank" rel="noopener" aria-label="O'Cadre sur Facebook"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M13.5 22v-8h2.7l.4-3.2h-3.1V8.8c0-.9.3-1.6 1.6-1.6h1.7V4.4c-.3 0-1.3-.1-2.5-.1-2.5 0-4.1 1.5-4.1 4.2v2.3H7.4V14h2.8v8z"/></svg></a>
-        </div>
-      </div>
-      <div class="footer-col">
-        <h3>Nos restaurants</h3>
-        <div class="footer-resto">
-          <strong>O'Cadre Forbach</strong>
-          <span>40 rue Nationale, 57600 Forbach</span>
-          <a href="tel:+33387875432">03 87 87 54 32</a>
-        </div>
-        <div class="footer-resto">
-          <strong>O'Cadre Freyming-Merlebach</strong>
-          <span>34 rue Nationale, 57800 Betting</span>
-          <a href="tel:+33387006662">03 87 00 66 62</a>
-        </div>
-        <div class="footer-resto">
-          <strong>O'Cadre Saint-Avold</strong>
-          <span>Livraison &amp; à emporter</span>
-          <a href="tel:+33387006662">03 87 00 66 62</a>
-        </div>
-      </div>
-      <div class="footer-col">
-        <h3>Horaires</h3>
-        <ul>
-          <li>Tous les jours<br>11h30 – 14h00 &amp; 17h30 – 22h00</li>
-          <li>Forbach : fermé le dimanche midi</li>
-          <li>Freyming-Merlebach &amp; Saint-Avold : fermé le samedi midi et le dimanche midi</li>
-          <li>Ouvert tous les jours fériés le soir</li>
-        </ul>
-      </div>
-      <div class="footer-col">
-        <h3>Le site</h3>
-        <ul>
-          <li><a href="index.html">Accueil</a></li>
-          <li><a href="carte.html">La carte</a></li>
-          <li><a href="commander.html">Commander en ligne</a></li>
-          <li><a href="avis.html">Les avis</a></li>
-          <li><a href="contact.html">Événements &amp; contact</a></li>
-          <li><a href="mentions-legales.html">Mentions légales</a></li>
-        </ul>
-      </div>
-    </div>
-    <div class="footer-bottom">
-      <span>© <span data-year>2026</span> O'Cadre SARL — Pizzeria Forbach, Freyming-Merlebach, Saint-Avold</span>
-      <a href="mentions-legales.html">Mentions légales &amp; confidentialité</a>
-    </div>
+    <p class="foot-legal"><span>© <span data-year>2026</span> O’Cadre SARL · Pizzeria Forbach, Freyming&#8209;Merlebach, Saint&#8209;Avold</span> <a href="mentions-legales.html#confidentialite">Confidentialité</a></p>
   </div>
 </footer>
 <div class="mobile-bar">
   <a class="btn btn--primary" href="commander.html">Commander en ligne <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
-  <a class="btn btn--ghost" href="tel:+33387006662" aria-label="Appeler O'Cadre"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6.2 6.2l1.3-1.3a2 2 0 0 1 2.1-.5c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z"/></svg></a>
+  <a class="btn btn--ghost" href="index.html#restaurants" data-calls aria-label="Appeler&nbsp;: choisir le restaurant"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6.2 6.2l1.3-1.3a2 2 0 0 1 2.1-.5c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z"/></svg></a>
 </div>
-<div class="cookie" role="dialog" aria-label="Information sur les cookies">
-  <p>Ce site utilise des cookies pour améliorer votre expérience. <a href="mentions-legales.html#confidentialite">En savoir plus</a></p>
-  <button class="btn btn--dark btn--sm" type="button">J'ai compris</button>
+<div class="cookie" role="dialog" aria-label="Information sur vos données">
+  <p>Ni publicité ni mesure d’audience ici. Le site charge des polices Google Fonts et garde votre panier sur votre appareil. <a href="mentions-legales.html#confidentialite">En savoir plus</a></p>
+  <button class="btn btn--dark btn--sm" type="button">J’ai compris</button>
 </div>
 <script src="assets/js/main.js" defer></script>
-<script src="assets/js/fx.js" defer></script><!-- MATIÈRE : parallaxe, pile de cartes, tilt 3D -->
-<script src="assets/js/ident.js" defer></script><!-- LE CADRE : âge calculé (optionnel, repli statique dans le HTML) -->
+<script src="assets/js/fx.js" defer></script><!-- « Le Cadrage » : âge calculé, frise, preuve du hero. Optionnel : sans lui, la page montre son état final -->
 </body>
 </html>

@@ -2,11 +2,12 @@
   "_commentaire": "Carte et tarifs INDICATIFS à valider par O'Cadre avant mise en ligne. Tant que 'tarifs_valides' est false, une mention 'tarifs indicatifs' est affichée sur la page de commande. Les prix sont en euros TTC.",
   "tarifs_valides": false,
   "livraison_validee": false,
-  "_commentaire_livraison": "Frais, minimum et seuil de gratuité de livraison ci-dessous : valeurs de travail, NON confirmées par O'Cadre. Tant que livraison_validee est false, la page de commande ne les affiche pas, ne les applique pas et dit que les conditions de livraison sont à confirmer avec le restaurant. Passer à true une fois les valeurs confirmées.",
+  "_commentaire_livraison": "Frais, minimum et seuil de gratuité de livraison ci-dessous : valeurs de travail, NON confirmées par O'Cadre. Tant que livraison_validee est false, la page de commande ne les affiche pas, ne les applique pas et dit que les conditions de livraison sont à confirmer avec le restaurant. Passer à true une fois les valeurs confirmées. Les listes codes_postaux et communes de chaque secteur sont aussi des valeurs de travail : la page s'en sert seulement pour PROPOSER un secteur, jamais pour affirmer qu'une adresse est livrée.",
   "devise": "€",
   "commande": {
     "endpoint": "",
-    "sms_commande": true,
+    "sms_commande": false,
+    "_commentaire_sms": "Les deux numéros sont des lignes fixes (03) : rien ne prouve qu'elles reçoivent les SMS. Tant que sms_commande est false, la page de commande propose seulement l'appel et la copie du ticket. Passer à true quand O'Cadre confirme qu'un numéro lit les SMS.",
     "delai_preparation_min": 30,
     "pas_creneau_min": 15,
     "jours_a_l_avance": 2
@@ -21,7 +22,7 @@
       "tel_lien": "+33387875432",
       "espace_client": "https://ocadre.com/pizzeria-forbach-ocadre/",
       "modes": ["livraison", "emporter"],
-      "codes_postaux": ["57600", "57350", "57460", "57490", "57520", "57540", "57880", "57200"],
+      "codes_postaux": ["57600", "57350", "57460", "57540"],
       "communes": ["Forbach", "Stiring-Wendel", "Behren-lès-Forbach", "Petite-Rosselle", "Schœneck", "Spicheren", "Œting", "Morsbach", "Folkling", "Rosbruck", "Cocheren"],
       "livraison": { "frais": 2.5, "minimum": 15, "gratuite_des": 30 },
       "horaires": {
@@ -39,7 +40,7 @@
       "tel_lien": "+33387006662",
       "espace_client": "https://ocadre.com/pizzeria-merlebach-ocadre/",
       "modes": ["livraison", "emporter"],
-      "codes_postaux": ["57800", "57450", "57150", "57660", "57740"],
+      "codes_postaux": ["57800", "57450", "57470", "57455"],
       "communes": ["Freyming-Merlebach", "Betting", "Hombourg-Haut", "Farébersviller", "Henriville", "Seingbouse", "Cappel", "Barst", "Guenviller", "Hoste"],
       "livraison": { "frais": 2.5, "minimum": 15, "gratuite_des": 30 },
       "horaires": {
@@ -52,12 +53,13 @@
       "id": "saint-avold",
       "nom": "Saint-Avold",
       "restaurant": "O'Cadre Saint-Avold",
-      "adresse": "Secteur Saint-Avold",
+      "adresse": "",
+      "_commentaire_adresse": "Aucune adresse de rue connue pour Saint-Avold : tant que ce champ est vide, la page dit « secteur desservi » et « lieu de retrait à confirmer ».",
       "telephone": "03 87 00 66 62",
       "tel_lien": "+33387006662",
       "espace_client": "https://ocadre.com/pizzeria-saint-avold-ocadre/",
       "modes": ["livraison", "emporter"],
-      "codes_postaux": ["57500", "57730", "57740", "57890", "57380"],
+      "codes_postaux": ["57500", "57730", "57490", "57740", "57890"],
       "communes": ["Saint-Avold", "Macheren", "Lachambre", "Carling", "L'Hôpital", "Longeville-lès-Saint-Avold", "Valmont", "Folschviller", "Porcelette"],
       "livraison": { "frais": 2.5, "minimum": 15, "gratuite_des": 30 },
       "horaires": {
@@ -78,14 +80,15 @@
       "id": "pizzas",
       "nom": "Pizzas",
       "sous_titre": "Carrées, pâte fine ou épaisse",
-      "image": "assets/img/cat-pizza.jpg",
+      "image": "assets/img/cadres/pizzas.jpg",
+      "image_largeur": 400,
       "options": ["pate"],
       "items": [
         { "id": "margherita", "nom": "Margherita", "desc": "Tomate, mozzarella, origan", "prix": 8.5, "veg": true },
-        { "id": "reine", "nom": "Reine", "desc": "Tomate, mozzarella, jambon, champignons", "prix": 10.5, "populaire": true },
+        { "id": "reine", "nom": "Reine", "desc": "Tomate, mozzarella, jambon, champignons", "prix": 10.5 },
         { "id": "4-saisons", "nom": "Quatre saisons", "desc": "Tomate, mozzarella, jambon, champignons, artichauts, olives", "prix": 11.5 },
         { "id": "4-fromages", "nom": "Quatre fromages", "desc": "Tomate, mozzarella, chèvre, gorgonzola, parmesan", "prix": 11.5, "veg": true },
-        { "id": "dynamite", "nom": "Dynamite", "desc": "Tomate, mozzarella, merguez, poivrons, oignons, piment", "prix": 12, "populaire": true, "epice": true },
+        { "id": "dynamite", "nom": "Dynamite", "desc": "Tomate, mozzarella, merguez, poivrons, oignons, piment", "prix": 12, "epice": true },
         { "id": "orientale", "nom": "Orientale", "desc": "Tomate, mozzarella, merguez, poivrons, œuf", "prix": 11.5 },
         { "id": "chevre-miel", "nom": "Chèvre miel", "desc": "Crème, mozzarella, chèvre, miel, noix", "prix": 12, "veg": true },
         { "id": "savoyarde", "nom": "Savoyarde", "desc": "Crème, mozzarella, lardons, pommes de terre, reblochon, oignons", "prix": 12.5 },
@@ -94,7 +97,7 @@
         { "id": "bolognaise", "nom": "Bolognaise", "desc": "Tomate, mozzarella, viande hachée, oignons", "prix": 11.5 },
         { "id": "calzone", "nom": "Calzone", "desc": "Tomate, mozzarella, jambon, champignons, œuf (fermée)", "prix": 11.5 },
         { "id": "vegetarienne", "nom": "Végétarienne", "desc": "Tomate, mozzarella, poivrons, champignons, oignons, olives, artichauts", "prix": 11.5, "veg": true },
-        { "id": "ocadre", "nom": "O'Cadre", "desc": "La spéciale maison : tomate, mozzarella, jambon, chorizo, champignons, olives, œuf", "prix": 13.5, "populaire": true },
+        { "id": "ocadre", "nom": "O'Cadre", "desc": "La spéciale maison : tomate, mozzarella, jambon, chorizo, champignons, olives, œuf", "prix": 13.5 },
         { "id": "kebab", "nom": "Kebab", "desc": "Tomate, mozzarella, viande kebab, oignons, sauce blanche", "prix": 12.5 },
         { "id": "tartiflette", "nom": "Tartiflette", "desc": "Crème, mozzarella, pommes de terre, lardons, oignons, reblochon", "prix": 12.5 }
       ]
@@ -103,9 +106,8 @@
       "id": "flamms",
       "nom": "Flamms",
       "sous_titre": "Pâte fine, crème et oignons",
-      "image": "assets/img/cat-salade.jpg",
       "items": [
-        { "id": "flamm-tradition", "nom": "Flamm tradition", "desc": "Crème, oignons, lardons", "prix": 9, "populaire": true },
+        { "id": "flamm-tradition", "nom": "Flamm tradition", "desc": "Crème, oignons, lardons", "prix": 9 },
         { "id": "flamm-gratinee", "nom": "Flamm gratinée", "desc": "Crème, oignons, lardons, gruyère", "prix": 10 },
         { "id": "flamm-poulet", "nom": "Flamm au poulet", "desc": "Crème, oignons, poulet, poivrons", "prix": 10.5 },
         { "id": "flamm-saumon", "nom": "Flamm au saumon", "desc": "Crème, oignons, saumon fumé, aneth", "prix": 11.5 }
@@ -115,10 +117,11 @@
       "id": "pates",
       "nom": "Pâtes fraîches",
       "sous_titre": "Choisissez vos pâtes, la sauce et le fromage",
-      "image": "assets/img/cat-pate.jpg",
+      "image": "assets/img/cadres/pates.jpg",
+      "image_largeur": 285,
       "options": ["pates", "sauce", "fromage"],
       "items": [
-        { "id": "pates-composer", "nom": "Pâtes fraîches à composer", "desc": "Pâtes fraîches maison, sauce et fromage au choix", "prix": 10, "populaire": true },
+        { "id": "pates-composer", "nom": "Pâtes fraîches à composer", "desc": "Pâtes fraîches maison, sauce et fromage au choix", "prix": 10 },
         { "id": "fusilli-saumon", "nom": "Fusilli saumon & câpres", "desc": "Fusilli, crème, saumon, câpres, aneth", "prix": 12.5 },
         { "id": "penne-aubergines", "nom": "Penne aux aubergines", "desc": "Penne, tomate, aubergines grillées, roquette, parmesan", "prix": 11.5, "veg": true },
         { "id": "tagliatelles-carbonara", "nom": "Tagliatelles carbonara", "desc": "Tagliatelles, crème, lardons, parmesan, jaune d'œuf", "prix": 11.5 },
@@ -129,22 +132,24 @@
       "id": "raviolis",
       "nom": "Raviolis maison",
       "sous_titre": "Farce au choix, sauce et fromage au choix",
-      "image": "assets/img/cat-ravioli.jpg",
+      "image": "assets/img/cadres/raviolis.jpg",
+      "image_largeur": 400,
       "options": ["sauce", "fromage"],
       "items": [
         { "id": "raviolis-lardons", "nom": "Raviolis aux lardons", "desc": "Raviolis maison farcis aux lardons", "prix": 11.5 },
-        { "id": "raviolis-saumon", "nom": "Raviolis au saumon", "desc": "Raviolis maison farcis au saumon", "prix": 12.5, "populaire": true },
+        { "id": "raviolis-saumon", "nom": "Raviolis au saumon", "desc": "Raviolis maison farcis au saumon", "prix": 12.5 },
         { "id": "raviolis-champignons", "nom": "Raviolis aux champignons", "desc": "Raviolis maison farcis aux champignons", "prix": 11.5, "veg": true }
       ]
     },
     {
       "id": "specialites",
       "nom": "Spécialités",
-      "sous_titre": "À l'italienne, faites maison",
-      "image": "assets/img/cat-specialite.jpg",
+      "sous_titre": "À l’italienne, faites maison",
+      "image": "assets/img/cadres/specialites.jpg",
+      "image_largeur": 400,
       "items": [
-        { "id": "arancinis", "nom": "Arancinis (x3)", "desc": "Boulettes de risotto panées, sauce tomate, salade", "prix": 8.5 },
-        { "id": "lasagnes", "nom": "Lasagnes maison", "desc": "Lasagnes à la bolognaise, gratinées", "prix": 11.5, "populaire": true },
+        { "id": "arancinis", "nom": "Arancinis (×3)", "desc": "Boulettes de risotto panées, sauce tomate, salade", "prix": 8.5 },
+        { "id": "lasagnes", "nom": "Lasagnes maison", "desc": "Lasagnes à la bolognaise, gratinées", "prix": 11.5 },
         { "id": "escalope-milanaise", "nom": "Escalope milanaise", "desc": "Escalope panée, pâtes fraîches sauce tomate", "prix": 13.5 }
       ]
     },
@@ -152,7 +157,8 @@
       "id": "salades",
       "nom": "Salades",
       "sous_titre": "Produits frais",
-      "image": "assets/img/cat-salade.jpg",
+      "image": "assets/img/cadres/salades.jpg",
+      "image_largeur": 400,
       "items": [
         { "id": "salade-vosgienne", "nom": "Vosgienne", "desc": "Salade, lardons, pommes de terre, œuf, croûtons, crème", "prix": 10.5 },
         { "id": "salade-oceane", "nom": "Océane", "desc": "Salade, saumon, crevettes, tomates, citron", "prix": 12 },
@@ -165,9 +171,10 @@
       "id": "desserts",
       "nom": "Desserts",
       "sous_titre": "La note sucrée",
-      "image": "assets/img/cat-dessert.jpg",
+      "image": "assets/img/cadres/desserts.jpg",
+      "image_largeur": 552,
       "items": [
-        { "id": "pizza-nutella-banane", "nom": "Pizza Nutella Banane", "desc": "Pâte fine, Nutella, bananes", "prix": 8, "populaire": true },
+        { "id": "pizza-nutella-banane", "nom": "Pizza Nutella Banane", "desc": "Pâte fine, Nutella, bananes", "prix": 8 },
         { "id": "pizza-sucree", "nom": "Pizza sucrée", "desc": "Pâte fine, Nutella, sucre glace", "prix": 7 },
         { "id": "tiramisu-nutella", "nom": "Tiramisu Nutella", "desc": "Tiramisu maison au Nutella", "prix": 4.5 },
         { "id": "ben-jerrys", "nom": "Glace Ben & Jerry's", "desc": "Pot 100 ml, parfum au choix", "prix": 3.5 }
@@ -177,12 +184,11 @@
       "id": "boissons",
       "nom": "Boissons",
       "sous_titre": "Pour accompagner",
-      "image": "assets/img/desserts.jpg",
       "items": [
-        { "id": "soda-33", "nom": "Soda 33 cl", "desc": "Coca-Cola, Coca Zero, Fanta, Sprite, Ice Tea", "prix": 2 },
-        { "id": "soda-150", "nom": "Soda 1,5 L", "desc": "Coca-Cola, Coca Zero, Fanta, Ice Tea", "prix": 3.5 },
-        { "id": "eau-50", "nom": "Eau 50 cl", "desc": "Plate ou gazeuse", "prix": 1.5 },
-        { "id": "biere-33", "nom": "Bière 33 cl", "desc": "Blonde", "prix": 3 }
+        { "id": "soda-33", "nom": "Soda 33 cl", "desc": "Coca-Cola, Coca Zero, Fanta, Sprite, Ice Tea", "prix": 2 },
+        { "id": "soda-150", "nom": "Soda 1,5 L", "desc": "Coca-Cola, Coca Zero, Fanta, Ice Tea", "prix": 3.5 },
+        { "id": "eau-50", "nom": "Eau 50 cl", "desc": "Plate ou gazeuse", "prix": 1.5 },
+        { "id": "biere-33", "nom": "Bière 33 cl", "desc": "Blonde", "prix": 3 }
       ]
     }
   ],

@@ -6,22 +6,30 @@
   var toggle = document.querySelector(".nav-toggle");
   var header = document.querySelector(".site-header");
   if (toggle && header) {
-    toggle.addEventListener("click", function () {
-      var open = header.classList.toggle("nav-open");
+    /* html.nav-lock : le menu mobile est plein écran, la page derrière ne défile pas */
+    var setNav = function (open) {
+      header.classList.toggle("nav-open", open);
+      document.documentElement.classList.toggle("nav-lock", open);
       toggle.setAttribute("aria-expanded", open ? "true" : "false");
+      toggle.setAttribute("aria-label", open ? "Fermer le menu" : "Ouvrir le menu");
+    };
+    toggle.addEventListener("click", function () {
+      setNav(!header.classList.contains("nav-open"));
     });
     document.addEventListener("keydown", function (e) {
       if (e.key === "Escape" && header.classList.contains("nav-open")) {
-        header.classList.remove("nav-open");
-        toggle.setAttribute("aria-expanded", "false");
+        setNav(false);
         toggle.focus();
       }
     });
     header.querySelectorAll(".nav a").forEach(function (a) {
       a.addEventListener("click", function () {
-        header.classList.remove("nav-open");
-        toggle.setAttribute("aria-expanded", "false");
+        setNav(false);
       });
+    });
+    /* repasser en grand écran referme le menu */
+    window.addEventListener("resize", function () {
+      if (window.innerWidth >= 900 && header.classList.contains("nav-open")) setNav(false);
     });
   }
 
@@ -32,30 +40,9 @@
     if (href === path) a.setAttribute("aria-current", "page");
   });
 
-  /* ---- Apparition au défilement ----------------------------------------- */
-  var reveals = document.querySelectorAll(".reveal");
-  if ("IntersectionObserver" in window && reveals.length) {
-    var io = new IntersectionObserver(
-      function (entries) {
-        entries.forEach(function (entry) {
-          if (entry.isIntersecting) {
-            entry.target.classList.add("is-in");
-            io.unobserve(entry.target);
-          }
-        });
-      },
-      { rootMargin: "0px 0px -8% 0px", threshold: 0.1 }
-    );
-    reveals.forEach(function (el) {
-      io.observe(el);
-    });
-  } else {
-    reveals.forEach(function (el) {
-      el.classList.add("is-in");
-    });
-  }
   /* confirme au <head> que ce script tourne : sinon il retire html.js après 3 s et rien ne reste masqué */
-  document.documentElement.classList.add("js-ok");
+  /* « js » est reposée ici aussi : si ce script arrive après les 3 s, le bouton de menu revient avec lui */
+  document.documentElement.classList.add("js", "js-ok");
 
   /* ---- Navigation de la carte (section active) -------------------------- */
   var menuLinks = document.querySelectorAll(".menu-nav a[href^='#']");
@@ -81,20 +68,111 @@
     });
   }
 
-  /* ---- Ouvert / fermé en ce moment (bandeau haut) ------------------------ */
+  /* ---- Ouvert / fermé en ce moment (accueil) ------------------------------
+     Heure de Paris, pas celle de l'appareil. Trois restaurants, des midis différents :
+     Forbach ferme le dimanche midi ; Betting et Saint-Avold ferment le samedi midi et le dimanche midi.
+     Jours fériés : seul « ouvert le soir » est connu, on ne dit donc rien du midi.
+     (parisNow et isHoliday : les mêmes que dans order.js.) */
+  function parisNow() {
+    var d = new Date();
+    try {
+      var p = new Date(d.toLocaleString("en-US", { timeZone: "Europe/Paris" }));
+      if (!isNaN(p.getTime())) return p;
+    } catch (e) { /* fuseau indisponible : heure de l'appareil */ }
+    return d;
+  }
+  /* jours fériés en Moselle : 9 dates fixes (dont le 26 décembre), Vendredi saint, lundi de Pâques,
+     Ascension, lundi de Pentecôte. Seul fait connu : « ouvert les jours fériés le soir ». */
+  function isHoliday(d) {
+    var y = d.getFullYear(), k = (d.getMonth() + 1) * 100 + d.getDate();
+    if ([101, 501, 508, 714, 815, 1101, 1111, 1225, 1226].indexOf(k) >= 0) return true;
+    var a = y % 19, b = Math.floor(y / 100), c = y % 100, h = (19 * a + b - Math.floor(b / 4) - Math.floor((b - Math.floor((b + 8) / 25) + 1) / 3) + 15) % 30;
+    var i = (32 + 2 * (b % 4) + 2 * Math.floor(c / 4) - h - (c % 4)) % 7, m = Math.floor((a + 11 * h + 22 * i) / 451);
+    var easter = new Date(y, Math.floor((h + i - 7 * m + 114) / 31) - 1, ((h + i - 7 * m + 114) % 31) + 1);
+    return [-2, 1, 39, 50].some(function (n) {
+      var e = new Date(easter.getFullYear(), easter.getMonth(), easter.getDate() + n);
+      return e.getMonth() === d.getMonth() && e.getDate() === d.getDate();
+    });
+  }
+
   var status = document.querySelector("[data-open-status]");
   if (status) {
-    var now = new Date();
+    var now = parisNow();
     var day = now.getDay(); // 0 = dimanche
     var mins = now.getHours() * 60 + now.getMinutes();
-    var lunch = mins >= 11 * 60 + 30 && mins < 14 * 60;
-    var evening = mins >= 17 * 60 + 30 && mins < 22 * 60;
-    var isOpen = evening || (lunch && day !== 0);
-    status.textContent = isOpen
-      ? "Ouvert en ce moment — commandez en ligne"
-      : "Fermé pour le moment — ouverture 11h30 / 17h30";
-    status.previousElementSibling &&
-      (status.previousElementSibling.style.background = isOpen ? "#3ddc84" : "#ff5b70");
+    var H1130 = "11\u202fh\u202f30", H1730 = "17\u202fh\u202f30";
+    var ferie = isHoliday(now);
+    var open = null; // true, false, ou null : ni l'un ni l'autre (jour férié avant le soir)
+    var text;
+    if (mins >= 17 * 60 + 30 && mins < 22 * 60) {
+      open = true;
+      text = "Ouvert en ce moment";
+    } else if (mins >= 22 * 60) {
+      var tm = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1);
+      open = false;
+      text = "Fermé pour le moment · " +
+        (tm.getDay() === 0 || isHoliday(tm) ? "ouvre demain à " + H1730
+          : tm.getDay() === 6 ? "Forbach ouvre demain à " + H1130
+          : "ouvre demain à " + H1130);
+    } else if (ferie && mins < 17 * 60 + 30) {
+      text = "Jour férié · ouvert ce soir dès " + H1730;
+    } else if (mins >= 14 * 60 || day === 0) {
+      open = false;
+      text = "Fermé pour le moment · ouvre à " + H1730;
+    } else if (mins < 11 * 60 + 30) {
+      open = false;
+      text = "Fermé pour le moment · " + (day === 6 ? "Forbach ouvre à " : "ouvre à ") + H1130;
+    } else if (day === 6) {
+      open = true;
+      text = "Forbach ouvert en ce moment · Betting et Saint\u2011Avold dès " + H1730;
+    } else {
+      open = true;
+      text = "Ouvert en ce moment";
+    }
+    status.textContent = text;
+    /* la pastille se colore en CSS : [data-open="1"|"0"] > .dot ; sans attribut, elle reste neutre */
+    if (status.parentNode) {
+      if (open === null) status.parentNode.removeAttribute("data-open");
+      else status.parentNode.setAttribute("data-open", open ? "1" : "0");
+    }
+  }
+
+  /* ---- Barre mobile : « Appeler » ouvre le choix du restaurant ------------
+     Deux restaurants, deux numéros : le bouton ne compose jamais un numéro à la place du client.
+     Sans ce script, le lien mène à la liste des restaurants. */
+  var callBtn = document.querySelector("[data-calls]");
+  var callLinks = document.querySelectorAll(".nav__calls a");
+  if (callBtn && callLinks.length) {
+    var sheet = document.createElement("div");
+    sheet.className = "nav__calls callsheet";
+    sheet.id = "callsheet";
+    sheet.hidden = true;
+    sheet.setAttribute("role", "group");
+    sheet.setAttribute("aria-label", "Appeler un restaurant");
+    callLinks.forEach(function (a) { sheet.appendChild(a.cloneNode(true)); });
+    callBtn.parentNode.appendChild(sheet);
+    callBtn.setAttribute("role", "button");
+    callBtn.setAttribute("aria-expanded", "false");
+    callBtn.setAttribute("aria-controls", "callsheet");
+    var setCalls = function (on) {
+      sheet.hidden = !on;
+      callBtn.setAttribute("aria-expanded", on ? "true" : "false");
+    };
+    callBtn.addEventListener("click", function (e) {
+      e.preventDefault();
+      setCalls(sheet.hidden);
+      if (!sheet.hidden) sheet.querySelector("a").focus();
+    });
+    callBtn.addEventListener("keydown", function (e) {
+      if (e.key === " ") { e.preventDefault(); callBtn.click(); }
+    });
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "Escape" && !sheet.hidden) { setCalls(false); callBtn.focus(); }
+    });
+    document.addEventListener("click", function (e) {
+      if (!sheet.hidden && !sheet.contains(e.target) && !callBtn.contains(e.target)) setCalls(false);
+    });
+    sheet.addEventListener("click", function () { setCalls(false); });
   }
 
   /* ---- Formulaires (avis, devis) ----------------------------------------- */
@@ -121,17 +199,17 @@
 
       if (!endpoint || endpoint === "#") {
         // Pas encore de point de terminaison serveur : on le dit franchement, rien n'est envoyé.
-        done(false, "Ce formulaire n'est pas encore relié à un service d'envoi : votre message n'a pas été transmis. Appelez-nous au 03 87 00 66 62 (Freyming-Merlebach, Saint-Avold) ou au 03 87 87 54 32 (Forbach).");
+        done(false, "Ce formulaire n’est pas encore relié à un service d’envoi\u00a0: votre message n’a pas été transmis. Appelez-nous au 03\u00a087\u00a000\u00a066\u00a062 (Freyming\u2011Merlebach, Saint\u2011Avold) ou au 03\u00a087\u00a087\u00a054\u00a032 (Forbach).");
         return;
       }
 
       fetch(endpoint, { method: "POST", body: new FormData(form) })
         .then(function (r) {
           if (!r.ok) throw new Error(r.statusText);
-          done(true, "Merci ! Votre message a bien été envoyé.");
+          done(true, "Merci\u202f! Votre message a bien été envoyé.");
         })
         .catch(function () {
-          done(false, "Oups, l'envoi a échoué. Appelez-nous directement au 03 87 00 66 62.");
+          done(false, "L’envoi a échoué. Appelez-nous directement au 03\u00a087\u00a000\u00a066\u00a062.");
         });
     });
   });

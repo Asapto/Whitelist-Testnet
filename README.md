@@ -1,135 +1,167 @@
-# O'Cadre — refonte du site ocadre.com
+# O'Cadre : refonte du site ocadre.com
 
-Refonte complète, en HTML / CSS / JavaScript statiques (aucune dépendance, aucun build), du site
-des restaurants pizzerias **O'Cadre** (Forbach, Freyming-Merlebach / Betting, Saint-Avold).
+Site statique en HTML, CSS et JavaScript (aucune dépendance, aucun build) des restaurants pizzerias
+**O'Cadre** : Forbach, Freyming-Merlebach (Betting), Saint-Avold.
 
 ## Direction artistique
 
-Minimalisme inspiré des pages produit Apple, avec le rouge O'Cadre en signature : une idée par
-écran, titres géants serrés (Inter), alternance noir / blanc / rouge plein, tuiles plates aux
-grands arrondis, navigation fine et translucide, texte court. La page d'accueil se lit comme une
-keynote : le produit, la pizza carrée (+27 % de surface), le fait maison, la commande sans inscription,
-la carte, les restaurants, la note 4,8 / 5.
+Une idée : **la pizza est carrée**. Le rond du O rencontre le carré de la pizza, et les quatre coins que le
+rond n'a pas, c'est « +27 % de surface, à largeur égale » (un cercle occupe 78,5 % du carré qui l'entoure).
 
-### Relief et profondeur
+- **Accueil en sept écrans**, une idée chacun : le mot « carrée » et sa preuve, le fait maison, la carte,
+  la commande, « Depuis 2008 » et les restaurants, les avis, la signature du pied.
+  Hauteur : 5 770 px à 1440 de large, 6 390 px à 390.
+- **Hero « typo + preuve »** : le mot en grand, à côté d'une vraie carrée vue de dessus, affichée à sa taille
+  native (380 px). Sur ordinateur, l'écran reste épinglé le temps d'un geste : le rond s'assombrit, les quatre
+  coins s'allument, « +27 % » remplace le mot. Sur tablette et téléphone, ce geste se joue une fois au
+  chargement. « +27 % » n'apparaît que deux fois sur l'accueil, « 18 ans » une fois.
+- **Deux polices** : Inter pour tout ; Unbounded pour le mot-signature et les grands chiffres seulement,
+  une fois par écran, jamais sous 28 px.
+- **Retenue** : les rouges du logo, quatre rayons (4, 10, 16, 28), aucune pilule, le cercle réservé au O,
+  trois hauteurs de bouton, un seul bouton rouge par écran, les repères d'angle comme état (une photo qui
+  arrive, un objet choisi) et non comme décor.
+- **Relief** : papier grainé, feuille qui recouvre le hero, bouton laqué, bandes rouges éclairées par le haut,
+  halo et ombre de contact sous la photo. Rien n'est aplati.
+- **Mouvement « Le Cadrage »** : cadrer (les repères se verrouillent), tracer (l'anneau), poser (un bloc
+  arrive). Rien d'autre, et rien du tout si l'appareil demande moins de mouvement.
+- **Pages intérieures** : chacune s'ouvre sur du texte, sur fond nuit, avec un fait (4,8 sur 5 ; 35 pizzas ;
+  les deux numéros ; la date d'immatriculation).
 
-Le design « keynote » seul paraissait plat. `assets/css/depth.css` (chargé après `style.css`, avec
-la liste de ses surcharges en tête de fichier) ajoute de la matière sans changer la structure :
-
-- **Lumière et ombres** : trois niveaux d'élévation, liseré de lumière sur les bords, papier
-  grainé, boutons rouge laqué, panneaux d'horaires en creux.
-- **Feuilles qui s'empilent** : les sections se recouvrent comme des feuilles ; sur la page
-  d'accueil elles se superposent en défilant (écran ≥ 768 px).
-- **Photos en paquet** : le haut de page montre la photo en grand, en cartes inclinées avec une
-  lueur rouge au sol.
-- **Scène « +27 % »** : une scène épinglée (carré, cercle, compteur jusqu'à 27) pilotée par le
-  défilement, qui passe du papier à la nuit.
-- **Mouvement** : barre de progression rouge fine, inclinaison et aimant sur les boutons,
-  lumière qui suit le pointeur sur les cartes sombres (souris uniquement).
-- **Secours** : `assets/js/fx.js` n'active ses effets qu'après une initialisation réussie. Sans
-  JavaScript, si le script est bloqué ou avec `prefers-reduced-motion`, la scène et les cartes
-  restent lisibles dans leur état final. Contraste du texte blanc sur le rouge : 4,75:1 minimum.
-
-### Identité : « Le Cadre »
-
-Après le relief, une identité qui ne peut appartenir qu'à O'Cadre : **le rond du O rencontre le carré de la
-pizza**. `assets/css/identite.css` (chargé après `depth.css`, surcharges listées en tête de fichier) et
-`assets/js/ident.js` (optionnel) posent un seul système, avec un seul tampon et une seule voix.
-
-**Le signe** : un anneau rouge inscrit dans un carré. Ce qui reste dans les quatre coins, c'est le « +27 % »
-(4/π = 1,27), seule exclusivité documentée d'O'Cadre (pizzas carrées). Il apparaît :
-- au premier écran (photo carrée, anneau qui se trace, coins hachurés, repères d'angle) ;
-- en puce de chaque surtitre et en signature du pied de page (« Goûtez la différence. » lu dans l'anneau) ;
-- sous la forme du **repère d'angle** (`.cd`) sur photos, cartes, panier, boutons rouges au survol.
-
-**Les règles qui se répètent**
-- **Le point carré** : chaque titre se ferme par un petit carré rouge (`::after` sur `.headline`, `.title`).
-  Le point final a été retiré du HTML des titres concernés.
-- **Le tampon « Depuis 2008 »** (le seul) avec l'âge calculé, et la **frise** « un carré par année » (18 carrés
-  pour les années écoulées depuis 2008, un rond pour l'année en cours).
-- **La plaque** : le code postal de chaque secteur (57600, 57800, 57500, tirés de `menu.json`) et la règle des
-  horaires 11h-23h sur les cartes de restaurants, toujours dans le même rouge.
-- **La règle de cadrage** : toutes les photos sont carrées, aux bords nets, jamais inclinées.
-- **La voix** : « Chez O'Cadre, la pizza est carrée. », « Carré. Maison. Depuis 2008. », le slogan d'origine
-  « Goûtez la différence. » (la « devise » du site d'origine est « votre satisfaction continuelle », reprise sur `avis.html`), et les trois noms de secteur (Forbach. Freyming-Merlebach. Saint-Avold.).
-- **La carte d'identité** de l'accueil : uniquement des faits du site d'origine et de l'arithmétique. Le format
-  est un clin d'œil, il n'imite aucun document officiel (la ligne façon passeport a été retirée à la relecture).
-  Pour la retirer : supprimer le bloc `.idcard` de `index.html` (une seule balise `<article>`).
-- Le logo n'est jamais redessiné, recoloré ni déformé (aucun « O' » n'est dessiné en filigrane : seulement un
-  anneau et un carré). Sans JavaScript, sans `fx.js` ou en mouvement réduit, tout reste lisible.
-
-**Ce qui n'est volontairement PAS affirmé** : qui a fondé O'Cadre, pourquoi la pizza est carrée, l'origine du nom
-(le jeu de mots « le cadre est carré » a été retiré des titres pour ne jamais laisser croire que le nom a été
-choisi pour cela), l'histoire des trois villes, le nombre d'équipes ou de salariés, les fournisseurs, tout
-événement de 2008 autre que « implantés depuis 2008 », prix, labels, presse. Aucune adresse n'est inventée
-pour Saint-Avold (« Secteur Saint-Avold », livraison et à emporter).
-
-**Faits à demander aux propriétaires pour aller plus loin** : l'histoire de la création (qui, pourquoi, comment
-2008), l'origine du nom « O'Cadre » et de la pizza carrée, ce qui a changé en 18 ans, des photos carrées
-nettes (la photo du premier écran est un carré de 900 px affiché à environ 580 px : une prise de vue d'origine
-la rendrait plus nette), l'adresse éventuelle de Saint-Avold, et leur accord sur le ton (carte d'identité,
-jeux de mots).
-
-**Chaque 14 février** : le HTML contient l'âge en dur (18, exact du 14 février 2026 au 13 février 2027 : `data-age`,
-aria-label du tampon, 18 carrés dans `.years__row`). `ident.js` le recalcule en années révolues depuis la date
-d'immatriculation (14 février 2008, `mentions-legales.html`), donc il passe à 19 le 14 février 2027 et non le
-1er janvier. Si le script est bloqué, remplacer à la main 18 par l'âge révolu et ajouter un carré à la frise.
+Le détail (jetons, composants, règles, exceptions) est dans [`docs/SYSTEME.md`](docs/SYSTEME.md).
 
 ## Pages
 
-| Fichier                 | Contenu                                                                                   |
-| ----------------------- | ----------------------------------------------------------------------------------------- |
-| `index.html`            | Accueil : hero, commande par secteur, catégories de la carte, la différence O'Cadre, restaurants & horaires, avis, commande en ligne, événements |
-| `commander.html`        | Commande en ligne sans inscription : secteur par code postal, livraison / à emporter, carte avec prix et options, panier, créneau, coordonnées, confirmation (SMS / appel / envoi serveur) |
-| `carte.html`            | La carte par catégorie (pizzas & flamms, pâtes, raviolis, spécialités, salades, desserts) et choix du secteur pour commander |
-| `avis.html`             | Note moyenne, avis clients et formulaire d'avis                                            |
-| `contact.html`          | Demande de devis événements, coordonnées, horaires, plans d'accès                          |
-| `mentions-legales.html` | Mentions légales, hébergeur, droits d'auteur, confidentialité & cookies                    |
+| Fichier | Contenu |
+| --- | --- |
+| `index.html` | Accueil : hero et preuve, maison, carte, commande par secteur, depuis 2008 et restaurants, avis |
+| `commander.html` | Commande sans inscription : secteur, carte avec options, panier, créneau, coordonnées, ticket à annoncer par téléphone |
+| `carte.html` | La carte par famille, en lecture seule (mêmes données que la commande) |
+| `avis.html` | Note moyenne, treize avis repris mot pour mot, formulaire d'avis |
+| `contact.html` | Demande de devis, horaires, trois secteurs, deux plans |
+| `mentions-legales.html` | Mentions légales, hébergeur, droits d'auteur, confidentialité |
 
 ## Structure
 
 ```
 assets/
-  css/style.css   # design system « keynote » : noir / blanc / rouge signature, Inter, responsive
-  css/identite.css # identité « Le Cadre » : repères d'angle, carré + rond, point carré, tampon, frise, plaques, voix (après depth.css)
-  css/depth.css   # relief : élévation, grain, feuilles empilées, scène épinglée, lumière (chargé après style.css)
-  js/ident.js     # âge calculé (tampon, frise, carte d'identité) (optionnel)
-  js/fx.js        # scène au défilement, pile de feuilles, barre de progression, inclinaison, lumière du pointeur
-  js/main.js      # menu mobile, apparition au défilement, statut ouvert/fermé, formulaires, bandeau cookies
-  js/order.js     # moteur de commande (carte, options, panier, créneaux, confirmation)
-  data/menu.json  # carte, prix, options, secteurs, horaires, frais de livraison, réglages de commande
-  img/            # photos du site existant, optimisées
-  img/fx/         # textures et visuels du relief (webp, 1,3 Mo au total)
+  css/ocadre.css   # LA feuille du site : jetons, base, composants, structure, pages, mouvement, accessibilité,
+                   # puis la commande et la carte (partie 10)
+  js/main.js       # menu mobile, lien actif, statut ouvert/fermé (heure de Paris, jours fériés), choix du numéro
+                   # à appeler, formulaires, note cookies
+  js/fx.js         # âge calculé et frise, entrées à l'écran, preuve du hero (facultatif : sans lui tout reste lisible)
+  js/order.js      # commande (secteur, carte, options, panier, créneaux, ticket) et carte en lecture seule
+  data/menu.json   # carte, prix, options, secteurs, horaires, réglages de commande
+  img/logo.png     # le logo : jamais redessiné, recoloré ni déformé
+  img/cadres/      # tirages carrés à leur taille native (carrée vue de dessus, familles de la carte, lieux)
+  img/storefront.jpg, hero.jpg (image de partage), favicon-32.png, apple-touch-icon.png
+docs/SYSTEME.md    # le système de design
 ```
+
+`carte.html` n'a pas sa propre liste de plats : chaque chapitre porte `data-carte-cats="pizzas,flamms"` et
+`order.js` y écrit les lignes de `menu.json`, sans prix ni bouton. Dans `menu.json`, `image_largeur` donne la
+largeur native de la photo d'une famille : elle n'est jamais affichée plus grande.
+
+## Règles par appareil
+
+- De 320 à 1920 px, aucun défilement horizontal. Trois paliers : téléphone (moins de 640), tablette
+  (640 à 1023), ordinateur (1024 et plus). Le menu plein écran et la barre de commande fixe vivent sous 900 px.
+- Téléphone : cibles tactiles de 44 px au moins ; le bouton rouge est dans la barre fixe ; le bouton d'appel
+  ouvre le choix entre les deux numéros ; le pied est compact (numéros, horaires, liens).
+- Le hero n'est épinglé que sur un écran d'au moins 1024 × 600.
+- Sans JavaScript, script bloqué ou mouvement réduit : chaque page est dans son état final. Sans JavaScript,
+  la commande et les formulaires renvoient vers les deux numéros de téléphone ; sur téléphone, un lien
+  « Menu » mène aux liens du pied.
+- Contraste AA, focus visible partout (les champs ont un filet intérieur et un contour), couleurs forcées prises
+  en charge (le logo garde une plaque sombre).
+- Heures : le site raisonne à l'heure de Paris, quelle que soit l'horloge de l'appareil.
+
+## Règle des photos
+
+Une photo n'est jamais affichée plus large que sa source, et jamais filtrée. Les photos du site d'origine sont
+petites : elles sont donc montrées en tirages carrés encadrés, à leur taille native ou en dessous. Les textes
+alternatifs décrivent ce qu'on voit, rien de plus.
 
 ## Commande en ligne
 
 Tout est piloté par `assets/data/menu.json` :
 
-- `secteurs` : restaurants, codes postaux et communes desservis, horaires, frais et minimum de livraison, lien de l'espace client historique.
-- `livraison_validee` : **frais, minimum et seuil de gratuité sont des valeurs de travail, absentes du site d'origine.** Tant que
-  cette clé vaut `false`, la page de commande ne les affiche pas, ne les applique pas et indique « conditions à confirmer
-  avec le restaurant » (ligne « À confirmer » dans le panier et le récapitulatif). La passer à `true` une fois les valeurs confirmées.
-- La carte de la page de commande est une **sélection** (16 pizzas, 4 flamms) : la page le dit et renvoie vers la carte complète
-  (35 pizzas, 8 flamms).
-- `categories` / `items` : la carte et les prix. **Les tarifs fournis sont indicatifs** : tant que `tarifs_valides` vaut `false`, un bandeau le signale sur la page de commande. Mettre les vrais prix puis passer la valeur à `true`.
-- `options` : choix proposés (pâte, pâtes, sauce, fromage) ; chaque catégorie liste les options qui s'appliquent à ses plats.
-- `commande.endpoint` : URL d'un script serveur qui recevra la commande en JSON (`POST`). Vide, la commande est confirmée par SMS pré-rempli ou appel au restaurant, avec un récapitulatif copiable.
-- `commande.delai_preparation_min`, `pas_creneau_min`, `jours_a_l_avance` : génération des créneaux.
+- `secteurs` : restaurant, téléphone, horaires, et deux listes de travail (`codes_postaux`, `communes`) qui
+  servent seulement à **proposer** un secteur quand le client tape son code postal ou sa commune. La page ne
+  dit jamais qu'une adresse est livrée.
+- `tarifs_valides` (`false`) : la carte et les prix sont **indicatifs**. La page l'écrit (« prix indicatifs,
+  le restaurant confirme le total »). Mettre les vrais prix, puis passer à `true`.
+- `livraison_validee` (`false`) : frais, minimum et seuil de gratuité sont des valeurs de travail. Tant que la
+  clé vaut `false`, ils ne sont ni affichés ni appliqués : le panier dit « À confirmer ».
+- `commande.sms_commande` (`false`) : les deux numéros sont des lignes fixes, rien ne prouve qu'elles lisent
+  les SMS. La page propose donc l'appel (et la copie du ticket). Passer à `true` ajoute le bouton
+  « Envoyer par SMS ».
+- `commande.endpoint` : adresse d'un script serveur qui recevrait la commande en JSON (`POST`). Vide
+  aujourd'hui : rien n'est envoyé par le site, le client annonce sa commande par téléphone et la page le dit
+  (« elle n'est pas encore partie »).
+- Saint-Avold a un champ `adresse` vide : aucune source ne donne d'adresse. La page écrit « secteur desservi »
+  et, pour une commande à emporter, « lieu de retrait à confirmer ».
+- Jours fériés : seul « ouvert le soir » est connu. Ces jours-là, la commande en ligne ne propose que le soir
+  et renvoie au téléphone pour le midi.
+- La carte de commande est une sélection (16 pizzas, 4 flamms) : la page le dit et rappelle que la carte
+  complète compte 35 pizzas et 8 flamms.
 
-Le panier et le secteur choisi sont conservés dans le navigateur (`localStorage`).
+Le panier et le secteur sont gardés dans le navigateur (`localStorage`) ; la dernière commande préparée reste
+affichée si la page est rechargée (`sessionStorage`, trois heures au plus).
 
-## Mise en ligne
+## Ce qui est affirmé, et d'où cela vient
 
-Copier les fichiers HTML et le dossier `assets/` à la racine de l'hébergement. Les liens
-« Commander » pointent vers les espaces de commande existants
-(`/pizzeria-forbach-ocadre/`, `/pizzeria-merlebach-ocadre/`, `/pizzeria-saint-avold-ocadre/`).
+Tout vient du site d'origine ou de l'arithmétique : implantés depuis 2008 (immatriculation du 14 février 2008,
+âge calculé par `fx.js`, valeur de repli écrite dans le HTML) ; trois secteurs ; « Goûtez la différence » ;
+pizzas carrées, exclusivité O'Cadre ; +27 % de surface à largeur égale ; élaboré sur place, fait maison,
+produits frais ; 35 pizzas, 8 flamms, pâte fine ou épaisse ; pâtes fraîches, raviolis maison (lardons, saumon,
+champignons), arancini, lasagnes, salades, desserts maison ; un cadre moderne et chaleureux ; sur place, à
+emporter, livré ; horaires 11 h 30 – 14 h et 17 h 30 – 22 h, Forbach fermé le dimanche midi, Betting et
+Saint-Avold fermés le samedi midi et le dimanche midi, ouvert les jours fériés le soir ; 42 avis, 4,8 sur 5,
+35 notes maximales.
+
+Les avis sont repris mot pour mot (seule la typographie est normalisée, les coupes sont marquées « … »).
+Parmi les 42 avis du site d'origine, deux textes sont postés en double : la moyenne affichée est celle des 42.
+
+Le site n'affirme rien sur le fondateur, l'origine du nom, la raison du carré, les fournisseurs, des prix ou
+récompenses, des délais de préparation ou de livraison.
+
+## Ce que les propriétaires doivent fournir
+
+1. **Une photo nette d'une pizza carrée vue de dessus**, cadrée droit, de préférence une pizza au fromage bien
+   lisible, d'au moins 1 200 px de côté. C'est l'image du premier écran : celle d'aujourd'hui ne fait que 380 px.
+   Des photos nettes des plats et des salles seraient utiles au même titre.
+2. **La vraie carte et les vrais prix** (les 35 pizzas, les 8 flamms, pâtes, raviolis, spécialités, salades,
+   desserts, boissons, suppléments), puis `tarifs_valides: true`.
+3. **Les conditions de livraison** : communes et codes postaux réellement livrés par chaque restaurant, frais,
+   minimum, seuil de gratuité, puis `livraison_validee: true`.
+4. **Les SMS** : l'un des numéros lit-il les SMS ? Sinon, un numéro de mobile ou une adresse de réception des
+   commandes (`commande.endpoint`).
+5. **Saint-Avold** : y a-t-il un point de retrait, à quelle adresse ? Ou la livraison seulement ?
+6. **Les horaires à confirmer** : les midis des jours fériés ; les midis en semaine à Betting et Saint-Avold
+   (le site d'origine ne donne que les fermetures du samedi midi et du dimanche midi).
+7. **L'histoire** : qui a créé O'Cadre, pourquoi le carré, d'où vient le nom, ce qui a changé depuis 2008.
+   Rien de cela n'est écrit aujourd'hui, faute de source.
+8. **Les mentions légales** : le développeur et l'hébergeur cités sont ceux du site d'origine ; à mettre à jour
+   si la nouvelle version est réalisée ou hébergée ailleurs. Confirmer aussi le texte de confidentialité
+   (destinataires des données, durée de conservation).
+9. **Un service d'envoi pour les deux formulaires** (voir ci-dessous).
 
 ## À brancher côté serveur
 
-Les deux formulaires (`avis.html`, `contact.html`) portent `action="#"`. Renseigner l'URL du
-script serveur dans l'attribut `action` : `main.js` enverra alors les champs en `POST`
-(`FormData`) et affichera la confirmation ou l'erreur.
+Les formulaires d'`avis.html` et de `contact.html` portent `action="#"` : tant que c'est le cas, `main.js`
+n'envoie rien et le dit au visiteur, avec les deux numéros. Renseigner l'adresse d'un script serveur dans
+`action` : `main.js` enverra alors les champs en `POST` (`FormData`) et affichera la confirmation ou l'erreur.
+
+## Chaque 14 février
+
+Le HTML contient l'âge en dur (18, exact du 14 février 2026 au 13 février 2027) et dix-huit carrés dans la
+frise. `fx.js` recalcule l'âge en années révolues depuis le 14 février 2008. Si le script est bloqué, le
+visiteur voit la valeur écrite : la mettre à jour à la main une fois par an.
+
+## Services tiers
+
+Les polices viennent de Google Fonts et les deux plans de `contact.html` de Google Maps. Le site ne dépose
+aucun cookie publicitaire ni de mesure d'audience ; la note en bas de page et les mentions légales le disent.
 
 ## Aperçu local
 
@@ -139,25 +171,9 @@ python3 -m http.server 8000
 
 puis ouvrir <http://localhost:8000/>.
 
-## Relecture : ce qui a été corrigé
+## Limites connues
 
-Quatre relectures (identité, vérité du texte, robustesse, parcours) ont donné ces corrections :
-
-- **Vérité du texte** : « DEVISE » devient « SLOGAN » sur la carte d'identité ; « Plus de garniture » devient « Plus de quantité »
-  (formule du site d'origine) ; « +27 % de surface » précise « à largeur égale » dès le premier écran ; les avis clients sont
-  repris mot pour mot (seules l'orthographe et la ponctuation sont corrigées, les coupes sont marquées « … ») ; « à emporter au
-  comptoir », « une bonne idée mérite d'être partagée », « coulisses des cuisines » et la promesse de validation des avis ont
-  disparu ; les pastilles de service de `carte.html` reprennent la formule du site d'origine (« Livré ou à emporter ») ; la note
-  « 42 avis » précise qu'il s'agit du site d'origine et que seule une sélection est reprise.
-- **Commande** : frais, minimum et gratuité de livraison masqués tant que `livraison_validee` vaut `false` ; plus de « confirme
-  immédiatement » ni d'estimation de délai de préparation ; « Offerte » ne s'affiche plus sur un panier vide.
-- **Identité** : la ligne façon passeport est retirée de la carte d'identité ; l'anneau du pied de page est au rouge de la marque ;
-  la voix « Carré · Maison · Depuis 2008 » reste visible au premier écran sur téléphone ; le point carré ne passe plus seul à la ligne ;
-  les repères d'angle ne touchent plus le texte (« Carré. Maison. Depuis 2008. ») ni les cartes voisines (adresses) sur téléphone ;
-  la photo du premier écran est légèrement affinée (filtre SVG, source inchangée, 900 px).
-- **Accessibilité** : cibles tactiles de 44 px sur téléphone (pied de page, téléphones, itinéraires, sous-menu de la carte, fil d'Ariane,
-  zone tactile du bouton cookies), ancre `#confidentialite` sous l'en-tête fixe, logo lisible en contraste forcé (pastille sombre),
-  saut de page de la commande mobile supprimé (CLS 0,29 à 0,00).
-- **Non traité (voir ci-dessous)** : photo d'origine peu nette (à remplacer par une prise de vue des propriétaires), repli
-  statique de l'âge si `ident.js` est bloqué (mise à jour manuelle chaque 14 février), cases à cocher natives de 24 px (conformes WCAG 2.5.8),
-  liens à l'intérieur d'un paragraphe (exemptés), pastille cookies sur le premier écran mobile (elle se replie d'elle-même).
+- Vérifié avec Chromium seulement : Safari, Firefox et un vrai téléphone restent à tester.
+- Hors hero, les photos restent celles du site d'origine, petites : d'où les tirages encadrés.
+- Tout en bas de l'accueil, sur ordinateur, la note « 4,8 » et la signature du pied (toutes deux en Unbounded)
+  peuvent partager un écran : exception assumée à la règle « une fois par écran ».
