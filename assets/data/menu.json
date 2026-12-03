@@ -80,8 +80,8 @@
       "id": "pizzas",
       "nom": "Pizzas",
       "sous_titre": "Carrées, pâte fine ou épaisse",
-      "image": "assets/img/cadres/pizzas.jpg",
-      "image_largeur": 400,
+      "image": "assets/img/cadres/pizza-ardoise.jpg",
+      "image_largeur": 285,
       "options": ["pate"],
       "items": [
         { "id": "margherita", "nom": "Margherita", "desc": "Tomate, mozzarella, origan", "prix": 8.5, "veg": true },

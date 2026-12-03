@@ -10,13 +10,15 @@ et a demandé des designs « comme cela » pour ses futurs sites :
 - https://landonorris.com/
 - https://ribbit.dk/
 
-Portée, selon ses mots : « dans le futur pour d'autres sites ». Il n'a pas demandé
-de refaire le site O'Cadre sur ce modèle.
+Portée, selon ses mots : « dans le futur pour d'autres sites ». Le même jour, il a
+ensuite demandé pour O'Cadre : « maintenant je veux qu'on adapte le site actuelle de
+la pizzeria mais avec le design: https://landonorris.com/ ». La version actuelle du
+site en est l'adaptation (principes repris, rien de copié ; voir `docs/SYSTEME.md`).
 
-Avant de s'en inspirer, ouvrir réellement ces sites (ou demander des captures) :
-ils n'ont pas pu être consultés depuis la session qui a écrit cette note, donc
-rien n'est consigné ici sur leur typographie, leurs couleurs ou leurs animations.
-Ne pas les décrire de mémoire.
+Avant de s'en inspirer, ouvrir réellement ces sites (ou demander des captures).
+Seul landonorris.com a pu être consulté (hôte autorisé dans l'environnement cloud) ;
+les trois autres étaient bloqués par le réseau, donc rien n'est consigné ici sur
+leur typographie, leurs couleurs ou leurs animations. Ne pas les décrire de mémoire.
 
 ## Remarques de design faites sur ce projet (O'Cadre)
 

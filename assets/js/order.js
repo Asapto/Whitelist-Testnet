@@ -20,10 +20,10 @@
   var NBSP = " ";
   var PLUS = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>';
   var ARROW = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
-  /* le carré et son anneau : panier vide et tête du ticket, nulle part ailleurs sur la page */
-  function mark(traced) {
-    return '<svg class="mark" viewBox="0 0 48 48" fill="none" aria-hidden="true"><rect x="3" y="3" width="42" height="42" rx="3" stroke="currentColor" stroke-width="2"/>' +
-      '<circle' + (traced ? ' class="mark__ring" pathLength="1"' : "") + ' cx="24" cy="24" r="13" stroke="currentColor" stroke-width="3.5"/></svg>';
+  /* le repère : trois carrés concentriques (panier vide et tête du ticket, nulle part ailleurs sur la page) */
+  function mark() {
+    return '<svg class="mark" viewBox="0 0 48 48" fill="none" aria-hidden="true"><rect x="2" y="2" width="44" height="44" rx="3" stroke="currentColor" stroke-width="1.5" opacity=".45"/>' +
+      '<rect class="mark__ring" x="10" y="10" width="28" height="28" rx="2" stroke="currentColor" stroke-width="2"/><rect x="19" y="19" width="10" height="10" fill="currentColor"/></svg>';
   }
 
   /* ---------- l'heure de Paris, les jours fériés (même bloc que dans main.js) ---------- */
@@ -133,10 +133,14 @@
     var m = new RegExp("[?&]" + name + "=([^&#]*)").exec(location.search);
     return m ? decodeURIComponent(m[1].replace(/\+/g, " ")) : null;
   }
-  /* défilement : sous l'en-tête (64 px) ; « tabs » ajoute la barre d'onglets collante */
+  /* défilement : sous l'en-tête fixe ; « tabs » ajoute la barre d'onglets collante (hauteurs lues à l'écran) */
+  function topOffset(tabs) {
+    var h = $(".entete"), t = tabs ? $(".carte-tools") : null;
+    return (h ? h.offsetHeight : 80) + (t ? t.offsetHeight : 0);
+  }
   function scrollTo(el, tabs) {
     if (!el) return;
-    var top = el.getBoundingClientRect().top + window.pageYOffset - (tabs ? 136 : 80);
+    var top = el.getBoundingClientRect().top + window.pageYOffset - topOffset(tabs) - (tabs ? 12 : 8);
     window.scrollTo({ top: Math.max(0, top), behavior: REDUCE ? "auto" : "smooth" });
   }
   function modeLabel() { return state.mode === "livraison" ? "Livraison" : "À emporter"; }
@@ -187,6 +191,9 @@
         /* le focus reste sur le carré choisi, que le rendu vient de recréer */
         var again = $('.sector-pick[data-secteur="' + state.secteur + '"]', wrap);
         if (again) again.focus();
+        /* la suite est amenée à l'écran : sur téléphone, « Voir la carte » arrivait sous le socle du panier */
+        var nx = $("#etape1-suivant");
+        if (nx && !nx.disabled && nx.scrollIntoView) nx.scrollIntoView({ block: "nearest", behavior: REDUCE ? "auto" : "smooth" });
       });
     });
     $$(".mode-pick").forEach(function (b) {
@@ -362,7 +369,7 @@
       var d = parisNow();
       d.setDate(d.getDate() + i);
       var slots = slotsFor(s, d, i === 0);
-      var dn = i === 0 ? "Aujourd'hui" : i === 1 ? "Demain" : DAYS[d.getDay()].charAt(0).toUpperCase() + DAYS[d.getDay()].slice(1);
+      var dn = i === 0 ? "Aujourd’hui" : i === 1 ? "Demain" : DAYS[d.getDay()].charAt(0).toUpperCase() + DAYS[d.getDay()].slice(1);
       /* aucun créneau : aujourd'hui, c'est qu'il est trop tard ; il n'y a pas de notion de « complet » */
       days.push({ date: d, slots: slots, ferie: isHoliday(d), off: i === 0 ? "plus de créneau" : "fermé", label: dn + " " + d.getDate() + " " + MONTHS[d.getMonth()] });
     }
@@ -432,12 +439,14 @@
     if (item.epice) b.push('<span class="item__tag item__tag--epice">Épicé</span>');
     return b.join("");
   }
-  /* en-tête de chapitre : petit tirage encadré (jamais plus large que sa source), titre, sous-titre */
+  /* en-tête de chapitre : petit tirage (jamais plus large que sa source), titre en capitales, sous-titre en sérif,
+     nombre de choix en micro-légende */
   function catHead(c) {
     var w = c.image_largeur || 0;
-    return '<header class="cat__head">' +
-      (c.image ? '<span class="cadre cat__ph"><img src="' + esc(c.image) + '" alt="" width="' + w + '" height="' + w + '" loading="lazy"></span>' : "") +
-      '<div class="cat__ttl"><h2>' + T(c.nom) + "</h2><p>" + T(c.sous_titre || "") + "</p></div>" +
+    return '<header class="cat__head' + (c.image ? "" : " cat__head--nu") + '">' +
+      (c.image ? '<span class="cat__ph"><img src="' + esc(c.image) + '" alt="" width="' + w + '" height="' + w + '" loading="lazy"></span>' : "") +
+      '<div class="cat__ttl"><h3>' + T(c.nom) + "</h3><p>" + T(c.sous_titre || "") + "</p></div>" +
+      '<p class="micro cat__n">' + c.items.length + NBSP + "choix</p>" +
       "</header>";
   }
   function renderMenu() {
@@ -469,7 +478,7 @@
     var current = null, ticking = false;
     function spy() {
       ticking = false;
-      var line = 64 + 56 + 40, on = null;
+      var line = topOffset(true) + 40, on = null;
       for (var i = 0; i < cats.length; i++) {
         if (cats[i].hidden) continue;
         if (!on) on = cats[i];
@@ -490,12 +499,13 @@
     spy();
   }
   /* une ligne de la carte : nom, composition, étiquettes, prix, bouton « + » carré de 44 px */
-  function itemCard(it, cat, readOnly) {
+  function itemCard(it, cat, readOnly, level) {
+    var hx = "h" + (level || 4); /* niveau de titre : sous le chapitre (h3) à la commande, sous la famille ou la sous-famille sur carte.html */
     var hasOpts = (cat.options || []).length > 0;
     var showPrice = !readOnly || MENU.tarifs_valides === true;
     return '<article class="item' + (readOnly ? " item--lecture" : "") + '" data-id="' + esc(it.id) + '" data-name="' + esc(norm(it.nom + " " + it.desc)) + '">' +
       '<div class="item__body">' +
-      '<h3 class="item__name">' + T(it.nom) + "</h3>" +
+      "<" + hx + ' class="item__name">' + T(it.nom) + "</" + hx + ">" +
       '<p class="item__desc">' + T(it.desc) + "</p>" +
       (badge(it) ? '<p class="item__tags">' + badge(it) + "</p>" : "") +
       "</div>" +
@@ -519,7 +529,7 @@
     document.body.classList.toggle("is-searching", q !== "");
     /* la liste raccourcit : on garde le client sur la carte (sinon il se retrouve sur le pied de page) */
     var top = $("#carte").getBoundingClientRect().top;
-    if (top < -40) window.scrollTo({ top: top + window.pageYOffset - 64, behavior: "auto" });
+    if (top < -40) window.scrollTo({ top: top + window.pageYOffset - topOffset(false), behavior: "auto" });
   }
 
   /* ---------- modale d'options ---------- */
@@ -630,7 +640,7 @@
     var lines = $("#panier-lignes");
     var n = count();
     if (!state.cart.length) {
-      lines.innerHTML = '<div class="panier__vide">' + mark(false) + "<strong>Rien dans le cadre.</strong>" +
+      lines.innerHTML = '<div class="panier__vide">' + mark() + "<strong>Rien dans le cadre.</strong>" +
         '<span>Touchez <i class="plus-ex" aria-hidden="true">+</i><span class="visually-hidden">le bouton plus</span> sur un plat pour commencer.</span>' +
         '<button type="button" class="btn btn--ghost" id="panier-voir-carte">Voir la carte</button></div>';
       $("#panier-voir-carte").addEventListener("click", function () {
@@ -854,6 +864,7 @@
         (l.note ? "<em>«" + NBSP + T(l.note) + NBSP + "»</em>" : "") + '</span><i class="tnum">' + money(l.prix * l.qty) + "</i></li>";
     }).join("");
     box.innerHTML =
+      '<div class="contours" data-contours aria-hidden="true"></div>' +
       '<div class="wrap confirm">' +
       '<h1 class="visually-hidden">Votre commande O’Cadre' + NBSP + ": " + (sent ? "envoyée" : "à transmettre") + "</h1>" +
       '<div class="confirm__say">' +
@@ -869,9 +880,9 @@
       '<p class="confirm__alt"><a class="link" id="nouvelle-commande" href="commander.html">Passer une nouvelle commande</a>' +
       (s.espace_client ? '<span> · Déjà un compte' + NNBSP + '? <a class="link" href="' + esc(s.espace_client) + '" target="_blank" rel="noopener">Espace client ' + T(s.nom) + "</a></span>" : "") + "</p>" +
       "</div>" +
-      '<div class="ticket-wrap"><article class="ticket" aria-label="Votre ticket de commande">' +
-      '<header class="ticket__head">' + mark(true) + '<div><small>Commande</small><strong class="tnum">' + esc(order.numero) + "</strong></div>" +
-      '<span class="tag ' + (sent ? "tag--red" : "tag--line") + ' ticket__state">' + (sent ? "Envoyée" : sms ? "À envoyer" : "À annoncer") + "</span></header>" +
+      '<div class="ticket-wrap"><article class="ticket sec--creme entaille entaille--libre" aria-label="Votre ticket de commande">' +
+      '<div class="ticket__corps">' +
+      '<header class="ticket__head">' + mark() + '<div><small class="micro">Commande</small><strong class="tnum">' + esc(order.numero) + "</strong></div></header>" +
       '<dl class="ticket__meta"><div><dt>' + (isLiv ? "Livraison" : "À emporter") + "</dt><dd>" + T(order.creneau.jour) + '<b class="ticket__hour">' + hfmt(order.creneau.heure) + "</b></dd></div>" +
       "<div><dt>Restaurant</dt><dd>" + T(s.restaurant) + '<br><span class="tnum">' + tel(s.telephone) + "</span>" +
       (!isLiv && !hasPlace(s) ? "<br>Retrait" + NBSP + ": lieu à confirmer" : "") + "</dd></div></dl>" +
@@ -883,6 +894,8 @@
       (isLiv ? "<div><dt>Paiement prévu</dt><dd>" + esc(order.paiement) + "</dd></div>" : "") +
       (order.client.note ? "<div><dt>Note</dt><dd>" + esc(order.client.note) + "</dd></div>" : "") + "</dl>" +
       '<p class="ticket__foot">Goûtez la différence.</p>' +
+      "</div>" +
+      '<p class="entaille__onglet ticket__state"><span>Ticket</span> <b>' + (sent ? "envoyé" : sms ? "à envoyer" : "à annoncer") + "</b></p>" +
       "</article></div>" +
       '<pre class="confirm__recap visually-hidden">' + esc(text) + "</pre>" +
       "</div>";
@@ -927,8 +940,8 @@
       var cats = MENU.categories.filter(function (c) { return ids.indexOf(c.id) >= 0; });
       if (!cats.length) return;
       box.innerHTML = cats.map(function (c) {
-        return (cats.length > 1 ? '<p class="label label--plain items__sub">' + T(c.nom) + "</p>" : "") +
-          '<div class="items items--lecture">' + c.items.map(function (it) { return itemCard(it, c, true); }).join("") + "</div>";
+        return (cats.length > 1 ? '<h3 class="label items__sub">' + T(c.nom) + "</h3>" : "") +
+          '<div class="items items--lecture">' + c.items.map(function (it) { return itemCard(it, c, true, cats.length > 1 ? 4 : 3); }).join("") + "</div>";
       }).join("");
       box.hidden = false;
     });
@@ -1004,6 +1017,9 @@
       setStep(2);
       setLocated(true);
       scrollTo($("#carte"));
+      /* le focus suit l'écran, comme à l'étape 3 : il se pose sur le titre de la carte */
+      var t2 = $("#t-carte");
+      if (t2) { t2.setAttribute("tabindex", "-1"); t2.focus({ preventScroll: true }); }
     });
     $("#ctx-edit").addEventListener("click", function () { editLocation(""); });
     $("#recherche").addEventListener("input", function () { filterMenu(this.value); });

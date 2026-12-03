@@ -6,7 +6,7 @@
   <title>Événements &amp; contact · Pizzeria O’Cadre Forbach, Freyming-Merlebach, Saint-Avold</title>
   <meta name="description" content="Banquets, comités d’entreprise, repas d’affaires, apéritifs&nbsp;: O’Cadre a les solutions. Demandez un devis et retrouvez les coordonnées, horaires et plans d’accès de nos restaurants.">
   <link rel="canonical" href="https://ocadre.com/contact.html">
-  <meta name="theme-color" content="#0c0b0b">
+  <meta name="theme-color" content="#241a18">
   <meta property="og:type" content="website">
   <meta property="og:title" content="Événements &amp; contact · Pizzeria O’Cadre Forbach, Freyming-Merlebach, Saint-Avold">
   <meta property="og:description" content="Banquets, comités d’entreprise, repas d’affaires, apéritifs&nbsp;: O’Cadre a les solutions. Demandez un devis et retrouvez les coordonnées, horaires et plans d’accès de nos restaurants.">
@@ -16,206 +16,293 @@
   <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300..700&amp;family=Unbounded:wght@300..700&amp;display=swap" rel="stylesheet"><!-- une seule requête : Inter (axe optique) + Unbounded (mot-signature et grands chiffres) -->
-  <script>document.documentElement.classList.add("js");setTimeout(function(){var h=document.documentElement;if(!h.classList.contains("js-ok"))h.classList.remove("js")},3000)</script><!-- html.js : le JS tourne (bouton de menu mobile). Si main.js ne confirme pas (js-ok) en 3 s, la classe est retirée et rien ne reste masqué -->
+  <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Mona+Sans:wdth,wght@75..125,200..900&amp;family=Playfair+Display:wght@400..600&amp;display=swap" onload="this.onload=null;this.rel='stylesheet'"><!-- une seule requête (Mona Sans + Playfair Display), jamais bloquante : si Google Fonts tarde, la page s’affiche avec les polices de repli calées -->
+  <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Mona+Sans:wdth,wght@75..125,200..900&amp;family=Playfair+Display:wght@400..600&amp;display=swap"></noscript>
+  <script>(function(){var h=document.documentElement;h.classList.add("js");try{if(!sessionStorage.getItem("ocadre-vu")&&!(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches)){h.classList.add("rideau-on");sessionStorage.setItem("ocadre-vu","1")}}catch(e){}setTimeout(function(){if(!h.classList.contains("js-ok"))h.classList.remove("js")},3000)})()</script><!-- html.js : le JS tourne (bouton de menu). Si main.js ne confirme pas (js-ok) en 3 s, la classe est retirée et le lien « Menu » revient. html.rideau-on : rideau de chargement, une fois par session, jamais en mouvement réduit -->
   <link rel="stylesheet" href="assets/css/ocadre.css">
 </head>
-<body class="page-contact">
+<body class="v5 page-contact">
+<div class="rideau" aria-hidden="true"><i class="rideau__carre"></i><span class="rideau__mot">Cadrage en cours</span></div>
 <a class="skip-link" href="#main">Aller au contenu</a>
-<header class="site-header">
-  <div class="wrap">
-    <a class="brand" href="index.html" aria-label="O’Cadre, pizzas et pâtes&nbsp;: accueil">
-      <img src="assets/img/logo.png" alt="O’Cadre pizzas &amp; pâtes" width="578" height="255">
-    </a>
-    <a class="nav-fallback" href="#pied">Menu</a>
-    <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="nav" aria-label="Ouvrir le menu">
-      <span></span><span></span><span></span>
-    </button>
-    <nav class="nav" id="nav" aria-label="Navigation principale">
-      <ul class="nav__links">
-        <li><a href="index.html">Accueil</a></li>
-        <li><a href="carte.html">La carte</a></li>
-        <li><a href="index.html#restaurants">Nos restaurants</a></li>
-        <li><a href="avis.html">Avis</a></li>
-        <li><a href="contact.html" aria-current="page">Événements &amp; contact</a></li>
-      </ul>
-      <a class="btn btn--paper btn--sm" href="commander.html">Commander</a>
-      <div class="nav__calls">
-        <a href="tel:+33387875432"><span>Forbach</span><b>03&nbsp;87&nbsp;87&nbsp;54&nbsp;32</b></a>
-        <a href="tel:+33387006662"><span>Freyming&#8209;Merlebach et Saint&#8209;Avold</span><b>03&nbsp;87&nbsp;00&nbsp;66&nbsp;62</b></a>
-      </div>
-    </nav>
+<header class="entete">
+  <a class="entete__marque" href="index.html" aria-label="O’Cadre, pizzas et pâtes&nbsp;: accueil"><img src="assets/img/logo.png" alt="O’Cadre pizzas &amp; pâtes" width="578" height="255"></a>
+  <div class="entete__actes">
+    <a class="btn btn--primary" href="commander.html">Commander</a>
+    <a class="btn btn--paper entete__repli" href="#pied">Menu</a>
+    <button class="btn entete__menu" type="button" aria-expanded="false" aria-controls="menu" aria-label="Ouvrir le menu"><i></i><i></i></button>
   </div>
 </header>
+<nav class="menu" id="menu" aria-label="Navigation principale">
+  <div class="contours" data-contours aria-hidden="true"></div>
+  <div class="menu__corps">
+    <ul class="menu__liens">
+      <li><a href="index.html" style="--i:0">Accueil</a></li>
+      <li><a href="carte.html" style="--i:1">La carte</a></li>
+      <li><a href="commander.html" style="--i:2">Commander</a></li>
+      <li><a href="index.html#restaurants" style="--i:3">Nos restaurants</a></li>
+      <li><a href="avis.html" style="--i:4">Avis</a></li>
+      <li><a href="contact.html" style="--i:5" aria-current="page">Événements &amp; contact</a></li>
+    </ul>
+    <figure class="tirage tirage--gris menu__photo"><figcaption class="micro">La carrée, vue de dessus</figcaption><img src="assets/img/cadres/carree-dessus.jpg" alt="" width="380" height="380" loading="lazy"></figure>
+  </div>
+  <div class="menu__bas">
+    <div class="menu__appels">
+      <a href="tel:+33387875432"><span>Forbach</span><b>03&nbsp;87&nbsp;87&nbsp;54&nbsp;32</b></a>
+      <a href="tel:+33387006662"><span>Freyming&#8209;Merlebach et Saint&#8209;Avold</span><b>03&nbsp;87&nbsp;00&nbsp;66&nbsp;62</b></a>
+    </div>
+    <p class="micro menu__horaires">11&#8239;h&#8239;30&nbsp;–&nbsp;14&#8239;h et 17&#8239;h&#8239;30&nbsp;–&nbsp;22&#8239;h · fermé le dimanche midi, et le samedi midi à Betting et Saint&#8209;Avold</p>
+  </div>
+</nav>
 <main id="main">
 
-<!-- OUVERTURE. Un fait : les deux numéros. Le texte est celui du site d'origine. -->
-<section class="opener opener--phrase" aria-labelledby="contact-h1">
-  <div class="wrap opener__grid">
-    <div class="opener__main">
+<!-- OUVERTURE. L'objet de l'écran : les deux numéros. Le texte est celui du site d'origine. -->
+<section class="sec sec--tete cto" aria-labelledby="contact-h1">
+  <div class="contours" data-contours aria-hidden="true"></div>
+  <div class="wrap cto__in">
+    <div class="cto__tete pile" style="--pile: var(--s5)">
       <p class="label">Événements &amp; contact</p>
-      <h1 id="contact-h1">Pour chaque événement, O’Cadre a <em>la&nbsp;solution.</em></h1>
+      <h1 class="cto__h1" id="contact-h1">Pour chaque événement, O’Cadre a <em>la&nbsp;solution.</em></h1>
       <p class="lead">Un repas d’affaires, un banquet pour un départ à la retraite, une soirée spéciale, un apéritif festif, un comité d’entreprise…</p>
+      <p class="rang rang--fixe"><a class="btn btn--outline btn--lg" href="#devis">Demander un devis</a><a class="more" href="#restaurants">Nous trouver <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></p>
     </div>
-    <ul class="opener__calls" aria-label="Nous appeler">
-      <li><a href="tel:+33387875432"><span>Forbach</span><b>03&nbsp;87&nbsp;87&nbsp;54&nbsp;32</b></a></li>
-      <li><a href="tel:+33387006662"><span>Freyming&#8209;Merlebach et Saint&#8209;Avold</span><b>03&nbsp;87&nbsp;00&nbsp;66&nbsp;62</b></a></li>
+    <ul class="cto__appels" aria-label="Nous appeler">
+      <li class="entaille entaille--libre entaille--pleine appel" style="--e-l: 10.5rem">
+        <a class="entaille__corps appel__corps" href="tel:+33387875432">
+          <span class="micro micro--fort"><span class="carre"></span> Forbach</span>
+          <b class="appel__num">03&nbsp;87&nbsp;87&nbsp;54&nbsp;32</b>
+          <span class="micro">40 rue Nationale, 57600 Forbach</span>
+        </a>
+        <p class="entaille__onglet" aria-hidden="true"><span>Appeler</span> <b>Forbach</b></p>
+      </li>
+      <li class="entaille entaille--libre entaille--pleine appel" style="--e-l: 13.5rem">
+        <a class="entaille__corps appel__corps" href="tel:+33387006662">
+          <span class="micro micro--fort"><span class="carre"></span> Freyming&#8209;Merlebach et Saint&#8209;Avold</span>
+          <b class="appel__num">03&nbsp;87&nbsp;00&nbsp;66&nbsp;62</b>
+          <span class="micro">Restaurant de Betting · 34 rue Nationale, 57800 Betting</span>
+        </a>
+        <p class="entaille__onglet" aria-hidden="true"><span>Appeler</span> <b>Betting, Saint&#8209;Avold</b></p>
+      </li>
     </ul>
+    <p class="cto__statut micro micro--fort"><i class="dot" aria-hidden="true"></i> <span data-open-status>11&#8239;h&#8239;30&nbsp;–&nbsp;14&#8239;h et 17&#8239;h&#8239;30&nbsp;–&nbsp;22&#8239;h</span></p>
   </div>
 </section>
 
 <!-- DEVIS. Le formulaire dit la vérité : tant qu'il n'est relié à aucun service (action="#"), main.js l'annonce. -->
-<section class="band band--paper band--sheet" id="devis" aria-labelledby="devis-title">
-  <div class="wrap split">
-    <div class="split__head" data-pose>
+<section class="sec sec--creme sec--feuille sec--arc" id="devis" aria-labelledby="devis-title">
+  <div class="wrap duo">
+    <div class="duo__tete pile" style="--pile: var(--s5)">
       <p class="label">Demande de devis</p>
       <h2 id="devis-title">Parlez&#8209;nous de <em>votre projet.</em></h2>
       <p class="lead">Faites&#8209;nous part de vos désirs et de vos besoins, nous mettrons tout en œuvre pour vous satisfaire.</p>
-      <p class="small">Nombre de convives, date, lieu, formule souhaitée&nbsp;: plus vous nous en dites, plus notre proposition sera juste.</p>
+      <p class="small doux">Nombre de convives, date, lieu, formule souhaitée&nbsp;: plus vous nous en dites, plus notre proposition sera juste.</p>
     </div>
-    <form class="formcard form" data-form action="#" method="post" novalidate>
-      <div class="field">
-        <label for="c-nom">Nom *</label>
-        <input id="c-nom" name="nom" type="text" autocomplete="family-name" required>
+    <form class="entaille entaille--libre fiche" data-form action="#" method="post" novalidate>
+      <div class="entaille__corps fiche__corps ctx-nuit">
+        <div class="field">
+          <label for="c-nom">Nom *</label>
+          <input id="c-nom" name="nom" type="text" autocomplete="family-name" required>
+        </div>
+        <div class="field">
+          <label for="c-prenom">Prénom *</label>
+          <input id="c-prenom" name="prenom" type="text" autocomplete="given-name" required>
+        </div>
+        <div class="field">
+          <label for="c-email">E&#8209;mail *</label>
+          <input id="c-email" name="email" type="email" autocomplete="email" inputmode="email" required>
+        </div>
+        <div class="field">
+          <label for="c-tel">Téléphone *</label>
+          <input id="c-tel" name="telephone" type="tel" autocomplete="tel" inputmode="tel" required>
+        </div>
+        <div class="field">
+          <label for="c-type">Type d’événement</label>
+          <select id="c-type" name="type">
+            <option value="">Choisir…</option>
+            <option>Banquet / repas de famille</option>
+            <option>Comité d’entreprise</option>
+            <option>Repas d’affaires</option>
+            <option>Apéritif festif</option>
+            <option>Soirée spéciale</option>
+            <option>Autre</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="c-personnes">Nombre de personnes</label>
+          <input id="c-personnes" name="personnes" type="number" min="1" inputmode="numeric">
+        </div>
+        <div class="field field--full">
+          <label for="c-message">Votre demande *</label>
+          <textarea id="c-message" name="message" required minlength="10" placeholder="Date souhaitée, lieu, formule, contraintes…"></textarea>
+        </div>
+        <div class="field field--full field--coche">
+          <input id="c-rgpd" name="rgpd" type="checkbox" required>
+          <label for="c-rgpd">En soumettant ce formulaire, j’accepte que les informations saisies soient exploitées dans le cadre de la demande de devis / d’informations et de la relation commerciale qui peut en découler. *</label>
+        </div>
+        <noscript><p class="form-msg is-err field--full">Ce formulaire a besoin de JavaScript, et il n’est pas encore relié à un service d’envoi. Appelez&#8209;nous&nbsp;: 03&nbsp;87&nbsp;87&nbsp;54&nbsp;32 (Forbach) ou 03&nbsp;87&nbsp;00&nbsp;66&nbsp;62 (Freyming&#8209;Merlebach, Saint&#8209;Avold).</p></noscript>
+        <div class="form-msg field--full" role="status" aria-live="polite"></div>
+        <div class="fiche__pied field--full">
+          <button class="btn btn--paper btn--lg" type="submit">Envoyer ma demande <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+        </div>
       </div>
-      <div class="field">
-        <label for="c-prenom">Prénom *</label>
-        <input id="c-prenom" name="prenom" type="text" autocomplete="given-name" required>
-      </div>
-      <div class="field">
-        <label for="c-email">E&#8209;mail *</label>
-        <input id="c-email" name="email" type="email" autocomplete="email" required>
-      </div>
-      <div class="field">
-        <label for="c-tel">Téléphone *</label>
-        <input id="c-tel" name="telephone" type="tel" autocomplete="tel" required>
-      </div>
-      <div class="field">
-        <label for="c-type">Type d’événement</label>
-        <select id="c-type" name="type">
-          <option value="">Choisir…</option>
-          <option>Banquet / repas de famille</option>
-          <option>Comité d’entreprise</option>
-          <option>Repas d’affaires</option>
-          <option>Apéritif festif</option>
-          <option>Soirée spéciale</option>
-          <option>Autre</option>
-        </select>
-      </div>
-      <div class="field">
-        <label for="c-personnes">Nombre de personnes</label>
-        <input id="c-personnes" name="personnes" type="number" min="1" inputmode="numeric">
-      </div>
-      <div class="field field--full">
-        <label for="c-message">Votre demande *</label>
-        <textarea id="c-message" name="message" required minlength="10" placeholder="Date souhaitée, lieu, formule, contraintes…"></textarea>
-      </div>
-      <div class="field field--full field--check">
-        <input id="c-rgpd" name="rgpd" type="checkbox" required>
-        <label for="c-rgpd">En soumettant ce formulaire, j’accepte que les informations saisies soient exploitées dans le cadre de la demande de devis / d’informations et de la relation commerciale qui peut en découler. *</label>
-      </div>
-      <noscript><p class="form-msg is-err">Ce formulaire a besoin de JavaScript, et il n’est pas encore relié à un service d’envoi. Appelez&#8209;nous&nbsp;: 03&nbsp;87&nbsp;87&nbsp;54&nbsp;32 (Forbach) ou 03&nbsp;87&nbsp;00&nbsp;66&nbsp;62 (Freyming&#8209;Merlebach, Saint&#8209;Avold).</p></noscript>
-      <div class="form-msg" role="status" aria-live="polite"></div>
-      <div class="form-foot">
-        <small>* Champs obligatoires</small>
-        <button class="btn btn--dark" type="submit">Envoyer ma demande <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
-      </div>
+      <p class="entaille__onglet"><b>*</b> <span>Champs obligatoires</span></p>
     </form>
   </div>
 </section>
 
 <!-- NOUS TROUVER. Horaires, trois secteurs, deux plans (Saint-Avold n'a d'adresse dans aucune source). -->
-<section class="band band--paper band--tint" id="restaurants" aria-labelledby="trouver-title">
-  <div class="wrap">
-    <div class="band__head" data-pose>
-      <p class="label">Nos restaurants</p>
-      <h2 id="trouver-title">Nous <em>trouver.</em></h2>
+<section class="sec sec--noir sec--sous-arc trouver" id="restaurants" aria-labelledby="trouver-title">
+  <div class="wrap wrap--large">
+    <div class="sec__tete sec__tete--duo">
+      <div class="pile">
+        <p class="label">Nos restaurants</p>
+        <h2 class="titre--pile" id="trouver-title">Nous <em>trouver.</em></h2>
+      </div>
+      <table class="lignes horaires">
+        <caption class="visually-hidden">Horaires d’ouverture</caption>
+        <tbody>
+          <tr><th scope="row">Midi</th><td>11&#8239;h&#8239;30&nbsp;–&nbsp;14&#8239;h</td></tr>
+          <tr><th scope="row">Soir</th><td>17&#8239;h&#8239;30&nbsp;–&nbsp;22&#8239;h</td></tr>
+          <tr><th scope="row">Jours fériés</th><td>Ouvert le soir</td></tr>
+        </tbody>
+      </table>
     </div>
-    <!-- les lieux : quatre tirages carrés recadrés dans l'ancien diaporama, à 400 px natifs, jamais affichés plus grands -->
-    <div class="lieux lieux--4" data-pose>
-      <span class="cadre"><img src="assets/img/cadres/comptoir.jpg" alt="Le comptoir d’un restaurant O’Cadre, le logo sur sa façade noire" width="400" height="400" loading="lazy"></span>
-      <span class="cadre"><img src="assets/img/cadres/salle.jpg" alt="Une salle O’Cadre&nbsp;: fauteuils capitonnés, tables dressées et miroirs baroques sur un mur gris" width="400" height="400" loading="lazy"></span>
-      <span class="cadre"><img src="assets/img/cadres/tables.jpg" alt="Une salle O’Cadre, tables dressées et fauteuils noirs" width="400" height="400" loading="lazy"></span>
-      <span class="cadre"><img src="assets/img/cadres/banquette.jpg" alt="Une banquette blanche capitonnée sous un mur de pierre et une grande horloge" width="400" height="400" loading="lazy"></span>
-    </div>
-    <dl class="facts">
-      <div><dt>Midi</dt><dd>11&#8239;h&#8239;30&nbsp;–&nbsp;14&#8239;h</dd></div>
-      <div><dt>Soir</dt><dd>17&#8239;h&#8239;30&nbsp;–&nbsp;22&#8239;h</dd></div>
-      <div><dt>Jours fériés</dt><dd>Ouvert le soir</dd></div>
-    </dl>
-    <ul class="restos">
-        <li class="resto">
-          <div><h3>Forbach</h3><address>40 rue Nationale, 57600 Forbach</address></div>
-          <div><a class="tel" href="tel:+33387875432">03&nbsp;87&nbsp;87&nbsp;54&nbsp;32</a><small>Fermé le dimanche midi</small></div>
-          <div class="resto__act"><a class="btn btn--dark btn--sm" href="commander.html?secteur=forbach" aria-label="Commander à Forbach">Commander</a><a class="more" href="https://www.google.com/maps/search/?api=1&amp;query=40+rue+Nationale+57600+Forbach" target="_blank" rel="noopener" aria-label="Itinéraire vers O’Cadre Forbach">Itinéraire</a></div>
-        </li>
-        <li class="resto">
-          <div><h3>Freyming&#8209;Merlebach</h3><address>34 rue Nationale, 57800 Betting</address></div>
-          <div><a class="tel" href="tel:+33387006662">03&nbsp;87&nbsp;00&nbsp;66&nbsp;62</a><small>Fermé le samedi midi et le dimanche midi</small></div>
-          <div class="resto__act"><a class="btn btn--dark btn--sm" href="commander.html?secteur=merlebach" aria-label="Commander à Freyming-Merlebach">Commander</a><a class="more" href="https://www.google.com/maps/search/?api=1&amp;query=34+rue+Nationale+57800+Betting" target="_blank" rel="noopener" aria-label="Itinéraire vers O’Cadre Betting">Itinéraire</a></div>
-        </li>
-        <li class="resto">
-          <div><h3>Saint&#8209;Avold</h3><address>Secteur desservi</address></div>
-          <div><a class="tel" href="tel:+33387006662">03&nbsp;87&nbsp;00&nbsp;66&nbsp;62</a><small>Fermé le samedi midi et le dimanche midi</small></div>
-          <div class="resto__act"><a class="btn btn--dark btn--sm" href="commander.html?secteur=saint-avold" aria-label="Commander à Saint-Avold">Commander</a></div>
-        </li>
+  </div>
+  <!-- les lieux : quatre tirages carrés recadrés dans l'ancien diaporama (400 px natifs), affichés bien en dessous -->
+  <div class="eparpille trouver__lieux">
+    <figure class="tirage" style="--l: 240px; --c: 1; --e: 3; --y: 0; --cm: 1; --em: 3" data-rv data-px="0.05"><figcaption class="micro">Le comptoir</figcaption><img src="assets/img/cadres/comptoir.jpg" alt="Le comptoir d’un restaurant O’Cadre, le logo sur sa façade noire" width="400" height="400" loading="lazy"></figure>
+    <figure class="tirage tirage--gris" style="--l: 180px; --c: 5; --e: 2; --y: 7; --cm: 4; --em: 3" data-rv data-px="-0.05"><figcaption class="micro">La salle</figcaption><img src="assets/img/cadres/salle.jpg" alt="Une salle O’Cadre&nbsp;: fauteuils capitonnés, tables dressées et miroirs baroques sur un mur gris" width="400" height="400" loading="lazy"></figure>
+    <figure class="tirage" style="--l: 280px; --c: 7; --e: 3; --y: 2; --cm: 1; --em: 3" data-rv data-px="0.08"><figcaption class="micro">Les tables dressées</figcaption><img src="assets/img/cadres/tables.jpg" alt="Une salle O’Cadre, tables dressées et fauteuils noirs" width="400" height="400" loading="lazy"></figure>
+    <figure class="tirage tirage--gris" style="--l: 200px; --c: 11; --e: 2; --y: 10; --cm: 4; --em: 3" data-rv data-px="-0.03"><figcaption class="micro">La banquette</figcaption><img src="assets/img/cadres/banquette.jpg" alt="Une banquette blanche capitonnée sous un mur de pierre et une grande horloge" width="400" height="400" loading="lazy"></figure>
+  </div>
+  <div class="wrap wrap--large">
+    <ul class="grille trouver__restos" style="--cols: 3; --cols-t: 2; --cols-m: 1">
+      <li class="entaille entaille--libre entaille--pleine lieu" style="--e-l: 9.5rem">
+        <div class="entaille__corps">
+          <p class="micro"><span class="carre"></span> 40 rue Nationale, 57600 Forbach</p>
+          <h3>Forbach</h3>
+          <a class="tel lieu__tel" href="tel:+33387875432">03&nbsp;87&nbsp;87&nbsp;54&nbsp;32</a>
+          <p class="small doux">Fermé le dimanche midi</p>
+          <p class="rang lieu__actes"><a class="btn btn--paper" href="commander.html?secteur=forbach" aria-label="Commander à Forbach">Commander</a><a class="more" href="https://www.google.com/maps/search/?api=1&amp;query=40+rue+Nationale+57600+Forbach" target="_blank" rel="noopener" aria-label="Itinéraire vers O’Cadre Forbach">Itinéraire <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></p>
+        </div>
+        <p class="entaille__onglet"><span>Restaurant</span> <b>57600</b></p>
+      </li>
+      <li class="entaille entaille--libre entaille--pleine lieu" style="--e-l: 9.5rem">
+        <div class="entaille__corps">
+          <p class="micro"><span class="carre"></span> 34 rue Nationale, 57800 Betting</p>
+          <h3>Freyming&#8209;Merlebach</h3>
+          <a class="tel lieu__tel" href="tel:+33387006662">03&nbsp;87&nbsp;00&nbsp;66&nbsp;62</a>
+          <p class="small doux">Fermé le samedi midi et le dimanche midi</p>
+          <p class="rang lieu__actes"><a class="btn btn--paper" href="commander.html?secteur=merlebach" aria-label="Commander à Freyming-Merlebach">Commander</a><a class="more" href="https://www.google.com/maps/search/?api=1&amp;query=34+rue+Nationale+57800+Betting" target="_blank" rel="noopener" aria-label="Itinéraire vers O’Cadre Betting">Itinéraire <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></p>
+        </div>
+        <p class="entaille__onglet"><span>Restaurant</span> <b>57800</b></p>
+      </li>
+      <li class="entaille entaille--libre entaille--pleine lieu" style="--e-l: 10.5rem">
+        <div class="entaille__corps">
+          <p class="micro"><span class="carre"></span> Secteur desservi</p>
+          <h3>Saint&#8209;Avold</h3>
+          <a class="tel lieu__tel" href="tel:+33387006662">03&nbsp;87&nbsp;00&nbsp;66&nbsp;62</a>
+          <p class="small doux">Fermé le samedi midi et le dimanche midi</p>
+          <p class="rang lieu__actes"><a class="btn btn--paper" href="commander.html?secteur=saint-avold" aria-label="Commander à Saint-Avold">Commander</a></p>
+        </div>
+        <p class="entaille__onglet"><span>Secteur</span> <b>desservi</b></p>
+      </li>
     </ul>
-    <div class="maps">
-      <figure class="mapcard">
-        <div class="mapcard__frame"><iframe title="Plan d’accès O’Cadre Forbach" src="https://www.google.com/maps?q=40+rue+Nationale+57600+Forbach&amp;output=embed" loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe></div>
-        <figcaption><span><b>Forbach</b> · 40 rue Nationale</span><a class="more" href="https://www.google.com/maps/search/?api=1&amp;query=40+rue+Nationale+57600+Forbach" target="_blank" rel="noopener" aria-label="Ouvrir le plan de Forbach dans Google Maps">Ouvrir le plan <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></figcaption>
+    <div class="grille trouver__plans" style="--cols: 2; --cols-t: 2; --cols-m: 1">
+      <figure class="entaille entaille--libre plan" style="--e-l: 9rem">
+        <div class="entaille__corps">
+          <div class="plan__cadre">
+            <p class="micro plan__repli">Plan Google Maps · 40 rue Nationale, Forbach</p>
+            <iframe title="Plan d’accès O’Cadre Forbach" src="https://www.google.com/maps?q=40+rue+Nationale+57600+Forbach&amp;output=embed" loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe>
+          </div>
+          <figcaption class="plan__legende"><span><b>Forbach</b> · 40 rue Nationale</span><a class="more" href="https://www.google.com/maps/search/?api=1&amp;query=40+rue+Nationale+57600+Forbach" target="_blank" rel="noopener" aria-label="Ouvrir le plan de Forbach dans Google Maps">Ouvrir le plan <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></figcaption>
+        </div>
+        <p class="entaille__onglet" aria-hidden="true"><span>Plan</span> <b>Forbach</b></p>
       </figure>
-      <figure class="mapcard">
-        <div class="mapcard__frame"><iframe title="Plan d’accès O’Cadre Betting" src="https://www.google.com/maps?q=34+rue+Nationale+57800+Betting&amp;output=embed" loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe></div>
-        <figcaption><span><b>Betting</b> · 34 rue Nationale</span><a class="more" href="https://www.google.com/maps/search/?api=1&amp;query=34+rue+Nationale+57800+Betting" target="_blank" rel="noopener" aria-label="Ouvrir le plan de Betting dans Google Maps">Ouvrir le plan <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></figcaption>
+      <figure class="entaille entaille--libre plan" style="--e-l: 9rem">
+        <div class="entaille__corps">
+          <div class="plan__cadre">
+            <p class="micro plan__repli">Plan Google Maps · 34 rue Nationale, Betting</p>
+            <iframe title="Plan d’accès O’Cadre Betting" src="https://www.google.com/maps?q=34+rue+Nationale+57800+Betting&amp;output=embed" loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe>
+          </div>
+          <figcaption class="plan__legende"><span><b>Betting</b> · 34 rue Nationale</span><a class="more" href="https://www.google.com/maps/search/?api=1&amp;query=34+rue+Nationale+57800+Betting" target="_blank" rel="noopener" aria-label="Ouvrir le plan de Betting dans Google Maps">Ouvrir le plan <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></figcaption>
+        </div>
+        <p class="entaille__onglet" aria-hidden="true"><span>Plan</span> <b>Betting</b></p>
       </figure>
     </div>
   </div>
 </section>
 
 </main>
-<footer class="site-footer" id="pied">
-  <div class="wrap">
-    <p class="foot-ev"><span><b>Banquet, repas d’affaires, comité d’entreprise ou apéritif festif&#8239;?</b> Pour chaque événement, O’Cadre vous propose ses solutions.</span> <a class="more" href="contact.html">Demander un devis <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></p>
-    <div class="foot-sign">
-      <p class="sig">Carré. Maison. <em>Depuis 2008<i class="sqdot" aria-hidden="true"></i></em></p>
-      <div class="foot-sign__cta">
-        <span>Goûtez la différence.</span>
-        <a class="btn btn--primary" href="commander.html">Commander <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
-      </div>
-    </div>
-    <div class="foot-cols">
-      <div class="foot-brand">
-        <img src="assets/img/logo.png" alt="O’Cadre pizzas &amp; pâtes" width="578" height="255" loading="lazy">
-        <p>Restaurants pizzerias depuis 2008 en Moselle&#8209;Est.</p>
-      </div>
-      <ul class="foot-restos">
-        <li><b>Forbach</b> <span>40 rue Nationale, 57600 Forbach</span> <a href="tel:+33387875432">03&nbsp;87&nbsp;87&nbsp;54&nbsp;32</a></li>
-        <li><b>Freyming&#8209;Merlebach</b> <span>34 rue Nationale, 57800 Betting</span> <a href="tel:+33387006662">03&nbsp;87&nbsp;00&nbsp;66&nbsp;62</a></li>
-        <li><b>Saint&#8209;Avold</b> <span>Secteur desservi</span> <a href="tel:+33387006662">03&nbsp;87&nbsp;00&nbsp;66&nbsp;62</a></li>
-        <li class="foot-hours"><b>Horaires</b> <span>11&#8239;h&#8239;30&nbsp;–&nbsp;14&#8239;h et 17&#8239;h&#8239;30&nbsp;–&nbsp;22&#8239;h</span> <span>fermé le dimanche midi, et le samedi midi à Betting et Saint&#8209;Avold</span> <span>jours fériés&nbsp;: ouvert le soir</span></li>
-      </ul>
-      <ul class="foot-links">
+<footer class="pied" id="pied">
+  <div class="pied__carte">
+    <div class="contours" data-contours aria-hidden="true"></div>
+    <p class="impact pied__devise">Goûtez <span class="serif">la différence.</span></p>
+    <nav class="pied__col pied__col--pages" aria-label="Pages du site">
+      <p class="micro">Pages</p>
+      <ul class="pied__liens">
+        <li><a href="index.html">Accueil</a></li>
         <li><a href="carte.html">La carte</a></li>
-        <li><a href="commander.html">Commander en ligne</a></li>
+        <li><a href="index.html#restaurants">Nos restaurants</a></li>
         <li><a href="avis.html">Les avis</a></li>
-        <li><a href="contact.html">Événements &amp; contact</a></li>
-        <li><a href="https://www.facebook.com/Ocadre-210727185610210/" target="_blank" rel="noopener">Facebook</a></li>
-        <li><a href="mentions-legales.html">Mentions légales</a></li>
+        <li><a href="contact.html" aria-current="page">Événements &amp; contact</a></li>
+        <li><a class="pied__fort" href="commander.html">Commander en ligne</a></li>
+      </ul>
+    </nav>
+    <figure class="objet pied__objet"><img src="assets/img/cadres/carree-dessus.jpg" alt="Une carrée O’Cadre vue de dessus" width="380" height="380" loading="lazy"></figure>
+    <div class="pied__col pied__col--appel">
+      <p class="micro">Appeler</p>
+      <ul class="pied__liens">
+        <li class="pied__lieu"><span class="micro micro--fort">Forbach</span><a class="tel" href="tel:+33387875432">03&nbsp;87&nbsp;87&nbsp;54&nbsp;32</a><span class="micro">40 rue Nationale, 57600 Forbach</span></li>
+        <li class="pied__lieu"><span class="micro micro--fort">Freyming&#8209;Merlebach</span><a class="tel" href="tel:+33387006662">03&nbsp;87&nbsp;00&nbsp;66&nbsp;62</a><span class="micro">34 rue Nationale, 57800 Betting</span></li>
+        <li class="pied__lieu"><span class="micro micro--fort">Saint&#8209;Avold</span><a class="tel" href="tel:+33387006662">03&nbsp;87&nbsp;00&nbsp;66&nbsp;62</a><span class="micro">Secteur desservi</span></li>
+      </ul>
+      <p class="pied__horaires">11&#8239;h&#8239;30&nbsp;–&nbsp;14&#8239;h et 17&#8239;h&#8239;30&nbsp;–&nbsp;22&#8239;h · fermé le dimanche midi, et le samedi midi à Betting et Saint&#8209;Avold · jours fériés&nbsp;: ouvert le soir</p>
+    </div>
+    <div class="pied__devis">
+      <p class="citation">Banquet, repas d’affaires, comité d’entreprise ou apéritif festif&#8239;? Pour chaque événement, O’Cadre vous propose ses solutions.</p>
+      <a class="btn btn--primary" href="contact.html">Demander un devis <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+    </div>
+    <div class="defile">
+      <ul class="defile__piste">
+        <li>Pizzas carrées</li>
+        <li>Flamms</li>
+        <li>Pâtes fraîches</li>
+        <li>Raviolis maison</li>
+        <li>Fait maison</li>
+        <li>Depuis 2008</li>
+        <li>Pâte fine ou épaisse</li>
+        <li>Desserts maison</li>
+      </ul>
+      <ul class="defile__piste" aria-hidden="true">
+        <li>Pizzas carrées</li>
+        <li>Flamms</li>
+        <li>Pâtes fraîches</li>
+        <li>Raviolis maison</li>
+        <li>Fait maison</li>
+        <li>Depuis 2008</li>
+        <li>Pâte fine ou épaisse</li>
+        <li>Desserts maison</li>
       </ul>
     </div>
-    <p class="foot-legal"><span>© <span data-year>2026</span> O’Cadre SARL · Pizzeria Forbach, Freyming&#8209;Merlebach, Saint&#8209;Avold</span> <a href="mentions-legales.html#confidentialite">Confidentialité</a></p>
+  </div>
+  <div class="pied__legal">
+    <p>Restaurants pizzerias depuis 2008 en Moselle&#8209;Est · © <span data-year>2026</span> O’Cadre SARL · Forbach, Freyming&#8209;Merlebach, Saint&#8209;Avold</p>
+    <ul>
+      <li><a href="mentions-legales.html">Mentions légales</a></li>
+      <li><a href="mentions-legales.html#confidentialite">Confidentialité</a></li>
+      <li><a href="https://www.facebook.com/Ocadre-210727185610210/" target="_blank" rel="noopener">Facebook</a></li>
+    </ul>
   </div>
 </footer>
-<div class="mobile-bar">
+<div class="barre">
   <a class="btn btn--primary" href="commander.html">Commander en ligne <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
   <a class="btn btn--ghost" href="index.html#restaurants" data-calls aria-label="Appeler&nbsp;: choisir le restaurant"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6.2 6.2l1.3-1.3a2 2 0 0 1 2.1-.5c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z"/></svg></a>
 </div>
-<div class="cookie" role="dialog" aria-label="Information sur vos données">
+<div class="note" role="dialog" aria-label="Information sur vos données">
   <p>Ni publicité ni mesure d’audience ici. Le site charge des polices Google Fonts et garde votre panier sur votre appareil. <a href="mentions-legales.html#confidentialite">En savoir plus</a></p>
-  <button class="btn btn--dark btn--sm" type="button">J’ai compris</button>
+  <button class="btn btn--paper btn--sm" type="button">J’ai compris</button>
 </div>
 <script src="assets/js/main.js" defer></script>
-<script src="assets/js/fx.js" defer></script><!-- « Le Cadrage » : âge calculé, frise, preuve du hero. Optionnel : sans lui, la page montre son état final -->
+<script src="assets/js/fx.js" defer></script><!-- optionnel : âge calculé, révélations, parallaxe, contours carrés. Sans lui, la page est entière et immobile -->
 </body>
 </html>

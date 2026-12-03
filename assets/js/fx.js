@@ -1,30 +1,18 @@
 /* ==========================================================================
-   O'Cadre — fx.js · « Le Cadrage » (vanilla JS, optionnel)
+   O'Cadre — fx.js · mouvement (vanilla JS, optionnel)
    --------------------------------------------------------------------------
-   Rien ici n'est nécessaire pour LIRE le site : le HTML + CSS donnent une page
-   complète, dans son état final. Ce fichier fait trois choses, chacune gardée :
-
-   1. L'ÂGE : les deux chiffres qui dépendent de la date (« 18 ans », un carré par
-      année dans la frise). Le HTML contient déjà 18, exact du 14 février 2026 au
-      13 février 2027 ; si ce script est bloqué, à reporter à la main chaque 14 février.
-
-   2. JOUER UNE FOIS : [data-pose] (un bloc se pose), [data-lock] (les repères d'angle
-      se verrouillent), [data-frise] (les carrés tombent un à un) reçoivent .is-in en
-      entrant à l'écran. La classe html.fx, qui autorise le CSS à masquer l'état de
-      départ, n'est posée qu'APRÈS une initialisation réussie, jamais par le <head>.
-      Ce qui est déjà à l'écran au chargement ne s'anime pas.
-
-   3. LA PREUVE DU HERO (accueil) :
-      · bureau (≥ 1024 × 600) : .hero.is-pinned ; l'écran reste épinglé au plus 80vh,
-        le rond s'assombrit avec le défilement (--p), puis « +27 % » remplace le mot
-        (.is-proof, un état franc : aucun chiffre intermédiaire) ;
-      · ailleurs : rien n'est épinglé et ce script ne fait rien : la preuve se joue une
-        fois au chargement, en CSS seul (anneau, rond assombri, quatre coins), et le
-        grand « +27 % » se pose au défilement comme tout bloc [data-pose].
-      Une exception, où qu'elle survienne, appelle teardown() : tous les modes sont
-      retirés et la page redevient statique et lisible.
-
-   prefers-reduced-motion : seul le point 1 s'exécute.
+   Rien ici n'est nécessaire pour LIRE le site : HTML + CSS donnent une page entière.
+   1. L'ÂGE        [data-age] et [data-frise] : les chiffres qui dépendent de la date (14 février 2008).
+   2. RÉVÉLER      [data-rv] reçoit .is-in en entrant à l'écran (CSS : html.mv [data-rv]).
+                   html.mv n'est posée qu'APRÈS une initialisation réussie : sinon rien n'est masqué.
+   3. PARALLAXE    [data-px="0.12"] : l'élément glisse d'une fraction du défilement (--py, en px).
+   4. CONTOURS     [data-contours] : des carrés concentriques dessinés sur <canvas>, qui respirent lentement.
+                   Dessin suspendu hors écran et onglet masqué.
+   5. SCÈNES       [data-mots] : une phrase dont les mots s'allument au fil du défilement (.mot.on) ;
+                   [data-preuve] : la scène « +27 % » de l'accueil. Le script n'écrit que deux nombres, --a (entrée)
+                   et --b (démonstration), de 0 à 1 ; le CSS fait le reste. [data-compte] compte jusqu'à sa valeur.
+   prefers-reduced-motion : seul le point 1 s'exécute (les contours gardent leur motif fixe en CSS).
+   Le rideau de chargement est en CSS seul (voir .rideau) : ce fichier n'y touche pas.
    ========================================================================== */
 (function () {
   "use strict";
@@ -54,136 +42,313 @@
     /* le HTML statique reste valable */
   }
 
-  /* ---- 2 et 3. Mouvement -------------------------------------------------- */
+  /* ---- Mouvement ---------------------------------------------------------- */
   var mm = window.matchMedia ? window.matchMedia.bind(window) : null;
   if (!mm || mm("(prefers-reduced-motion: reduce)").matches) return;
   if (!("IntersectionObserver" in window) || !window.requestAnimationFrame) return;
 
-  var hero = null;
-  var pinned = false;
   var cleanups = [];
-
   function teardown() {
-    root.classList.remove("fx");
+    root.classList.remove("mv");
     for (var i = 0; i < cleanups.length; i++) {
-      try {
-        cleanups[i]();
-      } catch (e) {
-        /* on continue */
-      }
+      try { cleanups[i](); } catch (e) { /* on continue */ }
     }
     cleanups = [];
-    var t = doc.querySelectorAll("[data-pose],[data-lock],[data-frise]");
+    var t = doc.querySelectorAll("[data-rv]");
     for (var j = 0; j < t.length; j++) t[j].classList.add("is-in");
   }
 
-  function clamp(v, lo, hi) {
-    return v < lo ? lo : v > hi ? hi : v;
-  }
-
-  function playOnce() {
-    var targets = doc.querySelectorAll("[data-pose],[data-lock],[data-frise]");
+  /* ---- 2. Révéler --------------------------------------------------------- */
+  function reveals() {
+    var targets = doc.querySelectorAll("[data-rv]");
     if (!targets.length) return;
-    var vh = window.innerHeight || root.clientHeight;
     var io = new IntersectionObserver(
       function (entries) {
         for (var i = 0; i < entries.length; i++) {
           if (entries[i].isIntersecting) {
-            entries[i].target.classList.add("is-in");
-            io.unobserve(entries[i].target);
+            var el = entries[i].target;
+            io.unobserve(el);
+            if (el.hasAttribute("data-rv")) el.classList.add("is-in");
+            /* un titre masqué est entièrement rogné : c'est son parent qu'on observe */
+            for (var c = el.firstElementChild; c; c = c.nextElementSibling) {
+              if (c.getAttribute("data-rv") === "masque") c.classList.add("is-in");
+            }
           }
         }
       },
-      { rootMargin: "0px 0px -14% 0px", threshold: 0.01 }
+      { rootMargin: "0px 0px -8% 0px", threshold: 0.01 }
     );
     for (var i = 0; i < targets.length; i++) {
-      var r = targets[i].getBoundingClientRect();
-      if (r.top < vh && r.bottom > 0) targets[i].classList.add("is-in"); /* déjà à l'écran : pas d'animation */
-      else io.observe(targets[i]);
+      var masked = targets[i].getAttribute("data-rv") === "masque" && targets[i].parentElement;
+      io.observe(masked ? targets[i].parentElement : targets[i]);
     }
+    cleanups.push(function () { io.disconnect(); });
+    /* filet : si l'observateur ne répond pas, tout est montré après 4 s pour ce qui est déjà à l'écran */
+    var t = setTimeout(function () {
+      var vh = window.innerHeight || root.clientHeight;
+      for (var i = 0; i < targets.length; i++) {
+        var r = targets[i].getBoundingClientRect();
+        if (r.top < vh && r.bottom > 0) targets[i].classList.add("is-in");
+      }
+    }, 4000);
+    cleanups.push(function () { clearTimeout(t); });
+  }
+
+  /* ---- 3. Parallaxe ------------------------------------------------------- */
+  function parallax() {
+    var els = doc.querySelectorAll("[data-px]");
+    if (!els.length) return;
+    var items = [];
+    var small = mm("(max-width: 759px)").matches; /* petit écran : les tirages sont serrés, la course est divisée par deux */
+    for (var i = 0; i < els.length; i++) {
+      var k = parseFloat(els[i].getAttribute("data-px"));
+      if (small) k = k / 2;
+      if (k) items.push({ el: els[i], k: Math.max(-0.5, Math.min(0.5, k)), on: false, py: 0 });
+    }
+    var io = new IntersectionObserver(function (entries) {
+      for (var i = 0; i < entries.length; i++) {
+        for (var j = 0; j < items.length; j++) if (items[j].el === entries[i].target) items[j].on = entries[i].isIntersecting;
+      }
+      ask();
+    }, { rootMargin: "20% 0px 20% 0px" });
+    for (var j = 0; j < items.length; j++) io.observe(items[j].el);
+    var raf = 0;
+    function update() {
+      raf = 0;
+      var vh = window.innerHeight || root.clientHeight;
+      for (var i = 0; i < items.length; i++) {
+        var it = items[i];
+        if (!it.on) continue;
+        var r = it.el.getBoundingClientRect();
+        var mid = r.top - it.py + r.height / 2; /* position sans le décalage déjà appliqué */
+        it.py = Math.round((vh / 2 - mid) * it.k * 10) / 10;
+        it.el.style.setProperty("--py", it.py + "px");
+      }
+    }
+    function ask() { if (!raf) raf = window.requestAnimationFrame(update); }
+    window.addEventListener("scroll", ask, { passive: true });
+    window.addEventListener("resize", ask);
     cleanups.push(function () {
       io.disconnect();
+      window.removeEventListener("scroll", ask);
+      window.removeEventListener("resize", ask);
+      for (var i = 0; i < items.length; i++) items[i].el.style.removeProperty("--py");
+    });
+    ask();
+  }
+
+  /* ---- 4. Contours : des carrés concentriques ----------------------------- */
+  /* Trois « collines » carrées par bloc ; chacune émet des carrés arrondis qui s'élargissent très lentement.
+     Positions en fractions de la boîte, constantes : le dessin est le même d'une visite à l'autre. */
+  var HILLS = [
+    { x: 0.2, y: 0.34, rot: -0.14, step: 58, n: 8, v: 0.03 },
+    { x: 0.84, y: 0.7, rot: 0.2, step: 66, n: 8, v: 0.024 },
+    { x: 0.5, y: 1.1, rot: 0.06, step: 76, n: 6, v: 0.018 }
+  ];
+  function contours() {
+    var hosts = doc.querySelectorAll("[data-contours]");
+    if (!hosts.length) return;
+    var layers = [];
+    for (var i = 0; i < hosts.length; i++) {
+      var c = doc.createElement("canvas");
+      var ctx = c.getContext && c.getContext("2d");
+      if (!ctx) continue;
+      hosts[i].appendChild(c);
+      hosts[i].classList.add("is-vivant");
+      layers.push({ host: hosts[i], c: c, ctx: ctx, on: false, w: 0, h: 0, color: "" });
+    }
+    if (!layers.length) return;
+    var dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+    /* téléphone : le motif est dessiné une fois par calque (et à chaque changement de taille), il ne respire pas.
+       Le défilement au doigt garde toutes ses images. */
+    var still = !!(window.matchMedia && window.matchMedia("(max-width: 759px)").matches);
+    function size(L) {
+      var w = L.host.clientWidth, h = L.host.clientHeight;
+      if (w === L.w && h === L.h) return;
+      L.w = w; L.h = h;
+      L.c.width = Math.round(w * dpr); L.c.height = Math.round(h * dpr);
+      L.color = getComputedStyle(L.host).color;
+    }
+    function square(ctx, half, r) {
+      ctx.beginPath();
+      if (ctx.roundRect) ctx.roundRect(-half, -half, 2 * half, 2 * half, r);
+      else ctx.rect(-half, -half, 2 * half, 2 * half);
+      ctx.stroke();
+    }
+    function draw(L, t) {
+      size(L);
+      if (!L.w || !L.h) return;
+      var ctx = L.ctx;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.clearRect(0, 0, L.w, L.h);
+      ctx.strokeStyle = L.color;
+      ctx.lineWidth = 1;
+      var k = Math.max(0.7, Math.min(1.5, L.w / 1100));
+      for (var i = 0; i < HILLS.length; i++) {
+        var H = HILLS[i], step = H.step * k, ph = (t * H.v) % 1;
+        ctx.save();
+        ctx.translate(H.x * L.w, H.y * L.h);
+        ctx.rotate(H.rot + Math.sin(t * 0.05 + i) * 0.03);
+        for (var j = 0; j < H.n; j++) {
+          var u = j + ph; /* 0 … n */
+          var half = 10 + u * step;
+          /* naît et s'éteint en douceur : pas de saut quand la phase reboucle */
+          var al = Math.min(1, u / 1.2) * Math.min(1, (H.n - u) / 2.5);
+          ctx.globalAlpha = al;
+          square(ctx, half, half * 0.22);
+        }
+        ctx.restore();
+      }
+    }
+    var io = new IntersectionObserver(function (entries) {
+      for (var i = 0; i < entries.length; i++) {
+        for (var j = 0; j < layers.length; j++) if (layers[j].host === entries[i].target) layers[j].on = entries[i].isIntersecting;
+      }
+      run();
+    });
+    for (var j = 0; j < layers.length; j++) io.observe(layers[j].host);
+    var raf = 0, last = 0, t0 = (window.performance && performance.now()) || 0;
+    function frame(ts) {
+      raf = 0;
+      var any = false;
+      if (ts - last > 40) { /* 24 images par seconde suffisent à un mouvement aussi lent */
+        last = ts;
+        for (var i = 0; i < layers.length; i++) {
+          var L = layers[i];
+          if (!L.on) continue;
+          if (still && L.done && L.w === L.host.clientWidth && L.h === L.host.clientHeight) continue;
+          draw(L, still ? 7 : (ts - t0) / 1000);
+          L.done = true;
+        }
+      }
+      for (var k = 0; k < layers.length; k++) if (layers[k].on && !(still && layers[k].done)) any = true;
+      if (any && !doc.hidden) raf = window.requestAnimationFrame(frame);
+    }
+    function run() { if (!raf && !doc.hidden) raf = window.requestAnimationFrame(frame); }
+    doc.addEventListener("visibilitychange", run);
+    window.addEventListener("resize", run);
+    cleanups.push(function () {
+      io.disconnect();
+      if (raf) window.cancelAnimationFrame(raf);
+      doc.removeEventListener("visibilitychange", run);
+      window.removeEventListener("resize", run);
+      for (var i = 0; i < layers.length; i++) {
+        layers[i].host.classList.remove("is-vivant");
+        if (layers[i].c.parentNode) layers[i].c.parentNode.removeChild(layers[i].c);
+      }
     });
   }
 
-  function initHero() {
-    hero = doc.querySelector("[data-hero]");
-    if (!hero) return;
-    var pin = hero.querySelector(".hero__pin");
-    var swap = hero.querySelector(".hero__swap");
-    var b = hero.querySelector("[data-hero-b]");
-    var home = hero.querySelector("[data-hero-b-home]");
-    if (!pin || !swap || !b || !home) return;
-
-    var mq = mm("(min-width: 1024px) and (min-height: 600px)");
+  /* ---- 5. Scènes liées au défilement -------------------------------------- */
+  function clamp01(v) { return v < 0 ? 0 : v > 1 ? 1 : v; }
+  function scenes() {
+    var phrases = [], preuves = [];
+    /* 5a. découpe en mots : on n'enveloppe que les nœuds de texte, les balises (la sérif) restent en place */
+    var hosts = doc.querySelectorAll("[data-mots]");
+    for (var h = 0; h < hosts.length; h++) {
+      var words = [];
+      var walker = doc.createTreeWalker(hosts[h], 4 /* NodeFilter.SHOW_TEXT */, null);
+      var nodes = [], n;
+      while ((n = walker.nextNode())) nodes.push(n);
+      for (var i = 0; i < nodes.length; i++) {
+        var parts = nodes[i].nodeValue.split(/( +)/); /* les espaces insécables restent dans le mot */
+        var frag = doc.createDocumentFragment();
+        for (var j = 0; j < parts.length; j++) {
+          if (!parts[j]) continue;
+          if (/^ +$/.test(parts[j])) { frag.appendChild(doc.createTextNode(parts[j])); continue; }
+          var sp = doc.createElement("span");
+          sp.className = "mot";
+          sp.textContent = parts[j];
+          frag.appendChild(sp);
+          words.push(sp);
+        }
+        nodes[i].parentNode.replaceChild(frag, nodes[i]);
+      }
+      if (words.length) phrases.push({ el: hosts[h], words: words, lit: 0 });
+    }
+    /* 5b. la preuve */
+    var secs = doc.querySelectorAll("[data-preuve]");
+    for (var s = 0; s < secs.length; s++) {
+      var pin = secs[s].firstElementChild;
+      var cpt = secs[s].querySelector("[data-compte]");
+      preuves.push({ el: secs[s], pin: pin, cpt: cpt, max: cpt ? parseInt(cpt.getAttribute("data-compte"), 10) || 0 : 0, shown: -1, sticky: false });
+    }
+    if (!phrases.length && !preuves.length) return;
+    function measure() {
+      for (var i = 0; i < preuves.length; i++) {
+        preuves[i].sticky = !!preuves[i].pin && getComputedStyle(preuves[i].pin).position === "sticky";
+      }
+    }
     var raf = 0;
-
     function update() {
       raf = 0;
-      if (!pinned) return;
-      try {
-        var r = hero.getBoundingClientRect();
-        var pr = pin.getBoundingClientRect();
-        var travel = r.height - pr.height; /* la course : 80vh (épinglé, le hero n'a plus de marge basse) */
-        var done = pr.top - r.top; /* 0 tant que l'écran n'est pas collé sous l'en-tête */
-        var p = travel > 0 ? clamp(done / travel, 0, 1) : 1;
-        hero.style.setProperty("--p", p.toFixed(3));
-        var on = hero.classList.contains("is-proof");
-        if (!on && p >= 0.5) hero.classList.add("is-proof");
-        else if (on && p < 0.42) hero.classList.remove("is-proof");
-      } catch (e) {
-        teardown();
+      var vh = window.innerHeight || root.clientHeight;
+      for (var i = 0; i < phrases.length; i++) {
+        var P = phrases[i], r = P.el.getBoundingClientRect();
+        if (r.bottom < -vh || r.top > 2 * vh) continue;
+        /* 0 quand le haut de la phrase entre par le bas, 1 quand elle est centrée */
+        var from = vh * 0.92, to = Math.max(vh * 0.12, (vh - r.height) / 2);
+        var p = clamp01((from - r.top) / Math.max(1, from - to));
+        var lit = Math.round(p * P.words.length);
+        if (lit === P.lit) continue;
+        for (var w = Math.min(lit, P.lit); w < Math.max(lit, P.lit); w++) P.words[w].classList.toggle("on", w < lit);
+        P.lit = lit;
       }
-    }
-    function onScroll() {
-      if (!raf && pinned) raf = window.requestAnimationFrame(update);
-    }
-    function setMode() {
-      try {
-        var want = mq.matches;
-        if (want && !pinned) {
-          swap.appendChild(b);
-          hero.classList.remove("is-proof");
-          hero.classList.add("is-pinned");
-          pinned = true;
-          update();
-        } else if (!want && pinned) {
-          unpin();
+      for (var k = 0; k < preuves.length; k++) {
+        var S = preuves[k], q = S.el.getBoundingClientRect();
+        if (q.bottom < -vh || q.top > 2 * vh) continue;
+        var a, b;
+        if (S.sticky) {
+          a = clamp01((vh - q.top) / vh); /* la section monte : l'objet et le chiffre entrent */
+          b = clamp01(-q.top / Math.max(1, (q.height - vh) * 0.82)); /* tenue à l'écran : le rond, puis les coins */
+        } else {
+          a = clamp01((vh * 0.96 - q.top) / (vh * 0.62));
+          b = clamp01((vh * 0.5 - q.top) / (vh * 0.42));
         }
-      } catch (e) {
-        teardown();
+        a = 1 - Math.pow(1 - a, 3);
+        S.el.style.setProperty("--a", a.toFixed(4));
+        S.el.style.setProperty("--b", b.toFixed(4));
+        /* Le chiffre ne dépend PAS du défilement : il compte une fois, en 0,7 s, quand la scène entre, et finit
+           toujours sur sa valeur. À l'arrêt, la page n'affiche jamais un autre nombre que 27. */
+        if (S.cpt && !S.counted && a > 0.55) { S.counted = true; count(S); }
       }
     }
-    function unpin() {
-      pinned = false;
-      home.classList.add("is-in");
-      home.appendChild(b);
-      hero.classList.remove("is-pinned");
-      hero.classList.add("is-proof");
-      hero.style.removeProperty("--p");
+    function count(S) {
+      var t0 = 0;
+      (function step(ts) {
+        if (!t0) t0 = ts;
+        var p = clamp01((ts - t0) / 700);
+        S.cpt.textContent = String(Math.max(1, Math.round(S.max * (1 - Math.pow(1 - p, 3)))));
+        if (p < 1) S.tick = window.requestAnimationFrame(step);
+        else { S.tick = 0; S.cpt.textContent = String(S.max); }
+      })(window.performance ? performance.now() : 0);
     }
-
-    window.addEventListener("scroll", onScroll, { passive: true });
-    window.addEventListener("resize", onScroll);
-    if (mq.addEventListener) mq.addEventListener("change", setMode);
-    else if (mq.addListener) mq.addListener(setMode);
-
+    function ask() { if (!raf) raf = window.requestAnimationFrame(update); }
+    function onResize() { measure(); ask(); }
+    window.addEventListener("scroll", ask, { passive: true });
+    window.addEventListener("resize", onResize);
     cleanups.push(function () {
-      window.removeEventListener("scroll", onScroll);
-      window.removeEventListener("resize", onScroll);
-      if (mq.removeEventListener) mq.removeEventListener("change", setMode);
-      else if (mq.removeListener) mq.removeListener(setMode);
-      if (pinned) unpin();
-      hero.classList.add("is-proof");
+      window.removeEventListener("scroll", ask);
+      window.removeEventListener("resize", onResize);
+      if (raf) window.cancelAnimationFrame(raf);
+      for (var i = 0; i < preuves.length; i++) {
+        preuves[i].el.style.removeProperty("--a");
+        preuves[i].el.style.removeProperty("--b");
+        if (preuves[i].tick) window.cancelAnimationFrame(preuves[i].tick);
+        if (preuves[i].cpt) preuves[i].cpt.textContent = String(preuves[i].max);
+      }
     });
-
-    setMode();
+    /* la mise en page de l'épinglage dépend de html.mv : on mesure après l'avoir posée */
+    measure();
+    update();
   }
 
   try {
-    playOnce();
-    root.classList.add("fx");
-    initHero();
+    reveals();
+    root.classList.add("mv");
+    parallax();
+    contours();
+    scenes();
   } catch (e) {
     teardown();
   }

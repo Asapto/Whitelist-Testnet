@@ -3,37 +3,48 @@
 Site statique en HTML, CSS et JavaScript (aucune dépendance, aucun build) des restaurants pizzerias
 **O'Cadre** : Forbach, Freyming-Merlebach (Betting), Saint-Avold.
 
-## Direction artistique
+## Direction artistique (v5 « Le Carré »)
 
-Une idée : **la pizza est carrée**. Le rond du O rencontre le carré de la pizza, et les quatre coins que le
-rond n'a pas, c'est « +27 % de surface, à largeur égale » (un cercle occupe 78,5 % du carré qui l'entoure).
+Le propriétaire a demandé le même site, avec le langage visuel d'un site de référence qu'il aime. La v5 en est
+une **adaptation**, pas une copie : aucun code, texte, image, police ni fichier n'en vient.
 
-- **Accueil en sept écrans**, une idée chacun : le mot « carrée » et sa preuve, le fait maison, la carte,
-  la commande, « Depuis 2008 » et les restaurants, les avis, la signature du pied.
-  Hauteur : 5 770 px à 1440 de large, 6 390 px à 390.
-- **Hero « typo + preuve »** : le mot en grand, à côté d'une vraie carrée vue de dessus, affichée à sa taille
-  native (380 px). Sur ordinateur, l'écran reste épinglé le temps d'un geste : le rond s'assombrit, les quatre
-  coins s'allument, « +27 % » remplace le mot. Sur tablette et téléphone, ce geste se joue une fois au
-  chargement. « +27 % » n'apparaît que deux fois sur l'accueil, « 18 ans » une fois.
-- **Deux polices** : Inter pour tout ; Unbounded pour le mot-signature et les grands chiffres seulement,
-  une fois par écran, jamais sous 28 px.
-- **Retenue** : les rouges du logo, quatre rayons (4, 10, 16, 28), aucune pilule, le cercle réservé au O,
-  trois hauteurs de bouton, un seul bouton rouge par écran, les repères d'angle comme état (une photo qui
-  arrive, un objet choisi) et non comme décor.
-- **Relief** : papier grainé, feuille qui recouvre le hero, bouton laqué, bandes rouges éclairées par le haut,
-  halo et ombre de contact sous la photo. Rien n'est aplati.
-- **Mouvement « Le Cadrage »** : cadrer (les repères se verrouillent), tracer (l'anneau), poser (un bloc
-  arrive). Rien d'autre, et rien du tout si l'appareil demande moins de mouvement.
-- **Pages intérieures** : chacune s'ouvre sur du texte, sur fond nuit, avec un fait (4,8 sur 5 ; 35 pizzas ;
-  les deux numéros ; la date d'immatriculation).
+**Ce qui est repris, comme principes**
 
-Le détail (jetons, composants, règles, exceptions) est dans [`docs/SYSTEME.md`](docs/SYSTEME.md).
+- un sol presque noir légèrement teinté et UN seul accent vif ;
+- des titres en capitales grotesques serrées, dont les mots-clés passent en sérif de titrage dans l'accent ;
+- des micro-légendes en capitales espacées ;
+- un en-tête fixe réduit au logo et à un bouton, la navigation dans un menu plein écran et dans le pied ;
+- un manifeste centré, puis une dispersion de petites photos légendées, à des profondeurs différentes ;
+- des cartes à contour fin dont un coin est coupé par un onglet qui porte l'étiquette ;
+- des coutures de section courbes ;
+- un fond de lignes de contour ;
+- un pied fait d'une grande carte à onglet posée dans un cadre de la couleur d'accent ;
+- un court écran de chargement, des révélations au défilement, une rangée de mots qui défile.
+
+**Ce qui est à O'Cadre**
+
+- l'accent est **le rouge du logo** ; le sol est teinté brun-rouge, le texte est crème ;
+- la géométrie est **le carré** : les contours sont des carrés concentriques, l'objet du site est la carrée vue de
+  dessus (une vraie photo de 380 px, jamais agrandie), et la scène « +27 % » montre le rond inscrit dans le carré ;
+- les polices : Mona Sans et Playfair Display (Google Fonts, une requête non bloquante) ;
+- tous les textes, repris de la version précédente : rien n'a été ajouté sur l'histoire, les produits ou les prix ;
+- la commande en ligne, inchangée dans son fonctionnement, et la barre de commande fixe sur téléphone.
+
+**L'accueil, dans l'ordre** : le mot « carrée » et la carrée ; le manifeste ; la dispersion de photos ; « +27 % de
+surface » (seul écran épinglé, sur ordinateur) ; la carte en huit cartes à encoche ; la commande par secteur ;
+« Depuis 2008 », les restaurants et les avis ; le pied. Hauteur mesurée : 7 805 px à 1440 × 900 (8,7 écrans),
+7 805 px à 390 × 844 (9,2 écrans).
+
+**Les pages intérieures** s'ouvrent toutes de la même façon : micro-étiquette, un h1 à deux voix à la même taille
+(`--fs-ouvre`), le même bord gauche, et un objet (la carrée, le choix du secteur, 4,8/5, les deux numéros).
+
+Le détail (jetons, composants, règles) est dans [`docs/SYSTEME.md`](docs/SYSTEME.md).
 
 ## Pages
 
 | Fichier | Contenu |
 | --- | --- |
-| `index.html` | Accueil : hero et preuve, maison, carte, commande par secteur, depuis 2008 et restaurants, avis |
+| `index.html` | Accueil : ouverture, manifeste, photos, +27 %, carte, commande par secteur, depuis 2008 et restaurants, avis |
 | `commander.html` | Commande sans inscription : secteur, carte avec options, panier, créneau, coordonnées, ticket à annoncer par téléphone |
 | `carte.html` | La carte par famille, en lecture seule (mêmes données que la commande) |
 | `avis.html` | Note moyenne, treize avis repris mot pour mot, formulaire d'avis |
@@ -44,16 +55,17 @@ Le détail (jetons, composants, règles, exceptions) est dans [`docs/SYSTEME.md`
 
 ```
 assets/
-  css/ocadre.css   # LA feuille du site : jetons, base, composants, structure, pages, mouvement, accessibilité,
-                   # puis la commande et la carte (partie 10)
-  js/main.js       # menu mobile, lien actif, statut ouvert/fermé (heure de Paris, jours fériés), choix du numéro
-                   # à appeler, formulaires, note cookies
-  js/fx.js         # âge calculé et frise, entrées à l'écran, preuve du hero (facultatif : sans lui tout reste lisible)
+  css/ocadre.css   # LA feuille du site (une seule) : jetons, base, typographie, contrôles, mise en page, objets,
+                   # structure, mouvement, accessibilité, puis accueil (10), commande et carte (11), pages (12)
+  js/main.js       # menu, plaque du logo, bouton inversé sur le pied, statut ouvert/fermé (heure de Paris, jours
+                   # fériés), choix du numéro à appeler, formulaires, note « données », année
+  js/fx.js         # âge calculé et frise, révélations, parallaxe, contours carrés, manifeste, scène +27 %
+                   # (facultatif : sans lui tout reste lisible et immobile)
   js/order.js      # commande (secteur, carte, options, panier, créneaux, ticket) et carte en lecture seule
   data/menu.json   # carte, prix, options, secteurs, horaires, réglages de commande
   img/logo.png     # le logo : jamais redessiné, recoloré ni déformé
-  img/cadres/      # tirages carrés à leur taille native (carrée vue de dessus, familles de la carte, lieux)
-  img/storefront.jpg, hero.jpg (image de partage), favicon-32.png, apple-touch-icon.png
+  img/cadres/      # tirages à leur taille native (carrée vue de dessus, familles de la carte, lieux)
+  img/hero.jpg (image de partage), favicon-32.png, apple-touch-icon.png
 docs/SYSTEME.md    # le système de design
 ```
 
@@ -63,11 +75,11 @@ largeur native de la photo d'une famille : elle n'est jamais affichée plus gran
 
 ## Règles par appareil
 
-- De 320 à 1920 px, aucun défilement horizontal. Trois paliers : téléphone (moins de 640), tablette
-  (640 à 1023), ordinateur (1024 et plus). Le menu plein écran et la barre de commande fixe vivent sous 900 px.
+- De 320 à 1920 px, aucun défilement horizontal. Le menu plein écran existe à toutes les largeurs ; la barre de
+  commande fixe vit sous 900 px, où le bouton de l'en-tête devient une plaque sombre (un seul aplat rouge).
 - Téléphone : cibles tactiles de 44 px au moins ; le bouton rouge est dans la barre fixe ; le bouton d'appel
   ouvre le choix entre les deux numéros ; le pied est compact (numéros, horaires, liens).
-- Le hero n'est épinglé que sur un écran d'au moins 1024 × 600.
+- La scène « +27 % » n'est épinglée que sur ordinateur ; son chiffre vaut toujours 27 à l'arrêt.
 - Sans JavaScript, script bloqué ou mouvement réduit : chaque page est dans son état final. Sans JavaScript,
   la commande et les formulaires renvoient vers les deux numéros de téléphone ; sur téléphone, un lien
   « Menu » mène aux liens du pied.
@@ -77,8 +89,8 @@ largeur native de la photo d'une famille : elle n'est jamais affichée plus gran
 
 ## Règle des photos
 
-Une photo n'est jamais affichée plus large que sa source, et jamais filtrée. Les photos du site d'origine sont
-petites : elles sont donc montrées en tirages carrés encadrés, à leur taille native ou en dessous. Les textes
+Une photo n'est jamais affichée plus large que sa source. Les photos du site d'origine sont petites : elles sont
+donc montrées en petits tirages légendés, à leur taille native ou en dessous (quelques-uns en gris). Les textes
 alternatifs décrivent ce qu'on voit, rien de plus.
 
 ## Commande en ligne
@@ -145,6 +157,9 @@ récompenses, des délais de préparation ou de livraison.
    si la nouvelle version est réalisée ou hébergée ailleurs. Confirmer aussi le texte de confidentialité
    (destinataires des données, durée de conservation).
 9. **Un service d'envoi pour les deux formulaires** (voir ci-dessous).
+10. **Une photo de flamm** : il n'en existe aucune, la carte « Flamms » de l'accueil porte donc un chiffre. Des
+    photos nettes des plats et des lieux serviraient aussi la dispersion de l'accueil, faite de petits tirages.
+11. **Le nom de la quatrième étape de la commande** : « Envoi » aujourd'hui, alors que le client appelle.
 
 ## À brancher côté serveur
 
@@ -171,9 +186,19 @@ python3 -m http.server 8000
 
 puis ouvrir <http://localhost:8000/>.
 
+## Mise en ligne
+
+Publier `index.html`, `carte.html`, `commander.html`, `avis.html`, `contact.html`, `mentions-legales.html` et le
+dossier `assets/`. Ne pas publier les fichiers de travail du dépôt : `CLAUDE.md`, `README.md`, `docs/` et les
+fichiers `.csv`, qui ne font pas partie du site.
+
 ## Limites connues
 
-- Vérifié avec Chromium seulement : Safari, Firefox et un vrai téléphone restent à tester.
-- Hors hero, les photos restent celles du site d'origine, petites : d'où les tirages encadrés.
-- Tout en bas de l'accueil, sur ordinateur, la note « 4,8 » et la signature du pied (toutes deux en Unbounded)
-  peuvent partager un écran : exception assumée à la règle « une fois par écran ».
+- Vérifié avec Chromium seulement : Safari, Firefox et un vrai téléphone restent à tester. Le rendu en couleurs
+  forcées et à l'impression est écrit mais n'a pas été revu à l'œil.
+- Les photos restent celles du site d'origine, petites : d'où les petits tirages. Il n'existe pas de photo de
+  flamm : sa carte porte le chiffre 8 dans des cadres.
+- Sur téléphone, le premier plat de la page Carte arrive vers 1 800 px (un peu plus de deux écrans).
+- Les plans Google Maps et les formulaires (avis, devis) ne sont reliés à aucun service : le site le dit.
+- Dans le fil de commande, la quatrième étape s'appelle encore « Envoi » alors que rien n'est envoyé (le client
+  appelle) : libellé à trancher avec les propriétaires (« Appel » serait plus juste).

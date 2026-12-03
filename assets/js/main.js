@@ -2,50 +2,74 @@
 (function () {
   "use strict";
 
-  /* ---- Menu mobile ------------------------------------------------------ */
-  var toggle = document.querySelector(".nav-toggle");
-  var header = document.querySelector(".site-header");
-  if (toggle && header) {
-    /* html.nav-lock : le menu mobile est plein écran, la page derrière ne défile pas */
+  /* ---- Menu : un rideau plein écran, ouvert par le bouton de l'en-tête ------ */
+  var root = document.documentElement;
+  var toggle = document.querySelector(".entete__menu");
+  var menu = document.getElementById("menu");
+  if (toggle && menu) {
+    /* html.menu-ouvert : la page derrière ne défile pas ; le reste du document est inerte (le focus reste
+       dans l'en-tête et le menu, qui se suivent dans le DOM) */
+    var behind = document.querySelectorAll("main, .pied, .barre, .note");
+    var isOpen = function () { return menu.classList.contains("is-ouvert"); };
     var setNav = function (open) {
-      header.classList.toggle("nav-open", open);
-      document.documentElement.classList.toggle("nav-lock", open);
+      menu.classList.toggle("is-ouvert", open);
+      root.classList.toggle("menu-ouvert", open);
       toggle.setAttribute("aria-expanded", open ? "true" : "false");
       toggle.setAttribute("aria-label", open ? "Fermer le menu" : "Ouvrir le menu");
+      for (var i = 0; i < behind.length; i++) {
+        if (open) behind[i].setAttribute("inert", "");
+        else behind[i].removeAttribute("inert");
+      }
     };
     toggle.addEventListener("click", function () {
-      setNav(!header.classList.contains("nav-open"));
+      setNav(!isOpen());
     });
     document.addEventListener("keydown", function (e) {
-      if (e.key === "Escape" && header.classList.contains("nav-open")) {
+      if (e.key === "Escape" && isOpen()) {
         setNav(false);
         toggle.focus();
       }
     });
-    header.querySelectorAll(".nav a").forEach(function (a) {
+    menu.querySelectorAll("a").forEach(function (a) {
       a.addEventListener("click", function () {
         setNav(false);
       });
     });
-    /* repasser en grand écran referme le menu */
-    window.addEventListener("resize", function () {
-      if (window.innerWidth >= 900 && header.classList.contains("nav-open")) setNav(false);
+    /* retour arrière du navigateur (cache bfcache) : jamais de menu resté ouvert */
+    window.addEventListener("pageshow", function () {
+      if (isOpen()) setNav(false);
     });
   }
 
-  /* ---- Lien actif dans la navigation ------------------------------------ */
+  /* ---- En-tête : dès que la page a défilé, le logo reçoit sa plaque sombre --- */
+  var onDefile = function () {
+    root.classList.toggle("a-defile", (window.pageYOffset || root.scrollTop || 0) > 24);
+  };
+  window.addEventListener("scroll", onDefile, { passive: true });
+  onDefile();
+
+  /* ---- En-tête sur le cadre rouge du pied : html.sur-pied inverse le bouton rouge (CSS) ---- */
+  var pied = document.querySelector(".pied");
+  if (pied && "IntersectionObserver" in window) {
+    /* la bande observée est le haut de l'écran, là où se tient le bouton */
+    new IntersectionObserver(function (entries) {
+      root.classList.toggle("sur-pied", entries[0].isIntersecting);
+    }, { rootMargin: "0px 0px -94% 0px" }).observe(pied);
+  }
+
+  /* ---- Lien actif dans le menu -------------------------------------------- */
   var path = location.pathname.split("/").pop() || "index.html";
-  document.querySelectorAll(".nav__links a").forEach(function (a) {
+  document.querySelectorAll(".menu__liens a").forEach(function (a) {
     var href = a.getAttribute("href");
     if (href === path) a.setAttribute("aria-current", "page");
   });
 
   /* confirme au <head> que ce script tourne : sinon il retire html.js après 3 s et rien ne reste masqué */
   /* « js » est reposée ici aussi : si ce script arrive après les 3 s, le bouton de menu revient avec lui */
-  document.documentElement.classList.add("js", "js-ok");
+  root.classList.add("js", "js-ok");
 
-  /* ---- Navigation de la carte (section active) -------------------------- */
-  var menuLinks = document.querySelectorAll(".menu-nav a[href^='#']");
+  /* ---- Navigation de la carte, sommaire des mentions légales (section active) --- */
+  var menuLinks = document.querySelectorAll(".menu-nav a[href^='#'], .carte-nav--ancres a[href^='#'], .sommaire a[href^='#']");
   if (menuLinks.length && "IntersectionObserver" in window) {
     var sections = [];
     menuLinks.forEach(function (a) {
@@ -141,10 +165,10 @@
      Deux restaurants, deux numéros : le bouton ne compose jamais un numéro à la place du client.
      Sans ce script, le lien mène à la liste des restaurants. */
   var callBtn = document.querySelector("[data-calls]");
-  var callLinks = document.querySelectorAll(".nav__calls a");
+  var callLinks = document.querySelectorAll(".menu__appels a");
   if (callBtn && callLinks.length) {
     var sheet = document.createElement("div");
-    sheet.className = "nav__calls callsheet";
+    sheet.className = "appels";
     sheet.id = "callsheet";
     sheet.hidden = true;
     sheet.setAttribute("role", "group");
@@ -178,9 +202,33 @@
   /* ---- Formulaires (avis, devis) ----------------------------------------- */
   document.querySelectorAll("form[data-form]").forEach(function (form) {
     var msg = form.querySelector(".form-msg");
+    /* un champ refusé est signalé (aria-invalid ; data-invalid sur le groupe de la note) jusqu'à sa correction */
+    var mark = function (el) {
+      if (!el.willValidate) return;
+      var bad = !el.validity.valid;
+      if (el.type === "radio") {
+        var group = el.closest("fieldset");
+        if (group) { if (bad) group.setAttribute("data-invalid", ""); else group.removeAttribute("data-invalid"); }
+        return;
+      }
+      if (bad) el.setAttribute("aria-invalid", "true");
+      else el.removeAttribute("aria-invalid");
+    };
+    var recheck = function (e) {
+      var el = e.target;
+      if (!el || !el.validity) return;
+      if (el.hasAttribute("aria-invalid") || el.type === "radio") mark(el);
+    };
+    form.addEventListener("input", recheck);
+    form.addEventListener("change", recheck);
+    form.addEventListener("reset", function () {
+      form.querySelectorAll("[aria-invalid]").forEach(function (el) { el.removeAttribute("aria-invalid"); });
+      form.querySelectorAll("[data-invalid]").forEach(function (el) { el.removeAttribute("data-invalid"); });
+    });
     form.addEventListener("submit", function (e) {
       e.preventDefault();
       if (!form.checkValidity()) {
+        for (var i = 0; i < form.elements.length; i++) mark(form.elements[i]);
         form.reportValidity();
         return;
       }
@@ -193,7 +241,8 @@
         if (!msg) return;
         msg.className = "form-msg " + (ok ? "is-ok" : "is-err");
         msg.textContent = text;
-        msg.scrollIntoView({ behavior: "smooth", block: "nearest" });
+        var calme = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        msg.scrollIntoView({ behavior: calme ? "auto" : "smooth", block: "nearest" });
         if (ok) form.reset();
       };
 
@@ -214,8 +263,8 @@
     });
   });
 
-  /* ---- Bandeau cookies ---------------------------------------------------- */
-  var cookie = document.querySelector(".cookie");
+  /* ---- Note « données » ---------------------------------------------------- */
+  var cookie = document.querySelector(".note");
   if (cookie) {
     var KEY = "ocadre-cookies-ok";
     var seen = false;
@@ -226,31 +275,28 @@
     }
     if (!seen) {
       cookie.classList.add("is-visible");
-      /* Trois états : carte (bureau, au chargement) → pastille « is-mini » (d'emblée sur mobile, après 6 s
-         ou au premier défilement) → effacée « is-away » (premier défilement, 6 s sur mobile, 12 s sur bureau).
-         Elle ne reste jamais sur un bouton ; le focus clavier la ramène (CSS :focus-within). */
-      var mobile = window.matchMedia && window.matchMedia("(max-width: 820px)").matches;
-      if (mobile) cookie.classList.add("is-mini");
-      var timers = [];
-      var settle = function (away) {
-        cookie.classList.add("is-mini");
-        if (away) cookie.classList.add("is-away");
+      /* Deux états : affichée (la phrase entière et son lien, à toutes les largeurs), puis effacée « is-away »
+         au premier défilement, au premier geste ailleurs sur la page (elle ne reste jamais sur un bouton, un menu
+         ou une feuille d'appel) ou après 12 s. Le focus clavier la ramène (CSS :focus-within). Elle revient à la
+         page suivante tant que « J'ai compris » n'a pas été choisi. */
+      var away = function () {
+        cookie.classList.add("is-away");
+        clearTimeout(timer);
+        window.removeEventListener("scroll", onScrollNote);
+        document.removeEventListener("pointerdown", onDown, true);
       };
-      timers.push(setTimeout(function () { settle(mobile); }, 6000));
-      timers.push(setTimeout(function () { settle(true); }, 12000));
-      var shrink = function () {
-        if ((window.pageYOffset || document.documentElement.scrollTop || 0) > 60) {
-          settle(true);
-          timers.forEach(clearTimeout);
-          window.removeEventListener("scroll", shrink);
-        }
+      var timer = setTimeout(away, 12000);
+      var onScrollNote = function () {
+        if ((window.pageYOffset || document.documentElement.scrollTop || 0) > 60) away();
       };
-      window.addEventListener("scroll", shrink, { passive: true });
+      var onDown = function (e) {
+        if (!cookie.contains(e.target)) away();
+      };
+      window.addEventListener("scroll", onScrollNote, { passive: true });
+      document.addEventListener("pointerdown", onDown, true);
     }
     var ok = cookie.querySelector("button");
     if (ok) {
-      /* libellé court « OK » pour la pastille repliée (mobile) ; le libellé complet reste le nom accessible */
-      ok.innerHTML = '<span class="cookie__full">' + ok.textContent + '</span><span class="cookie__short" aria-hidden="true">OK</span>';
       ok.addEventListener("click", function () {
         cookie.classList.remove("is-visible");
         try {
