@@ -3,9 +3,10 @@
 > **Mise à jour.** Les images en service dans `assets/img/3d/` ne sont plus les rendus Blender décrits plus bas.
 > Le propriétaire a fourni des images photoréalistes générées avec ChatGPT : `hero-jour` et `hero-fil`
 > (1536x1024, paire alignée), `hero-jour-m` (1024x1536), `dessus-jour` (1254x1254) et les découpes `tomate`,
-> `basilic`, `olive`, `champignon`, `oignon` (ramenées à 900x900). Quatre fichiers sont dérivés de ces photos
-> par détection de contours (script hors dépôt, OpenCV) faute de version fournie : `hero-fil-m`, `dessus-fil`
-> (avec le rond inscrit tracé), `tomate-fil`, `basilic-fil`. La légende « Image de synthèse » reste obligatoire.
+> `basilic`, `olive`, `champignon`, `oignon` (ramenées à 900x900). Il a ensuite fourni les fils de fer `hero-fil-m` (ramené à l'échelle de la
+> photo portrait : hauteur x 0,84, décalage de 254 px) et `dessus-fil` (garnitures différentes de la photo, contour
+> aligné). Deux fichiers restent dérivés des photos par détection de contours (script hors dépôt, OpenCV) :
+> `tomate-fil` et `basilic-fil`. La légende « Image de synthèse » reste obligatoire.
 > Le tableau ci-dessous décrit les anciens rendus Blender, que `docs/blender/` sait refaire.
 
 

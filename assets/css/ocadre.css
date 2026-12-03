@@ -2575,12 +2575,12 @@ html.fx .acc-ouv__etiq {
     aspect-ratio: 2 / 3;
   }
   .acc-ouv__etiq--a {
-    --x: 34%;
-    --y: 53.7%;
+    --x: 32%;
+    --y: 57.3%;
   }
   .acc-ouv__etiq--b {
-    --x: 18.5%;
-    --y: 67.7%;
+    --x: 17.6%;
+    --y: 65.5%;
   }
 }
 /* la phrase */
