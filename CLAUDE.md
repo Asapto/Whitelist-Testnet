@@ -11,14 +11,22 @@ et a demandé des designs « comme cela » pour ses futurs sites :
 - https://ribbit.dk/
 
 Portée, selon ses mots : « dans le futur pour d'autres sites ». Le même jour, il a
-ensuite demandé pour O'Cadre : « maintenant je veux qu'on adapte le site actuelle de
-la pizzeria mais avec le design: https://landonorris.com/ ». La version actuelle du
-site en est l'adaptation (principes repris, rien de copié ; voir `docs/SYSTEME.md`).
+ensuite demandé pour O'Cadre deux adaptations successives :
+
+- « maintenant je veux qu'on adapte le site actuelle de la pizzeria mais avec le
+  design: https://landonorris.com/ » → version du commit 71972c1 (jugée « pas mal »).
+- « maintenant une version comme: https://terminal-industries.com/ si il te manque
+  des images ou des ressources utilisent blender et genere des aliments legumes
+  fruit etc » → version actuelle (principes repris, rien de copié ; voir
+  `docs/SYSTEME.md` et `docs/RENDUS.md`).
+
+Il autorise donc des images 3D faites avec Blender quand les photos manquent. Elles
+sont légendées « Image de synthèse » et ne remplacent pas les photos des plats.
 
 Avant de s'en inspirer, ouvrir réellement ces sites (ou demander des captures).
-Seul landonorris.com a pu être consulté (hôte autorisé dans l'environnement cloud) ;
-les trois autres étaient bloqués par le réseau, donc rien n'est consigné ici sur
-leur typographie, leurs couleurs ou leurs animations. Ne pas les décrire de mémoire.
+landonorris.com et terminal-industries.com ont pu être consultés (hôtes autorisés
+dans l'environnement cloud) ; microsoft.ai et ribbit.dk étaient bloqués par le
+réseau, donc rien n'est consigné ici à leur sujet. Ne pas les décrire de mémoire.
 
 ## Remarques de design faites sur ce projet (O'Cadre)
 

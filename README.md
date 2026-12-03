@@ -1,204 +1,153 @@
-# O'Cadre : refonte du site ocadre.com
+# O'Cadre : le site, version 6 « Le Fil »
 
 Site statique en HTML, CSS et JavaScript (aucune dépendance, aucun build) des restaurants pizzerias
 **O'Cadre** : Forbach, Freyming-Merlebach (Betting), Saint-Avold.
 
-## Direction artistique (v5 « Le Carré »)
+## Ce qu'est la v6
 
-Le propriétaire a demandé le même site, avec le langage visuel d'un site de référence qu'il aime. La v5 en est
-une **adaptation**, pas une copie : aucun code, texte, image, police ni fichier n'en vient.
+Le même site que la v5 (mêmes pages, mêmes textes, même commande), dans un nouveau langage visuel
+demandé par le propriétaire d'après un site qu'il aime. C'est une **adaptation de principes** : aucun
+code, texte, image, police ni fichier n'en vient.
 
-**Ce qui est repris, comme principes**
+- Un sol vert-noir « basilic » et des pages blanches, un seul accent : la tomate, de la famille du
+  rouge du logo.
+- Geist pour le texte (bas de casse, graisses légères), Geist Mono en petites capitales espacées pour
+  les étiquettes et les boutons.
+- Des **images de synthèse** faites pour le site avec Blender : une pizza carrée sur sa pelle, entourée
+  de légumes, et des ingrédients détourés. Chaque scène existe en rendu chaud et en fil de fer ; au
+  défilement, l'une se fond dans l'autre. Elles sont légendées « Image de synthèse » et créditées dans
+  les mentions légales. Les plats de la carte gardent les vraies photos du restaurant.
+- Des découpes : coutures de section à encoche, cartes vertes à onglet, images à cran, étiquettes à
+  trait de rappel.
 
-- un sol presque noir légèrement teinté et UN seul accent vif ;
-- des titres en capitales grotesques serrées, dont les mots-clés passent en sérif de titrage dans l'accent ;
-- des micro-légendes en capitales espacées ;
-- un en-tête fixe réduit au logo et à un bouton, la navigation dans un menu plein écran et dans le pied ;
-- un manifeste centré, puis une dispersion de petites photos légendées, à des profondeurs différentes ;
-- des cartes à contour fin dont un coin est coupé par un onglet qui porte l'étiquette ;
-- des coutures de section courbes ;
-- un fond de lignes de contour ;
-- un pied fait d'une grande carte à onglet posée dans un cadre de la couleur d'accent ;
-- un court écran de chargement, des révélations au défilement, une rangée de mots qui défile.
+**L'accueil, dans l'ordre** : une scène d'ouverture épinglée (le rendu, puis son fil de fer, puis la
+phrase « Goûtez la différence… » qui s'écrit) ; la carte en chiffres et la commande ; le calcul
+carré / rond à largeur égale ; trois traits (dont la vue technique de la carrée) ; un avis ; les
+restaurants ; le pied.
 
-**Ce qui est à O'Cadre**
-
-- l'accent est **le rouge du logo** ; le sol est teinté brun-rouge, le texte est crème ;
-- la géométrie est **le carré** : les contours sont des carrés concentriques, l'objet du site est la carrée vue de
-  dessus (une vraie photo de 380 px, jamais agrandie), et la scène « +27 % » montre le rond inscrit dans le carré ;
-- les polices : Mona Sans et Playfair Display (Google Fonts, une requête non bloquante) ;
-- tous les textes, repris de la version précédente : rien n'a été ajouté sur l'histoire, les produits ou les prix ;
-- la commande en ligne, inchangée dans son fonctionnement, et la barre de commande fixe sur téléphone.
-
-**L'accueil, dans l'ordre** : le mot « carrée » et la carrée ; le manifeste ; la dispersion de photos ; « +27 % de
-surface » (seul écran épinglé, sur ordinateur) ; la carte en huit cartes à encoche ; la commande par secteur ;
-« Depuis 2008 », les restaurants et les avis ; le pied. Hauteur mesurée : 7 805 px à 1440 × 900 (8,7 écrans),
-7 805 px à 390 × 844 (9,2 écrans).
-
-**Les pages intérieures** s'ouvrent toutes de la même façon : micro-étiquette, un h1 à deux voix à la même taille
-(`--fs-ouvre`), le même bord gauche, et un objet (la carrée, le choix du secteur, 4,8/5, les deux numéros).
-
-Le détail (jetons, composants, règles) est dans [`docs/SYSTEME.md`](docs/SYSTEME.md).
+Le système (jetons, composants, mouvement, règles, fabrication des rendus) : [`docs/SYSTEME.md`](docs/SYSTEME.md).
 
 ## Pages
 
 | Fichier | Contenu |
 | --- | --- |
-| `index.html` | Accueil : ouverture, manifeste, photos, +27 %, carte, commande par secteur, depuis 2008 et restaurants, avis |
+| `index.html` | Accueil |
 | `commander.html` | Commande sans inscription : secteur, carte avec options, panier, créneau, coordonnées, ticket à annoncer par téléphone |
 | `carte.html` | La carte par famille, en lecture seule (mêmes données que la commande) |
-| `avis.html` | Note moyenne, treize avis repris mot pour mot, formulaire d'avis |
-| `contact.html` | Demande de devis, horaires, trois secteurs, deux plans |
-| `mentions-legales.html` | Mentions légales, hébergeur, droits d'auteur, confidentialité |
+| `avis.html` | Note moyenne, avis repris mot pour mot, formulaire d'avis |
+| `contact.html` | Demande de devis, horaires, trois secteurs, deux plans, questions |
+| `mentions-legales.html` | Mentions légales, hébergeur, droits d'auteur, images de synthèse, confidentialité |
 
 ## Structure
 
 ```
+index.html, carte.html, commander.html, avis.html, contact.html, mentions-legales.html
 assets/
-  css/ocadre.css   # LA feuille du site (une seule) : jetons, base, typographie, contrôles, mise en page, objets,
-                   # structure, mouvement, accessibilité, puis accueil (10), commande et carte (11), pages (12)
-  js/main.js       # menu, plaque du logo, bouton inversé sur le pied, statut ouvert/fermé (heure de Paris, jours
-                   # fériés), choix du numéro à appeler, formulaires, note « données », année
-  js/fx.js         # âge calculé et frise, révélations, parallaxe, contours carrés, manifeste, scène +27 %
-                   # (facultatif : sans lui tout reste lisible et immobile)
+  css/ocadre.css   # LA feuille du site (une seule, treize sections, sommaire en tête)
+  js/main.js       # capsule et menu, statut ouvert / fermé (heure de Paris), choix du numéro à appeler,
+                   # filtres, formulaires, note « données », année
+  js/fx.js         # mouvement, facultatif : sans lui tout reste lisible et immobile
   js/order.js      # commande (secteur, carte, options, panier, créneaux, ticket) et carte en lecture seule
   data/menu.json   # carte, prix, options, secteurs, horaires, réglages de commande
   img/logo.png     # le logo : jamais redessiné, recoloré ni déformé
-  img/cadres/      # tirages à leur taille native (carrée vue de dessus, familles de la carte, lieux)
+  img/cadres/      # photos du restaurant, à leur taille native
+  img/3d/          # images de synthèse (WebP) : scènes en paires jour / fil, découpes d'ingrédients
   img/hero.jpg (image de partage), favicon-32.png, apple-touch-icon.png
-docs/SYSTEME.md    # le système de design
+docs/
+  SYSTEME.md       # le système de design
+  RENDUS.md        # inventaire des rendus 3D, alignement des paires, limites
+  blender/         # scripts qui fabriquent les rendus
 ```
 
-`carte.html` n'a pas sa propre liste de plats : chaque chapitre porte `data-carte-cats="pizzas,flamms"` et
-`order.js` y écrit les lignes de `menu.json`, sans prix ni bouton. Dans `menu.json`, `image_largeur` donne la
-largeur native de la photo d'une famille : elle n'est jamais affichée plus grande.
+`carte.html` n'a pas sa propre liste de plats : chaque chapitre porte `data-carte-cats` et `order.js` y
+écrit les lignes de `menu.json`, sans prix ni bouton.
 
-## Règles par appareil
+## Ce qui ne doit pas être publié
 
-- De 320 à 1920 px, aucun défilement horizontal. Le menu plein écran existe à toutes les largeurs ; la barre de
-  commande fixe vit sous 900 px, où le bouton de l'en-tête devient une plaque sombre (un seul aplat rouge).
-- Téléphone : cibles tactiles de 44 px au moins ; le bouton rouge est dans la barre fixe ; le bouton d'appel
-  ouvre le choix entre les deux numéros ; le pied est compact (numéros, horaires, liens).
-- La scène « +27 % » n'est épinglée que sur ordinateur ; son chiffre vaut toujours 27 à l'arrêt.
-- Sans JavaScript, script bloqué ou mouvement réduit : chaque page est dans son état final. Sans JavaScript,
-  la commande et les formulaires renvoient vers les deux numéros de téléphone ; sur téléphone, un lien
-  « Menu » mène aux liens du pied.
-- Contraste AA, focus visible partout (les champs ont un filet intérieur et un contour), couleurs forcées prises
-  en charge (le logo garde une plaque sombre).
-- Heures : le site raisonne à l'heure de Paris, quelle que soit l'horloge de l'appareil.
+Publier les six fichiers `.html` et le dossier `assets/`, rien d'autre. **Ne pas mettre en ligne** :
 
-## Règle des photos
-
-Une photo n'est jamais affichée plus large que sa source. Les photos du site d'origine sont petites : elles sont
-donc montrées en petits tirages légendés, à leur taille native ou en dessous (quelques-uns en gris). Les textes
-alternatifs décrivent ce qu'on voit, rien de plus.
+- `CLAUDE.md` : notes de travail internes (préférences du propriétaire, références). Ce fichier n'a pas
+  été modifié pendant la v6 ;
+- `README.md` et tout le dossier `docs/` (dont les scripts Blender) ;
+- le dossier `.git`.
 
 ## Commande en ligne
 
-Tout est piloté par `assets/data/menu.json` :
+Le fonctionnement est celui de la v5 ; seul l'habillage a changé. Tout est piloté par
+`assets/data/menu.json` :
 
-- `secteurs` : restaurant, téléphone, horaires, et deux listes de travail (`codes_postaux`, `communes`) qui
-  servent seulement à **proposer** un secteur quand le client tape son code postal ou sa commune. La page ne
-  dit jamais qu'une adresse est livrée.
-- `tarifs_valides` (`false`) : la carte et les prix sont **indicatifs**. La page l'écrit (« prix indicatifs,
-  le restaurant confirme le total »). Mettre les vrais prix, puis passer à `true`.
-- `livraison_validee` (`false`) : frais, minimum et seuil de gratuité sont des valeurs de travail. Tant que la
-  clé vaut `false`, ils ne sont ni affichés ni appliqués : le panier dit « À confirmer ».
-- `commande.sms_commande` (`false`) : les deux numéros sont des lignes fixes, rien ne prouve qu'elles lisent
-  les SMS. La page propose donc l'appel (et la copie du ticket). Passer à `true` ajoute le bouton
-  « Envoyer par SMS ».
-- `commande.endpoint` : adresse d'un script serveur qui recevrait la commande en JSON (`POST`). Vide
-  aujourd'hui : rien n'est envoyé par le site, le client annonce sa commande par téléphone et la page le dit
-  (« elle n'est pas encore partie »).
-- Saint-Avold a un champ `adresse` vide : aucune source ne donne d'adresse. La page écrit « secteur desservi »
-  et, pour une commande à emporter, « lieu de retrait à confirmer ».
-- Jours fériés : seul « ouvert le soir » est connu. Ces jours-là, la commande en ligne ne propose que le soir
-  et renvoie au téléphone pour le midi.
-- La carte de commande est une sélection (16 pizzas, 4 flamms) : la page le dit et rappelle que la carte
-  complète compte 35 pizzas et 8 flamms.
+- `tarifs_valides` (`false`) : la carte et les prix sont **indicatifs**, la page l'écrit. Mettre les
+  vrais prix, puis passer à `true`.
+- `livraison_validee` (`false`) : frais, minimum et seuil de gratuité ne sont ni affichés ni appliqués ;
+  le panier dit « À confirmer ».
+- `commande.sms_commande` (`false`) : la page propose l'appel et la copie du ticket.
+- `commande.endpoint` (vide) : rien n'est envoyé par le site. Le client annonce sa commande par
+  téléphone ; la page ne dit jamais qu'elle est partie ou reçue.
+- Saint-Avold n'a pas d'adresse : la page écrit « secteur desservi » et « lieu de retrait à confirmer ».
 
-Le panier et le secteur sont gardés dans le navigateur (`localStorage`) ; la dernière commande préparée reste
-affichée si la page est rechargée (`sessionStorage`, trois heures au plus).
+Le panier et le secteur sont gardés dans le navigateur (`localStorage`, clé `ocadre-order`) ; la
+dernière commande préparée reste affichée si la page est rechargée (`sessionStorage`,
+`ocadre-last-order`, trois heures au plus). La note « données » se souvient d'avoir été fermée
+(`ocadre-cookies-ok`).
 
-## Ce qui est affirmé, et d'où cela vient
+Ajouté en v6, sans changer les `id`, les clés ni le format de `menu.json` : un message sous chaque champ
+fautif (avec un texte propre au numéro de téléphone), l'annonce des retraits et des quantités pour les
+lecteurs d'écran, le focus posé sur le titre de la carte au retour depuis les coordonnées.
 
-Tout vient du site d'origine ou de l'arithmétique : implantés depuis 2008 (immatriculation du 14 février 2008,
-âge calculé par `fx.js`, valeur de repli écrite dans le HTML) ; trois secteurs ; « Goûtez la différence » ;
-pizzas carrées, exclusivité O'Cadre ; +27 % de surface à largeur égale ; élaboré sur place, fait maison,
-produits frais ; 35 pizzas, 8 flamms, pâte fine ou épaisse ; pâtes fraîches, raviolis maison (lardons, saumon,
-champignons), arancini, lasagnes, salades, desserts maison ; un cadre moderne et chaleureux ; sur place, à
-emporter, livré ; horaires 11 h 30 – 14 h et 17 h 30 – 22 h, Forbach fermé le dimanche midi, Betting et
-Saint-Avold fermés le samedi midi et le dimanche midi, ouvert les jours fériés le soir ; 42 avis, 4,8 sur 5,
-35 notes maximales.
+## Formulaires à brancher
 
-Les avis sont repris mot pour mot (seule la typographie est normalisée, les coupes sont marquées « … »).
-Parmi les 42 avis du site d'origine, deux textes sont postés en double : la moyenne affichée est celle des 42.
-
-Le site n'affirme rien sur le fondateur, l'origine du nom, la raison du carré, les fournisseurs, des prix ou
-récompenses, des délais de préparation ou de livraison.
-
-## Ce que les propriétaires doivent fournir
-
-1. **Une photo nette d'une pizza carrée vue de dessus**, cadrée droit, de préférence une pizza au fromage bien
-   lisible, d'au moins 1 200 px de côté. C'est l'image du premier écran : celle d'aujourd'hui ne fait que 380 px.
-   Des photos nettes des plats et des salles seraient utiles au même titre.
-2. **La vraie carte et les vrais prix** (les 35 pizzas, les 8 flamms, pâtes, raviolis, spécialités, salades,
-   desserts, boissons, suppléments), puis `tarifs_valides: true`.
-3. **Les conditions de livraison** : communes et codes postaux réellement livrés par chaque restaurant, frais,
-   minimum, seuil de gratuité, puis `livraison_validee: true`.
-4. **Les SMS** : l'un des numéros lit-il les SMS ? Sinon, un numéro de mobile ou une adresse de réception des
-   commandes (`commande.endpoint`).
-5. **Saint-Avold** : y a-t-il un point de retrait, à quelle adresse ? Ou la livraison seulement ?
-6. **Les horaires à confirmer** : les midis des jours fériés ; les midis en semaine à Betting et Saint-Avold
-   (le site d'origine ne donne que les fermetures du samedi midi et du dimanche midi).
-7. **L'histoire** : qui a créé O'Cadre, pourquoi le carré, d'où vient le nom, ce qui a changé depuis 2008.
-   Rien de cela n'est écrit aujourd'hui, faute de source.
-8. **Les mentions légales** : le développeur et l'hébergeur cités sont ceux du site d'origine ; à mettre à jour
-   si la nouvelle version est réalisée ou hébergée ailleurs. Confirmer aussi le texte de confidentialité
-   (destinataires des données, durée de conservation).
-9. **Un service d'envoi pour les deux formulaires** (voir ci-dessous).
-10. **Une photo de flamm** : il n'en existe aucune, la carte « Flamms » de l'accueil porte donc un chiffre. Des
-    photos nettes des plats et des lieux serviraient aussi la dispersion de l'accueil, faite de petits tirages.
-11. **Le nom de la quatrième étape de la commande** : « Envoi » aujourd'hui, alors que le client appelle.
-
-## À brancher côté serveur
-
-Les formulaires d'`avis.html` et de `contact.html` portent `action="#"` : tant que c'est le cas, `main.js`
-n'envoie rien et le dit au visiteur, avec les deux numéros. Renseigner l'adresse d'un script serveur dans
-`action` : `main.js` enverra alors les champs en `POST` (`FormData`) et affichera la confirmation ou l'erreur.
-
-## Chaque 14 février
-
-Le HTML contient l'âge en dur (18, exact du 14 février 2026 au 13 février 2027) et dix-huit carrés dans la
-frise. `fx.js` recalcule l'âge en années révolues depuis le 14 février 2008. Si le script est bloqué, le
-visiteur voit la valeur écrite : la mettre à jour à la main une fois par an.
+Les formulaires d'`avis.html` et de `contact.html` portent `action="#"` : `main.js` n'envoie rien et le
+dit au visiteur, avec les deux numéros. Renseigner l'adresse d'un script serveur dans `action` pour que
+`main.js` envoie les champs en `POST`.
 
 ## Services tiers
 
-Les polices viennent de Google Fonts et les deux plans de `contact.html` de Google Maps. Le site ne dépose
-aucun cookie publicitaire ni de mesure d'audience ; la note en bas de page et les mentions légales le disent.
+Polices : Google Fonts (Geist, Geist Mono). Plans de `contact.html` : Google Maps. Aucun cookie
+publicitaire ni mesure d'audience.
 
 ## Aperçu local
 
 ```
-python3 -m http.server 8000
+python3 -m http.server 8831 --bind 127.0.0.1
 ```
 
-puis ouvrir <http://localhost:8000/>.
-
-## Mise en ligne
-
-Publier `index.html`, `carte.html`, `commander.html`, `avis.html`, `contact.html`, `mentions-legales.html` et le
-dossier `assets/`. Ne pas publier les fichiers de travail du dépôt : `CLAUDE.md`, `README.md`, `docs/` et les
-fichiers `.csv`, qui ne font pas partie du site.
+puis ouvrir <http://127.0.0.1:8831/>.
 
 ## Limites connues
 
-- Vérifié avec Chromium seulement : Safari, Firefox et un vrai téléphone restent à tester. Le rendu en couleurs
-  forcées et à l'impression est écrit mais n'a pas été revu à l'œil.
-- Les photos restent celles du site d'origine, petites : d'où les petits tirages. Il n'existe pas de photo de
-  flamm : sa carte porte le chiffre 8 dans des cadres.
-- Sur téléphone, le premier plat de la page Carte arrive vers 1 800 px (un peu plus de deux écrans).
-- Les plans Google Maps et les formulaires (avis, devis) ne sont reliés à aucun service : le site le dit.
-- Dans le fil de commande, la quatrième étape s'appelle encore « Envoi » alors que rien n'est envoyé (le client
-  appelle) : libellé à trancher avec les propriétaires (« Appel » serait plus juste).
+- **Vérifié avec Chromium seulement.** Safari, Firefox et un vrai téléphone restent à tester, ainsi que
+  les lecteurs d'écran. Le rendu en couleurs forcées et à l'impression est écrit, pas revu à l'œil.
+- Les images de synthèse sont des illustrations, pas des photos des plats. En zoom, la mozzarella fondue
+  et les lamelles de champignon de la pizza restent simplifiées ; détail dans `docs/RENDUS.md`.
+- Les photos du restaurant sont celles du site d'origine, petites : elles ne sont jamais agrandies.
+- **Bouton « retour » du navigateur pendant la commande** : les étapes ne sont pas inscrites dans
+  l'historique. « Retour » quitte donc la page au lieu de revenir à l'étape précédente (le panier, lui,
+  est conservé). Comportement hérité de la v5, laissé tel quel.
+- Les coordonnées saisies à l'étape 3 ne sont pas conservées si la page est rechargée avant la fin.
+- Au premier passage sur téléphone, la note « données » recouvre le bas du premier écran jusqu'à ce
+  qu'on la ferme.
+- Sans JavaScript, la commande et les formulaires renvoient vers la carte et les deux numéros.
+- Les scripts Blender copiés dans `docs/blender/` n'ont pas été relancés depuis cet emplacement.
+
+## Pour les propriétaires
+
+À fournir ou à confirmer :
+
+1. **La vraie carte et les vrais prix**, puis `tarifs_valides: true`.
+2. **Les conditions de livraison** : communes livrées par restaurant, frais, minimum, seuil de
+   gratuité, puis `livraison_validee: true`.
+3. **Les SMS** : l'un des numéros lit-il les SMS ? Sinon, une adresse de réception des commandes
+   (`commande.endpoint`).
+4. **Saint-Avold** : y a-t-il un point de retrait, à quelle adresse ? En attendant, une réponse de la
+   page Contact dit : « Pour Saint-Avold, le lieu de retrait à emporter est à confirmer avec le
+   restaurant. » Phrase ajoutée en v6, à valider.
+5. **Les images de synthèse** : conviennent-elles comme images principales, ou préférez-vous de vraies
+   photos (pizza carrée vue de dessus, au moins 1 200 px de côté ; plats ; salles ; une flamm) ?
+6. **Les avis** : la page affiche 4,8 sur 5, 42 avis et 35 notes maximales. Le détail par note
+   (combien de 4, combien de 3) a été retiré en v6 : il n'était pas écrit tel quel sur le site d'origine.
+7. **Les mentions légales** : développeur et hébergeur sont ceux du site d'origine, à mettre à jour si
+   besoin. À vérifier aussi : le siège social y est écrit « 35 rue Nationale, 57800 Betting », le
+   restaurant « 34 rue Nationale » (données reprises telles quelles).
+8. **Les horaires** : midis des jours fériés ; midis en semaine à Betting et Saint-Avold.
+9. **L'histoire** : fondateur, origine du nom, raison du carré. Rien n'en est écrit, faute de source.
+10. **Un service d'envoi** pour les deux formulaires.

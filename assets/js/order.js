@@ -1,5 +1,5 @@
 /* O'Cadre — commande en ligne (vanilla JS, sans dépendance)
-   Flux : secteur & mode → carte → panier → coordonnées & créneau → envoi (SMS, appel ou copie).
+   Flux : secteur & mode → carte → panier → coordonnées & créneau → appel (ou SMS si activé, ou copie).
    Les données viennent de assets/data/menu.json. Le panier est conservé dans localStorage.
    Le même fichier remplit carte.html en lecture seule (blocs [data-carte-cats]).
    Rien n'est envoyé au restaurant tant que le client n'a pas appelé (ou envoyé le SMS, si
@@ -170,12 +170,12 @@
   /* ---------- étape 1 : secteur & mode ---------- */
   function renderSectors() {
     var wrap = $("#secteurs");
-    wrap.innerHTML = MENU.secteurs.map(function (s) {
+    wrap.innerHTML = MENU.secteurs.map(function (s, i) {
       var active = s.id === state.secteur;
-      return '<button type="button" class="sector sector-pick' + (active ? " is-active" : "") + '" data-secteur="' + esc(s.id) + '" aria-pressed="' + (active ? "true" : "false") + '">' +
-        '<span class="sector__cp">' + esc(s.codes_postaux[0] || "") + "</span>" +
+      return '<button type="button" class="secteur sector-pick' + (active ? " is-active" : "") + '" data-secteur="' + esc(s.id) + '" aria-pressed="' + (active ? "true" : "false") + '">' +
+        '<span class="secteur__no">' + ("0" + (i + 1)).slice(-2) + " · " + esc(s.codes_postaux[0] || "") + "</span>" +
         /* trait d'union insécable + <wbr> : « Freyming‑ / Merlebach » se coupe là, et nulle part ailleurs */
-        '<span class="sector__name sector-pick__name">' + T(s.nom).replace(/\u2011/g, "\u2011<wbr>") + "</span>" +
+        '<span class="secteur__nom sector-pick__name">' + T(s.nom).replace(/\u2011/g, "\u2011<wbr>") + "</span>" +
         "</button>";
     }).join("");
     $$(".sector-pick", wrap).forEach(function (b) {
@@ -267,7 +267,7 @@
         ? '<p class="secteur-info__state"><span class="dot" aria-hidden="true"></span>Jour férié<span> · ouvert ce soir dès ' + hfmt(s.horaires.soir[0]) + "</span></p>"
         : '<p class="secteur-info__state" data-open="' + (open ? "1" : "0") + '"><span class="dot" aria-hidden="true"></span>' +
           (open ? "Ouvert en ce moment" : "Fermé en ce moment" + (reopen ? "<span> · réouverture " + reopen + "</span>" : "")) + "</p>") +
-      "<p><strong>" + T(s.restaurant) + "</strong>" + (hasPlace(s) ? " · " + T(s.adresse) : " · secteur desservi") + ' · <a class="tel" href="tel:' + esc(s.tel_lien) + '">' + tel(s.telephone) + "</a></p>" +
+      "<p><strong>" + T(s.restaurant) + "</strong>" + (hasPlace(s) ? " · " + T(s.adresse) : " · secteur desservi") + ' · <a class="lien tel6" href="tel:' + esc(s.tel_lien) + '">' + tel(s.telephone) + "</a></p>" +
       '<p class="secteur-info__fine">' +
       (open ? "" : "Vous pouvez commander dès maintenant" + NBSP + ": vous choisissez votre créneau à l’étape 3. ") +
       (state.mode === "livraison"
@@ -402,10 +402,10 @@
           if (!list.length) return "";
           return '<div class="slots__times" role="group" aria-label="' + g[0] + '"><span class="slots__when">' + g[0] + "</span>" + list.map(function (t) {
             var on = timeSel.value === t;
-            return '<button type="button" class="tnum' + (on ? " is-on" : "") + '" data-time="' + t + '" aria-pressed="' + (on ? "true" : "false") + '">' + hfmt(t) + "</button>";
+            return '<button type="button" class="slots__h' + (on ? " is-on" : "") + '" data-time="' + t + '" aria-pressed="' + (on ? "true" : "false") + '">' + hfmt(t) + "</button>";
           }).join("") + "</div>";
-        }).join("") || '<p class="fineprint">Aucun créneau ce jour-là.</p>') +
-        (cur.ferie ? '<p class="fineprint">Jour férié' + NBSP + ": commande en ligne pour le soir seulement. Pour le midi, appelez le restaurant au " + tel(s.telephone) + ".</p>" : "");
+        }).join("") || '<p class="slots__note">Aucun créneau ce jour-là.</p>') +
+        (cur.ferie ? '<p class="slots__note">Jour férié' + NBSP + ": commande en ligne pour le soir seulement. Pour le midi, appelez le restaurant au " + tel(s.telephone) + ".</p>" : "");
       $$("[data-day]", box).forEach(function (b) {
         b.addEventListener("click", function () { daySel.value = b.getAttribute("data-day"); fillTimes(); chips("[data-day].is-on"); });
       });
@@ -439,24 +439,25 @@
     if (item.epice) b.push('<span class="item__tag item__tag--epice">Épicé</span>');
     return b.join("");
   }
-  /* en-tête de chapitre : petit tirage (jamais plus large que sa source), titre en capitales, sous-titre en sérif,
-     nombre de choix en micro-légende */
-  function catHead(c) {
+  /* en-tête de chapitre : petit tirage (jamais plus large que sa source), numéro et nombre de choix en capitales
+     mono, titre léger, sous-titre gris */
+  function catHead(c, i) {
     var w = c.image_largeur || 0;
     return '<header class="cat__head' + (c.image ? "" : " cat__head--nu") + '">' +
-      (c.image ? '<span class="cat__ph"><img src="' + esc(c.image) + '" alt="" width="' + w + '" height="' + w + '" loading="lazy"></span>' : "") +
-      '<div class="cat__ttl"><h3>' + T(c.nom) + "</h3><p>" + T(c.sous_titre || "") + "</p></div>" +
-      '<p class="micro cat__n">' + c.items.length + NBSP + "choix</p>" +
+      (c.image ? '<img class="cat__ph" src="' + esc(c.image) + '" alt="" width="' + w + '" height="' + w + '" loading="lazy" decoding="async">' : "") +
+      '<div class="cat__ttl"><p class="mono">' + ("0" + (i + 1)).slice(-2) + " · " + c.items.length + NBSP + 'choix</p><h3>' + T(c.nom) + "</h3><p>" + T(c.sous_titre || "") + "</p></div>" +
+      /* tant que les tarifs ne sont pas validés, la mention accompagne les prix de chaque chapitre */
+      (MENU.tarifs_valides === true ? "" : '<p class="mono cat__n">Prix indicatifs</p>') +
       "</header>";
   }
   function renderMenu() {
     var nav = $("#carte-nav");
     var wrap = $("#carte-liste");
     nav.innerHTML = MENU.categories.map(function (c) {
-      return '<a href="#cat-' + esc(c.id) + '">' + T(c.nom) + ' <sup class="tnum">' + c.items.length + "</sup></a>";
+      return '<a class="puce" href="#cat-' + esc(c.id) + '">' + T(c.nom) + " <sup>" + c.items.length + "</sup></a>";
     }).join("");
-    wrap.innerHTML = MENU.categories.map(function (c) {
-      return '<section class="cat" id="cat-' + esc(c.id) + '" aria-label="' + T(c.nom) + '">' + catHead(c) +
+    wrap.innerHTML = MENU.categories.map(function (c, i) {
+      return '<section class="cat" id="cat-' + esc(c.id) + '" aria-label="' + T(c.nom) + '">' + catHead(c, i) +
         '<div class="items">' + c.items.map(function (it) { return itemCard(it, c); }).join("") + "</div>" +
         "</section>";
     }).join("");
@@ -509,10 +510,10 @@
       '<p class="item__desc">' + T(it.desc) + "</p>" +
       (badge(it) ? '<p class="item__tags">' + badge(it) + "</p>" : "") +
       "</div>" +
-      (showPrice ? '<span class="item__price price">' + money(it.prix) + "</span>" : "") +
+      (showPrice ? '<span class="item__price">' + money(it.prix) + "</span>" : "") +
       (readOnly ? "" :
         '<button type="button" class="item__add" data-id="' + esc(it.id) + '" data-label="' + (hasOpts ? "Choisir " : "Ajouter ") + T(it.nom) + ", " + money(it.prix) + '" aria-label="' + (hasOpts ? "Choisir " : "Ajouter ") + T(it.nom) + ", " + money(it.prix) + '"' + (hasOpts ? ' aria-haspopup="dialog"' : "") + ">" +
-        PLUS + '<b class="item__n tnum" aria-hidden="true"></b></button>') +
+        PLUS + '<b class="item__n" aria-hidden="true"></b></button>') +
       "</article>";
   }
   function filterMenu(q) {
@@ -549,7 +550,7 @@
   function modalTotal() {
     if (!modalItem) return;
     var q = modalQty();
-    $("#modal-ok").innerHTML = "<span>Ajouter</span><b class=\"tnum\">" + money(modalItem.prix * q) + "</b>";
+    $("#modal-ok").innerHTML = "<span>Ajouter</span><b>" + money(modalItem.prix * q) + "</b>";
   }
   function openModal(item, optKeys) {
     modal = $("#modal");
@@ -606,14 +607,19 @@
     flashCart(item.nom);
   }
   function changeQty(key, delta) {
-    var idx = -1;
-    state.cart.forEach(function (l, i) { if (l.key === key) idx = i; });
+    var idx = -1, nom = "", reste = 0;
+    state.cart.forEach(function (l, i) { if (l.key === key) { idx = i; nom = l.nom; reste = l.qty + delta; } });
     state.cart = state.cart.map(function (l) {
       if (l.key === key) l.qty += delta;
       return l;
     }).filter(function (l) { return l.qty > 0; });
     save();
     renderCart();
+    /* l'annonce (zone « status ») suit aussi les retraits, pas seulement les ajouts */
+    if (nom) {
+      var st = $("#toast"), n = count();
+      if (st) st.textContent = (reste > 0 ? typo(nom) + NBSP + ": quantité " + reste + ". " : "Retiré de la commande" + NBSP + ": " + typo(nom) + ". ") + n + (n > 1 ? " articles." : " article.");
+    }
     /* le rendu recrée les boutons : le focus revient sur le même, ou sur la ligne voisine si celle-ci a disparu */
     var btns = $$('.ligne__qty button[data-d="' + delta + '"]');
     var same = btns.filter(function (b) { return b.getAttribute("data-key") === key; })[0];
@@ -640,9 +646,10 @@
     var lines = $("#panier-lignes");
     var n = count();
     if (!state.cart.length) {
-      lines.innerHTML = '<div class="panier__vide">' + mark() + "<strong>Rien dans le cadre.</strong>" +
-        '<span>Touchez <i class="plus-ex" aria-hidden="true">+</i><span class="visually-hidden">le bouton plus</span> sur un plat pour commencer.</span>' +
-        '<button type="button" class="btn btn--ghost" id="panier-voir-carte">Voir la carte</button></div>';
+      lines.innerHTML = '<div class="panier__vide"><img class="panier__fil" src="assets/img/3d/tomate-fil.webp" alt="" width="900" height="900" loading="lazy" decoding="async">' +
+        "<strong>Rien dans le cadre.</strong>" +
+        '<span>Touchez <i class="plus-ex" aria-hidden="true">+</i><span class="sr">le bouton plus</span> sur un plat pour commencer.</span>' +
+        '<button type="button" class="btn btn--sombre" id="panier-voir-carte">Voir la carte</button></div>';
       $("#panier-voir-carte").addEventListener("click", function () {
         toggleDrawer(false);
         scrollTo($("#carte"));
@@ -653,8 +660,8 @@
           '<div class="ligne__info"><strong>' + T(l.nom) + "</strong>" +
           (optLabel(l.options) ? '<span class="ligne__opt">' + T(optLabel(l.options)) + "</span>" : "") +
           (l.note ? '<span class="ligne__opt">«' + NBSP + T(l.note) + NBSP + "»</span>" : "") + "</div>" +
-          '<div class="ligne__qty"><button type="button" aria-label="Retirer un : ' + T(l.nom) + '" data-key="' + esc(l.key) + '" data-d="-1">−</button><span class="tnum">' + l.qty + '</span><button type="button" aria-label="Ajouter un : ' + T(l.nom) + '" data-key="' + esc(l.key) + '" data-d="1">+</button></div>' +
-          '<div class="ligne__prix tnum">' + money(l.prix * l.qty) + "</div></div>";
+          '<div class="ligne__qty"><button type="button" aria-label="Retirer un : ' + T(l.nom) + '" data-key="' + esc(l.key) + '" data-d="-1">−</button><span>' + l.qty + '</span><button type="button" aria-label="Ajouter un : ' + T(l.nom) + '" data-key="' + esc(l.key) + '" data-d="1">+</button></div>' +
+          '<div class="ligne__prix">' + money(l.prix * l.qty) + "</div></div>";
       }).join("");
       $$(".ligne__qty button", lines).forEach(function (b) {
         b.addEventListener("click", function () { changeQty(b.getAttribute("data-key"), parseInt(b.getAttribute("data-d"), 10)); });
@@ -722,10 +729,10 @@
     var ids = (MENU.suggestions || []).filter(function (id) { return inCart.indexOf(id) < 0; }).slice(0, 3);
     if (!state.cart.length || !ids.length) { box.hidden = true; return; }
     box.hidden = false;
-    box.innerHTML = '<p class="label label--plain">Et pour finir' + NNBSP + '?</p><div class="sugg">' + ids.map(function (id) {
+    box.innerHTML = '<p class="mono">Et pour finir' + NNBSP + '?</p><div class="sugg">' + ids.map(function (id) {
       var f = findItem(id);
       if (!f) return "";
-      return '<button type="button" data-id="' + esc(id) + '" aria-label="Ajouter ' + T(f.item.nom) + ", " + money(f.item.prix) + '"><span>' + T(f.item.nom) + '</span><em class="tnum">' + money(f.item.prix) + "</em>" + PLUS + "</button>";
+      return '<button type="button" data-id="' + esc(id) + '" aria-label="Ajouter ' + T(f.item.nom) + ", " + money(f.item.prix) + '"><span>' + T(f.item.nom) + "</span><em>" + money(f.item.prix) + "</em>" + PLUS + "</button>";
     }).join("") + "</div>";
     $$("button", box).forEach(function (b) { b.addEventListener("click", function () { onAdd(b.getAttribute("data-id")); }); });
   }
@@ -778,8 +785,8 @@
   }
   function renderRecap() {
     $("#recap-lignes").innerHTML = state.cart.map(function (l) {
-      return "<li><span>" + l.qty + NBSP + "×" + NBSP + T(l.nom) + (optLabel(l.options) ? " <em>(" + T(optLabel(l.options)) + ")</em>" : "") + '</span><span class="tnum">' + money(l.prix * l.qty) + "</span></li>";
-    }).join("") + (deliveryFee() ? '<li><span>Livraison</span><span class="tnum">' + money(deliveryFee()) + "</span></li>" : (horsLivraison() ? "<li><span>Livraison</span><span>À confirmer</span></li>" : ""));
+      return "<li><span>" + l.qty + NBSP + "×" + NBSP + T(l.nom) + (optLabel(l.options) ? " <em>(" + T(optLabel(l.options)) + ")</em>" : "") + "</span><span>" + money(l.prix * l.qty) + "</span></li>";
+    }).join("") + (deliveryFee() ? "<li><span>Livraison</span><span>" + money(deliveryFee()) + "</span></li>" : (horsLivraison() ? "<li><span>Livraison</span><span>À confirmer</span></li>" : ""));
     $("#recap-total-label").textContent = horsLivraison() ? "Total hors livraison" : "Total";
     $("#recap-total").textContent = money(total());
   }
@@ -841,8 +848,8 @@
       .then(function (r) { if (!r.ok) throw new Error(r.statusText); finish(true); })
       .catch(function () { finish(false); });
   }
-  /* L'envoi : scène noire et ticket de papier. Tant que « sent » est faux, rien n'est parti :
-     le titre le dit, et le ticket porte « À envoyer ». */
+  /* L'appel : surface blanche, le ticket est la carte verte à onglet. Tant que « sent » est faux, rien n'est
+     parti : le titre le dit, et le ticket porte « à annoncer ». */
   function showConfirmation(order, sent) {
     var s = sector();
     var box = $("#confirmation");
@@ -856,48 +863,47 @@
     var sms = MENU.commande.sms_commande === true;
     var callFirst = !sms || !!(window.matchMedia && window.matchMedia("(min-width: 900px) and (hover: hover) and (pointer: fine)").matches);
     var smsBtn = sms
-      ? '<a class="btn btn--lg confirm__sms ' + (callFirst ? "btn--ghost" : "btn--primary") + '" href="' + smsHref + '">Envoyer par SMS</a>' : "";
-    var telBtn = '<a class="btn btn--lg confirm__tel ' + (callFirst ? "btn--primary" : "btn--ghost") + '" href="tel:' + esc(s.tel_lien) + '">Appeler le ' + tel(s.telephone) + "</a>";
+      ? '<a class="btn btn--lg confirm__sms ' + (callFirst ? "btn--gris" : "btn--primary") + '" href="' + smsHref + '">Envoyer par SMS</a>' : "";
+    var telBtn = '<a class="btn btn--lg confirm__tel ' + (callFirst ? "btn--primary" : "btn--gris") + '" href="tel:' + esc(s.tel_lien) + '">Appeler le ' + tel(s.telephone) + "</a>";
     var rows = order.lignes.map(function (l) {
-      return '<li><b class="tnum">' + l.qty + "</b><span>" + T(l.nom) +
+      return "<li><b>" + l.qty + "</b><span>" + T(l.nom) +
         (optLabel(l.options) ? "<em>" + T(optLabel(l.options)) + "</em>" : "") +
-        (l.note ? "<em>«" + NBSP + T(l.note) + NBSP + "»</em>" : "") + '</span><i class="tnum">' + money(l.prix * l.qty) + "</i></li>";
+        (l.note ? "<em>«" + NBSP + T(l.note) + NBSP + "»</em>" : "") + "</span><i>" + money(l.prix * l.qty) + "</i></li>";
     }).join("");
     box.innerHTML =
-      '<div class="contours" data-contours aria-hidden="true"></div>' +
-      '<div class="wrap confirm">' +
-      '<h1 class="visually-hidden">Votre commande O’Cadre' + NBSP + ": " + (sent ? "envoyée" : "à transmettre") + "</h1>" +
+      '<div class="boite confirm">' +
+      '<h1 class="sr">Votre commande O’Cadre' + NBSP + ": " + (sent ? "envoyée" : "à transmettre") + "</h1>" +
       '<div class="confirm__say">' +
-      '<p class="label">' + (sent ? "Commande envoyée" : "Dernier geste") + "</p>" +
-      '<h2 tabindex="-1">' + (sent ? "C’est <em>envoyé.</em>" : (sms ? "Il ne reste qu’à <em>l’envoyer.</em>" : "Il ne reste qu’à <em>appeler.</em>")) + "</h2>" +
+      '<p class="mono">Étape 04 · ' + (sent ? "Commande envoyée" : "Dernier geste") + "</p>" +
+      '<h2 class="ts-titre" tabindex="-1">' + (sent ? "C’est <em>envoyé.</em>" : (sms ? "Il ne reste qu’à <em>l’envoyer.</em>" : "Il ne reste qu’à <em>appeler.</em>")) + "</h2>" +
       (sent
         ? '<p class="lead">' + T(s.restaurant) + " a bien reçu votre commande.</p>"
         : '<p class="lead">Votre commande est prête, mais elle n’est pas encore partie. ' + (sms
             ? "Appelez le restaurant, ou envoyez-la par SMS" + NBSP + ": c’est lui qui vous la confirme."
             : "Appelez " + T(s.restaurant) + " et annoncez-la, ticket sous les yeux" + NBSP + ": c’est le restaurant qui vous la confirme.") + "</p>" +
           '<div class="confirm__actions">' + (callFirst ? telBtn + smsBtn : smsBtn + telBtn) + "</div>" +
-          '<p class="confirm__more"><button type="button" class="link" id="copier">Copier la commande</button><span role="status" id="copier-msg"></span></p>') +
-      '<p class="confirm__alt"><a class="link" id="nouvelle-commande" href="commander.html">Passer une nouvelle commande</a>' +
-      (s.espace_client ? '<span> · Déjà un compte' + NNBSP + '? <a class="link" href="' + esc(s.espace_client) + '" target="_blank" rel="noopener">Espace client ' + T(s.nom) + "</a></span>" : "") + "</p>" +
+          '<p class="confirm__more"><button type="button" class="lien" id="copier">Copier la commande</button><span role="status" id="copier-msg"></span></p>') +
+      '<p class="confirm__alt"><a class="lien" id="nouvelle-commande" href="commander.html">Passer une nouvelle commande</a>' +
+      (s.espace_client ? '<span> · Déjà un compte' + NNBSP + '? <a class="lien" href="' + esc(s.espace_client) + '" target="_blank" rel="noopener">Espace client ' + T(s.nom) + "</a></span>" : "") + "</p>" +
       "</div>" +
-      '<div class="ticket-wrap"><article class="ticket sec--creme entaille entaille--libre" aria-label="Votre ticket de commande">' +
+      '<div class="ticket-wrap"><article class="ticket verte verte--onglet verte--cran" aria-label="Votre ticket de commande">' +
       '<div class="ticket__corps">' +
-      '<header class="ticket__head">' + mark() + '<div><small class="micro">Commande</small><strong class="tnum">' + esc(order.numero) + "</strong></div></header>" +
+      '<p class="mono ticket__state"><span>Ticket</span> <b>' + (sent ? "envoyé" : sms ? "à envoyer" : "à annoncer") + "</b></p>" +
+      '<header class="ticket__head">' + mark() + '<div><small class="mono">Commande</small><strong>' + esc(order.numero) + "</strong></div></header>" +
       '<dl class="ticket__meta"><div><dt>' + (isLiv ? "Livraison" : "À emporter") + "</dt><dd>" + T(order.creneau.jour) + '<b class="ticket__hour">' + hfmt(order.creneau.heure) + "</b></dd></div>" +
-      "<div><dt>Restaurant</dt><dd>" + T(s.restaurant) + '<br><span class="tnum">' + tel(s.telephone) + "</span>" +
+      "<div><dt>Restaurant</dt><dd>" + T(s.restaurant) + "<br><span>" + tel(s.telephone) + "</span>" +
       (!isLiv && !hasPlace(s) ? "<br>Retrait" + NBSP + ": lieu à confirmer" : "") + "</dd></div></dl>" +
       '<ul class="ticket__lines">' + rows + "</ul>" +
-      '<p class="ticket__total"><span>' + (hors ? "Total hors livraison" : "Total") + '</span><strong class="tnum">' + money(order.total) + "</strong></p>" +
+      '<p class="ticket__total"><span>' + (hors ? "Total hors livraison" : "Total") + "</span><strong>" + money(order.total) + "</strong></p>" +
       '<p class="ticket__note">' + (MENU.tarifs_valides === true ? "" : "Prix indicatifs" + NBSP + ": le restaurant confirme le total. ") + (hors ? "Frais de livraison à confirmer avec le restaurant." : "") + "</p>" +
-      '<dl class="ticket__meta ticket__meta--client"><div><dt>Pour</dt><dd>' + esc(order.client.prenom + " " + order.client.nom) + '<br><span class="tnum">' + esc(order.client.telephone) + "</span></dd></div>" +
+      '<dl class="ticket__meta ticket__meta--client"><div><dt>Pour</dt><dd>' + esc(order.client.prenom + " " + order.client.nom) + "<br><span>" + esc(order.client.telephone) + "</span></dd></div>" +
       "<div><dt>" + (isLiv ? "Adresse" : "Paiement prévu") + "</dt><dd>" + (isLiv ? esc(order.client.adresse) + "<br>" + esc(order.client.cp + " " + order.client.ville) : esc(order.paiement)) + "</dd></div>" +
       (isLiv ? "<div><dt>Paiement prévu</dt><dd>" + esc(order.paiement) + "</dd></div>" : "") +
       (order.client.note ? "<div><dt>Note</dt><dd>" + esc(order.client.note) + "</dd></div>" : "") + "</dl>" +
       '<p class="ticket__foot">Goûtez la différence.</p>' +
       "</div>" +
-      '<p class="entaille__onglet ticket__state"><span>Ticket</span> <b>' + (sent ? "envoyé" : sms ? "à envoyer" : "à annoncer") + "</b></p>" +
       "</article></div>" +
-      '<pre class="confirm__recap visually-hidden">' + esc(text) + "</pre>" +
+      '<pre class="confirm__recap sr">' + esc(text) + "</pre>" +
       "</div>";
     box.hidden = false;
     $("#etape-coordonnees").hidden = true;
@@ -940,12 +946,14 @@
       var cats = MENU.categories.filter(function (c) { return ids.indexOf(c.id) >= 0; });
       if (!cats.length) return;
       box.innerHTML = cats.map(function (c) {
-        return (cats.length > 1 ? '<h3 class="label items__sub">' + T(c.nom) + "</h3>" : "") +
+        return (cats.length > 1 ? '<h3 class="mono items__sub">' + T(c.nom) + " · " + c.items.length + NBSP + "choix</h3>" : "") +
           '<div class="items items--lecture">' + c.items.map(function (it) { return itemCard(it, c, true, cats.length > 1 ? 4 : 3); }).join("") + "</div>";
       }).join("");
       box.hidden = false;
     });
     $$("[data-carte-note]").forEach(function (el) { el.hidden = false; });
+    /* la place de la mention et de la première liste était tenue d'avance (CSS) : elles sont là */
+    document.documentElement.classList.add("carte-prete");
     $$("[data-tarifs-notice]").forEach(function (el) { el.hidden = MENU.tarifs_valides === true; });
     /* un lien direct carte.html#pates : les listes viennent d'allonger la page, on y retourne */
     var hid = location.hash.length > 1 ? decodeURIComponent(location.hash.slice(1)) : "";
@@ -1056,9 +1064,29 @@
     $("#panier-fermer").addEventListener("click", function () { toggleDrawer(false); });
     $("#drawer-backdrop").addEventListener("click", function () { toggleDrawer(false); });
     $("#panier-commander").addEventListener("click", goCheckout);
-    $("#retour-carte").addEventListener("click", function () { leaveCheckout(false); });
+    $("#retour-carte").addEventListener("click", function () {
+      leaveCheckout(false);
+      /* le focus suit l'écran : il se pose sur le titre de la carte, pas sur <body> */
+      var tc = $("#t-carte");
+      if (tc) { tc.setAttribute("tabindex", "-1"); tc.focus({ preventScroll: true }); }
+    });
 
     var form = $("#form-commande");
+    /* le message d'un champ : une ligne sous le champ, reliée par aria-describedby ; texte vide = elle se vide */
+    function fieldError(el, text) {
+      if (!el.id) return;
+      var id = "err-" + el.id, p = document.getElementById(id);
+      if (!p && !text) return;
+      if (!p) {
+        p = document.createElement("p");
+        p.id = id;
+        p.className = "champ__err";
+        el.parentNode.appendChild(p);
+      }
+      p.textContent = text;
+      if (text) el.setAttribute("aria-describedby", id);
+      else el.removeAttribute("aria-describedby");
+    }
     form.addEventListener("submit", function (e) {
       e.preventDefault();
       var msg = $("#form-msg");
@@ -1071,12 +1099,21 @@
         return;
       }
       var bad = $$("input, select, textarea", form).filter(function (el) { return el.willValidate && !el.checkValidity(); });
-      $$("[aria-invalid]", form).forEach(function (el) { el.removeAttribute("aria-invalid"); });
+      $$("[aria-invalid]", form).forEach(function (el) { el.removeAttribute("aria-invalid"); fieldError(el, ""); });
       if (bad.length) {
-        bad.forEach(function (el) { el.setAttribute("aria-invalid", "true"); });
-        msg.textContent = bad.length === 1 && bad[0].id === "telephone" && bad[0].value
-          ? "Le numéro de téléphone semble incomplet" + NBSP + ": dix chiffres, par exemple 06 12 34 56 78."
-          : "Il manque une information" + NBSP + ": les champs marqués * sont obligatoires.";
+        /* le message est écrit sous chaque champ fautif (là où l'œil se trouve, téléphone compris) et résumé
+           près du bouton ; un numéro saisi mais mal formé a son propre texte */
+        var manque = false, tel = false;
+        bad.forEach(function (el) {
+          el.setAttribute("aria-invalid", "true");
+          var vide = el.validity && el.validity.valueMissing;
+          if (vide) manque = true;
+          else if (el.id === "telephone") tel = true;
+          fieldError(el, vide ? "Champ obligatoire." : (el.id === "telephone" ? "Vérifiez le numéro" + NBSP + ": dix chiffres, par exemple 06 12 34 56 78." : "Vérifiez cette saisie."));
+        });
+        msg.textContent = [manque ? "Il manque une information" + NBSP + ": les champs marqués * sont obligatoires." : "",
+          tel ? "Le numéro de téléphone semble incomplet" + NBSP + ": dix chiffres, par exemple 06 12 34 56 78." : "",
+          !manque && !tel ? "Vérifiez les champs signalés." : ""].filter(Boolean).join(" ");
         var vis = bad.filter(function (el) { return el.offsetWidth; })[0];
         if (vis) vis.focus();
         return;
@@ -1085,7 +1122,7 @@
     });
 
     $$("input", form).forEach(function (el) {
-      el.addEventListener("input", function () { if (el.getAttribute("aria-invalid") && el.checkValidity()) el.removeAttribute("aria-invalid"); });
+      el.addEventListener("input", function () { if (el.getAttribute("aria-invalid") && el.checkValidity()) { el.removeAttribute("aria-invalid"); fieldError(el, ""); } });
     });
 
     setStep(state.secteur ? 2 : 1);
@@ -1127,7 +1164,7 @@
     })
     .catch(function () {
       /* la carte n'a pas pu être chargée : les commandes mortes sont masquées (CSS .order-failed),
-         il reste le message et les deux numéros */
-      if (commande) document.documentElement.classList.add("order-failed");
+         il reste le message et les deux numéros ; sur carte.html, la place réservée aux listes est rendue */
+      document.documentElement.classList.add(commande ? "order-failed" : "carte-failed");
     });
 })();

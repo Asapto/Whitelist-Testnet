@@ -6,7 +6,7 @@
   <title>O’Cadre · Pizzas carrées &amp; pâtes fraîches, faites maison. Forbach, Freyming-Merlebach, Saint-Avold</title>
   <meta name="description" content="O’Cadre&nbsp;: la pizza carrée, plus généreuse, et des pâtes fraîches faites maison depuis 2008. Livraison et à emporter à Forbach, Freyming-Merlebach (Betting) et Saint-Avold. Commande en ligne sans inscription.">
   <link rel="canonical" href="https://ocadre.com/">
-  <meta name="theme-color" content="#241a18">
+  <meta name="theme-color" content="#06241d">
   <meta property="og:type" content="website">
   <meta property="og:title" content="O’Cadre · Pizzas carrées &amp; pâtes fraîches, faites maison. Forbach, Freyming-Merlebach, Saint-Avold">
   <meta property="og:description" content="O’Cadre&nbsp;: la pizza carrée, plus généreuse, et des pâtes fraîches faites maison depuis 2008. Livraison et à emporter à Forbach, Freyming-Merlebach (Betting) et Saint-Avold. Commande en ligne sans inscription.">
@@ -16,337 +16,365 @@
   <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Mona+Sans:wdth,wght@75..125,200..900&amp;family=Playfair+Display:wght@400..600&amp;display=swap" onload="this.onload=null;this.rel='stylesheet'"><!-- une seule requête (Mona Sans + Playfair Display), jamais bloquante : si Google Fonts tarde, la page s’affiche avec les polices de repli calées -->
-  <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Mona+Sans:wdth,wght@75..125,200..900&amp;family=Playfair+Display:wght@400..600&amp;display=swap"></noscript>
-  <link rel="preload" as="image" href="assets/img/cadres/carree-dessus.jpg" fetchpriority="high">
-  <script>(function(){var h=document.documentElement;h.classList.add("js");try{if(!sessionStorage.getItem("ocadre-vu")&&!(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches)){h.classList.add("rideau-on");sessionStorage.setItem("ocadre-vu","1")}}catch(e){}setTimeout(function(){if(!h.classList.contains("js-ok"))h.classList.remove("js")},3000)})()</script><!-- html.js : le JS tourne (bouton de menu). Si main.js ne confirme pas (js-ok) en 3 s, la classe est retirée et le lien « Menu » revient. html.rideau-on : rideau de chargement, une fois par session, jamais en mouvement réduit -->
+  <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Geist:wght@400..600&amp;family=Geist+Mono:wght@400..600&amp;display=swap" onload="this.onload=null;this.rel='stylesheet'"><!-- une seule requête (Geist + Geist Mono), jamais bloquante : si Google Fonts tarde, la page s’affiche avec les polices de repli calées -->
+  <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400..600&amp;family=Geist+Mono:wght@400..600&amp;display=swap"></noscript>
+  <link rel="preload" as="image" href="assets/img/3d/hero-jour.webp" media="(min-aspect-ratio: 4/5)" fetchpriority="high">
+  <link rel="preload" as="image" href="assets/img/3d/hero-jour-m.webp" media="(max-aspect-ratio: 4/5)" fetchpriority="high">
+  <script>(function(){var h=document.documentElement;h.classList.add("js");try{if(localStorage.getItem("ocadre-cookies-ok")==="1")h.classList.add("note-vue")}catch(e){}setTimeout(function(){if(!h.classList.contains("js-ok"))h.classList.remove("js")},3000)})()</script><!-- html.js : le JS tourne (bouton de menu, flèches). Si main.js ne confirme pas (js-ok) en 3 s, la classe est retirée et le lien « Menu » revient. html.note-vue : la note « données » a déjà été lue, elle n’est pas rendue (aucun saut de page) -->
   <link rel="stylesheet" href="assets/css/ocadre.css">
 </head>
-<body class="v5 page-home">
-<div class="rideau" aria-hidden="true"><i class="rideau__carre"></i><span class="rideau__mot">Cadrage en cours</span></div>
+<body class="v6 page-home">
 <a class="skip-link" href="#main">Aller au contenu</a>
-<header class="entete">
-  <a class="entete__marque" href="index.html" aria-label="O’Cadre, pizzas et pâtes&nbsp;: accueil"><img src="assets/img/logo.png" alt="O’Cadre pizzas &amp; pâtes" width="578" height="255"></a>
-  <div class="entete__actes">
-    <a class="btn btn--primary" href="commander.html">Commander</a>
-    <a class="btn btn--paper entete__repli" href="#pied">Menu</a>
-    <button class="btn entete__menu" type="button" aria-expanded="false" aria-controls="menu" aria-label="Ouvrir le menu"><i></i><i></i></button>
+<aside class="note" aria-label="Information sur vos données">
+  <p>Ni publicité ni mesure d’audience ici. Le site charge des polices Google Fonts et garde votre panier sur votre appareil. <a href="mentions-legales.html#confidentialite">En savoir plus</a></p>
+  <button class="btn btn--sombre btn--sm" type="button">J’ai compris</button>
+</aside>
+<header class="capsule entete">
+  <div class="capsule__boite">
+    <a class="capsule__marque" href="index.html" aria-label="O’Cadre, pizzas et pâtes&nbsp;: accueil"><img src="assets/img/logo.png" alt="O’Cadre pizzas &amp; pâtes" width="578" height="255"></a>
+    <nav class="capsule__liens" aria-label="Navigation principale">
+      <a href="carte.html">Carte</a>
+      <a href="index.html#restaurants">Restaurants</a>
+      <a href="avis.html">Avis</a>
+      <a href="contact.html">Contact</a>
+    </nav>
+    <div class="capsule__actes">
+      <a class="btn btn--accent capsule__commander" href="commander.html">Commander</a>
+      <a class="btn btn--gris capsule__repli" href="#pied">Menu</a>
+      <button class="capsule__burger" type="button" aria-expanded="false" aria-controls="menu" aria-label="Ouvrir le menu"><i></i><i></i></button>
+    </div>
   </div>
 </header>
-<nav class="menu" id="menu" aria-label="Navigation principale">
-  <div class="contours" data-contours aria-hidden="true"></div>
-  <div class="menu__corps">
-    <ul class="menu__liens">
-      <li><a href="index.html" style="--i:0" aria-current="page">Accueil</a></li>
-      <li><a href="carte.html" style="--i:1">La carte</a></li>
-      <li><a href="commander.html" style="--i:2">Commander</a></li>
-      <li><a href="index.html#restaurants" style="--i:3">Nos restaurants</a></li>
-      <li><a href="avis.html" style="--i:4">Avis</a></li>
-      <li><a href="contact.html" style="--i:5">Événements &amp; contact</a></li>
-    </ul>
-    <figure class="tirage tirage--gris menu__photo"><figcaption class="micro">La carrée, vue de dessus</figcaption><img src="assets/img/cadres/carree-dessus.jpg" alt="" width="380" height="380" loading="lazy"></figure>
-  </div>
+<nav class="menu" id="menu" aria-label="Menu">
+  <ul class="menu__liens">
+    <li><a href="index.html" style="--i:0" aria-current="page">Accueil</a></li>
+    <li><a href="carte.html" style="--i:1">La carte</a></li>
+    <li><a href="commander.html" style="--i:2">Commander</a></li>
+    <li><a href="index.html#restaurants" style="--i:3">Nos restaurants</a></li>
+    <li><a href="avis.html" style="--i:4">Avis</a></li>
+    <li><a href="contact.html" style="--i:5">Événements &amp; contact</a></li>
+  </ul>
   <div class="menu__bas">
+    <p class="etat"><i class="etat__point" aria-hidden="true"></i><span data-open-status>11&#8239;h&#8239;30&nbsp;–&nbsp;14&#8239;h et 17&#8239;h&#8239;30&nbsp;–&nbsp;22&#8239;h</span></p>
     <div class="menu__appels">
       <a href="tel:+33387875432"><span>Forbach</span><b>03&nbsp;87&nbsp;87&nbsp;54&nbsp;32</b></a>
       <a href="tel:+33387006662"><span>Freyming&#8209;Merlebach et Saint&#8209;Avold</span><b>03&nbsp;87&nbsp;00&nbsp;66&nbsp;62</b></a>
     </div>
-    <p class="micro menu__horaires">11&#8239;h&#8239;30&nbsp;–&nbsp;14&#8239;h et 17&#8239;h&#8239;30&nbsp;–&nbsp;22&#8239;h · fermé le dimanche midi, et le samedi midi à Betting et Saint&#8209;Avold</p>
+    <p class="menu__horaires">11&#8239;h&#8239;30&nbsp;–&nbsp;14&#8239;h et 17&#8239;h&#8239;30&nbsp;–&nbsp;22&#8239;h · fermé le dimanche midi, et le samedi midi à Betting et Saint&#8209;Avold</p>
   </div>
 </nav>
 <main id="main">
 
-<!-- 1 · OUVERTURE. Un mot, un objet. Le h1 est la phrase de la v4 : « Chez O’Cadre, la pizza est carrée ».
-     La photo est une vraie carrée O’Cadre vue de dessus (380 px natifs, jamais agrandie) ; les cadres autour sont du dessin.
-     En bas à gauche, la carte à encoche du statut (ouvert / fermé, calculé par main.js) et les deux portes : commander, voir la carte. -->
-<section class="sec ouv" aria-labelledby="ouv-h">
-  <div class="contours" data-contours aria-hidden="true"></div>
-  <div class="ouv__scene">
-    <h1 class="ouv__h1" id="ouv-h">
-      <span class="label ouv__pre" data-rv>Chez O’Cadre, la pizza est</span>
-      <span class="ouv__masque"><span class="geant ouv__mot" data-rv="masque">carrée</span></span>
-    </h1>
-    <div class="ouv__objet" data-px="-0.1">
-      <figure class="objet" data-rv="zoom" style="--i:2"><img src="assets/img/cadres/carree-dessus.jpg" alt="Une carrée O’Cadre vue de dessus" width="380" height="380" fetchpriority="high"></figure>
-    </div>
-  </div>
-  <div class="ouv__bas">
-    <div class="entaille entaille--libre entaille--pleine ouv__statut" style="--e-l: 8.6rem" data-rv>
-      <div class="entaille__corps">
-        <p class="micro">Pizzas &amp; pâtes · Forbach · Freyming&#8209;Merlebach · Saint&#8209;Avold</p>
-        <p class="ouv__etat"><span class="dot" aria-hidden="true"></span><span data-open-status>Ouvert tous les soirs, 17&#8239;h&#8239;30&nbsp;–&nbsp;22&#8239;h</span></p>
-        <p class="rang ouv__actes">
-          <a class="btn btn--paper" href="commander.html">Commander <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
-          <a class="more" href="carte.html">Voir la carte</a>
-        </p>
-      </div>
-      <p class="entaille__onglet"><span>Depuis</span> <b>2008</b></p>
-    </div>
-    <p class="micro ouv__devise" aria-hidden="true"><i class="carre"></i> Goûtez la différence</p>
-    <a class="micro ouv__suite" href="#manifeste">Défiler<i aria-hidden="true"></i></a>
-  </div>
-</section>
-
-<!-- 2 · MANIFESTE. La phrase d’accroche de la v4, recoupée à deux voix : capitales crème, mots-clés en sérif rouge.
-     fx.js allume les mots au fil du défilement ; sans lui, la phrase est entière. -->
-<section class="sec mani" id="manifeste" aria-labelledby="mani-h">
-  <div class="manifeste mani__corps">
-    <p class="micro" data-rv>Fait maison · depuis 2008</p>
-    <h2 class="impact" id="mani-h" data-mots>Goûtez la <span class="serif">différence</span>&nbsp;: pizzas <span class="serif">carrées</span>, flamms et pâtes fraîches, faites <span class="serif">maison</span> depuis 2008.</h2>
-  </div>
-</section>
-
-<!-- 3 · L’ÉPARPILLÉ. De vraies photos, petites (chacune sous sa taille native), une micro-légende qui dit ce que c’est,
-     et deux lignes en sérif : la phrase « maison » de la v4 et un avis client mot pour mot (avis.html). -->
-<section class="sec epar" aria-label="La maison en images">
-  <div class="eparpille">
-    <figure class="tirage" style="--l:260px; --ratio:3/2; --c:2; --e:3; --cm:1; --em:4; --rm:1" data-px="0.05" data-rv>
-      <figcaption class="micro">Servi sur ardoise</figcaption>
-      <img src="assets/img/cadres/ardoise.jpg" alt="Un plat O’Cadre servi sur ardoise&nbsp;: une pâte fine garnie de salade, de tomates et d’olives" width="720" height="478" loading="lazy">
-    </figure>
-    <p class="citation epar__mot" style="--c:6; --e:4; --y:18; --cm:1; --em:6; --rm:2" data-rv>Tout est préparé sur&nbsp;place. <b>Tout.</b> Des produits frais, élaborés dans nos restaurants.</p>
-    <figure class="tirage tirage--gris" style="--l:180px; --ratio:4/5; --c:11; --e:2; --y:-2; --cm:1; --em:3; --rm:3" data-px="-0.12" data-rv>
-      <figcaption class="micro">La salle</figcaption>
-      <img src="assets/img/cadres/salle.jpg" alt="Une salle O’Cadre&nbsp;: fauteuils capitonnés, tables dressées et miroirs baroques sur un mur gris" width="400" height="400" loading="lazy">
-    </figure>
-
-    <figure class="tirage epar__decale" style="--l:170px; --c:4; --e:2; --y:10; --cm:4; --em:3; --rm:3" data-px="-0.06" data-rv>
-      <figcaption class="micro">Pâtes fraîches</figcaption>
-      <img src="assets/img/cadres/pates.jpg" alt="Des pâtes fraîches aux aubergines, roquette et parmesan" width="285" height="285" loading="lazy">
-    </figure>
-    <figure class="tirage" style="--l:240px; --ratio:3/2; --c:9; --e:3; --y:-4; --cm:1; --em:3; --rm:4" data-px="0.09" data-rv>
-      <figcaption class="micro">La façade</figcaption>
-      <img src="assets/img/cadres/facade.jpg" alt="La façade d’un restaurant O’Cadre, enseigne «&nbsp;Pizzas &amp; pâtes&nbsp;», et deux voitures de livraison aux couleurs de l’enseigne" width="560" height="386" loading="lazy">
-    </figure>
-
-    <figure class="citation epar__avis" style="--c:2; --e:4; --y:8; --cm:1; --em:6; --rm:5" data-rv>
-      <blockquote>«&nbsp;Les meilleures pizzas de Forbach&#8239;!&nbsp;»</blockquote>
-      <figcaption class="micro">Samir · avis client, 5 sur 5</figcaption>
-    </figure>
-    <figure class="tirage epar__decale" style="--l:220px; --ratio:400/285; --c:8; --e:3; --y:-6; --cm:4; --em:3; --rm:4" data-px="0.12" data-rv>
-      <figcaption class="micro">Desserts maison</figcaption>
-      <img src="assets/img/cadres/tiramisu.jpg" alt="Une part de tiramisu, cacao sur le dessus" width="400" height="285" loading="lazy">
-    </figure>
-  </div>
-</section>
-
-<!-- 4 · L’OBJET ET LA PREUVE. La carrée entre par la gauche, le chiffre par la droite ; puis le rond s’inscrit,
-     s’assombrit, et les quatre coins restent allumés : +27 % de surface à largeur égale (un cercle occupe 78,5 % du carré).
-     Sur grand écran, la scène est tenue à l’écran le temps du geste (un seul épinglage sur la page).
-     Sans JS ou en mouvement réduit : l’état final, immobile. Géométrie mesurée sur la photo : carré 14,18 → 362,366 ; cercle centre 188,192 rayon 174. -->
-<section class="sec preuve" id="preuve" data-preuve aria-labelledby="preuve-h">
-  <div class="preuve__pin">
-    <div class="preuve__scene">
-      <figure class="preuve__objet">
-        <div class="objet preuve__photo">
-          <img src="assets/img/cadres/carree-dessus.jpg" alt="Une carrée O’Cadre vue de dessus, un cercle inscrit dans son carré" width="380" height="380" loading="lazy">
-          <svg viewBox="0 0 380 380" aria-hidden="true" focusable="false">
-            <circle class="preuve__voile" cx="188" cy="192" r="173"/>
-            <path class="preuve__coins" fill-rule="evenodd" d="M14 18H362V366H14ZM188 18a174 174 0 1 0 .01 0Z"/>
-            <rect class="preuve__carre" x="14" y="18" width="348" height="348"/>
-            <circle class="preuve__rond" cx="188" cy="192" r="174" pathLength="1" transform="rotate(-90 188 192)"/>
-          </svg>
+<!-- 1 · OUVERTURE ET GRANDE PHRASE : une seule scène épinglée. Pas de titre au premier écran : une image, la carrée
+     sur sa pelle (image de synthèse faite pour le site). Au défilement la même vue passe en fil de fer (--fondu, écrit
+     par fx.js), deux étiquettes se posent sur la pizza, puis la vue s'éteint dans la nuit et l'accroche de la maison,
+     le h1, se tape lettre à lettre. Vue portrait « -m » quand l'écran est plus haut que large.
+     Sans JS, en mouvement réduit ou sur un écran très bas : l'image chaude, puis la phrase entière, l'une sous l'autre. -->
+<section class="scene scene--ecran acc-ouv" data-scene aria-label="La pizza carrée O’Cadre">
+  <div class="scene__pin">
+    <div class="acc-ouv__vue">
+      <figure class="paire paire--plein" data-fondu data-de="0.02" data-a="0.22">
+        <picture class="paire__jour"><source media="(max-aspect-ratio: 4/5)" srcset="assets/img/3d/hero-jour-m.webp" width="1080" height="1620"><img src="assets/img/3d/hero-jour.webp" alt="Image de synthèse&nbsp;: une pizza carrée sur une pelle en bois, entourée de tomates, de champignons, d’olives et de basilic, dans une lumière chaude et basse" width="1920" height="1080" fetchpriority="high"></picture>
+        <picture class="paire__fil"><source media="(max-aspect-ratio: 4/5)" srcset="assets/img/3d/hero-fil-m.webp" width="1080" height="1620"><img src="assets/img/3d/hero-fil.webp" alt="" width="1920" height="1080" loading="lazy" decoding="async"></picture>
+        <div class="acc-ouv__cadre" aria-hidden="true">
+          <span class="volet__etiq acc-ouv__etiq acc-ouv__etiq--a"><b>Carrée</b></span>
+          <span class="volet__etiq acc-ouv__etiq acc-ouv__etiq--b"><b>Pâte fine ou épaisse</b></span>
         </div>
-        <figcaption class="preuve__legende micro"><span><i class="carre"></i> Le carré&nbsp;: 100&#8239;%</span><span><i class="preuve__o"></i> Le rond&nbsp;: 78,5&#8239;%</span></figcaption>
       </figure>
-      <div class="preuve__texte">
-        <p class="label">À largeur égale</p>
-        <h2 class="preuve__titre" id="preuve-h" aria-label="+27&#8239;% de surface"><span class="geant preuve__num">+<span data-compte="27">27</span><small>&#8239;%</small></span> <span class="titre preuve__de">de <em>surface</em></span></h2>
-        <p class="lead">Un rond n’occupe que 78,5&#8239;% du carré&nbsp;: les quatre coins sont en plus. C’est de la géométrie. Et c’est une exclusivité O’Cadre.</p>
+      <div class="acc-ouv__bas">
+        <div class="acc-ouv__carte ctx-sombre">
+          <p class="mono">Pizzas &amp; pâtes · Forbach · Freyming&#8209;Merlebach · Saint&#8209;Avold</p>
+          <p class="etat"><i class="etat__point" aria-hidden="true"></i><span data-open-status>Ouvert tous les soirs, 17&#8239;h&#8239;30&nbsp;–&nbsp;22&#8239;h</span></p>
+        </div>
+        <p class="synthese acc-ouv__synthese">Image de synthèse</p>
+      </div>
+    </div>
+    <div class="bloc bloc--nuit acc-ouv__nuit" id="phrase">
+      <div class="fumee" aria-hidden="true"></div>
+      <div class="poussiere" data-poussiere aria-hidden="true"></div>
+      <div class="trame" aria-hidden="true"></div>
+      <img class="acc-phrase__fil acc-phrase__fil--a" src="assets/img/3d/tomate-fil.webp" alt="" width="900" height="900" loading="lazy">
+      <img class="acc-phrase__fil acc-phrase__fil--b" src="assets/img/3d/basilic-fil.webp" alt="" width="900" height="900" loading="lazy">
+      <div class="boite acc-phrase__boite">
+        <h1 class="ts-phrase" data-frappe data-de="0.42" data-a="0.93">Goûtez la différence&nbsp;: pizzas carrées, flamms et pâtes fraîches, faites maison depuis 2008.</h1>
       </div>
     </div>
   </div>
 </section>
 
-<!-- 5 · LA CARTE. Une grille de cartes à encoche, une par famille : la vraie photo au centre, l’onglet porte le nom
-     (et le compte quand la maison le donne : 35 pizzas, 8 flamms). Chaque carte ouvre la famille dans la commande.
-     Il n’existe pas de photo de flamm : la carte porte son chiffre dans les cadres, comme « Toute la carte ». -->
-<section class="sec sec--noir sec--arc familles" id="carte" aria-labelledby="familles-h">
-  <div class="wrap wrap--large">
-    <div class="sec__tete sec__tete--duo">
-      <div class="pile">
-        <p class="label">La carte</p>
-        <div><h2 class="titre titre--pile" id="familles-h" data-rv="masque">35 pizzas, 8 flamms <em>pâte fine ou épaisse</em></h2></div>
-      </div>
-      <p class="doux" data-rv>Des pâtes fraîches à composer, des raviolis maison, des arancini, des lasagnes, des salades et des desserts maison.</p>
-    </div>
-    <ul class="grille familles__grille">
-      <li class="entaille" style="--e-l:6.4rem; --i:0" data-rv="zoom">
-        <a class="entaille__corps entaille__lien" href="commander.html#cat-pizzas" aria-label="Pizzas&nbsp;: 35 à la carte. Commander"><img src="assets/img/cadres/pizza-ardoise.jpg" alt="" width="285" height="285" loading="lazy"></a>
-        <p class="entaille__onglet" aria-hidden="true"><span>Pizzas</span> <b>35</b></p>
+<!-- 3 · LA CARTE. Couture nuit → blanc. Une grille à croix : une famille par case (35 pizzas et 8 flamms sont les
+     chiffres de la maison ; les autres familles portent leur mot). Chaque case ouvre la famille dans la commande.
+     Puis les trois façons de manger O’Cadre, en cartes grises numérotées, avec de vraies photos (jamais agrandies). -->
+<section class="bloc enc-haut enc-c-nuit acc-carte" id="carte" aria-labelledby="carte-h">
+  <img class="acc-flot acc-flot--tomate" data-derive="0.1" src="assets/img/3d/tomate.webp" alt="" width="900" height="900" loading="lazy">
+  <div class="boite">
+    <header class="tete">
+      <p class="sur">La carte</p>
+      <h2 id="carte-h">35 pizzas, 8&nbsp;flamms, en pâte fine ou pâte épaisse.</h2>
+      <p class="tete__texte">Un vaste choix de pizzas, flamms, spécialités italiennes, pâtes et raviolis frais faits maison, avec un large choix de sauces et de fromages pour les accompagner.</p>
+    </header>
+    <ul class="quadri acc-familles" style="--g-n-large: 4" aria-label="Les familles de la carte">
+      <li class="quadri__case"><a class="acc-fam" href="commander.html#cat-pizzas" aria-label="35 pizzas. Commander"><span class="quadri__chiffre">35</span><span class="mono">Pizzas carrées</span></a></li>
+      <li class="quadri__case"><a class="acc-fam" href="commander.html#cat-flamms" aria-label="8 flamms. Commander"><span class="quadri__chiffre">8</span><span class="mono">Flamms</span></a></li>
+      <li class="quadri__case"><a class="acc-fam" href="commander.html#cat-pates"><span class="ts-carte">Pâtes fraîches</span><span class="mono">À composer</span></a></li>
+      <li class="quadri__case"><a class="acc-fam" href="commander.html#cat-raviolis"><span class="ts-carte">Raviolis maison</span><span class="mono">Trois farces</span></a></li>
+      <li class="quadri__case"><a class="acc-fam" href="commander.html#cat-specialites"><span class="ts-carte">Spécialités</span><span class="mono">Arancinis, lasagnes</span></a></li>
+      <li class="quadri__case"><a class="acc-fam" href="commander.html#cat-salades"><span class="ts-carte">Salades</span><span class="mono">Produits frais</span></a></li>
+      <li class="quadri__case"><a class="acc-fam" href="commander.html#cat-desserts"><span class="ts-carte">Desserts</span><span class="mono">Faits maison</span></a></li>
+      <li class="quadri__case"><a class="acc-fam acc-fam--tout" href="carte.html"><span class="ts-carte">Toute la carte</span><span class="mono mono--accent">Lire <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></a></li>
+    </ul>
+    <p class="mono acc-carte__note">Carte et prix indicatifs, en cours de validation par le restaurant</p>
+
+    <header class="tete acc-voies__tete">
+      <p class="sur">Trois façons</p>
+      <h2>Sur place, à emporter ou livré.</h2>
+    </header>
+    <ul class="casiers acc-voies">
+      <li class="casier" data-rv>
+        <p class="mono casier__no">01 Sur place</p>
+        <h3 class="casier__titre">Dans un cadre moderne et chaleureux</h3>
+        <p class="casier__texte">À Forbach et à Betting, 11&#8239;h&#8239;30&nbsp;–&nbsp;14&#8239;h et 17&#8239;h&#8239;30&nbsp;–&nbsp;22&#8239;h. Ouvert tous les soirs, jours fériés compris.</p>
+        <img class="casier__image" style="max-width: 400px" src="assets/img/cadres/salle.jpg" alt="Une salle O’Cadre&nbsp;: fauteuils capitonnés, tables dressées et miroirs baroques sur un mur gris" width="400" height="400" loading="lazy">
+        <a class="btn btn--gris btn--bloc" href="#restaurants">Voir les restaurants</a>
       </li>
-      <li class="entaille entaille--pleine" style="--e-l:6.4rem; --i:1" data-rv="zoom">
-        <a class="entaille__corps entaille__lien" href="commander.html#cat-flamms" aria-label="Flamms&nbsp;: 8 à la carte. Commander"><span class="familles__cadres familles__cadres--chiffre" aria-hidden="true"><span class="familles__chiffre">8</span></span></a>
-        <p class="entaille__onglet" aria-hidden="true"><span>Flamms</span> <b>8</b></p>
+      <li class="casier" data-rv style="--i: 1">
+        <p class="mono casier__no">02 À emporter</p>
+        <h3 class="casier__titre">Commandez en ligne, sans inscription</h3>
+        <p class="casier__texte">Votre secteur, votre repas, votre créneau. Vous transmettez la commande au restaurant par téléphone.</p>
+        <img class="casier__image" style="max-width: 400px" src="assets/img/cadres/comptoir.jpg" alt="Le comptoir d’un restaurant O’Cadre" width="400" height="400" loading="lazy">
+        <a class="btn btn--gris btn--bloc" href="commander.html?mode=emporter">Commander à emporter</a>
       </li>
-      <li class="entaille" style="--e-l:8.2rem; --i:2" data-rv="zoom">
-        <a class="entaille__corps entaille__lien" href="commander.html#cat-pates" aria-label="Pâtes fraîches. Commander"><img src="assets/img/cadres/pates.jpg" alt="" width="285" height="285" loading="lazy"></a>
-        <p class="entaille__onglet" aria-hidden="true"><span>Pâtes</span> <b class="familles__plus">fraîches</b></p>
-      </li>
-      <li class="entaille" style="--e-l:8.6rem; --i:3" data-rv="zoom">
-        <a class="entaille__corps entaille__lien" href="commander.html#cat-raviolis" aria-label="Raviolis maison. Commander"><img src="assets/img/cadres/raviolis.jpg" alt="" width="400" height="400" loading="lazy"></a>
-        <p class="entaille__onglet" aria-hidden="true"><span>Raviolis</span> <b class="familles__plus">maison</b></p>
-      </li>
-      <li class="entaille" style="--e-l:8.6rem; --i:0" data-rv="zoom">
-        <a class="entaille__corps entaille__lien" href="commander.html#cat-specialites" aria-label="Spécialités&nbsp;: arancini et lasagnes maison. Commander"><img src="assets/img/cadres/specialites.jpg" alt="" width="400" height="400" loading="lazy"></a>
-        <p class="entaille__onglet" aria-hidden="true"><span>Les</span> <b class="familles__plus">spécialités</b></p>
-      </li>
-      <li class="entaille" style="--e-l:9.4rem; --i:1" data-rv="zoom">
-        <a class="entaille__corps entaille__lien" href="commander.html#cat-salades" aria-label="Salades composées. Commander"><img src="assets/img/cadres/salades.jpg" alt="" width="400" height="400" loading="lazy"></a>
-        <p class="entaille__onglet" aria-hidden="true"><span>Salades</span> <b class="familles__plus">composées</b></p>
-      </li>
-      <li class="entaille" style="--e-l:8.6rem; --i:2" data-rv="zoom">
-        <a class="entaille__corps entaille__lien" href="commander.html#cat-desserts" aria-label="Desserts maison. Commander"><img src="assets/img/cadres/desserts.jpg" alt="" width="552" height="552" loading="lazy"></a>
-        <p class="entaille__onglet" aria-hidden="true"><span>Desserts</span> <b class="familles__plus">maison</b></p>
-      </li>
-      <li class="entaille entaille--pleine familles__tout" style="--e-l:8.4rem; --i:3" data-rv="zoom">
-        <a class="entaille__corps entaille__lien" href="carte.html" aria-label="Voir toute la carte"><span class="familles__cadres" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></a>
-        <p class="entaille__onglet" aria-hidden="true"><span>Toute</span> <b>la carte</b></p>
+      <li class="casier" data-rv style="--i: 2">
+        <p class="mono casier__no">03 Livraison</p>
+        <h3 class="casier__titre">Livré dans trois secteurs</h3>
+        <p class="casier__texte">Forbach, Freyming&#8209;Merlebach (Betting) et Saint&#8209;Avold. Frais de livraison à confirmer avec le restaurant.</p>
+        <img class="casier__image" style="max-width: 560px" src="assets/img/cadres/facade.jpg" alt="La façade d’un restaurant O’Cadre, enseigne «&nbsp;Pizzas &amp; pâtes&nbsp;», et deux voitures de livraison aux couleurs de l’enseigne" width="560" height="386" loading="lazy">
+        <a class="btn btn--gris btn--bloc" href="commander.html?mode=livraison">Commander en livraison</a>
       </li>
     </ul>
   </div>
 </section>
 
-<!-- 6 · COMMANDER. L’écran ne décrit pas l’étape 1, il la fait : mode + secteur, puis commander.html
-     (order.js lit ?secteur= et ?mode=). Deux radios et deux jeux de liens : aucun JS nécessaire. -->
-<section class="sec sec--sous-arc cmd" id="commander" aria-labelledby="cmd-h">
-  <div class="contours" data-contours aria-hidden="true"></div>
-  <div class="wrap cmd__grille">
-    <div class="pile cmd__tete">
-      <p class="label">Commande en ligne</p>
-      <div><h2 class="titre titre--pile" id="cmd-h" data-rv="masque">Sans inscription. <em>Sans détour.</em></h2></div>
-      <p class="lead" data-rv>Votre secteur, votre repas, votre créneau. Vous la transmettez par téléphone.</p>
-      <ol class="cmd__etapes" aria-label="Les trois étapes"><li><b>1</b>Secteur</li><li><b>2</b>Repas</li><li><b>3</b>Créneau</li></ol>
-    </div>
-    <div class="choix">
-      <input class="choix__radio" type="radio" name="mode" id="mode-livraison" checked>
-      <input class="choix__radio" type="radio" name="mode" id="mode-emporter">
-      <div class="choix__mode">
-        <label for="mode-livraison">Livraison</label>
-        <label for="mode-emporter">À emporter</label>
+<!-- 4 · LE CARRÉ ET LE ROND. Un calcul, pas un prix : à largeur égale, un rond n’occupe que 78,5 % du carré (π/4),
+     le carré couvre donc 27 % de plus. La glissière change la largeur ; fx.js recalcule les deux surfaces
+     (ce calcul tourne aussi en mouvement réduit). Sans JS : les valeurs pour 30 cm, exactes, restent affichées. -->
+<section class="bloc bloc--serre acc-calcul" id="preuve" aria-labelledby="calcul-h">
+  <div class="boite">
+    <header class="tete">
+      <p class="sur">Le carré et le rond</p>
+      <h2 id="calcul-h">À largeur égale, le carré en donne plus.</h2>
+    </header>
+    <div class="acc-calcul__grille" data-calcul>
+      <div class="acc-calcul__saisie">
+        <p class="mono">Calcul</p>
+        <p class="ts-sous acc-calcul__titre"><span class="si-js">Choisissez une largeur&nbsp;:</span><span class="sans-js">Exemple pour 30&nbsp;cm de largeur.</span></p>
+        <div class="curseur">
+          <label for="acc-l">Largeur de la pizza, en centimètres</label>
+          <input id="acc-l" type="range" min="20" max="40" step="1" value="30" style="--v: 50%">
+          <p class="curseur__reperes" aria-hidden="true"><span>20 cm</span><b><span data-c-l>30</span> cm</b><span>40 cm</span></p>
+        </div>
+        <div class="acc-schema">
+          <svg viewBox="0 0 200 200" role="img" aria-label="Un rond inscrit dans un carré de même largeur&nbsp;: les quatre coins dépassent" focusable="false">
+            <rect class="acc-schema__max" x="1" y="1" width="198" height="198"/>
+            <path class="acc-schema__croix" d="M-5 0H5M0 -5V5M195 0H205M200 -5V5M-5 200H5M0 195V205M195 200H205M200 195V205"/>
+            <g class="acc-schema__forme">
+              <path class="acc-schema__coins" fill-rule="evenodd" d="M0 0H200V200H0ZM100 0a100 100 0 1 0 .01 0Z"/>
+              <circle class="acc-schema__rond" cx="100" cy="100" r="99.25"/>
+              <rect class="acc-schema__carre" x=".75" y=".75" width="198.5" height="198.5"/>
+            </g>
+          </svg>
+          <ul class="acc-schema__legende">
+            <li class="mono"><i class="acc-schema__p acc-schema__p--coins" aria-hidden="true"></i>Les quatre coins, en plus</li>
+            <li class="mono"><i class="acc-schema__p acc-schema__p--rond" aria-hidden="true"></i>Le rond&nbsp;: 78,5&#8239;% du carré</li>
+          </ul>
+        </div>
+        <p class="petit doux6 acc-calcul__aide">Un exemple de géométrie&nbsp;: ce n’est ni une taille de la carte, ni un prix.</p>
       </div>
-      <p class="label choix__t">Votre secteur</p>
-      <div class="zones" data-mode="livraison">
-        <a class="entaille entaille--pleine zone" style="--e-l:6.6rem" href="commander.html?secteur=forbach&amp;mode=livraison"><span class="entaille__corps"><span class="micro">57600</span><span class="zone__nom">Forbach</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span><span class="entaille__onglet"><span class="visually-hidden">, </span><b>Livraison</b></span></a>
-        <a class="entaille entaille--pleine zone" style="--e-l:6.6rem" href="commander.html?secteur=merlebach&amp;mode=livraison"><span class="entaille__corps"><span class="micro">57800</span><span class="zone__nom">Freyming&#8209;<wbr>Merlebach</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span><span class="entaille__onglet"><span class="visually-hidden">, </span><b>Livraison</b></span></a>
-        <a class="entaille entaille--pleine zone" style="--e-l:6.6rem" href="commander.html?secteur=saint-avold&amp;mode=livraison"><span class="entaille__corps"><span class="micro">57500</span><span class="zone__nom">Saint&#8209;Avold</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span><span class="entaille__onglet"><span class="visually-hidden">, </span><b>Livraison</b></span></a>
-      </div>
-      <div class="zones" data-mode="emporter">
-        <a class="entaille entaille--pleine zone" style="--e-l:7.2rem" href="commander.html?secteur=forbach&amp;mode=emporter"><span class="entaille__corps"><span class="micro">57600</span><span class="zone__nom">Forbach</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span><span class="entaille__onglet"><span class="visually-hidden">, </span><b>À emporter</b></span></a>
-        <a class="entaille entaille--pleine zone" style="--e-l:7.2rem" href="commander.html?secteur=merlebach&amp;mode=emporter"><span class="entaille__corps"><span class="micro">57800</span><span class="zone__nom">Freyming&#8209;<wbr>Merlebach</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span><span class="entaille__onglet"><span class="visually-hidden">, </span><b>À emporter</b></span></a>
-        <a class="entaille entaille--pleine zone" style="--e-l:7.2rem" href="commander.html?secteur=saint-avold&amp;mode=emporter"><span class="entaille__corps"><span class="micro">57500</span><span class="zone__nom">Saint&#8209;Avold</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span><span class="entaille__onglet"><span class="visually-hidden">, </span><b>À emporter</b></span></a>
+      <div class="verte verte--onglet verte--cran acc-calcul__carte">
+        <p class="verte__titre">Le carré <span class="doux6">couvre</span></p>
+        <p class="verte__chiffre">+27&#8239;%</p>
+        <p class="doux6 acc-calcul__de">de surface qu’un rond de même largeur.</p>
+        <dl class="verte__lignes">
+          <div><dt>Carré de <span data-c-l>30</span>&nbsp;cm de côté</dt><dd><output for="acc-l" data-c-carre>900</output>&nbsp;cm²</dd></div>
+          <div><dt>Rond de <span data-c-l>30</span>&nbsp;cm de diamètre</dt><dd><output for="acc-l" data-c-rond>707</output>&nbsp;cm²</dd></div>
+          <div class="acc-calcul__plus"><dt>Les quatre coins, en plus</dt><dd>+<output for="acc-l" data-c-coins>193</output>&nbsp;cm²</dd></div>
+        </dl>
+        <div class="verte__interieur">
+          <p class="ts-carte">C’est de la géométrie.</p>
+          <p class="doux6 petit acc-calcul__mot">Un rond n’occupe que 78,5&#8239;% du carré&nbsp;: les quatre coins sont en plus. Et c’est une exclusivité O’Cadre.</p>
+          <a class="btn btn--blanc" href="commander.html#cat-pizzas">Choisir une carrée</a>
+        </div>
       </div>
     </div>
   </div>
 </section>
 
-<!-- 7 · DEPUIS 2008. La frise : un carré par année révolue depuis le 14 février 2008, le rond pour l’année en cours.
-     L’âge (18, exact du 14/02/2026 au 13/02/2027) est recalculé par fx.js ; sans lui, le HTML reste juste. -->
-<section class="sec sec--creme sec--feuille hist" id="restaurants" aria-labelledby="hist-h">
-  <div class="wrap">
-    <div class="sec__tete sec__tete--duo hist__tete">
-      <div class="pile">
-        <p class="label">Nos restaurants</p>
-        <div><h2 class="titre" id="hist-h" data-rv="masque">Depuis <em>2008</em></h2></div>
+<!-- 5 · LES TRAITS. À gauche un titre gras et un paragraphe dont les mots s’allument au défilement ; à droite un volet
+     à cran : la vue de dessus chaude, la même en fil de fer avec le rond inscrit, puis de vraies photos de la maison
+     (à leur taille, sur un fond gris). Les deux premières images sont des images de synthèse, dites comme telles. -->
+<section class="bloc acc-traits" aria-labelledby="traits-h">
+  <img class="acc-flot acc-flot--basilic" data-derive="0.12" src="assets/img/3d/basilic.webp" alt="" width="900" height="900" loading="lazy">
+  <div class="boite">
+    <header class="tete">
+      <p class="sur">La maison</p>
+      <h2 id="traits-h">Chez O’Cadre, la pizza est carrée.</h2>
+    </header>
+    <article class="trait">
+      <div class="trait__texte">
+        <p class="mono trait__no">01</p>
+        <h3 class="ts-trait ts-fort">Fine ou épaisse</h3>
+        <p class="ts-trait" data-allume>35 pizzas et 8 flamms, en pâte fine ou pâte épaisse, pour tous les goûts.</p>
       </div>
-      <p class="hist__age" data-rv><b><span data-age>18</span>&nbsp;ans.</b> Un carré par année. Le rond, c’est celle en cours.</p>
-    </div>
-    <div class="annees" data-frise data-rv role="img" aria-label="Un carré par année depuis 2008, un rond pour l’année en cours"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i class="is-now"></i></div>
-    <p class="annees__legende micro" aria-hidden="true"><span>2008</span><span>Aujourd’hui</span></p>
-    <ul class="adresses">
-      <li class="adresse" data-rv style="--i:0">
-        <div class="adresse__lieu"><h3>Forbach</h3><address>40 rue Nationale, 57600 Forbach</address></div>
-        <div class="adresse__tel"><a class="tel" href="tel:+33387875432">03&nbsp;87&nbsp;87&nbsp;54&nbsp;32</a><small>Fermé le dimanche midi</small></div>
-        <div class="adresse__actes"><a class="btn btn--dark" href="commander.html?secteur=forbach" aria-label="Commander à Forbach">Commander</a><a class="more" href="https://www.google.com/maps/search/?api=1&amp;query=40+rue+Nationale+57600+Forbach" target="_blank" rel="noopener" aria-label="Itinéraire vers O’Cadre Forbach">Itinéraire</a></div>
-      </li>
-      <li class="adresse" data-rv style="--i:1">
-        <div class="adresse__lieu"><h3>Freyming&#8209;Merlebach</h3><address>34 rue Nationale, 57800 Betting</address></div>
-        <div class="adresse__tel"><a class="tel" href="tel:+33387006662">03&nbsp;87&nbsp;00&nbsp;66&nbsp;62</a><small>Fermé le samedi midi et le dimanche midi</small></div>
-        <div class="adresse__actes"><a class="btn btn--dark" href="commander.html?secteur=merlebach" aria-label="Commander à Freyming-Merlebach">Commander</a><a class="more" href="https://www.google.com/maps/search/?api=1&amp;query=34+rue+Nationale+57800+Betting" target="_blank" rel="noopener" aria-label="Itinéraire vers O’Cadre Betting">Itinéraire</a></div>
-      </li>
-      <li class="adresse" data-rv style="--i:2">
-        <div class="adresse__lieu"><h3>Saint&#8209;Avold</h3><address>Secteur desservi</address></div>
-        <div class="adresse__tel"><a class="tel" href="tel:+33387006662">03&nbsp;87&nbsp;00&nbsp;66&nbsp;62</a><small>Fermé le samedi midi et le dimanche midi</small></div>
-        <div class="adresse__actes"><a class="btn btn--dark" href="commander.html?secteur=saint-avold" aria-label="Commander à Saint-Avold">Commander</a><a class="more" href="contact.html" aria-label="Contacter O’Cadre Saint-Avold">Contact</a></div>
-      </li>
-    </ul>
-    <p class="hist__horaires"><b>11&#8239;h&#8239;30&nbsp;–&nbsp;14&#8239;h et 17&#8239;h&#8239;30&nbsp;–&nbsp;22&#8239;h.</b> Ouvert tous les soirs, jours fériés compris. <span class="doux">Sur place dans un cadre moderne et chaleureux, à emporter ou livré.</span></p>
+      <figure class="volet volet--haut">
+        <img src="assets/img/3d/dessus-jour.webp" alt="Image de synthèse&nbsp;: une pizza carrée vue de dessus, sur une pelle en bois" width="1400" height="1400" loading="lazy">
+        <figcaption class="synthese">Image de synthèse</figcaption>
+      </figure>
+    </article>
+    <article class="trait">
+      <div class="trait__texte">
+        <p class="mono trait__no">02</p>
+        <h3 class="ts-trait ts-fort">Plus généreuse</h3>
+        <p class="ts-trait" data-allume>Nos pizzas sont carrées, donc plus généreuses qu’une pizza ronde classique&nbsp;: les quatre coins sont en plus.</p>
+      </div>
+      <figure class="volet volet--haut volet--sombre acc-fil">
+        <img src="assets/img/3d/dessus-fil.webp" alt="Image de synthèse&nbsp;: la même pizza carrée en fil de fer lumineux, un rond inscrit dans son carré" width="1400" height="1400" loading="lazy">
+        <svg class="acc-fil__rond" viewBox="0 0 100 100" aria-hidden="true" focusable="false"><circle cx="50" cy="50" r="49.4" pathLength="100"/></svg>
+        <span class="volet__etiq volet__etiq--haut" style="--x: 24%; --y: 24.5%"><b>Le carré&nbsp;: 100&#8239;%</b></span>
+        <span class="volet__etiq volet__etiq--bas" style="--x: 30.4%; --y: 69.6%; --dx: -40px"><b>Le rond&nbsp;: 78,5&#8239;%</b></span>
+        <span class="volet__etiq volet__etiq--bas" style="--x: 73.5%; --y: 73.5%; --dx: -84px"><b>Les coins, en plus</b></span>
+        <figcaption class="synthese synthese--gauche">Image de synthèse</figcaption>
+      </figure>
+    </article>
+    <article class="trait">
+      <div class="trait__texte">
+        <p class="mono trait__no">03</p>
+        <h3 class="ts-trait ts-fort">Faite maison</h3>
+        <p class="ts-trait" data-allume>Tout est préparé sur place. Tout. Des produits frais, élaborés dans nos restaurants.</p>
+      </div>
+      <div class="volet acc-planche">
+        <figure class="acc-planche__vue acc-planche__vue--large">
+          <img style="max-width: 720px" src="assets/img/cadres/ardoise.jpg" alt="Un plat O’Cadre servi sur ardoise&nbsp;: une pâte fine garnie de salade, de tomates et d’olives" width="720" height="478" loading="lazy">
+          <figcaption class="mono">Servi sur ardoise</figcaption>
+        </figure>
+        <figure class="acc-planche__vue">
+          <img style="max-width: 285px" src="assets/img/cadres/pates.jpg" alt="Des pâtes fraîches aux aubergines, roquette et parmesan" width="285" height="285" loading="lazy">
+          <figcaption class="mono">Pâtes fraîches</figcaption>
+        </figure>
+        <figure class="acc-planche__vue">
+          <img style="max-width: 400px" src="assets/img/cadres/raviolis.jpg" alt="Des raviolis maison" width="400" height="400" loading="lazy">
+          <figcaption class="mono">Raviolis maison</figcaption>
+        </figure>
+      </div>
+    </article>
   </div>
 </section>
 
-<!-- 8 · AVIS. Un chiffre, une citation (mot pour mot, coupée aux points de suspension de l’auteur), deux liens. Le reste est sur avis.html. -->
-<section class="sec sec--creme temoin" id="avis" aria-labelledby="temoin-h">
-  <div class="wrap temoin__grille">
-    <div class="pile temoin__note">
-      <h2 class="label" id="temoin-h">Ils ont goûté la différence</h2>
-      <p class="chiffre"><b><span class="visually-hidden">Note moyenne&nbsp;: </span>4,8<small>/5</small></b></p>
-      <p class="small doux temoin__sur">Sur 42 avis déposés par nos clients. Trente&#8209;cinq d’entre eux ont mis la note maximale.</p>
-    </div>
-    <figure class="entaille entaille--libre temoin__carte" style="--e-l: 9.4rem" data-rv>
-      <div class="entaille__corps">
-        <blockquote class="citation temoin__mot">«&nbsp;Super service, délai de livraison respecté, pizza très très très bonne, vraiment une dinguerie…&nbsp;»</blockquote>
-        <p class="rang temoin__liens"><a class="more" href="avis.html">Lire tous les avis <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a><a class="more" href="avis.html#donner-avis">Donner le vôtre <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></p>
-      </div>
-      <figcaption class="entaille__onglet"><span>Aïcha</span> <b>5 sur 5</b></figcaption>
+<!-- 6 · LA PAROLE. Un avis client mot pour mot (coupé aux points de suspension de l’auteur) sur la vue filaire assombrie,
+     entre deux coutures blanches ; dessous, la note moyenne telle qu’elle figure sur la page des avis. -->
+<section class="parole enc-haut enc-bas acc-parole" id="avis" aria-labelledby="parole-h">
+  <img class="parole__fond" src="assets/img/3d/hero-fil.webp" alt="" width="1920" height="1080" loading="lazy">
+  <div class="parole__corps">
+    <h2 class="mono" id="parole-h">Ils ont goûté la différence</h2>
+    <figure class="acc-parole__avis">
+      <blockquote class="ts-trait">«&nbsp;Super service, délai de livraison respecté, pizza très très très bonne, vraiment une dinguerie…&nbsp;»</blockquote>
+      <figcaption><span>Aïcha</span><span>Avis client, 5 sur 5</span></figcaption>
     </figure>
+    <div class="acc-parole__note">
+      <p class="acc-parole__chiffre"><span class="sr">Note moyenne&nbsp;: </span>4,8<small>/5</small></p>
+      <p class="acc-parole__sur">Sur 42 avis déposés par nos clients. Trente&#8209;cinq d’entre eux ont mis la note maximale.</p>
+      <p class="acc-parole__liens"><a class="lien" href="avis.html">Lire tous les avis</a><a class="lien" href="avis.html#donner-avis">Donner le vôtre</a></p>
+    </div>
+  </div>
+  <p class="synthese">Image de synthèse</p>
+</section>
+
+<!-- 7 · LES RESTAURANTS ET LA COMMANDE. id="restaurants" : la capsule, le menu, le pied et la barre y mènent.
+     Deux adresses, trois secteurs (Saint-Avold : secteur desservi, pas d’adresse de rue), deux numéros, les horaires.
+     À droite, la carte verte de la commande : sans inscription, transmise par téléphone. -->
+<section class="bloc acc-resto" id="restaurants" aria-labelledby="resto-h">
+  <img class="acc-flot acc-flot--olive" data-derive="0.1" src="assets/img/3d/olive.webp" alt="" width="900" height="900" loading="lazy">
+  <div class="boite">
+    <header class="tete">
+      <p class="sur">Nos restaurants</p>
+      <h2 id="resto-h">Depuis 2008 en Moselle&#8209;Est.</h2>
+      <p class="tete__texte"><b>11&#8239;h&#8239;30&nbsp;–&nbsp;14&#8239;h et 17&#8239;h&#8239;30&nbsp;–&nbsp;22&#8239;h.</b> Ouvert tous les soirs, jours fériés compris.</p>
+    </header>
+    <div class="acc-resto__grille">
+      <ul class="acc-lieux">
+        <li class="acc-lieu">
+          <p class="mono acc-lieu__cp">57600</p>
+          <div class="acc-lieu__nom"><h3 class="ts-sous">Forbach</h3><address>40 rue Nationale, 57600 Forbach</address></div>
+          <div class="acc-lieu__tel"><a class="tel6" href="tel:+33387875432">03&nbsp;87&nbsp;87&nbsp;54&nbsp;32</a><small>Fermé le dimanche midi</small></div>
+          <p class="acc-lieu__actes"><a class="btn btn--gris" href="commander.html?secteur=forbach" aria-label="Commander à Forbach">Commander</a><a class="lien" href="https://www.google.com/maps/search/?api=1&amp;query=40+rue+Nationale+57600+Forbach" target="_blank" rel="noopener" aria-label="Itinéraire vers O’Cadre Forbach">Itinéraire</a></p>
+        </li>
+        <li class="acc-lieu">
+          <p class="mono acc-lieu__cp">57800</p>
+          <div class="acc-lieu__nom"><h3 class="ts-sous">Freyming&#8209;Merlebach</h3><address>34 rue Nationale, 57800 Betting</address></div>
+          <div class="acc-lieu__tel"><a class="tel6" href="tel:+33387006662">03&nbsp;87&nbsp;00&nbsp;66&nbsp;62</a><small>Fermé le samedi midi et le dimanche midi</small></div>
+          <p class="acc-lieu__actes"><a class="btn btn--gris" href="commander.html?secteur=merlebach" aria-label="Commander à Freyming-Merlebach">Commander</a><a class="lien" href="https://www.google.com/maps/search/?api=1&amp;query=34+rue+Nationale+57800+Betting" target="_blank" rel="noopener" aria-label="Itinéraire vers O’Cadre Betting">Itinéraire</a></p>
+        </li>
+        <li class="acc-lieu">
+          <p class="mono acc-lieu__cp">57500</p>
+          <div class="acc-lieu__nom"><h3 class="ts-sous">Saint&#8209;Avold</h3><address>Secteur desservi</address></div>
+          <div class="acc-lieu__tel"><a class="tel6" href="tel:+33387006662">03&nbsp;87&nbsp;00&nbsp;66&nbsp;62</a><small>Fermé le samedi midi et le dimanche midi</small></div>
+          <p class="acc-lieu__actes"><a class="btn btn--gris" href="commander.html?secteur=saint-avold" aria-label="Commander à Saint-Avold">Commander</a><a class="lien" href="contact.html" aria-label="Contacter O’Cadre Saint-Avold">Contact</a></p>
+        </li>
+      </ul>
+      <div class="verte verte--onglet acc-cmd" id="commander">
+        <p class="mono">Commande en ligne</p>
+        <h3 class="verte__titre">Sans inscription. <span class="doux6">Sans détour.</span></h3>
+        <p class="doux6 acc-cmd__texte">Votre secteur, votre repas, votre créneau. Vous la transmettez par téléphone.</p>
+        <ol class="acc-cmd__etapes" aria-label="Les trois étapes"><li><b>01</b>Secteur</li><li><b>02</b>Repas</li><li><b>03</b>Créneau</li></ol>
+        <div class="verte__interieur">
+          <a class="btn btn--accent btn--bloc btn--lg" href="commander.html">Commander en ligne</a>
+          <a class="btn btn--sombre btn--bloc" href="carte.html">Voir la carte</a>
+          <p class="doux6 petit">Prix indicatifs&nbsp;; frais de livraison à confirmer avec le restaurant.</p>
+        </div>
+      </div>
+    </div>
   </div>
 </section>
 
 </main>
 <footer class="pied" id="pied">
-  <div class="pied__carte">
-    <div class="contours" data-contours aria-hidden="true"></div>
-    <p class="impact pied__devise">Goûtez <span class="serif">la différence.</span></p>
-    <nav class="pied__col pied__col--pages" aria-label="Pages du site">
-      <p class="micro">Pages</p>
+  <i class="pied__cadre" aria-hidden="true"></i>
+  <div class="pied__appel">
+    <p class="pied__phrase">Goûtez la différence.</p>
+    <a class="btn btn--sombre btn--lg" href="commander.html">Commander en ligne</a>
+  </div>
+  <div class="pied__cols">
+    <div class="pied__marque">
+      <img src="assets/img/logo.png" alt="O’Cadre pizzas &amp; pâtes" width="578" height="255" loading="lazy">
+      <p>Restaurants pizzerias depuis 2008 en Moselle&#8209;Est. Pizzas carrées, flamms et pâtes fraîches, faites maison.</p>
+    </div>
+    <nav class="pied__col" aria-label="Pages du site">
+      <p class="mono">Pages</p>
       <ul class="pied__liens">
         <li><a href="index.html" aria-current="page">Accueil</a></li>
         <li><a href="carte.html">La carte</a></li>
         <li><a href="index.html#restaurants">Nos restaurants</a></li>
         <li><a href="avis.html">Les avis</a></li>
         <li><a href="contact.html">Événements &amp; contact</a></li>
-        <li><a class="pied__fort" href="commander.html">Commander en ligne</a></li>
       </ul>
     </nav>
-    <figure class="objet pied__objet"><img src="assets/img/cadres/carree-dessus.jpg" alt="Une carrée O’Cadre vue de dessus" width="380" height="380" loading="lazy"></figure>
-    <div class="pied__col pied__col--appel">
-      <p class="micro">Appeler</p>
-      <ul class="pied__liens">
-        <li class="pied__lieu"><span class="micro micro--fort">Forbach</span><a class="tel" href="tel:+33387875432">03&nbsp;87&nbsp;87&nbsp;54&nbsp;32</a><span class="micro">40 rue Nationale, 57600 Forbach</span></li>
-        <li class="pied__lieu"><span class="micro micro--fort">Freyming&#8209;Merlebach</span><a class="tel" href="tel:+33387006662">03&nbsp;87&nbsp;00&nbsp;66&nbsp;62</a><span class="micro">34 rue Nationale, 57800 Betting</span></li>
-        <li class="pied__lieu"><span class="micro micro--fort">Saint&#8209;Avold</span><a class="tel" href="tel:+33387006662">03&nbsp;87&nbsp;00&nbsp;66&nbsp;62</a><span class="micro">Secteur desservi</span></li>
+    <div class="pied__col">
+      <p class="mono">Appeler</p>
+      <ul class="pied__lieux">
+        <li class="pied__lieu"><span>Forbach</span><a href="tel:+33387875432">03&nbsp;87&nbsp;87&nbsp;54&nbsp;32</a><span>40 rue Nationale, 57600 Forbach</span></li>
+        <li class="pied__lieu"><span>Freyming&#8209;Merlebach</span><a href="tel:+33387006662">03&nbsp;87&nbsp;00&nbsp;66&nbsp;62</a><span>34 rue Nationale, 57800 Betting</span></li>
+        <li class="pied__lieu"><span>Saint&#8209;Avold</span><a href="tel:+33387006662">03&nbsp;87&nbsp;00&nbsp;66&nbsp;62</a><span>Secteur desservi</span></li>
       </ul>
-      <p class="pied__horaires">11&#8239;h&#8239;30&nbsp;–&nbsp;14&#8239;h et 17&#8239;h&#8239;30&nbsp;–&nbsp;22&#8239;h · fermé le dimanche midi, et le samedi midi à Betting et Saint&#8209;Avold · jours fériés&nbsp;: ouvert le soir</p>
     </div>
-    <div class="pied__devis">
-      <p class="citation">Banquet, repas d’affaires, comité d’entreprise ou apéritif festif&#8239;? Pour chaque événement, O’Cadre vous propose ses solutions.</p>
-      <a class="btn btn--primary" href="contact.html">Demander un devis <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
-    </div>
-    <div class="defile">
-      <ul class="defile__piste">
-        <li>Pizzas carrées</li>
-        <li>Flamms</li>
-        <li>Pâtes fraîches</li>
-        <li>Raviolis maison</li>
-        <li>Fait maison</li>
-        <li>Depuis 2008</li>
-        <li>Pâte fine ou épaisse</li>
-        <li>Desserts maison</li>
-      </ul>
-      <ul class="defile__piste" aria-hidden="true">
-        <li>Pizzas carrées</li>
-        <li>Flamms</li>
-        <li>Pâtes fraîches</li>
-        <li>Raviolis maison</li>
-        <li>Fait maison</li>
-        <li>Depuis 2008</li>
-        <li>Pâte fine ou épaisse</li>
-        <li>Desserts maison</li>
-      </ul>
+    <div class="pied__col pied__col--large">
+      <p class="mono">Horaires</p>
+      <p class="pied__texte">11&#8239;h&#8239;30&nbsp;–&nbsp;14&#8239;h et 17&#8239;h&#8239;30&nbsp;–&nbsp;22&#8239;h · fermé le dimanche midi, et le samedi midi à Betting et Saint&#8209;Avold · jours fériés&nbsp;: ouvert le soir</p>
+      <p class="mono">Événements</p>
+      <p class="pied__texte">Banquet, repas d’affaires, comité d’entreprise ou apéritif festif&#8239;? Pour chaque événement, O’Cadre vous propose ses solutions.</p>
+      <a class="lien" href="contact.html">Demander un devis</a>
     </div>
   </div>
   <div class="pied__legal">
-    <p>Restaurants pizzerias depuis 2008 en Moselle&#8209;Est · © <span data-year>2026</span> O’Cadre SARL · Forbach, Freyming&#8209;Merlebach, Saint&#8209;Avold</p>
+    <p>© <span data-year>2026</span> O’Cadre SARL · Forbach, Freyming&#8209;Merlebach, Saint&#8209;Avold</p>
     <ul>
       <li><a href="mentions-legales.html">Mentions légales</a></li>
       <li><a href="mentions-legales.html#confidentialite">Confidentialité</a></li>
@@ -355,14 +383,10 @@
   </div>
 </footer>
 <div class="barre">
-  <a class="btn btn--primary" href="commander.html">Commander en ligne <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
-  <a class="btn btn--ghost" href="#restaurants" data-calls aria-label="Appeler&nbsp;: choisir le restaurant"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6.2 6.2l1.3-1.3a2 2 0 0 1 2.1-.5c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z"/></svg></a>
-</div>
-<div class="note" role="dialog" aria-label="Information sur vos données">
-  <p>Ni publicité ni mesure d’audience ici. Le site charge des polices Google Fonts et garde votre panier sur votre appareil. <a href="mentions-legales.html#confidentialite">En savoir plus</a></p>
-  <button class="btn btn--paper btn--sm" type="button">J’ai compris</button>
+  <a class="btn btn--accent" href="commander.html">Commander en ligne <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+  <a class="btn btn--gris" href="index.html#restaurants" data-calls aria-label="Appeler&nbsp;: choisir le restaurant"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6.2 6.2l1.3-1.3a2 2 0 0 1 2.1-.5c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z"/></svg></a>
 </div>
 <script src="assets/js/main.js" defer></script>
-<script src="assets/js/fx.js" defer></script><!-- optionnel : âge calculé, révélations, parallaxe, contours carrés. Sans lui, la page est entière et immobile -->
+<script src="assets/js/fx.js" defer></script><!-- optionnel : âge calculé, révélations, phrase tapée, mots allumés, paire d’images, poussière. Sans lui, la page est entière et immobile -->
 </body>
 </html>

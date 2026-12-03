@@ -1,14 +1,16 @@
-/* O'Cadre — scripts du site (vanilla JS, sans dépendance) */
+/* O'Cadre — main.js · v6 · ce qui FAIT quelque chose (vanilla JS, sans dépendance)
+   Menu du téléphone, lien actif, section active, ouvert / fermé, choix du numéro à appeler, formulaires, filtres à puces,
+   note « données », curseurs, année. Le mouvement est dans fx.js. */
 (function () {
   "use strict";
 
-  /* ---- Menu : un rideau plein écran, ouvert par le bouton de l'en-tête ------ */
+  /* ---- Menu (téléphone) : un plein écran, ouvert par le bouton à deux traits de la capsule ------ */
   var root = document.documentElement;
-  var toggle = document.querySelector(".entete__menu");
+  var toggle = document.querySelector(".capsule__burger");
   var menu = document.getElementById("menu");
   if (toggle && menu) {
     /* html.menu-ouvert : la page derrière ne défile pas ; le reste du document est inerte (le focus reste
-       dans l'en-tête et le menu, qui se suivent dans le DOM) */
+       dans la capsule et le menu, qui se suivent dans le DOM) */
     var behind = document.querySelectorAll("main, .pied, .barre, .note");
     var isOpen = function () { return menu.classList.contains("is-ouvert"); };
     var setNav = function (open) {
@@ -39,37 +41,27 @@
     window.addEventListener("pageshow", function () {
       if (isOpen()) setNav(false);
     });
+    /* l'écran s'élargit (rotation, fenêtre) : le menu n'existe plus au-delà de 900 px, on le referme */
+    if (window.matchMedia) {
+      var large = window.matchMedia("(min-width: 900px)");
+      var onLarge = function () { if (large.matches && isOpen()) setNav(false); };
+      if (large.addEventListener) large.addEventListener("change", onLarge);
+      else if (large.addListener) large.addListener(onLarge);
+    }
   }
 
-  /* ---- En-tête : dès que la page a défilé, le logo reçoit sa plaque sombre --- */
-  var onDefile = function () {
-    root.classList.toggle("a-defile", (window.pageYOffset || root.scrollTop || 0) > 24);
-  };
-  window.addEventListener("scroll", onDefile, { passive: true });
-  onDefile();
-
-  /* ---- En-tête sur le cadre rouge du pied : html.sur-pied inverse le bouton rouge (CSS) ---- */
-  var pied = document.querySelector(".pied");
-  if (pied && "IntersectionObserver" in window) {
-    /* la bande observée est le haut de l'écran, là où se tient le bouton */
-    new IntersectionObserver(function (entries) {
-      root.classList.toggle("sur-pied", entries[0].isIntersecting);
-    }, { rootMargin: "0px 0px -94% 0px" }).observe(pied);
-  }
-
-  /* ---- Lien actif dans le menu -------------------------------------------- */
+  /* ---- Lien actif : capsule, menu, pied (le HTML le pose déjà ; filet si une page l'oublie) ---- */
   var path = location.pathname.split("/").pop() || "index.html";
-  document.querySelectorAll(".menu__liens a").forEach(function (a) {
-    var href = a.getAttribute("href");
-    if (href === path) a.setAttribute("aria-current", "page");
+  document.querySelectorAll(".capsule__liens a, .menu__liens a, .pied__liens a").forEach(function (a) {
+    if (a.getAttribute("href") === path) a.setAttribute("aria-current", "page");
   });
 
-  /* confirme au <head> que ce script tourne : sinon il retire html.js après 3 s et rien ne reste masqué */
+  /* confirme au <head> que ce script tourne : sinon il retire html.js après 3 s et le lien « Menu » revient */
   /* « js » est reposée ici aussi : si ce script arrive après les 3 s, le bouton de menu revient avec lui */
   root.classList.add("js", "js-ok");
 
   /* ---- Navigation de la carte, sommaire des mentions légales (section active) --- */
-  var menuLinks = document.querySelectorAll(".menu-nav a[href^='#'], .carte-nav--ancres a[href^='#'], .sommaire a[href^='#']");
+  var menuLinks = document.querySelectorAll(".carte-nav--ancres a[href^='#'], .sommaire a[href^='#']");
   if (menuLinks.length && "IntersectionObserver" in window) {
     var sections = [];
     menuLinks.forEach(function (a) {
@@ -92,7 +84,7 @@
     });
   }
 
-  /* ---- Ouvert / fermé en ce moment (accueil) ------------------------------
+  /* ---- Ouvert / fermé en ce moment (menu, et partout où [data-open-status] est posé) ------------------------------
      Heure de Paris, pas celle de l'appareil. Trois restaurants, des midis différents :
      Forbach ferme le dimanche midi ; Betting et Saint-Avold ferment le samedi midi et le dimanche midi.
      Jours fériés : seul « ouvert le soir » est connu, on ne dit donc rien du midi.
@@ -119,8 +111,8 @@
     });
   }
 
-  var status = document.querySelector("[data-open-status]");
-  if (status) {
+  var statuses = document.querySelectorAll("[data-open-status]");
+  if (statuses.length) {
     var now = parisNow();
     var day = now.getDay(); // 0 = dimanche
     var mins = now.getHours() * 60 + now.getMinutes();
@@ -153,12 +145,14 @@
       open = true;
       text = "Ouvert en ce moment";
     }
-    status.textContent = text;
-    /* la pastille se colore en CSS : [data-open="1"|"0"] > .dot ; sans attribut, elle reste neutre */
-    if (status.parentNode) {
-      if (open === null) status.parentNode.removeAttribute("data-open");
-      else status.parentNode.setAttribute("data-open", open ? "1" : "0");
-    }
+    /* la pastille se colore en CSS : [data-open="1"|"0"] sur le parent (.etat) ; sans attribut, elle reste neutre */
+    statuses.forEach(function (status) {
+      status.textContent = text;
+      if (status.parentNode) {
+        if (open === null) status.parentNode.removeAttribute("data-open");
+        else status.parentNode.setAttribute("data-open", open ? "1" : "0");
+      }
+    });
   }
 
   /* ---- Barre mobile : « Appeler » ouvre le choix du restaurant ------------
@@ -263,50 +257,69 @@
     });
   });
 
-  /* ---- Note « données » ---------------------------------------------------- */
+  /* ---- Note « données » ----------------------------------------------------
+     Une bande dans le flux, tout en haut du document : elle ne recouvre rien. Le <head> pose html.note-vue avant
+     le premier rendu si elle a déjà été lue. « J'ai compris » l'enlève et s'en souvient (même clé qu'en v5). */
   var cookie = document.querySelector(".note");
   if (cookie) {
     var KEY = "ocadre-cookies-ok";
-    var seen = false;
-    try {
-      seen = localStorage.getItem(KEY) === "1";
-    } catch (err) {
-      seen = false;
-    }
-    if (!seen) {
-      cookie.classList.add("is-visible");
-      /* Deux états : affichée (la phrase entière et son lien, à toutes les largeurs), puis effacée « is-away »
-         au premier défilement, au premier geste ailleurs sur la page (elle ne reste jamais sur un bouton, un menu
-         ou une feuille d'appel) ou après 12 s. Le focus clavier la ramène (CSS :focus-within). Elle revient à la
-         page suivante tant que « J'ai compris » n'a pas été choisi. */
-      var away = function () {
-        cookie.classList.add("is-away");
-        clearTimeout(timer);
-        window.removeEventListener("scroll", onScrollNote);
-        document.removeEventListener("pointerdown", onDown, true);
-      };
-      var timer = setTimeout(away, 12000);
-      var onScrollNote = function () {
-        if ((window.pageYOffset || document.documentElement.scrollTop || 0) > 60) away();
-      };
-      var onDown = function (e) {
-        if (!cookie.contains(e.target)) away();
-      };
-      window.addEventListener("scroll", onScrollNote, { passive: true });
-      document.addEventListener("pointerdown", onDown, true);
-    }
     var ok = cookie.querySelector("button");
     if (ok) {
       ok.addEventListener("click", function () {
-        cookie.classList.remove("is-visible");
+        root.classList.add("note-vue");
         try {
           localStorage.setItem(KEY, "1");
         } catch (err) {
-          /* stockage indisponible : on ignore */
+          /* stockage indisponible : la note reviendra à la page suivante */
         }
+        var suite = document.querySelector(".capsule__marque");
+        if (suite) suite.focus({ preventScroll: true }); /* le bouton disparaît : le focus passe à l'élément suivant */
       });
     }
   }
+
+  /* ---- Curseurs : la part remplie de la glissière (--v) -------------------- */
+  document.querySelectorAll(".curseur input[type='range']").forEach(function (r) {
+    var fill = function () {
+      var min = parseFloat(r.min) || 0, max = parseFloat(r.max);
+      if (isNaN(max)) max = 100;
+      r.style.setProperty("--v", (max > min ? ((parseFloat(r.value) - min) / (max - min)) * 100 : 0).toFixed(2) + "%");
+    };
+    r.addEventListener("input", fill);
+    fill();
+  });
+
+  /* ---- Filtre à puces (avis, questions) -----------------------------------
+     <div class="puces" data-filtre="id-de-la-liste" hidden> <button class="puce" data-theme="pizzas" aria-pressed="false">…
+     Chaque enfant de la liste porte data-themes="pizzas service". La rangée de puces est masquée dans le HTML :
+     sans ce script, tout reste affiché. Le compte est annoncé dans [data-filtre-compte] (role="status"). */
+  document.querySelectorAll("[data-filtre]").forEach(function (box) {
+    var liste = document.getElementById(box.getAttribute("data-filtre"));
+    var puces = box.querySelectorAll(".puce[data-theme]");
+    if (!liste || !puces.length) return;
+    var compte = box.parentNode.querySelector("[data-filtre-compte]") || (box.parentNode.parentNode && box.parentNode.parentNode.querySelector("[data-filtre-compte]"));
+    var applique = function (theme, annonce) {
+      var n = 0;
+      for (var i = 0; i < liste.children.length; i++) {
+        var el = liste.children[i];
+        var themes = (el.getAttribute("data-themes") || "").split(" ");
+        var vu = !theme || themes.indexOf(theme) >= 0;
+        el.hidden = !vu;
+        if (vu && el.getAttribute("data-themes") !== null && !el.classList.contains("pg-avis--photo")) n++;
+      }
+      puces.forEach(function (p) {
+        p.setAttribute("aria-pressed", p.getAttribute("data-theme") === theme ? "true" : "false");
+      });
+      if (compte && (annonce || !compte.classList.contains("sr"))) {
+        compte.textContent = n + "\u00a0" + (n > 1 ? compte.getAttribute("data-plusieurs") : compte.getAttribute("data-un"));
+      }
+    };
+    puces.forEach(function (p) {
+      p.addEventListener("click", function () { applique(p.getAttribute("data-theme"), true); });
+    });
+    box.hidden = false;
+    applique("", false);
+  });
 
   /* ---- Année du pied de page ---------------------------------------------- */
   var year = document.querySelector("[data-year]");

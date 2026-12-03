@@ -1,18 +1,23 @@
 /* ==========================================================================
-   O'Cadre — fx.js · mouvement (vanilla JS, optionnel)
+   O'Cadre — fx.js · v6 · mouvement (vanilla JS, optionnel)
    --------------------------------------------------------------------------
-   Rien ici n'est nécessaire pour LIRE le site : HTML + CSS donnent une page entière.
-   1. L'ÂGE        [data-age] et [data-frise] : les chiffres qui dépendent de la date (14 février 2008).
-   2. RÉVÉLER      [data-rv] reçoit .is-in en entrant à l'écran (CSS : html.mv [data-rv]).
-                   html.mv n'est posée qu'APRÈS une initialisation réussie : sinon rien n'est masqué.
-   3. PARALLAXE    [data-px="0.12"] : l'élément glisse d'une fraction du défilement (--py, en px).
-   4. CONTOURS     [data-contours] : des carrés concentriques dessinés sur <canvas>, qui respirent lentement.
-                   Dessin suspendu hors écran et onglet masqué.
-   5. SCÈNES       [data-mots] : une phrase dont les mots s'allument au fil du défilement (.mot.on) ;
-                   [data-preuve] : la scène « +27 % » de l'accueil. Le script n'écrit que deux nombres, --a (entrée)
-                   et --b (démonstration), de 0 à 1 ; le CSS fait le reste. [data-compte] compte jusqu'à sa valeur.
-   prefers-reduced-motion : seul le point 1 s'exécute (les contours gardent leur motif fixe en CSS).
-   Le rideau de chargement est en CSS seul (voir .rideau) : ce fichier n'y touche pas.
+   Rien ici n'est nécessaire pour LIRE le site : HTML + CSS donnent une page entière et immobile.
+   2. RÉVÉLER      [data-rv] reçoit .is-in en entrant à l'écran.
+   3. PROGRESSION  une seule boucle, liée au défilement, écrit :
+                     --p sur [data-scene]        (0 à 1 pendant que la scène épinglée est traversée)
+                     .on / .cur sur les lettres  de [data-frappe]  (la grande phrase tapée)
+                     .on sur les mots            de [data-allume]  (le paragraphe qui s'allume)
+                     --fondu sur [data-fondu]    (la paire d'images : 0 = rendu chaud, 1 = filaire)
+                   Source de la progression : la scène [data-scene] parente si elle existe, sinon la traversée de
+                   l'écran par l'élément lui-même. data-de="0.1" data-a="0.6" bornent la part utilisée.
+   4. POUSSIÈRE    [data-poussiere] : un <canvas> de points lumineux pour les sections sombres ; dessin suspendu
+                   hors écran et onglet masqué, 30 images par seconde au plus.
+   5. CALCUL       [data-calcul] (accueil) : la glissière « largeur » recalcule la surface du carré et du rond.
+                   Ce n'est pas du mouvement : il tourne aussi en mouvement réduit (placé avant la garde).
+   6. DÉRIVE       [data-derive="0.1"] : --dy (px), un léger décalage vertical lié au défilement (découpes).
+   html.fx n'est posée qu'APRÈS une initialisation réussie : le CSS ne masque et n'épingle rien avant.
+   prefers-reduced-motion : seul le calcul (point 5) s'exécute. Une erreur à l'initialisation : tout est défait, la page
+   reste entière.
    ========================================================================== */
 (function () {
   "use strict";
@@ -20,24 +25,33 @@
   var root = document.documentElement;
   var doc = document;
 
-  /* ---- 1. Âge et frise ---------------------------------------------------- */
+  /* ---- 5. Le carré et le rond (accueil) ----------------------------------- */
+  /* Géométrie pure : carré de côté L = L² ; rond de diamètre L = π·L²/4 (78,5 % du carré). Aucun prix.
+     Le HTML porte déjà les valeurs pour 30 cm : sans ce script, elles restent justes. */
   try {
-    var SINCE = 2008;
-    var now = new Date();
-    /* années révolues depuis l'immatriculation (14 février 2008) : N+1 le 14 février, pas le 1er janvier */
-    var age = now.getFullYear() - SINCE - (now.getMonth() < 1 || (now.getMonth() === 1 && now.getDate() < 14) ? 1 : 0);
-    if (age >= 18 && age < 200) {
-      var ages = doc.querySelectorAll("[data-age]");
-      for (var a = 0; a < ages.length; a++) ages[a].textContent = String(age);
-      var frises = doc.querySelectorAll("[data-frise]");
-      for (var f = 0; f < frises.length; f++) {
-        var cur = frises[f].querySelector(".is-now");
-        var have = frises[f].querySelectorAll("i:not(.is-now)").length;
-        for (var k = have; k < age; k++) frises[f].insertBefore(doc.createElement("i"), cur);
-      }
+    var calc = doc.querySelector("[data-calcul]");
+    var range = calc && calc.querySelector("input[type='range']");
+    if (range) {
+      var fr = function (n) { return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, "\u202f"); };
+      var put = function (sel, v) {
+        var l = calc.querySelectorAll(sel);
+        for (var i = 0; i < l.length; i++) l[i].textContent = v;
+      };
+      var maj = function () {
+        var L = parseFloat(range.value);
+        if (!(L > 0)) return;
+        var carre = Math.round(L * L), rond = Math.round((Math.PI * L * L) / 4);
+        put("[data-c-l]", fr(L));
+        put("[data-c-carre]", fr(carre));
+        put("[data-c-rond]", fr(rond));
+        put("[data-c-coins]", fr(carre - rond));
+        calc.style.setProperty("--l", String(L));
+        range.setAttribute("aria-valuetext", L + " centimètres");
+      };
+      range.addEventListener("input", maj);
+      range.addEventListener("change", maj);
+      maj();
     }
-    var all = doc.querySelectorAll("[data-frise] i");
-    for (var s = 0; s < all.length; s++) all[s].style.setProperty("--i", String(s));
   } catch (e) {
     /* le HTML statique reste valable */
   }
@@ -49,13 +63,18 @@
 
   var cleanups = [];
   function teardown() {
-    root.classList.remove("mv");
+    root.classList.remove("fx");
     for (var i = 0; i < cleanups.length; i++) {
       try { cleanups[i](); } catch (e) { /* on continue */ }
     }
     cleanups = [];
     var t = doc.querySelectorAll("[data-rv]");
     for (var j = 0; j < t.length; j++) t[j].classList.add("is-in");
+  }
+  function clamp01(v) { return v < 0 ? 0 : v > 1 ? 1 : v; }
+  function num(el, name, def) {
+    var v = parseFloat(el.getAttribute(name));
+    return isNaN(v) ? def : v;
   }
 
   /* ---- 2. Révéler --------------------------------------------------------- */
@@ -66,102 +85,196 @@
       function (entries) {
         for (var i = 0; i < entries.length; i++) {
           if (entries[i].isIntersecting) {
-            var el = entries[i].target;
-            io.unobserve(el);
-            if (el.hasAttribute("data-rv")) el.classList.add("is-in");
-            /* un titre masqué est entièrement rogné : c'est son parent qu'on observe */
-            for (var c = el.firstElementChild; c; c = c.nextElementSibling) {
-              if (c.getAttribute("data-rv") === "masque") c.classList.add("is-in");
-            }
+            io.unobserve(entries[i].target);
+            entries[i].target.classList.add("is-in");
           }
         }
       },
-      { rootMargin: "0px 0px -8% 0px", threshold: 0.01 }
+      { rootMargin: "0px 0px -6% 0px", threshold: 0.01 }
     );
-    for (var i = 0; i < targets.length; i++) {
-      var masked = targets[i].getAttribute("data-rv") === "masque" && targets[i].parentElement;
-      io.observe(masked ? targets[i].parentElement : targets[i]);
-    }
+    for (var i = 0; i < targets.length; i++) io.observe(targets[i]);
     cleanups.push(function () { io.disconnect(); });
-    /* filet : si l'observateur ne répond pas, tout est montré après 4 s pour ce qui est déjà à l'écran */
+    /* filet : si l'observateur ne répond pas, ce qui est à l'écran est montré après 3 s */
     var t = setTimeout(function () {
       var vh = window.innerHeight || root.clientHeight;
       for (var i = 0; i < targets.length; i++) {
         var r = targets[i].getBoundingClientRect();
         if (r.top < vh && r.bottom > 0) targets[i].classList.add("is-in");
       }
-    }, 4000);
+    }, 3000);
     cleanups.push(function () { clearTimeout(t); });
   }
 
-  /* ---- 3. Parallaxe ------------------------------------------------------- */
-  function parallax() {
-    var els = doc.querySelectorAll("[data-px]");
-    if (!els.length) return;
-    var items = [];
-    var small = mm("(max-width: 759px)").matches; /* petit écran : les tirages sont serrés, la course est divisée par deux */
-    for (var i = 0; i < els.length; i++) {
-      var k = parseFloat(els[i].getAttribute("data-px"));
-      if (small) k = k / 2;
-      if (k) items.push({ el: els[i], k: Math.max(-0.5, Math.min(0.5, k)), on: false, py: 0 });
-    }
-    var io = new IntersectionObserver(function (entries) {
-      for (var i = 0; i < entries.length; i++) {
-        for (var j = 0; j < items.length; j++) if (items[j].el === entries[i].target) items[j].on = entries[i].isIntersecting;
+  /* ---- 3. Progression ------------------------------------------------------ */
+  /* Découpe le texte d'un élément. Les balises internes restent en place ; seuls les nœuds de texte sont enveloppés.
+     Lettres : chaque mot devient un .fr-m insécable qui contient ses lettres .fr-l (le texte ne se recompose pas
+     pendant la frappe). Le texte d'origine reste donné aux lecteurs d'écran par une copie .sr ; les lettres sont
+     en aria-hidden. Mots : un .al-m par mot, sans copie (un mot entier reste lisible tel quel). */
+  function split(host, letters) {
+    var out = [];
+    var texte = host.textContent;
+    var walker = doc.createTreeWalker(host, 4 /* NodeFilter.SHOW_TEXT */, null);
+    var nodes = [], n;
+    while ((n = walker.nextNode())) nodes.push(n);
+    for (var i = 0; i < nodes.length; i++) {
+      var parts = nodes[i].nodeValue.split(/([ \n\t]+)/); /* les espaces insécables restent dans le mot */
+      var frag = doc.createDocumentFragment();
+      for (var j = 0; j < parts.length; j++) {
+        if (!parts[j]) continue;
+        if (/^[ \n\t]+$/.test(parts[j])) { frag.appendChild(doc.createTextNode(" ")); continue; }
+        var w = doc.createElement("span");
+        if (letters) {
+          w.className = "fr-m";
+          var chars = Array.from ? Array.from(parts[j]) : parts[j].split("");
+          for (var c = 0; c < chars.length; c++) {
+            var l = doc.createElement("span");
+            l.className = "fr-l";
+            l.textContent = chars[c];
+            w.appendChild(l);
+            out.push(l);
+          }
+        } else {
+          w.className = "al-m";
+          w.textContent = parts[j];
+          out.push(w);
+        }
+        frag.appendChild(w);
       }
-      ask();
-    }, { rootMargin: "20% 0px 20% 0px" });
-    for (var j = 0; j < items.length; j++) io.observe(items[j].el);
+      nodes[i].parentNode.replaceChild(frag, nodes[i]);
+    }
+    if (letters && out.length) {
+      var vis = doc.createElement("span");
+      vis.setAttribute("aria-hidden", "true");
+      while (host.firstChild) vis.appendChild(host.firstChild);
+      var sr = doc.createElement("span");
+      sr.className = "sr";
+      sr.textContent = texte.replace(/\s+/g, " ").trim();
+      host.appendChild(sr);
+      host.appendChild(vis);
+    }
+    return out;
+  }
+  function scenes() {
+    var sc = [], items = [];
+    var els = doc.querySelectorAll("[data-scene]");
+    for (var i = 0; i < els.length; i++) sc.push({ el: els[i], p: 0, last: -1 });
+    function sceneOf(el) {
+      var host = el.closest ? el.closest("[data-scene]") : null;
+      if (!host) return null;
+      for (var i = 0; i < sc.length; i++) if (sc[i].el === host) return sc[i];
+      return null;
+    }
+    function add(sel, kind) {
+      var list = doc.querySelectorAll(sel);
+      for (var i = 0; i < list.length; i++) {
+        var el = list[i];
+        var it = { el: el, kind: kind, scene: sceneOf(el), de: num(el, "data-de", 0), a: num(el, "data-a", 1), lit: 0, last: -1, units: null };
+        if (kind === "frappe") it.units = split(el, true);
+        if (kind === "allume") it.units = split(el, false);
+        if (kind !== "fondu" && !it.units.length) continue;
+        items.push(it);
+      }
+    }
+    add("[data-frappe]", "frappe");
+    add("[data-allume]", "allume");
+    add("[data-fondu]", "fondu");
+    /* 6. dérive : --dy = (milieu de l'élément - milieu de l'écran) × facteur, mesuré sur la place de l'élément dans
+       son parent (pas sur sa boîte déjà déplacée) */
+    var drift = [];
+    var dl = doc.querySelectorAll("[data-derive]");
+    for (var d = 0; d < dl.length; d++) drift.push({ el: dl[d], k: num(dl[d], "data-derive", 0.1), last: null });
+    if (!sc.length && !items.length && !drift.length) return;
+
     var raf = 0;
     function update() {
       raf = 0;
       var vh = window.innerHeight || root.clientHeight;
-      for (var i = 0; i < items.length; i++) {
-        var it = items[i];
-        if (!it.on) continue;
-        var r = it.el.getBoundingClientRect();
-        var mid = r.top - it.py + r.height / 2; /* position sans le décalage déjà appliqué */
-        it.py = Math.round((vh / 2 - mid) * it.k * 10) / 10;
-        it.el.style.setProperty("--py", it.py + "px");
+      for (var i = 0; i < sc.length; i++) {
+        var S = sc[i], r = S.el.getBoundingClientRect();
+        S.p = clamp01(-r.top / Math.max(1, r.height - vh));
+        var v = Math.round(S.p * 1000) / 1000;
+        if (v !== S.last) { S.last = v; S.el.style.setProperty("--p", String(v)); }
+      }
+      for (var g = 0; g < drift.length; g++) {
+        var D = drift[g], host = D.el.offsetParent || D.el.parentNode;
+        var hr = host.getBoundingClientRect();
+        if (hr.bottom < -vh || hr.top > 2 * vh) continue;
+        var mid = hr.top + D.el.offsetTop + D.el.offsetHeight / 2;
+        var dy = Math.round((mid - vh / 2) * D.k);
+        if (dy !== D.last) { D.last = dy; D.el.style.setProperty("--dy", dy + "px"); }
+      }
+      for (var k = 0; k < items.length; k++) {
+        var it = items[k], p;
+        if (it.scene) p = it.scene.p;
+        else {
+          var q = it.el.getBoundingClientRect();
+          if (q.bottom < -vh || q.top > 2 * vh) continue;
+          /* 0 quand le haut de l'élément entre à 88 % de l'écran ; 1 quand il est centré (ou à 16 % s'il est très haut) */
+          var from = vh * 0.88, to = Math.max(vh * 0.16, (vh - q.height) / 2);
+          p = (from - q.top) / Math.max(1, from - to);
+        }
+        p = clamp01((p - it.de) / Math.max(0.0001, it.a - it.de));
+        if (it.kind === "fondu") {
+          var o = Math.round(p * 200) / 200;
+          if (o !== it.last) { it.last = o; it.el.style.setProperty("--fondu", String(o)); }
+          continue;
+        }
+        var U = it.units, lit = Math.round(p * U.length);
+        if (lit === it.lit) continue;
+        var lo = Math.min(lit, it.lit), hi = Math.max(lit, it.lit);
+        for (var w = lo; w < hi; w++) U[w].classList.toggle("on", w < lit);
+        if (it.kind === "frappe") {
+          /* les deux dernières lettres tapées portent l'accent ; rien quand la phrase est finie */
+          for (var c = Math.max(0, lo - 2); c < Math.min(U.length, hi + 1); c++) {
+            U[c].classList.toggle("cur", lit < U.length && c < lit && c >= lit - 2);
+          }
+        }
+        it.lit = lit;
       }
     }
     function ask() { if (!raf) raf = window.requestAnimationFrame(update); }
     window.addEventListener("scroll", ask, { passive: true });
     window.addEventListener("resize", ask);
+    window.addEventListener("load", ask);
     cleanups.push(function () {
-      io.disconnect();
       window.removeEventListener("scroll", ask);
       window.removeEventListener("resize", ask);
-      for (var i = 0; i < items.length; i++) items[i].el.style.removeProperty("--py");
+      window.removeEventListener("load", ask);
+      if (raf) window.cancelAnimationFrame(raf);
+      for (var i = 0; i < sc.length; i++) sc[i].el.style.removeProperty("--p");
+      for (var g = 0; g < drift.length; g++) drift[g].el.style.removeProperty("--dy");
+      for (var k = 0; k < items.length; k++) {
+        if (items[k].kind === "fondu") items[k].el.style.removeProperty("--fondu");
+        else for (var u = 0; u < items[k].units.length; u++) { items[k].units[u].classList.add("on"); items[k].units[u].classList.remove("cur"); }
+      }
     });
-    ask();
+    return ask;
   }
 
-  /* ---- 4. Contours : des carrés concentriques ----------------------------- */
-  /* Trois « collines » carrées par bloc ; chacune émet des carrés arrondis qui s'élargissent très lentement.
-     Positions en fractions de la boîte, constantes : le dessin est le même d'une visite à l'autre. */
-  var HILLS = [
-    { x: 0.2, y: 0.34, rot: -0.14, step: 58, n: 8, v: 0.03 },
-    { x: 0.84, y: 0.7, rot: 0.2, step: 66, n: 8, v: 0.024 },
-    { x: 0.5, y: 1.1, rot: 0.06, step: 76, n: 6, v: 0.018 }
-  ];
-  function contours() {
-    var hosts = doc.querySelectorAll("[data-contours]");
+  /* ---- 4. Poussière -------------------------------------------------------- */
+  /* Des points lumineux qui montent très lentement, quelques-uns plus gros et flous (hors mise au point).
+     Positions tirées d'une suite déterministe : le champ est le même d'une visite à l'autre. */
+  function dust() {
+    var hosts = doc.querySelectorAll("[data-poussiere]");
     if (!hosts.length) return;
     var layers = [];
+    var dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+    var small = mm("(max-width: 759px)").matches;
+    var seed = 7;
+    function rnd() { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; }
     for (var i = 0; i < hosts.length; i++) {
       var c = doc.createElement("canvas");
       var ctx = c.getContext && c.getContext("2d");
       if (!ctx) continue;
       hosts[i].appendChild(c);
-      hosts[i].classList.add("is-vivant");
-      layers.push({ host: hosts[i], c: c, ctx: ctx, on: false, w: 0, h: 0, color: "" });
+      var n = small ? 26 : 54, pts = [];
+      for (var j = 0; j < n; j++) {
+        var big = rnd() < 0.14;
+        pts.push({ x: rnd(), y: rnd(), r: big ? 3 + rnd() * 5 : 0.5 + rnd() * 1.1, v: 0.004 + rnd() * 0.012, d: (rnd() - 0.5) * 0.006, a: big ? 0.1 + rnd() * 0.12 : 0.25 + rnd() * 0.55, ph: rnd() * 6.283, big: big });
+      }
+      layers.push({ host: hosts[i], c: c, ctx: ctx, pts: pts, on: false, w: 0, h: 0, color: "" });
     }
     if (!layers.length) return;
-    var dpr = Math.min(window.devicePixelRatio || 1, 1.5);
-    /* téléphone : le motif est dessiné une fois par calque (et à chaque changement de taille), il ne respire pas.
-       Le défilement au doigt garde toutes ses images. */
-    var still = !!(window.matchMedia && window.matchMedia("(max-width: 759px)").matches);
     function size(L) {
       var w = L.host.clientWidth, h = L.host.clientHeight;
       if (w === L.w && h === L.h) return;
@@ -169,36 +282,32 @@
       L.c.width = Math.round(w * dpr); L.c.height = Math.round(h * dpr);
       L.color = getComputedStyle(L.host).color;
     }
-    function square(ctx, half, r) {
-      ctx.beginPath();
-      if (ctx.roundRect) ctx.roundRect(-half, -half, 2 * half, 2 * half, r);
-      else ctx.rect(-half, -half, 2 * half, 2 * half);
-      ctx.stroke();
-    }
     function draw(L, t) {
       size(L);
       if (!L.w || !L.h) return;
       var ctx = L.ctx;
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       ctx.clearRect(0, 0, L.w, L.h);
-      ctx.strokeStyle = L.color;
-      ctx.lineWidth = 1;
-      var k = Math.max(0.7, Math.min(1.5, L.w / 1100));
-      for (var i = 0; i < HILLS.length; i++) {
-        var H = HILLS[i], step = H.step * k, ph = (t * H.v) % 1;
-        ctx.save();
-        ctx.translate(H.x * L.w, H.y * L.h);
-        ctx.rotate(H.rot + Math.sin(t * 0.05 + i) * 0.03);
-        for (var j = 0; j < H.n; j++) {
-          var u = j + ph; /* 0 … n */
-          var half = 10 + u * step;
-          /* naît et s'éteint en douceur : pas de saut quand la phase reboucle */
-          var al = Math.min(1, u / 1.2) * Math.min(1, (H.n - u) / 2.5);
-          ctx.globalAlpha = al;
-          square(ctx, half, half * 0.22);
+      ctx.fillStyle = L.color;
+      for (var i = 0; i < L.pts.length; i++) {
+        var P = L.pts[i];
+        var y = (((P.y - t * P.v) % 1) + 1) % 1;
+        var x = (((P.x + t * P.d + Math.sin(t * 0.2 + P.ph) * 0.006) % 1) + 1) % 1;
+        var tw = 0.65 + 0.35 * Math.sin(t * 0.9 + P.ph);
+        /* naît en bas, s'éteint en haut : pas de saut quand le point reboucle */
+        var fade = Math.min(1, y / 0.08) * Math.min(1, (1 - y) / 0.12);
+        ctx.globalAlpha = P.a * tw * fade;
+        ctx.beginPath();
+        ctx.arc(x * L.w, y * L.h, P.r, 0, 6.2832);
+        ctx.fill();
+        if (P.big) { /* un halo doux autour des points hors mise au point */
+          ctx.globalAlpha = P.a * 0.35 * tw * fade;
+          ctx.beginPath();
+          ctx.arc(x * L.w, y * L.h, P.r * 2.2, 0, 6.2832);
+          ctx.fill();
         }
-        ctx.restore();
       }
+      ctx.globalAlpha = 1;
     }
     var io = new IntersectionObserver(function (entries) {
       for (var i = 0; i < entries.length; i++) {
@@ -206,149 +315,36 @@
       }
       run();
     });
-    for (var j = 0; j < layers.length; j++) io.observe(layers[j].host);
+    for (var j2 = 0; j2 < layers.length; j2++) io.observe(layers[j2].host);
     var raf = 0, last = 0, t0 = (window.performance && performance.now()) || 0;
     function frame(ts) {
       raf = 0;
       var any = false;
-      if (ts - last > 40) { /* 24 images par seconde suffisent à un mouvement aussi lent */
+      for (var k = 0; k < layers.length; k++) if (layers[k].on) any = true;
+      if (!any || doc.hidden) return; /* hors écran ou onglet masqué : la boucle s'arrête, l'observateur la relance */
+      if (ts - last > 32) {
         last = ts;
-        for (var i = 0; i < layers.length; i++) {
-          var L = layers[i];
-          if (!L.on) continue;
-          if (still && L.done && L.w === L.host.clientWidth && L.h === L.host.clientHeight) continue;
-          draw(L, still ? 7 : (ts - t0) / 1000);
-          L.done = true;
-        }
+        for (var i = 0; i < layers.length; i++) if (layers[i].on) draw(layers[i], (ts - t0) / 1000);
       }
-      for (var k = 0; k < layers.length; k++) if (layers[k].on && !(still && layers[k].done)) any = true;
-      if (any && !doc.hidden) raf = window.requestAnimationFrame(frame);
+      raf = window.requestAnimationFrame(frame);
     }
     function run() { if (!raf && !doc.hidden) raf = window.requestAnimationFrame(frame); }
     doc.addEventListener("visibilitychange", run);
-    window.addEventListener("resize", run);
     cleanups.push(function () {
       io.disconnect();
       if (raf) window.cancelAnimationFrame(raf);
       doc.removeEventListener("visibilitychange", run);
-      window.removeEventListener("resize", run);
-      for (var i = 0; i < layers.length; i++) {
-        layers[i].host.classList.remove("is-vivant");
-        if (layers[i].c.parentNode) layers[i].c.parentNode.removeChild(layers[i].c);
-      }
+      for (var i = 0; i < layers.length; i++) if (layers[i].c.parentNode) layers[i].c.parentNode.removeChild(layers[i].c);
     });
   }
 
-  /* ---- 5. Scènes liées au défilement -------------------------------------- */
-  function clamp01(v) { return v < 0 ? 0 : v > 1 ? 1 : v; }
-  function scenes() {
-    var phrases = [], preuves = [];
-    /* 5a. découpe en mots : on n'enveloppe que les nœuds de texte, les balises (la sérif) restent en place */
-    var hosts = doc.querySelectorAll("[data-mots]");
-    for (var h = 0; h < hosts.length; h++) {
-      var words = [];
-      var walker = doc.createTreeWalker(hosts[h], 4 /* NodeFilter.SHOW_TEXT */, null);
-      var nodes = [], n;
-      while ((n = walker.nextNode())) nodes.push(n);
-      for (var i = 0; i < nodes.length; i++) {
-        var parts = nodes[i].nodeValue.split(/( +)/); /* les espaces insécables restent dans le mot */
-        var frag = doc.createDocumentFragment();
-        for (var j = 0; j < parts.length; j++) {
-          if (!parts[j]) continue;
-          if (/^ +$/.test(parts[j])) { frag.appendChild(doc.createTextNode(parts[j])); continue; }
-          var sp = doc.createElement("span");
-          sp.className = "mot";
-          sp.textContent = parts[j];
-          frag.appendChild(sp);
-          words.push(sp);
-        }
-        nodes[i].parentNode.replaceChild(frag, nodes[i]);
-      }
-      if (words.length) phrases.push({ el: hosts[h], words: words, lit: 0 });
-    }
-    /* 5b. la preuve */
-    var secs = doc.querySelectorAll("[data-preuve]");
-    for (var s = 0; s < secs.length; s++) {
-      var pin = secs[s].firstElementChild;
-      var cpt = secs[s].querySelector("[data-compte]");
-      preuves.push({ el: secs[s], pin: pin, cpt: cpt, max: cpt ? parseInt(cpt.getAttribute("data-compte"), 10) || 0 : 0, shown: -1, sticky: false });
-    }
-    if (!phrases.length && !preuves.length) return;
-    function measure() {
-      for (var i = 0; i < preuves.length; i++) {
-        preuves[i].sticky = !!preuves[i].pin && getComputedStyle(preuves[i].pin).position === "sticky";
-      }
-    }
-    var raf = 0;
-    function update() {
-      raf = 0;
-      var vh = window.innerHeight || root.clientHeight;
-      for (var i = 0; i < phrases.length; i++) {
-        var P = phrases[i], r = P.el.getBoundingClientRect();
-        if (r.bottom < -vh || r.top > 2 * vh) continue;
-        /* 0 quand le haut de la phrase entre par le bas, 1 quand elle est centrée */
-        var from = vh * 0.92, to = Math.max(vh * 0.12, (vh - r.height) / 2);
-        var p = clamp01((from - r.top) / Math.max(1, from - to));
-        var lit = Math.round(p * P.words.length);
-        if (lit === P.lit) continue;
-        for (var w = Math.min(lit, P.lit); w < Math.max(lit, P.lit); w++) P.words[w].classList.toggle("on", w < lit);
-        P.lit = lit;
-      }
-      for (var k = 0; k < preuves.length; k++) {
-        var S = preuves[k], q = S.el.getBoundingClientRect();
-        if (q.bottom < -vh || q.top > 2 * vh) continue;
-        var a, b;
-        if (S.sticky) {
-          a = clamp01((vh - q.top) / vh); /* la section monte : l'objet et le chiffre entrent */
-          b = clamp01(-q.top / Math.max(1, (q.height - vh) * 0.82)); /* tenue à l'écran : le rond, puis les coins */
-        } else {
-          a = clamp01((vh * 0.96 - q.top) / (vh * 0.62));
-          b = clamp01((vh * 0.5 - q.top) / (vh * 0.42));
-        }
-        a = 1 - Math.pow(1 - a, 3);
-        S.el.style.setProperty("--a", a.toFixed(4));
-        S.el.style.setProperty("--b", b.toFixed(4));
-        /* Le chiffre ne dépend PAS du défilement : il compte une fois, en 0,7 s, quand la scène entre, et finit
-           toujours sur sa valeur. À l'arrêt, la page n'affiche jamais un autre nombre que 27. */
-        if (S.cpt && !S.counted && a > 0.55) { S.counted = true; count(S); }
-      }
-    }
-    function count(S) {
-      var t0 = 0;
-      (function step(ts) {
-        if (!t0) t0 = ts;
-        var p = clamp01((ts - t0) / 700);
-        S.cpt.textContent = String(Math.max(1, Math.round(S.max * (1 - Math.pow(1 - p, 3)))));
-        if (p < 1) S.tick = window.requestAnimationFrame(step);
-        else { S.tick = 0; S.cpt.textContent = String(S.max); }
-      })(window.performance ? performance.now() : 0);
-    }
-    function ask() { if (!raf) raf = window.requestAnimationFrame(update); }
-    function onResize() { measure(); ask(); }
-    window.addEventListener("scroll", ask, { passive: true });
-    window.addEventListener("resize", onResize);
-    cleanups.push(function () {
-      window.removeEventListener("scroll", ask);
-      window.removeEventListener("resize", onResize);
-      if (raf) window.cancelAnimationFrame(raf);
-      for (var i = 0; i < preuves.length; i++) {
-        preuves[i].el.style.removeProperty("--a");
-        preuves[i].el.style.removeProperty("--b");
-        if (preuves[i].tick) window.cancelAnimationFrame(preuves[i].tick);
-        if (preuves[i].cpt) preuves[i].cpt.textContent = String(preuves[i].max);
-      }
-    });
-    /* la mise en page de l'épinglage dépend de html.mv : on mesure après l'avoir posée */
-    measure();
-    update();
-  }
-
+  /* ---- Départ : html.fx seulement si tout s'est initialisé ------------------ */
   try {
+    var ask = scenes();
+    dust();
+    root.classList.add("fx");
     reveals();
-    root.classList.add("mv");
-    parallax();
-    contours();
-    scenes();
+    if (ask) ask();
   } catch (e) {
     teardown();
   }
