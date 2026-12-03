@@ -1,4 +1,13 @@
-# Rendus 3D O'Cadre v6 — manifeste
+# Images de synthèse O'Cadre v6 — manifeste
+
+> **Mise à jour.** Les images en service dans `assets/img/3d/` ne sont plus les rendus Blender décrits plus bas.
+> Le propriétaire a fourni des images photoréalistes générées avec ChatGPT : `hero-jour` et `hero-fil`
+> (1536x1024, paire alignée), `hero-jour-m` (1024x1536), `dessus-jour` (1254x1254) et les découpes `tomate`,
+> `basilic`, `olive`, `champignon`, `oignon` (ramenées à 900x900). Quatre fichiers sont dérivés de ces photos
+> par détection de contours (script hors dépôt, OpenCV) faute de version fournie : `hero-fil-m`, `dessus-fil`
+> (avec le rond inscrit tracé), `tomate-fil`, `basilic-fil`. La légende « Image de synthèse » reste obligatoire.
+> Le tableau ci-dessous décrit les anciens rendus Blender, que `docs/blender/` sait refaire.
+
 
 Illustrations de synthèse faites pour le site avec Blender 5.3 (Cycles, CPU), entièrement procédurales : aucun modèle, texture ou HDRI téléchargé. Ce ne sont pas des photographies des plats du restaurant : légende « Image de synthèse » obligatoire quand l'une d'elles est une image principale.
 

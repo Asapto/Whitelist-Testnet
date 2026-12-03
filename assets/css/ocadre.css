@@ -876,7 +876,7 @@ body.v6 {
 /* --- VOLET : le grand panneau d'image, un cran taillé dans son bord gauche. Vue chaude (photo ou rendu) ou vue
    filaire sombre ; de minuscules étiquettes mono d'accent se posent dessus (.volet__etiq, placées par --x / --y en %).
    <figure class="volet volet--sombre">
-     <img src="assets/img/3d/dessus-fil.webp" alt="…" width="1400" height="1400" loading="lazy">
+     <img src="assets/img/3d/dessus-fil.webp" alt="…" width="1254" height="1254" loading="lazy">
      <span class="volet__etiq" style="--x: 62%; --y: 30%"><b>Pâte fine ou épaisse</b></span>
      <figcaption class="synthese">Image de synthèse</figcaption>
    </figure> --- */
@@ -1040,7 +1040,7 @@ body.v6 {
 }
 /* --- PAROLE : un avis client (mot pour mot) posé sur une image sombre pleine largeur, entre deux coutures.
    <section class="parole enc-haut enc-bas">
-     <img class="parole__fond" src="assets/img/3d/hero-fil.webp" alt="" width="1920" height="1080" loading="lazy">
+     <img class="parole__fond" src="assets/img/3d/hero-fil.webp" alt="" width="1536" height="1024" loading="lazy">
      <figure class="parole__corps">
        <blockquote class="ts-trait">« Les meilleures pizzas de Forbach ! »</blockquote>
        <figcaption><span>Samir</span><span>Avis client, 5 sur 5</span></figcaption>
@@ -2182,8 +2182,8 @@ html.fx [data-allume] .al-m.on {
 /* --- PAIRE : deux images de même cadrage superposées (le rendu chaud, puis sa version filaire). UNE variable,
    --fondu (0 = chaud, 1 = filaire), fait le fondu ; fx.js l'écrit sur [data-fondu]. Sans JS : 0, l'image chaude.
    <figure class="paire" data-fondu>
-     <img class="paire__jour" src="assets/img/3d/dessus-jour.webp" alt="…" width="1400" height="1400">
-     <img class="paire__fil" src="assets/img/3d/dessus-fil.webp" alt="" width="1400" height="1400" loading="lazy">
+     <img class="paire__jour" src="assets/img/3d/dessus-jour.webp" alt="…" width="1254" height="1254">
+     <img class="paire__fil" src="assets/img/3d/dessus-fil.webp" alt="" width="1254" height="1254" loading="lazy">
      <figcaption class="synthese">Image de synthèse</figcaption>
    </figure>
    .paire--plein : les deux images couvrent le parent (scène plein écran). <picture> est accepté à la place de <img>. --- */
@@ -2549,8 +2549,8 @@ html.fx .acc-ouv .paire__fil {
   left: 50%;
   top: 50%;
   z-index: 2;
-  width: max(100%, 100svh * 16 / 9);
-  aspect-ratio: 16 / 9;
+  width: max(100%, 100svh * 3 / 2);
+  aspect-ratio: 3 / 2;
   transform: translate(-50%, -50%);
   pointer-events: none;
 }
@@ -2562,12 +2562,12 @@ html.fx .acc-ouv__etiq {
   opacity: clamp(0, calc((var(--fondu, 0) - 0.55) * 3), 1);
 }
 .acc-ouv__etiq--a { /* le coin arrière de la pizza */
-  --x: 61.6%;
-  --y: 25.6%;
+  --x: 71%;
+  --y: 33.7%;
 }
 .acc-ouv__etiq--b { /* le bord avant de la pâte */
-  --x: 41%;
-  --y: 65.5%;
+  --x: 36.5%;
+  --y: 81%;
 }
 @media (max-aspect-ratio: 4/5) {
   .acc-ouv__cadre {
@@ -2575,12 +2575,12 @@ html.fx .acc-ouv__etiq {
     aspect-ratio: 2 / 3;
   }
   .acc-ouv__etiq--a {
-    --x: 60.5%;
-    --y: 31.2%;
+    --x: 34%;
+    --y: 53.7%;
   }
   .acc-ouv__etiq--b {
-    --x: 31%;
-    --y: 59.4%;
+    --x: 18.5%;
+    --y: 67.7%;
   }
 }
 /* la phrase */

@@ -13,7 +13,7 @@ code, texte, image, police ni fichier n'en vient.
   rouge du logo.
 - Geist pour le texte (bas de casse, graisses légères), Geist Mono en petites capitales espacées pour
   les étiquettes et les boutons.
-- Des **images de synthèse** faites pour le site avec Blender : une pizza carrée sur sa pelle, entourée
+- Des **images de synthèse** (générées avec ChatGPT et fournies par le propriétaire ; les premières versions étaient des rendus Blender, voir `docs/RENDUS.md`) : une pizza carrée sur sa pelle, entourée
   de légumes, et des ingrédients détourés. Chaque scène existe en rendu chaud et en fil de fer ; au
   défilement, l'une se fond dans l'autre. Elles sont légendées « Image de synthèse » et créditées dans
   les mentions légales. Les plats de la carte gardent les vraies photos du restaurant.
