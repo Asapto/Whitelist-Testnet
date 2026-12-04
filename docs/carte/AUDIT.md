@@ -1,6 +1,8 @@
 # Audit de la carte O’Cadre
 
-Construit le 3 décembre 2026 à partir des trois dépliants scannés (Forbach, Betting / Freyming-Merlebach, Saint-Avold). Données : `catalogue.json`. Tableaux calculés : `ingredients.csv`, `similarites.csv`. Scripts : `work/build_catalogue.py`, `work/analyse.py`, `work/finalise.py`.
+Construit le 3 décembre 2026 à partir des trois dépliants scannés (Forbach, Betting / Freyming-Merlebach, Saint-Avold). Données : `../donnees/catalogue.json`. Tableaux calculés : `ingredients.csv`, `similarites.csv`. Les scripts de transcription et d’analyse (`build_catalogue.py`, `analyse.py`, `finalise.py`), leurs fichiers intermédiaires et les recadrages des scans ne sont pas joints au site : ils dépendent des scans, restés dans le dossier de travail de la refonte.
+
+> **Mise à jour du 4 décembre 2026, après la construction du site.** Le catalogue n’a pas changé depuis cet audit : `python3 docs/donnees/valider_menu.py` recompte 79 produits et 539 prix identiques entre `catalogue.json` et `assets/data/menu.json`. La relecture des données sur les scans a conduit à quatre corrections de présentation, sans toucher un chiffre : chaque carte affiche le nom imprimé sur son dépliant (« Pizza dessert », « Arancini à la viande », « Poulet mariné » à Betting et Saint-Avold) ; les suppléments calzone et double pâte de Forbach, imprimés une seule fois sans taille, portent « à confirmer » en 40 cm et en 40x60 cm ; le classement des ingrédients en « légumes » ou « viande/poisson » est dit « proposé par le site » ; la collection Les Classiques n’est plus décrite par « jambon, champignons, olives » (la n° 13 n’a pas de champignons) mais par sa règle réelle (du jambon, sans autre charcuterie ni viande).
 
 ## 0. Ce qui est vérifié et ce qui ne l’est pas
 
@@ -94,7 +96,7 @@ Constats (sous l’hypothèse de surface) :
 - **La 40 cm coûte exactement le double de la 29 cm** sur 8 lignes de palier sur 12 (Forbach : paliers 1, 2 ; Betting : paliers 1, 2, 4 ; Saint-Avold : paliers 1, 2, 4), pour 1,90 fois la surface : au cm², elle est alors 5,2 % plus chère que la 29 cm. La 40 cm n’est moins chère au cm² que sur 1 ligne(s) : Forbach palier 4 (indice 97,6).
 - **La 40x60 cm est au même prix au cm² que la 29 cm**, à quelques pour cent près (indices de 95,8 à 103,3 selon le palier et le secteur). Il n’y a pas de remise de volume lisible.
 - Conséquence pour la carte : les grandes tailles ne peuvent pas être présentées comme « plus avantageuses » sans changer les prix. Ce qu’elles apportent d’après le dépliant, c’est le format (une seule pièce à partager), pas une économie. Sur les lignes où la 40 cm vaut le double, deux 29 cm coûtent le même prix qu’une 40 cm et permettent deux recettes.
-- Flamms : à Betting et Saint-Avold la 40 cm vaut exactement 2 fois la 29 cm pour les neuf flamms ; à Forbach le rapport va de 1,74 à 2,00 et la 40x60 est nettement moins chère au cm² (voir `work/stats.json`, clé `flamms_prix`).
+- Flamms : à Betting et Saint-Avold la 40 cm vaut exactement 2 fois la 29 cm pour les neuf flamms ; à Forbach le rapport va de 1,74 à 2,00 et la 40x60 est nettement moins chère au cm² (fichier de calcul `stats.json`, non joint au site, clé `flamms_prix`).
 
 ## 3. Ingrédients des 35 pizzas (vérifié, calculé ; normalisation = hypothèse)
 
@@ -423,7 +425,7 @@ Aucune ne supprime un produit : elles changent ce qui est **apparent**. Aucun ef
 7. **Regrouper les sauces de pâtes par registre** (tomate, crème, pesto, mer) au lieu d’une liste par prix. Les registres seraient une interprétation des noms : à valider, neuf sauces n’ayant pas de composition imprimée.
 8. **Fusionner les paliers 2 et 3** serait une décision de prix : elle n’appartient qu’au propriétaire. Signalé, non proposé pour le site.
 
-Les idées de produits nouveaux (deux saveurs, Carré⁴, Carré du Mois, formules) ne sont pas sur les dépliants : ce sont des concepts. Dans `catalogue.json`, `concepts.actifs` vaut `false` et la liste est vide.
+Les idées de produits nouveaux (deux saveurs, Carré⁴, Carré du Mois, formules) ne sont pas sur les dépliants : ce sont des concepts. Dans `../donnees/catalogue.json`, `concepts.actifs` vaut `false` et la liste est vide.
 
 ## 7. Ce qui change d’un dépliant à l’autre (vérifié)
 
@@ -435,7 +437,7 @@ Les idées de produits nouveaux (deux saveurs, Carré⁴, Carré du Mois, formul
 - **Livraison** : par montant (F, SA) ou par secteur avec communes (B).
 - **Coordonnées** : un restaurant à Saint-Avold avec son numéro est imprimé sur deux dépliants ; trois versions des horaires de midi de Betting. Rien n’est appliqué au site.
 
-Détail zone par zone : `../transcription/c/differences.md` (recontrôlé sur les scans).
+Détail zone par zone : le relevé des différences de la transcription (non joint au site) (recontrôlé sur les scans).
 
 ## 8. Hypothèses et limites
 
@@ -449,7 +451,7 @@ Détail zone par zone : `../transcription/c/differences.md` (recontrôlé sur le
 
 ## 9. Questions pour le propriétaire
 
-22 questions ouvertes, non appliquées au site (texte complet dans `catalogue.json`, clé `questions_proprietaire`) :
+22 questions ouvertes, non appliquées au site (texte complet dans `../donnees/catalogue.json`, clé `questions_proprietaire` ; la liste à jour, avec les questions nées de la construction du site, est dans `QUESTIONS_PROPRIETAIRE.md`) :
 
 1. **Dépliants non datés, trois grilles de prix.** Aucun des trois dépliants n’est daté. Les prix diffèrent entre secteurs dès le 2e palier de pizzas (40x60 cm : 26 € Forbach, 27 € Betting, 28 € Saint-Avold), pour les flamms, les salades et plusieurs boissons. Est-ce voulu par secteur, ou s’agit-il d’éditions d’années différentes ? Quelle grille est en vigueur aujourd’hui dans chaque restaurant ?
 2. **Saint-Avold : restaurant, adresse, téléphone.** Les dépliants Forbach et Saint-Avold impriment un restaurant à Saint-Avold : « Rond point du moulin neuf » (sans numéro ni code postal), 03 87 04 49 34, « 25 places assises », ouvert du lundi au samedi midi. Le site présente Saint-Avold comme secteur desservi, sans adresse, avec le 03 87 00 66 62 (numéro de Betting) et fermé le samedi midi. Le dépliant Betting, lui, range Saint-Avold dans son secteur de livraison à + 2 €. Le restaurant de Saint-Avold existe-t-il toujours ? Quel numéro et quels horaires publier ? (Non appliqué au site.)

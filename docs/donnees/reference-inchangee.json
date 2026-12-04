@@ -1,0 +1,164 @@
+{
+ "_note": "Coordonnées et réglages de commande de la version précédente du site, que la refonte de la carte ne doit pas modifier. Lu par valider_menu.py.",
+ "commande": {
+  "endpoint": "",
+  "sms_commande": false,
+  "_commentaire_sms": "Les deux numéros sont des lignes fixes (03) : rien ne prouve qu'elles reçoivent les SMS. Tant que sms_commande est false, la page de commande propose seulement l'appel et la copie du ticket. Passer à true quand O'Cadre confirme qu'un numéro lit les SMS.",
+  "delai_preparation_min": 30,
+  "pas_creneau_min": 15,
+  "jours_a_l_avance": 2
+ },
+ "secteurs": [
+  {
+   "id": "forbach",
+   "nom": "Forbach",
+   "restaurant": "O'Cadre Forbach",
+   "adresse": "40 rue Nationale, 57600 Forbach",
+   "telephone": "03 87 87 54 32",
+   "tel_lien": "+33387875432",
+   "espace_client": "https://ocadre.com/pizzeria-forbach-ocadre/",
+   "modes": [
+    "livraison",
+    "emporter"
+   ],
+   "codes_postaux": [
+    "57600",
+    "57350",
+    "57460",
+    "57540"
+   ],
+   "communes": [
+    "Forbach",
+    "Stiring-Wendel",
+    "Behren-lès-Forbach",
+    "Petite-Rosselle",
+    "Schœneck",
+    "Spicheren",
+    "Œting",
+    "Morsbach",
+    "Folkling",
+    "Rosbruck",
+    "Cocheren"
+   ],
+   "livraison": {
+    "frais": 2.5,
+    "minimum": 15,
+    "gratuite_des": 30
+   },
+   "horaires": {
+    "midi": [
+     "11:30",
+     "14:00"
+    ],
+    "soir": [
+     "17:30",
+     "22:00"
+    ],
+    "ferme_midi": [
+     0
+    ]
+   }
+  },
+  {
+   "id": "merlebach",
+   "nom": "Freyming-Merlebach",
+   "restaurant": "O'Cadre Betting",
+   "adresse": "34 rue Nationale, 57800 Betting",
+   "telephone": "03 87 00 66 62",
+   "tel_lien": "+33387006662",
+   "espace_client": "https://ocadre.com/pizzeria-merlebach-ocadre/",
+   "modes": [
+    "livraison",
+    "emporter"
+   ],
+   "codes_postaux": [
+    "57800",
+    "57450",
+    "57470",
+    "57455"
+   ],
+   "communes": [
+    "Freyming-Merlebach",
+    "Betting",
+    "Hombourg-Haut",
+    "Farébersviller",
+    "Henriville",
+    "Seingbouse",
+    "Cappel",
+    "Barst",
+    "Guenviller",
+    "Hoste"
+   ],
+   "livraison": {
+    "frais": 2.5,
+    "minimum": 15,
+    "gratuite_des": 30
+   },
+   "horaires": {
+    "midi": [
+     "11:30",
+     "14:00"
+    ],
+    "soir": [
+     "17:30",
+     "22:00"
+    ],
+    "ferme_midi": [
+     0,
+     6
+    ]
+   }
+  },
+  {
+   "id": "saint-avold",
+   "nom": "Saint-Avold",
+   "restaurant": "O'Cadre Saint-Avold",
+   "adresse": "",
+   "_commentaire_adresse": "Aucune adresse de rue connue pour Saint-Avold : tant que ce champ est vide, la page dit « secteur desservi » et « lieu de retrait à confirmer ».",
+   "telephone": "03 87 00 66 62",
+   "tel_lien": "+33387006662",
+   "espace_client": "https://ocadre.com/pizzeria-saint-avold-ocadre/",
+   "modes": [
+    "livraison",
+    "emporter"
+   ],
+   "codes_postaux": [
+    "57500",
+    "57730",
+    "57490",
+    "57740",
+    "57890"
+   ],
+   "communes": [
+    "Saint-Avold",
+    "Macheren",
+    "Lachambre",
+    "Carling",
+    "L'Hôpital",
+    "Longeville-lès-Saint-Avold",
+    "Valmont",
+    "Folschviller",
+    "Porcelette"
+   ],
+   "livraison": {
+    "frais": 2.5,
+    "minimum": 15,
+    "gratuite_des": 30
+   },
+   "horaires": {
+    "midi": [
+     "11:30",
+     "14:00"
+    ],
+    "soir": [
+     "17:30",
+     "22:00"
+    ],
+    "ferme_midi": [
+     0,
+     6
+    ]
+   }
+  }
+ ]
+}

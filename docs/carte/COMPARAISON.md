@@ -1,8 +1,8 @@
 # O’Cadre, la carte : comparaison, choix, greffes
 
-Document de décision du 3 décembre 2026. Il compare les trois directions artistiques prototypées (`../da/1`, `../da/2`, `../da/3`), tranche, dit ce qui est greffé des deux autres, puis confirme ou amende la combinaison stratégique de `STRATEGIES.md`. La suite opérationnelle est dans `../SPEC.md`.
+Document de décision du 3 décembre 2026. Il compare les trois directions artistiques prototypées (dossiers de prototypes, non joints au site), tranche, dit ce qui est greffé des deux autres, puis confirme ou amende la combinaison stratégique de `STRATEGIES.md`. La suite opérationnelle (la spécification de construction) n’est pas jointe : ce qui a été construit est décrit dans `../SYSTEME.md`.
 
-**Ce qui est mesuré, ce qui est jugé.** Les nombres de taps de la partie 2 ont été mesurés par script (Chromium, 390 × 844, `../lead/taps.js`) sur les trois prototypes servis en local. Tout le reste de la grille (désir, appropriation, cohérence, risques, coût) est un jugement de direction, fait à partir des prototypes ouverts à 390 × 844 et 1440 × 900 (`../lead/shots/`), pas à partir des notes de leurs auteurs. Les six personas sont des hypothèses de travail : aucune étude de clientèle n’existe.
+**Ce qui est mesuré, ce qui est jugé.** Les nombres de taps de la partie 2 ont été mesurés par script (Chromium, 390 × 844) sur les trois prototypes servis en local. Tout le reste de la grille (désir, appropriation, cohérence, risques, coût) est un jugement de direction, fait à partir des prototypes ouverts à 390 × 844 et 1440 × 900 (captures non jointes), pas à partir des notes de leurs auteurs. Les six personas sont des hypothèses de travail : aucune étude de clientèle n’existe.
 
 ---
 
@@ -115,7 +115,7 @@ Non greffé : les chiffres carrés dessinés (lus comme un afficheur numérique 
 
 Recommandation du stratège : façade « signature » (C), mécanisme de A (rien retiré, tout visible, numéros partout), rationalisation B reportée après 8 à 12 semaines de relevés de caisse. **Confirmée.** C’est la seule combinaison qui réponde à « moins de choix apparents, plus de désir, une identité plus forte » sans rien inventer ni rien retirer à l’aveugle. B reste un dossier pour le propriétaire, hors du site.
 
-L’architecture en six portes et onze collections est reprise telle quelle dans `menu.json` ; l’affectation est recalculée par règle dans `site/docs/donnees/construire_menu.py` et contrôlée (79 produits, une collection chacun).
+L’architecture en six portes et onze collections est reprise telle quelle dans `menu.json` ; l’affectation est recalculée par règle dans `../donnees/construire_menu.py` et contrôlée (79 produits, une collection chacun).
 
 Amendements :
 
@@ -133,6 +133,39 @@ Sur les concepts (`CONCEPTS.md`) : verdicts confirmés. Sont construits maintena
 
 ## 6. Ce que cette décision ne règle pas
 
-- Les 22 questions ouvertes du catalogue (`../catalogue/AUDIT.md`, § 9) restent ouvertes. Celles qui pèsent sur la carte en ligne : grille de prix en vigueur par secteur, n° 27, règles calzone, liste de la n° 29, marques halal, origine des photos, pâte épaisse à Forbach, Saint-Avold (adresse et téléphone imprimés différents de ceux du site : non appliqués).
-- Les taps cibles de `../SPEC.md` (§ 14) sont des objectifs tirés des meilleurs résultats mesurés ici ; ils seront à re-mesurer sur la page construite.
+- Les 22 questions ouvertes du catalogue (`AUDIT.md`, § 9) restent ouvertes. Celles qui pèsent sur la carte en ligne : grille de prix en vigueur par secteur, n° 27, règles calzone, liste de la n° 29, marques halal, origine des photos, pâte épaisse à Forbach, Saint-Avold (adresse et téléphone imprimés différents de ceux du site : non appliqués).
+- Les taps cibles de la spécification étaient des objectifs tirés des meilleurs résultats mesurés ici ; ils ont été re-mesurés sur la page construite (§ 7).
 - Rien n’a été testé hors Chromium, ni avec un lecteur d’écran, ni sur un vrai téléphone.
+
+---
+
+## 7. Ce qui a été construit, et où le site s’écarte de cette décision (4 décembre 2026)
+
+**Taps re-mesurés sur la page construite** (script `../tests/fumee-carte.js`, Chromium, 390 × 844, secteur déjà choisi ; mêmes résultats sur les trois cartes) :
+
+| Persona (hypothèse) | Tâche | Prix / ticket |
+|---|---|---|
+| Le pressé | n° 2 Reine, 29 cm | 1 / 3 |
+| Le nouveau | n° 30 O’Cadre | 1 / 3 |
+| Le groupe | n° 17 Dynamite en 40x60 | 1 / 4 |
+| Sans viande ni poisson, par le raccourci de l’entrée | n° 9 Végétarienne | 1 / 3 |
+| Sans viande ni poisson, par le filtre de Toute la carte | n° 9 Végétarienne | 2 / 4 |
+| Le budget serré | n° 1, premier niveau de prix | 1 / 3 |
+| L’habitué | la 17 en 40 cm, par son numéro | 1 / 3, plus la saisie du numéro |
+| Le compositeur | n° 29, quatre ingrédients | 6 jusqu’au ticket |
+
+Au premier passage, un tap de plus : « Pour quel restaurant ? ».
+
+**Écarts avec ce document.**
+
+1. **Tout le site est passé au carré.** La décision ne portait que sur la carte ; les rayons des boutons, des cartes et des images sont à 0 sur les six pages (seule la capsule d’en-tête garde 8 px), pour qu’un bouton arrondi de l’ancien système ne côtoie pas une case carrée.
+2. **Une seule feuille de styles.** Les deux feuilles de page prévues pendant la construction ont été fondues dans `assets/css/ocadre.css` (sections 14 et 15), comme le veut `../SYSTEME.md`.
+3. **La barre d’action de la fiche est fixe au téléphone**, au-dessus de la barre de navigation : le total et « Ajouter au ticket » restent à l’écran pendant qu’on choisit la taille, la pâte ou les ingrédients. Après l’ajout, la même barre devient la confirmation : « Voir le ticket », « Continuer » (retour à la liste, à l’endroit quitté), « En ajouter une autre ».
+4. **Première visite : le prix ne change jamais en silence.** Si la carte du restaurant choisi donne un autre prix que celui affiché avant la question, rien n’est ajouté : le nouveau prix est écrit (« Carte de Saint-Avold : 28,50 €, et non 28,00 € ») et il faut toucher « Ajouter au ticket » une seconde fois. À prix égal, l’ajout se fait seul.
+5. **« Généreux » commence par les six garnitures**, puis les deux doubles pâtes (n° 35, n° 34), avec la phrase « Chaque pizza existe aussi en 40x60 cm (sauf n° 34 et 35) » : le groupe trouve sa grande pièce sans tomber d’abord sur deux pizzas qui n’existent qu’en 29 cm.
+6. **Les libellés des filtres sont courts** (« Sans viande ni poisson », « Étoile verte », « Épicé ») ; la précision (« d’après la composition imprimée », « selon la carte du restaurant », « pictogramme piment de la carte ») est lue par les lecteurs d’écran et écrite sous les filtres quand l’un d’eux est actif.
+7. **Les autres pages mènent à la carte, pas à la page Commander.** Tant que le ticket est vide, « Commander » ouvre `carte.html` ; dès qu’il contient une ligne, les mêmes liens ouvrent `commander.html`.
+8. **Cible non tenue : la plus grande image au chargement (LCP) à 1440 px** est le carré filaire de décor de l’entrée, pas du texte. Sans effet sur l’accès aux prix (ils sont dans le HTML), mais l’objectif « LCP = texte » de la spécification n’est atteint qu’au téléphone.
+
+Ce qui n’a pas changé : six cases à l’entrée, rien de retiré, numéros partout, trois prix par ligne de pizza ou de flamm, concepts éteints (`concepts.actif = false`), prix présentés comme « prix de la carte publiée par le restaurant, confirmés à la commande ».
+

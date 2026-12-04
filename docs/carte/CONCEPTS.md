@@ -1,6 +1,8 @@
 # O’Cadre : faisabilité des idées, avant toute recommandation
 
-Document de travail du 3 décembre 2026. Source des faits : `../catalogue/catalogue.json` (trois dépliants non datés). F = Forbach, B = Betting, SA = Saint-Avold.
+Document de travail du 3 décembre 2026. Source des faits : `../donnees/catalogue.json` (trois dépliants non datés). F = Forbach, B = Betting, SA = Saint-Avold.
+
+> **Mise à jour du 4 décembre 2026, après la construction du site.** Aucun des concepts de ce document n’est affiché comme disponible : dans `assets/data/menu.json`, `concepts.actif` vaut `false`, et le test `../tests/fumee-carte.js` échoue si les mots « deux-saveurs », « Carré⁴ », « Carré du Mois » ou « formule » apparaissent dans la page. Sont construits, parce qu’ils présentent des produits imprimés : les collections, les Signatures existantes, le 40x60 cm, la recherche par ingrédient, la n° 29 guidée, les options de pâte et les suppléments imprimés, les pâtes composées, une suggestion « Avec ça » au prix imprimé (jamais d’alcool, une seule fois par session). L’emplacement « à l’affiche » existe dans les données et reste éteint (`editorial.a_l_affiche.actif = false`) : seul le propriétaire peut y nommer une recette.
 
 **Trois verdicts possibles**
 

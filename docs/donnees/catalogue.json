@@ -14,7 +14,7 @@
   "depliants_dates": false,
   "tarifs_valides": false,
   "mention_prix_site": "prix de la carte publiée par le restaurant, confirmés à la commande",
-  "sources": "/tmp/claude-0/-home-user-Whitelist-Testnet/faedf9ae-2334-5b1e-ac1b-fee3ec972f71/scratchpad/carte/src",
+  "sources": "Scans des dépliants publiés sur ocadre.com (dossier IMG/), relevés en décembre 2026",
   "scripts": [
    "work/diff_ab.py",
    "work/build_catalogue.py",

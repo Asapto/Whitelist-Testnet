@@ -1,9 +1,30 @@
-# O'Cadre : le site, version 6 « Le Fil »
+# O'Cadre : le site, version 7
 
 Site statique en HTML, CSS et JavaScript (aucune dépendance, aucun build) des restaurants pizzerias
 **O'Cadre** : Forbach, Freyming-Merlebach (Betting), Saint-Avold.
 
-## Ce qu'est la v6
+## Ce que change la v7 : la carte
+
+La v7 garde le langage visuel de la v6 et refait la carte et la commande.
+
+- **La vraie carte.** Les trois dépliants du restaurant ont été transcrits : 79 produits, dont 35 pizzas
+  numérotées, avec leurs prix par restaurant et par taille. Chaque restaurant a sa grille ; le site
+  affiche celle du restaurant choisi, sous la phrase « Prix de la carte publiée par le restaurant,
+  confirmés à la commande. »
+- **Choisir avant de lire.** `carte.html` s'ouvre sur six cases : cinq envies (un classique, découvrir,
+  généreux, relevé, composer) et « Toute la carte ». Rien n'est retiré : les 35 numéros restent, dans
+  l'ordre du dépliant, avec recherche, filtres et tri.
+- **Commander depuis la carte.** Une fiche par recette (taille, pâte, suppléments imprimés), la n° 29 à
+  composer, les pâtes fraîches à composer, un ticket. `commander.html` ne fait plus que finir : créneau,
+  coordonnées, ticket à lire au téléphone. Le site n'envoie toujours rien.
+- **Tout est carré** : les rayons sont passés à 0 sur les six pages.
+- **Ce qui n'est pas vérifié n'est pas affiché** : aucune popularité, aucun allergène, aucun délai,
+  aucun produit qui ne soit sur un dépliant. Les idées de produits nouveaux restent dans les documents.
+
+Les décisions, l'audit de la carte et **la liste de ce que le propriétaire doit confirmer** sont dans
+[`docs/carte/`](docs/carte/) ; commencer par [`docs/carte/QUESTIONS_PROPRIETAIRE.md`](docs/carte/QUESTIONS_PROPRIETAIRE.md).
+
+## Ce qu'était la v6 (toujours vrai pour le reste du site)
 
 Le même site que la v5 (mêmes pages, mêmes textes, même commande), dans un nouveau langage visuel
 demandé par le propriétaire d'après un site qu'il aime. C'est une **adaptation de principes** : aucun
@@ -32,8 +53,8 @@ Le système (jetons, composants, mouvement, règles, fabrication des rendus) : [
 | Fichier | Contenu |
 | --- | --- |
 | `index.html` | Accueil |
-| `commander.html` | Commande sans inscription : secteur, carte avec options, panier, créneau, coordonnées, ticket à annoncer par téléphone |
-| `carte.html` | La carte par famille, en lecture seule (mêmes données que la commande) |
+| `carte.html` | La carte : envies, collections, toute la carte, fiches, composition, ticket. C'est ici qu'on choisit |
+| `commander.html` | Fin de commande sans inscription : ticket, créneau, coordonnées, ticket à annoncer par téléphone |
 | `avis.html` | Note moyenne, avis repris mot pour mot, formulaire d'avis |
 | `contact.html` | Demande de devis, horaires, trois secteurs, deux plans, questions |
 | `mentions-legales.html` | Mentions légales, hébergeur, droits d'auteur, images de synthèse, confidentialité |
@@ -43,24 +64,31 @@ Le système (jetons, composants, mouvement, règles, fabrication des rendus) : [
 ```
 index.html, carte.html, commander.html, avis.html, contact.html, mentions-legales.html
 assets/
-  css/ocadre.css   # LA feuille du site (une seule, treize sections, sommaire en tête)
+  css/ocadre.css   # LA feuille du site (une seule, quinze sections, sommaire en tête)
   js/main.js       # capsule et menu, statut ouvert / fermé (heure de Paris), choix du numéro à appeler,
                    # filtres, formulaires, note « données », année
   js/fx.js         # mouvement, facultatif : sans lui tout reste lisible et immobile
-  js/order.js      # commande (secteur, carte, options, panier, créneaux, ticket) et carte en lecture seule
-  data/menu.json   # carte, prix, options, secteurs, horaires, réglages de commande
+  js/order.js      # moteur de commande (prix, refus, ticket : window.OCadre.commande) et page Commander
+  js/carte.js      # la carte : vues, recherche, filtres, fiche, composition, ticket
+  data/menu.json   # GÉNÉRÉ par docs/donnees/construire_menu.py : ne pas modifier à la main
   img/logo.png     # le logo : jamais redessiné, recoloré ni déformé
   img/cadres/      # photos du restaurant, à leur taille native
   img/3d/          # images de synthèse (WebP) : scènes en paires jour / fil, découpes d'ingrédients
+  img/carte/       # carré filaire et découpes de la carte (images de synthèse), quatre photos du dépliant de Forbach
   img/hero.jpg (image de partage), favicon-32.png, apple-touch-icon.png
 docs/
   SYSTEME.md       # le système de design
   RENDUS.md        # inventaire des rendus 3D, alignement des paires, limites
   blender/         # scripts qui fabriquent les rendus
+  donnees/         # catalogue.json (les dépliants transcrits) et les trois scripts : construire, valider, générer
+  carte/           # audit, stratégies, concepts, comparaison, menu engineering, parcours, questions au propriétaire
+  tests/           # quatre tests Playwright (voir docs/SYSTEME.md, chapitre 8)
 ```
 
-`carte.html` n'a pas sa propre liste de plats : chaque chapitre porte `data-carte-cats` et `order.js` y
-écrit les lignes de `menu.json`, sans prix ni bouton.
+La liste des plats de `carte.html` est générée (`python3 docs/donnees/generer_carte.py`) entre deux
+marqueurs : toute la carte et ses prix sont dans le HTML, lisibles sans JavaScript. Pour changer un prix
+ou une recette : corriger `docs/donnees/catalogue.json`, puis lancer `construire_menu.py`,
+`valider_menu.py` et `generer_carte.py`.
 
 ## Ce qui ne doit pas être publié
 
@@ -73,26 +101,27 @@ Publier les six fichiers `.html` et le dossier `assets/`, rien d'autre. **Ne pas
 
 ## Commande en ligne
 
-Le fonctionnement est celui de la v5 ; seul l'habillage a changé. Tout est piloté par
+On choisit sur `carte.html`, on finit sur `commander.html`. Tout est piloté par
 `assets/data/menu.json` :
 
-- `tarifs_valides` (`false`) : la carte et les prix sont **indicatifs**, la page l'écrit. Mettre les
-  vrais prix, puis passer à `true`.
-- `livraison_validee` (`false`) : frais, minimum et seuil de gratuité ne sont ni affichés ni appliqués ;
-  le panier dit « À confirmer ».
+- `tarifs_valides` (`false`) : les prix sont ceux des dépliants, non datés ; chaque page écrit « Prix de
+  la carte publiée par le restaurant, confirmés à la commande. » Passer à `true` quand le propriétaire a
+  confirmé la grille de chaque restaurant.
+- `livraison_validee` (`false`) : aucun frais n'est ajouté au total ; le ticket cite le barème imprimé
+  et dit « frais à confirmer avec le restaurant ».
+- `concepts.actif` (`false`) : les idées de produits des documents de stratégie ne sont pas affichées.
 - `commande.sms_commande` (`false`) : la page propose l'appel et la copie du ticket.
 - `commande.endpoint` (vide) : rien n'est envoyé par le site. Le client annonce sa commande par
   téléphone ; la page ne dit jamais qu'elle est partie ou reçue.
 - Saint-Avold n'a pas d'adresse : la page écrit « secteur desservi » et « lieu de retrait à confirmer ».
 
-Le panier et le secteur sont gardés dans le navigateur (`localStorage`, clé `ocadre-order`) ; la
+Le ticket et le secteur sont gardés dans le navigateur (`localStorage`, clé `ocadre-commande-v7`) ; la
 dernière commande préparée reste affichée si la page est rechargée (`sessionStorage`,
-`ocadre-last-order`, trois heures au plus). La note « données » se souvient d'avoir été fermée
+`ocadre-derniere-commande-v7`). Les clés de la v6 sont effacées au premier passage. La note « données » se souvient d'avoir été fermée
 (`ocadre-cookies-ok`).
 
-Ajouté en v6, sans changer les `id`, les clés ni le format de `menu.json` : un message sous chaque champ
-fautif (avec un texte propre au numéro de téléphone), l'annonce des retraits et des quantités pour les
-lecteurs d'écran, le focus posé sur le titre de la carte au retour depuis les coordonnées.
+Le formulaire signale en une fois tout ce qui manque (créneau, champs, paiement), avec un message sous
+chaque champ fautif ; les retraits et les quantités sont annoncés aux lecteurs d'écran.
 
 ## Formulaires à brancher
 
@@ -108,10 +137,10 @@ publicitaire ni mesure d'audience.
 ## Aperçu local
 
 ```
-python3 -m http.server 8831 --bind 127.0.0.1
+python3 -m http.server 8931 --bind 127.0.0.1
 ```
 
-puis ouvrir <http://127.0.0.1:8831/>.
+puis ouvrir <http://127.0.0.1:8931/>. Les tests (`docs/tests/`, Playwright) se lancent sur ce port.
 
 ## Limites connues
 
@@ -120,20 +149,26 @@ puis ouvrir <http://127.0.0.1:8831/>.
 - Les images de synthèse sont des illustrations, pas des photos des plats. En zoom, la mozzarella fondue
   et les lamelles de champignon de la pizza restent simplifiées ; détail dans `docs/RENDUS.md`.
 - Les photos du restaurant sont celles du site d'origine, petites : elles ne sont jamais agrandies.
-- **Bouton « retour » du navigateur pendant la commande** : les étapes ne sont pas inscrites dans
-  l'historique. « Retour » quitte donc la page au lieu de revenir à l'étape précédente (le panier, lui,
-  est conservé). Comportement hérité de la v5, laissé tel quel.
+- **Les prix sont ceux de dépliants non datés.** Tant que le propriétaire n'a pas confirmé la grille de
+  chaque restaurant, un prix affiché peut être périmé ; le site le dit, sans pouvoir le savoir.
+- **Saint-Avold** : les dépliants impriment une adresse et un numéro que le site n'utilise pas ; rien n'a
+  été changé (voir `docs/carte/QUESTIONS_PROPRIETAIRE.md`, A2).
+- Sur la carte, chaque vue est inscrite dans l'historique (« retour » revient à la vue précédente). Sur
+  `commander.html`, les étapes ne le sont pas : « retour » quitte la page, le ticket est conservé.
 - Les coordonnées saisies à l'étape 3 ne sont pas conservées si la page est rechargée avant la fin.
 - Au premier passage sur téléphone, la note « données » recouvre le bas du premier écran jusqu'à ce
   qu'on la ferme.
-- Sans JavaScript, la commande et les formulaires renvoient vers la carte et les deux numéros.
+- Sans JavaScript, la carte entière reste lisible avec ses prix ; la commande et les formulaires
+  renvoient vers la carte et les deux numéros.
 - Les scripts Blender copiés dans `docs/blender/` n'ont pas été relancés depuis cet emplacement.
 
 ## Pour les propriétaires
 
-À fournir ou à confirmer :
+La liste complète, à jour, est dans [`docs/carte/QUESTIONS_PROPRIETAIRE.md`](docs/carte/QUESTIONS_PROPRIETAIRE.md).
+L'essentiel :
 
-1. **La vraie carte et les vrais prix**, puis `tarifs_valides: true`.
+1. **La carte en vigueur de chaque restaurant, datée** : les trois dépliants transcrits ne le sont pas
+   et leurs prix diffèrent. Puis `tarifs_valides: true`.
 2. **Les conditions de livraison** : communes livrées par restaurant, frais, minimum, seuil de
    gratuité, puis `livraison_validee: true`.
 3. **Les SMS** : l'un des numéros lit-il les SMS ? Sinon, une adresse de réception des commandes

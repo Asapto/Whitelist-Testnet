@@ -4,12 +4,12 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Commander en ligne · O’Cadre Forbach, Freyming-Merlebach, Saint-Avold</title>
-  <meta name="description" content="Commandez vos pizzas carrées, pâtes fraîches et desserts O’Cadre en ligne, sans créer de compte : livraison ou à emporter, créneau au choix, vous la transmettez par téléphone.">
+  <meta name="description" content="Préparez votre commande O’Cadre sans créer de compte : votre restaurant, votre ticket, votre créneau. Rien n’est envoyé par le site : vous appelez le restaurant, ticket sous les yeux.">
   <link rel="canonical" href="https://ocadre.com/commander.html">
   <meta name="theme-color" content="#06241d">
   <meta property="og:type" content="website">
   <meta property="og:title" content="Commander en ligne · O’Cadre Forbach, Freyming-Merlebach, Saint-Avold">
-  <meta property="og:description" content="Commandez vos pizzas carrées, pâtes fraîches et desserts O’Cadre en ligne, sans créer de compte : livraison ou à emporter, créneau au choix, vous la transmettez par téléphone.">
+  <meta property="og:description" content="Préparez votre commande O’Cadre sans créer de compte : votre restaurant, votre ticket, votre créneau. Rien n’est envoyé par le site : vous appelez le restaurant, ticket sous les yeux.">
   <meta property="og:image" content="https://ocadre.com/assets/img/hero.jpg">
   <meta property="og:locale" content="fr_FR">
   <link rel="icon" type="image/png" sizes="32x32" href="assets/img/favicon-32.png">
@@ -20,8 +20,8 @@
   <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400..600&amp;family=Geist+Mono:wght@400..600&amp;display=swap"></noscript>
   <script>(function(){var h=document.documentElement;h.classList.add("js");try{if(localStorage.getItem("ocadre-cookies-ok")==="1")h.classList.add("note-vue")}catch(e){}setTimeout(function(){if(!h.classList.contains("js-ok"))h.classList.remove("js")},3000)})()</script><!-- html.js : le JS tourne (bouton de menu, flèches). Si main.js ne confirme pas (js-ok) en 3 s, la classe est retirée et le lien « Menu » revient. html.note-vue : la note « données » a déjà été lue, elle n’est pas rendue (aucun saut de page) -->
   <link rel="stylesheet" href="assets/css/ocadre.css">
-  <script>(function(){var h=document.documentElement,ok=/^(forbach|merlebach|saint-avold)$/,m=/[?&]secteur=([^&#]*)/.exec(location.search),s=m?m[1]:"";try{if(!s)s=(JSON.parse(localStorage.getItem("ocadre-order")||"{}").secteur)||""}catch(e){}if(ok.test(s))h.classList.add("is-located");setTimeout(function(){var b=document.body;if(b&&!b.classList.contains("order-ready"))h.classList.add("order-failed")},4000)})()</script><!-- secteur déjà connu (lien de l'accueil, visite précédente) : l'étape 1 est repliée AVANT le premier affichage, rien ne saute à l'arrivée de la carte. Et si order.js n'a pas confirmé en 4 s : les commandes mortes sont masquées, il reste les deux numéros (.order-failed) -->
-  <noscript><style>.choix,.order-body,.cart-dock,.ctx,.stepper,.pied__appel .btn{display:none!important}</style></noscript><!-- sans JavaScript : le titre et les deux numéros, rien de mort à l'écran -->
+  <script>(function(){var h=document.documentElement,ok=/^(forbach|merlebach|saint-avold)$/,m=/[?&]secteur=([^&#]*)/.exec(location.search),s=m?m[1]:"";if(/^#cat-/.test(location.hash)){location.replace("carte.html#/carte");return}try{if(!s)s=(JSON.parse(localStorage.getItem("ocadre-commande-v7")||"{}").secteur)||""}catch(e){}if(ok.test(s))h.classList.add("is-located");setTimeout(function(){var b=document.body;if(b&&!b.classList.contains("order-ready"))h.classList.add("order-failed")},4000)})()</script><!-- anciennes ancres #cat-… : la carte se choisit sur carte.html. Secteur déjà connu (lien de l'accueil, visite précédente) : l'étape 1 est repliée AVANT le premier affichage. Et si order.js n'a pas confirmé en 4 s : les commandes mortes sont masquées, il reste les numéros (.order-failed) -->
+  <noscript><style>.choix,.order-body,.ctx,.stepper,.pied__appel .btn{display:none!important}</style></noscript><!-- sans JavaScript : le titre, les numéros et le lien vers la carte, rien de mort à l'écran -->
 </head>
 <body class="v6 page-commander">
 <a class="skip-link" href="#main">Aller au contenu</a>
@@ -64,30 +64,31 @@
   </div>
 </nav>
 <main id="main">
+<div id="commande-app"><!-- c'est ce conteneur qui dit à order.js de rendre la page -->
 
-<!-- 1 · L'OUVERTURE EST L'ÉTAPE 1. Surface blanche de travail : à gauche le titre léger et les quatre étapes en
-     capitales mono, à droite le choix (mode en puces, code postal en champ souligné, trois casiers gris numérotés).
-     Sous 900 px, une fois le secteur validé, elle se replie en une ligne de contexte (« Modifier » la rouvre). -->
+<!-- 1 · OÙ ? Surface blanche de travail : à gauche le titre léger et les quatre étapes en capitales mono, à droite
+     le choix (mode en puces, code postal en champ souligné, trois casiers gris numérotés). Sous 900 px, une fois le
+     secteur connu, elle se replie en une ligne de contexte (« Modifier » la rouvre). -->
 <section class="bloc bloc--tete cmd-tete order-hero" aria-labelledby="t-commande">
   <div class="boite cmd-tete__grille">
     <div class="cmd-dit">
-      <p class="sur">Commande en ligne</p>
+      <p class="sur">Commande sans inscription</p>
       <h1 id="t-commande">Votre commande, <span class="doux6">sans inscription.</span></h1>
-      <p class="cmd-dit__texte">Votre secteur, votre repas, votre créneau. Vous la transmettez par téléphone.</p>
+      <p class="cmd-dit__texte">Votre restaurant, votre ticket, votre créneau. Rien n’est envoyé par le site&nbsp;: vous appelez le restaurant, ticket sous les yeux.</p>
       <ol class="stepper" aria-label="Étapes de la commande">
-        <li class="is-current" aria-current="step"><b>01</b><span>Secteur</span></li>
-        <li><b>02</b><span>La carte</span></li>
-        <li><b>03</b><span>Coordonnées</span></li>
-        <li><b>04</b><span>Appel</span></li>
+        <li class="is-current" aria-current="step"><b>01</b><span>Où&#8239;?</span></li>
+        <li><b>02</b><span>Votre ticket</span></li>
+        <li><b>03</b><span>Vos coordonnées</span></li>
+        <li><b>04</b><span>L’appel</span></li>
       </ol>
       <p class="ctx" id="ctx"><span class="ctx__cp" id="ctx-cp"></span><span class="ctx__label" id="ctx-label"></span><button type="button" class="lien ctx__edit" id="ctx-edit">Modifier</button></p>
       <p class="cmd-secours order-fallback">La carte n’a pas pu être chargée. Commandez par téléphone&nbsp;: <a class="lien tel6" href="tel:+33387875432">03&nbsp;87&nbsp;87&nbsp;54&nbsp;32</a> (Forbach) ou <a class="lien tel6" href="tel:+33387006662">03&nbsp;87&nbsp;00&nbsp;66&nbsp;62</a> (Freyming&#8209;Merlebach, Saint&#8209;Avold).</p>
-      <noscript><p class="cmd-secours cmd-secours--nojs">La commande en ligne demande JavaScript. Commandez par téléphone&nbsp;: <a class="lien tel6" href="tel:+33387875432">03&nbsp;87&nbsp;87&nbsp;54&nbsp;32</a> (Forbach) ou <a class="lien tel6" href="tel:+33387006662">03&nbsp;87&nbsp;00&nbsp;66&nbsp;62</a> (Freyming&#8209;Merlebach, Saint&#8209;Avold). <a class="lien" href="carte.html">Consulter la carte</a></p></noscript>
+      <noscript><p class="cmd-secours cmd-secours--nojs">Le ticket en ligne demande JavaScript. Commandez par téléphone&nbsp;: <a class="lien tel6" href="tel:+33387875432">03&nbsp;87&nbsp;87&nbsp;54&nbsp;32</a> (Forbach) ou <a class="lien tel6" href="tel:+33387006662">03&nbsp;87&nbsp;00&nbsp;66&nbsp;62</a> (Freyming&#8209;Merlebach, Saint&#8209;Avold). <a class="lien" href="carte.html">Consulter la carte</a></p></noscript>
     </div>
 
     <section class="choix" id="etape-ou" aria-labelledby="t-etape1">
       <header class="choix__tete">
-        <p class="mono">Étape 01 · Secteur</p>
+        <p class="mono">Étape 01 · Où&#8239;?</p>
         <h2 id="t-etape1" class="ts-carte">Livraison ou à emporter&#8239;?</h2>
       </header>
       <div class="puces mode-toggle" role="group" aria-label="Mode de commande">
@@ -105,168 +106,129 @@
         <button type="button" class="secteur sector-pick" data-secteur="merlebach" aria-pressed="false"><span class="secteur__no">02 · 57800</span><span class="secteur__nom sector-pick__name">Freyming&#8209;<wbr>Merlebach</span></button>
         <button type="button" class="secteur sector-pick" data-secteur="saint-avold" aria-pressed="false"><span class="secteur__no">03 · 57500</span><span class="secteur__nom sector-pick__name">Saint&#8209;<wbr>Avold</span></button>
       </div>
+      <!-- changer de carte avec un ticket non vide : ce que cela change, puis la question (order.js) -->
+      <div class="cm-attente" id="cm-secteur-confirm" role="group" aria-labelledby="cm-attente-dit" hidden></div>
       <div class="secteur-info" id="secteur-info"></div>
+      <!-- le barème de livraison tel qu'il est imprimé sur la carte du secteur : affiché, jamais appliqué -->
+      <div class="cm-liv" id="cm-livraison" hidden></div>
       <div class="choix__pied">
-        <button type="button" class="btn btn--accent btn--lg btn--bloc" id="etape1-suivant" disabled>Voir la carte <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M6 13l6 6 6-6"/></svg></button>
+        <button type="button" class="btn btn--accent btn--lg btn--bloc" id="etape1-suivant">Voir mon ticket <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M6 13l6 6 6-6"/></svg></button>
       </div>
     </section>
   </div>
 </section>
 
-<!-- 2 · LA CARTE (lignes à filets sur blanc, puces mono collantes) et LE PANIER (la carte verte à onglet qui porte le compte) -->
+<!-- 2 · LE TICKET (lignes à filets sur blanc, case du numéro en mono), LE COMPTE (la carte verte à onglet)
+     et 3 · LES COORDONNÉES. La carte se choisit sur carte.html : ici, on relit, on ajuste, on finit. -->
 <div class="bloc cmd-corps order-body">
-  <div class="boite cmd-plan order-layout">
-    <div class="cmd-plan__principal order-main">
+  <div class="boite cm-plan">
 
-      <section id="carte" aria-labelledby="t-carte">
-        <header class="cmd-etape">
-          <p class="mono">Étape 02 · La carte</p>
-          <h2 id="t-carte" class="ts-sous">Votre repas.</h2>
-          <p class="cmd-etape__note carte-partielle">Sélection proposée à la commande en ligne&nbsp;: la carte complète compte 35&nbsp;pizzas et 8&nbsp;flamms, en pâte fine ou pâte épaisse. <a class="lien" href="carte.html">Voir la carte</a></p>
-        </header>
-        <div class="carte-tools">
-          <nav class="puces puces--file carte-nav" id="carte-nav" aria-label="Catégories">
-            <a class="puce" href="#cat-pizzas">Pizzas</a><a class="puce" href="#cat-flamms">Flamms</a><a class="puce" href="#cat-pates">Pâtes fraîches</a><a class="puce" href="#cat-raviolis">Raviolis maison</a><a class="puce" href="#cat-specialites">Spécialités</a><a class="puce" href="#cat-salades">Salades</a><a class="puce" href="#cat-desserts">Desserts</a><a class="puce" href="#cat-boissons">Boissons</a>
-          </nav>
-          <div class="carte-search">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg>
-            <input id="recherche" type="search" placeholder="Rechercher" aria-label="Rechercher un plat ou un ingrédient dans la carte">
-          </div>
-        </div>
-        <p class="tarifs-notice" id="tarifs-notice">Carte et prix indicatifs, en cours de validation par le restaurant.</p>
-        <div id="carte-liste"><p class="carte-etat">Chargement de la carte…</p></div>
-        <p class="carte-vide" id="carte-vide" hidden>Aucun plat ne correspond. <button type="button" class="lien" id="carte-vide-reset">Effacer la recherche</button></p>
-      </section>
+    <section class="cm-ticket" id="ticket" aria-labelledby="t-ticket">
+      <header class="cmd-etape">
+        <p class="mono">Étape 02 · Votre ticket</p>
+        <h2 id="t-ticket" class="ts-sous" tabindex="-1">Votre ticket.</h2>
+        <p class="cmd-etape__note" id="cm-ticket-note">Prix de la carte publiée par le restaurant, confirmés à la commande.</p>
+      </header>
+      <p class="cm-relecture" id="cm-relecture" role="status" hidden></p>
+      <div class="cm-vide" id="cm-vide">
+        <svg class="mark" viewBox="0 0 48 48" fill="none" aria-hidden="true"><rect x="2" y="2" width="44" height="44" rx="3" stroke="currentColor" stroke-width="1.5" opacity=".45"/><rect x="10" y="10" width="28" height="28" rx="2" stroke="currentColor" stroke-width="2"/><rect x="19" y="19" width="10" height="10" fill="currentColor"/></svg>
+        <h3>Votre ticket est vide.</h3>
+        <p>Choisissez sur la carte, puis revenez ici.</p>
+        <a class="btn btn--accent btn--lg" href="carte.html">Choisir sur la carte <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+      </div>
+      <ul class="cm-lignes" id="cm-lignes" hidden></ul>
+      <div class="cm-suite" id="cm-suite" hidden>
+        <a class="btn btn--gris" id="cm-ajouter" href="carte.html#/carte">Ajouter d’autres plats</a>
+        <div class="cm-avec" id="cm-avec" hidden></div>
+      </div>
+    </section>
 
-      <section class="checkout" id="etape-coordonnees" aria-labelledby="t-etape3" hidden>
-        <header class="cmd-etape">
-          <p class="mono">Étape 03 · <span id="recap-mode"></span></p>
-          <h2 id="t-etape3" class="ts-sous" tabindex="-1">Vos coordonnées.</h2>
-        </header>
-        <div class="recap">
-          <p class="mono">Votre commande</p>
-          <ul id="recap-lignes"></ul>
-          <div class="recap__total"><span id="recap-total-label">Total</span><span id="recap-total"></span></div>
-          <p class="recap__note">Prix indicatifs&nbsp;: le restaurant confirme le total à la commande.</p>
-        </div>
-        <form id="form-commande" class="champs cmd-form" novalidate>
-          <div class="groupe champ--large slots-field">
-            <span class="groupe__nom" id="slot-help">Créneau souhaité</span>
-            <div class="slots" id="slots"></div>
-            <p class="form-msg is-err" id="slots-msg" role="alert"></p>
-            <!-- les deux listes restent la source du formulaire ; les touches ci-dessus les pilotent -->
-            <div class="slots-native" aria-hidden="true">
-              <label for="jour">Jour</label>
-              <select id="jour" name="jour" required tabindex="-1"></select>
-              <label for="heure">Heure</label>
-              <select id="heure" name="heure" required tabindex="-1"></select>
-            </div>
-          </div>
-          <div class="champ">
-            <label for="prenom">Prénom *</label>
-            <input id="prenom" name="prenom" type="text" autocomplete="given-name" required>
-          </div>
-          <div class="champ">
-            <label for="nom">Nom *</label>
-            <input id="nom" name="nom" type="text" autocomplete="family-name" required>
-          </div>
-          <div class="champ champ--large">
-            <label for="telephone">Téléphone *</label>
-            <input id="telephone" name="telephone" type="tel" autocomplete="tel" inputmode="tel" required pattern="[0-9 +.\(\)\-]{10,20}" placeholder="06 12 34 56 78">
-          </div>
-          <div class="champ champ--large livraison-only">
-            <label for="adresse">Adresse de livraison *</label>
-            <input id="adresse" name="adresse" type="text" autocomplete="street-address" placeholder="N° et rue, bâtiment, étage…">
-          </div>
-          <div class="champ livraison-only">
-            <label for="cp2">Code postal *</label>
-            <input id="cp2" name="cp" type="text" inputmode="numeric" autocomplete="postal-code">
-          </div>
-          <div class="champ livraison-only">
-            <label for="ville">Ville *</label>
-            <input id="ville" name="ville" type="text" autocomplete="address-level2">
-          </div>
-          <div class="groupe champ--large">
-            <span class="groupe__nom" id="pay-label">Paiement prévu *</span>
-            <div class="radios" role="radiogroup" aria-labelledby="pay-label">
-              <input type="radio" name="paiement" id="pay-cb" value="Carte bancaire" checked><label for="pay-cb">Carte bancaire</label>
-              <input type="radio" name="paiement" id="pay-esp" value="Espèces"><label for="pay-esp">Espèces</label>
-              <input type="radio" name="paiement" id="pay-tr" value="Tickets restaurant"><label for="pay-tr">Tickets restaurant</label>
-            </div>
-            <p class="champ__aide">Aucun paiement en ligne&nbsp;: vous indiquez seulement le moyen prévu.</p>
-          </div>
-          <div class="champ champ--large">
-            <label for="note">Précisions (facultatif)</label>
-            <input id="note" name="note" type="text" placeholder="Interphone, allergies, sans oignons…">
-          </div>
-          <p class="form-msg is-err champ--large" id="form-msg" role="alert"></p>
-          <div class="cmd-form__pied champ--large">
-            <button type="button" class="btn btn--gris btn--lg" id="retour-carte">Modifier ma commande</button>
-            <button type="submit" class="btn btn--primary btn--lg">Valider ma commande <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
-          </div>
-          <p class="cmd-form__mention champ--large">* Champs obligatoires. Rien n’est envoyé à cette étape&nbsp;: vous transmettez la commande au restaurant à l’écran suivant.</p>
-        </form>
-      </section>
-    </div>
-
-    <!-- le panier : la carte verte à onglet ; sa tête porte le nombre d'articles -->
-    <aside class="panier verte verte--onglet" id="panier" aria-label="Votre commande">
-      <div class="panier__head">
-        <h2 class="ts-carte">Votre commande</h2>
-        <p class="mono panier__compte"><span>Articles</span> <b class="panier__n" id="panier-count">0</b></p>
-        <small id="recap-mode-aside"></small>
-        <button type="button" id="panier-fermer" aria-label="Fermer la commande"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    <!-- le compte : la carte verte à onglet ; sa tête porte le nombre d'articles -->
+    <aside class="cm-somme verte verte--onglet is-vide" id="cm-somme" aria-label="Le compte de votre ticket">
+      <div class="cm-somme__tete">
+        <h2 class="ts-carte">Le compte</h2>
+        <p class="mono cm-somme__n"><span>Articles</span> <b id="cm-count">0</b></p>
+        <small id="cm-somme-ctx"></small>
       </div>
-      <div class="panier__body">
-        <div id="panier-lignes">
-          <div class="panier__vide">
-            <img class="panier__fil" src="assets/img/3d/tomate-fil.webp" alt="" width="900" height="900" loading="lazy" decoding="async">
-            <strong>Rien dans le cadre.</strong>
-            <span>Touchez <i class="plus-ex" aria-hidden="true">+</i><span class="sr">le bouton plus</span> sur un plat pour commencer.</span>
-          </div>
-        </div>
-        <div class="suggestions" id="suggestions" hidden></div>
+      <div class="cm-somme__lignes">
+        <div class="row"><span>Sous-total</span><span id="cm-sous-total">0,00&#8239;€</span></div>
+        <div class="row" id="cm-livraison-row"><span>Livraison</span><span>À confirmer</span></div>
+        <p class="cm-somme__palier" id="cm-palier" hidden></p>
+        <div class="row row--total"><span id="cm-total-label">Total hors livraison</span><span id="cm-total">0,00&#8239;€</span></div>
       </div>
-      <div class="panier__foot">
-        <div class="row"><span>Sous-total</span><span id="panier-sous-total">0,00&#8239;€</span></div>
-        <div class="row" id="panier-livraison-row"><span>Livraison</span><span id="panier-livraison">À confirmer</span></div>
-        <div class="row row--total"><span id="panier-total-label">Total</span><span id="panier-total">0,00&#8239;€</span></div>
-        <div class="panier__minimum" id="panier-minimum" hidden></div>
-        <button type="button" class="btn btn--primary btn--lg btn--bloc" id="panier-commander" disabled><span>Commander</span><b id="panier-cta-total"></b><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
-        <p class="panier__fine">Sans inscription. Prix indicatifs&nbsp;: le restaurant confirme le total à la commande.</p>
-      </div>
+      <button type="button" class="btn btn--primary btn--lg btn--bloc" id="cm-continuer" hidden><span>Mes coordonnées</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M6 13l6 6 6-6"/></svg></button>
+      <p class="cm-somme__fine" id="cm-fine">Prix de la carte publiée par le restaurant, confirmés à la commande. Rien n’est envoyé par le site&nbsp;: vous appelez le restaurant, ticket sous les yeux.</p>
     </aside>
+
+    <section class="checkout cm-coord" id="etape-coordonnees" aria-labelledby="t-etape3" hidden>
+      <header class="cmd-etape">
+        <p class="mono">Étape 03 · <span id="recap-mode"></span></p>
+        <h2 id="t-etape3" class="ts-sous" tabindex="-1">Vos coordonnées.</h2>
+      </header>
+      <form id="form-commande" class="champs cmd-form" novalidate>
+        <div class="groupe champ--large slots-field">
+          <span class="groupe__nom" id="slot-help">Créneau souhaité</span>
+          <div class="slots" id="slots" role="group" aria-labelledby="slot-help" aria-describedby="slots-msg slots-aide"></div>
+          <p class="form-msg is-err" id="slots-msg"></p>
+          <p class="sr" id="slots-aide">Flèches pour passer d’une heure à l’autre.</p>
+          <!-- les deux listes restent la source du formulaire ; les touches ci-dessus les pilotent -->
+          <div class="slots-native" aria-hidden="true">
+            <label for="jour">Jour</label>
+            <select id="jour" name="jour" required tabindex="-1"></select>
+            <label for="heure">Heure</label>
+            <select id="heure" name="heure" required tabindex="-1"></select>
+          </div>
+        </div>
+        <div class="champ">
+          <label for="prenom">Prénom *</label>
+          <input id="prenom" name="prenom" type="text" autocomplete="given-name" required>
+        </div>
+        <div class="champ">
+          <label for="nom">Nom *</label>
+          <input id="nom" name="nom" type="text" autocomplete="family-name" required>
+        </div>
+        <div class="champ champ--large">
+          <label for="telephone">Téléphone *</label>
+          <input id="telephone" name="telephone" type="tel" autocomplete="tel" inputmode="tel" required pattern="[0-9 +.\(\)\-]{10,20}" placeholder="06 12 34 56 78">
+        </div>
+        <div class="champ champ--large livraison-only">
+          <label for="adresse">Adresse de livraison *</label>
+          <input id="adresse" name="adresse" type="text" autocomplete="street-address" placeholder="N° et rue, bâtiment, étage…">
+        </div>
+        <div class="champ livraison-only">
+          <label for="cp2">Code postal *</label>
+          <input id="cp2" name="cp" type="text" inputmode="numeric" autocomplete="postal-code">
+        </div>
+        <div class="champ livraison-only">
+          <label for="ville">Ville *</label>
+          <input id="ville" name="ville" type="text" autocomplete="address-level2">
+        </div>
+        <div class="groupe champ--large">
+          <span class="groupe__nom" id="pay-label">Paiement prévu *</span>
+          <!-- les moyens imprimés sur la carte : écrits par order.js depuis menu.json (paiement_imprime) -->
+          <div class="radios" id="pay-radios" role="radiogroup" aria-labelledby="pay-label" aria-describedby="pay-msg pay-aide"></div>
+          <p class="form-msg is-err" id="pay-msg"></p>
+          <p class="champ__aide" id="pay-aide">Moyens de paiement de la carte publiée, à confirmer.</p>
+        </div>
+        <div class="champ champ--large">
+          <label for="note">Précisions (facultatif)</label>
+          <input id="note" name="note" type="text" maxlength="200" placeholder="Interphone, étage, sonnette…">
+        </div>
+        <p class="form-msg is-err champ--large" id="form-msg" role="alert"></p>
+        <div class="cmd-form__pied champ--large">
+          <a class="btn btn--gris btn--lg" href="carte.html#/carte">Retour à la carte</a>
+          <button type="submit" class="btn btn--primary btn--lg">Préparer mon ticket <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+        </div>
+        <p class="cmd-form__mention champ--large">* Champs obligatoires. Rien n’est envoyé par le site&nbsp;: à l’écran suivant, vous appelez le restaurant, ticket sous les yeux.</p>
+      </form>
+    </section>
   </div>
 </div>
 
-<!-- 3 · L'APPEL : surface blanche, le ticket est la carte verte à onglet. Rempli par order.js. Rien n'est envoyé. -->
+<!-- 4 · L'APPEL : surface blanche, le ticket est la carte verte à onglet. Rempli par order.js. Rien n'est envoyé. -->
 <section class="bloc bloc--tete confirmation" id="confirmation" aria-live="polite" hidden></section>
 
-<div class="drawer-backdrop" id="drawer-backdrop"></div>
-<!-- le quai du panier : toujours présent sous 900 px -->
-<div class="cart-dock">
-  <button type="button" class="cart-bar is-empty" id="cart-bar" aria-haspopup="dialog"><span class="cart-bar__n" id="bar-count">0</span><span class="cart-bar__label">Voir la commande<small id="bar-ctx">Livré ou à emporter</small></span><strong id="bar-total">0,00&#8239;€</strong></button>
-</div>
 <div class="toast sr" id="toast" role="status" aria-live="polite"></div>
-
-<div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title" hidden>
-  <div class="modal__box">
-    <div class="modal__head">
-      <div class="modal__ttl"><p class="mono">Composer</p><h2 id="modal-title" class="ts-carte"></h2><p id="modal-desc"></p><span class="modal__prix" id="modal-price"></span></div>
-      <button type="button" id="modal-close" aria-label="Fermer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
-    </div>
-    <div class="modal__scroll">
-      <div id="modal-options"></div>
-      <div class="modal__note champ">
-        <label for="modal-note">Précision (facultatif)</label>
-        <input id="modal-note" type="text" placeholder="Sans olives, bien cuite…">
-      </div>
-    </div>
-    <div class="modal__foot">
-      <div class="qty"><button type="button" id="modal-minus" aria-label="Moins">−</button><input id="modal-qty" type="number" min="1" max="20" value="1" aria-label="Quantité"><button type="button" id="modal-plus" aria-label="Plus">+</button></div>
-      <button type="button" class="btn btn--primary btn--lg" id="modal-ok"><span>Ajouter</span><b></b></button>
-    </div>
-  </div>
 </div>
 <script src="assets/js/order.js" defer onerror="document.documentElement.classList.add('order-failed')"></script>
 </main>

@@ -1,6 +1,8 @@
 # O’Cadre : découvrir la carte sur un téléphone
 
-Document de travail du 3 décembre 2026. Source des produits : `../catalogue/catalogue.json`. Architecture : `STRATEGIES.md`, chapitre 7. F = Forbach, B = Betting, SA = Saint-Avold.
+Document de travail du 3 décembre 2026. Source des produits : `../donnees/catalogue.json`. Architecture : `STRATEGIES.md`, chapitre 7. F = Forbach, B = Betting, SA = Saint-Avold.
+
+> **Mise à jour du 4 décembre 2026, après la construction du site.** Les parcours ont été re-mesurés sur la page construite : voir `COMPARAISON.md`, § 7 (aucun ne dépasse le nombre de taps visé au chapitre 5 ; le parent atteint le 40x60 cm sans filtre, les trois prix étant sur chaque ligne). Ce qui diffère de ce document : la barre d’action de la fiche est fixe au téléphone et devient la confirmation après l’ajout ; « Généreux » commence par les six garnitures et dit que chaque pizza existe aussi en 40x60 cm ; il n’y a pas de filtre « 40x60 » ; les libellés de filtres sont courts, leur précision est écrite à part. État des contrôles du chapitre 7 : en dernière section.
 
 **Statut.** Ce document décrit un parcours à construire. Les nombres de taps sont des **objectifs de conception** : ils n’ont pas été mesurés, puisque rien n’est encore construit. Les six personas sont des **hypothèses de travail** que j’ai posées ; aucune étude de clientèle n’existe dans le dossier.
 
@@ -289,3 +291,15 @@ Suite : « Voir les 10 Classiques : la Reine et ses variations ».
 - La lisibilité des trois prix par fiche à 320 px sans débordement.
 - Le comportement du champ **N°** pour 27 (deux produits selon le secteur), 34 et 35 (une seule taille), et un numéro inexistant.
 - Que chaque produit du catalogue est atteignable depuis « Toute la carte » dans chaque secteur où il existe.
+
+### État de ces vérifications au 4 décembre 2026
+
+Faites par script, dans Chromium seulement (`../tests/fumee-carte.js`, `../tests/fumee-retouches.js`) :
+
+- Taps de chaque parcours : mesurés à 390 × 844 sur les trois cartes. Pas re-mesurés aux autres largeurs ; l’absence de débordement horizontal et de cible de moins de 44 px est contrôlée à 320, 360, 390, 768, 1024, 1440 et 1920 px.
+- Champ N° : 27 (Carbo à Forbach, Sucuk à Betting et Saint-Avold), 35 (une seule taille), 0 et 36 (message) : contrôlés.
+- Chaque produit disponible a sa ligne dans « Toute la carte » de son secteur, aucun produit indisponible n’est affiché, chaque prix affiché est celui de `menu.json` : contrôlés sur les trois cartes.
+- Sans JavaScript et en mouvement réduit : la carte entière reste lisible avec ses prix : contrôlé.
+
+Pas faites : aucun essai sur un vrai téléphone, dans Safari ou Firefox, ni avec un lecteur d’écran ; aucun essai avec des clients. Les six personas restent des hypothèses.
+

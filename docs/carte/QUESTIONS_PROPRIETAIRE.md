@@ -1,0 +1,127 @@
+# O’Cadre : ce que le propriétaire doit confirmer ou décider
+
+Document du 4 décembre 2026. Il rassemble tout ce que la refonte de la carte n’a pas pu trancher seule. Rien de ce qui suit n’a été appliqué au site en devinant : quand une réponse manque, le site montre ce qui est imprimé sur le dépliant du secteur, le dit « à confirmer », ou ne montre rien.
+
+**Comment lire.** Partie A : les choix que le site a dû faire pour fonctionner, et qui sont visibles par les clients ; une réponse suffit pour les corriger. Partie B : les 22 questions nées de la lecture des trois dépliants (texte du catalogue, `../donnees/catalogue.json`). Partie C : les décisions de fond, sans urgence. « Betting » désigne le dépliant du restaurant de Betting, qui sert la carte « Freyming-Merlebach » du site.
+
+**Ce qui débloque quoi.** Tant que les prix ne sont pas confirmés, le drapeau `tarifs_valides` reste à `false` et chaque page écrit « Prix de la carte publiée par le restaurant, confirmés à la commande ». Tant que les frais de livraison ne sont pas confirmés (`livraison_validee = false`), aucun frais n’est ajouté au total : le ticket écrit « frais à confirmer avec le restaurant » et cite le barème imprimé.
+
+---
+
+## A. Choix faits par le site, visibles par les clients
+
+### A1. Prix : quelle grille est en vigueur dans chaque restaurant ?
+Les trois dépliants ne sont pas datés et leurs prix diffèrent. Le site affiche, pour chaque restaurant choisi, la grille de son dépliant. Si une grille est périmée, le site affiche des prix faux. **À fournir : la carte en vigueur de chaque restaurant, avec sa date.**
+
+### A2. Saint-Avold : adresse, téléphone, horaires
+Les dépliants de Forbach et de Saint-Avold impriment un restaurant à Saint-Avold : « Rond point du moulin neuf », 03 87 04 49 34, « 25 places assises », ouvert du lundi au samedi midi. Le site, lui, présente Saint-Avold comme un secteur desservi par Betting et fait appeler le 03 87 00 66 62, sans adresse. **Rien n’a été changé sur le site** (consigne : les coordonnées restent telles quelles). Si le restaurant de Saint-Avold existe et prend les commandes, un client de Saint-Avold appelle aujourd’hui le mauvais numéro. À confirmer : existe-t-il, à quelle adresse exacte (numéro, code postal), quel numéro prend les commandes, quels horaires, vente à emporter ou non.
+
+### A3. Forbach : supplément calzone et double pâte en grand format
+Le dépliant de Forbach imprime « + 1,50 € » pour le calzone et « supplément double pâte fromage : + 2 € » une seule fois, sans taille. Le site applique ce montant en 29 cm et l’affiche aussi en 40 cm et en 40x60 cm, avec la mention « à confirmer » sur la fiche et sur le ticket. À Betting et Saint-Avold le supplément est imprimé par taille (double pâte : 2 / 4 / 6 €). **Quel montant par taille à Forbach ? Le calzone existe-t-il en 40x60 cm ?** (Betting et Saint-Avold n’impriment un prix de calzone qu’en 29 et 40 cm : le site ne le propose pas en 40x60 cm sur ces deux cartes.)
+
+### A4. Une seule option de pâte par pizza
+Le site laisse choisir une seule option parmi classique, calzone, pâte épaisse, double pâte fromage : aucun dépliant ne donne le prix d’une combinaison. Est-ce la règle ? Et quelles pizzas peuvent être faites en pâte épaisse (Betting, Saint-Avold) ou en double pâte ? Le site suppose : toutes, sauf les n° 34 et 35 qui ont déjà leur double pâte. La pâte épaisse n’est pas imprimée à Forbach : le site ne l’y propose pas.
+
+### A5. Suppléments d’ingrédients : quel ingrédient dans quelle catégorie ?
+Les dépliants impriment trois tarifs (« légumes », « viande / poisson », « saumon » ; à Betting et Saint-Avold « légumes / fromage / sauce » et « saumon / Saint-Jacques / escargots ») mais pas la liste des ingrédients. Le site a rangé lui-même chaque ingrédient dans une catégorie et l’écrit (« Classement proposé par le site ; le restaurant confirme le supplément »). À confirmer : la liste des ingrédients vendus en supplément et leur catégorie ; à Forbach, où ranger un fromage, une sauce, un œuf (aucun tarif imprimé) ? Les Saint-Jacques et les escargots ne sont pas proposés en supplément sur le site, faute de savoir s’ils se vendent ainsi sur une pizza. Le site limite à 4 suppléments par pizza : limite choisie par le site, à confirmer.
+
+### A6. Pizza n° 29 « Spéciale » : quels ingrédients ?
+Le dépliant dit seulement « 4 ingrédients au choix ». Le site propose les garnitures imprimées sur les autres pizzas de la carte du secteur, sans le saumon ni les sauces, au prix imprimé quel que soit le choix, et écrit « Le restaurant confirme vos quatre ingrédients au téléphone ». À confirmer : la liste admise, les ingrédients exclus ou avec supplément, le même ingrédient en double ou non.
+
+### A7. Étoile verte « viande halal »
+Le site reprend l’étoile telle qu’imprimée, restaurant par restaurant, sous le libellé « Étoile verte de la carte : viande halal », sans nommer d’organisme (aucun n’est imprimé). Il ne la reprend pas sur la salade O’Cadre, qui la porte à Betting et Saint-Avold alors que sa composition contient du jambon de Parme. À confirmer : l’étoile de la salade O’Cadre est-elle une erreur d’impression ? La n° 33 Poivre (étoile à Betting et Saint-Avold, pas à Forbach) ? Peut-on publier cette marque en ligne, et avec quelle formule ?
+
+### A8. « Sans viande ni poisson »
+La marque est calculée d’après la composition imprimée et le site précise qu’elle ne dit rien des allergènes ni de la préparation. Le site ne publie aucune information sur les allergènes. **Le restaurant doit fournir sa liste d’allergènes par plat s’il veut qu’elle figure en ligne** (obligation d’information pour la vente à distance : à vérifier avec votre conseil, le site ne tranche pas ce point de droit).
+
+### A9. Créneaux de retrait et de livraison
+La page Commander ne propose pas d’heure à moins de 30 minutes, par pas de 15 minutes, sur deux jours. Ces trois valeurs viennent de la version précédente du site, pas d’un dépliant. Aucune durée n’est promise au client par écrit. À confirmer ou à corriger.
+
+### A10. Noms écrits différemment selon le dépliant
+Chaque carte affiche le nom de son dépliant : « Pizza Nutella » (Forbach) / « Pizza dessert » (Betting, Saint-Avold) ; « Arancina » / « Arancini à la viande » ; « Poulet mariné chaud » / « Poulet mariné ». Quelle orthographe retenir partout ?
+
+### A11. Photos
+Quatre photos de pizzas (n° 11, 17, 22, 24) viennent du dépliant de Forbach, affichées à leur taille d’origine (231 à 249 px) avec « Photo de la carte du restaurant. Non contractuelle. ». Le dépliant crédite « Arobase Design, O’Cadre, 123RF » : si l’une d’elles vient d’une banque d’images, elle doit être retirée ou sa licence vérifiée. Toutes les autres images de la carte sont des images de synthèse, légendées comme telles, et ne représentent aucun plat. **De vraies photos des plats, fournies par le restaurant, amélioreraient la carte plus que tout autre changement.**
+
+### A12. Commande : rien n’est envoyé
+Le site prépare un ticket que le client lit au téléphone ; il ne transmet rien au restaurant. Les dépliants impriment « Commandez sur notre site internet www.ocadre.com » : la commande en ligne de l’ancien site est-elle toujours en service, et faut-il y renvoyer ? Un des numéros reçoit-il les SMS (le site ne propose pas l’envoi par SMS tant que ce n’est pas confirmé) ?
+
+---
+
+## B. Les 22 questions nées de la lecture des dépliants
+
+### B1. Dépliants non datés, trois grilles de prix
+Aucun des trois dépliants n’est daté. Les prix diffèrent entre secteurs dès le 2e palier de pizzas (40x60 cm : 26 € Forbach, 27 € Betting, 28 € Saint-Avold), pour les flamms, les salades et plusieurs boissons. Est-ce voulu par secteur, ou s’agit-il d’éditions d’années différentes ? Quelle grille est en vigueur aujourd’hui dans chaque restaurant ?
+
+### B2. Saint-Avold : restaurant, adresse, téléphone
+Les dépliants Forbach et Saint-Avold impriment un restaurant à Saint-Avold : « Rond point du moulin neuf » (sans numéro ni code postal), 03 87 04 49 34, « 25 places assises », ouvert du lundi au samedi midi. Le site présente Saint-Avold comme secteur desservi, sans adresse, avec le 03 87 00 66 62 (numéro de Betting) et fermé le samedi midi. Le dépliant Betting, lui, range Saint-Avold dans son secteur de livraison à + 2 €. Le restaurant de Saint-Avold existe-t-il toujours ? Quel numéro et quels horaires publier ? (Non appliqué au site.)
+
+### B3. Betting : horaires de midi
+Trois versions imprimées : « du lundi au vendredi midi de 11h30 à 14h00 » et « Nouveau : ouvert les midis ! » (dépliant Betting) ; « Fermé les midis » (dépliant Saint-Avold) ; « ouvert tous les jours de 17h30 à 22h00 » sans midi (dépliant Forbach). Le site reprend la version du dépliant Betting. Laquelle est en vigueur ?
+
+### B4. Adresses du site sans source sur les dépliants
+Les dépliants impriment « 34 Rue Nationale BETTING » (identique au site) et « 40 Rue Nationale - FORBACH » (identique au site), sans code postal. Les mentions légales du site donnent en plus « 35 rue Nationale, 57800 Betting » (siège) et « 18 rue François, 57800 Freyming-Merlebach », absents des dépliants : à confirmer. La couverture du dépliant Betting porte « FREYMING ».
+
+### B5. Pizza n° 27 : Carbo ou Sucuk
+Le n° 27 est « Carbo » (base carbonara, parmesan, œuf) sur le dépliant Forbach et « Sucuk » (saucisse turque, poivrons, champignons frais, olives, étoile halal) sur les dépliants Betting et Saint-Avold, où « Carbo » devient une flamm. Est-ce bien la carte actuelle de chaque secteur ?
+
+### B6. Calzone : pizzas concernées et supplément
+Forbach : phrase d’exclusion (n° 14, 16, 21, 26, 27, 29 à 35, flamms poulet et Saint-Jacques) et « +1,50 € » sans taille. Betting et Saint-Avold : triangle par produit, et les n° 14, 21, 31, 33 y sont marqués calzone alors qu’ils sont exclus à Forbach ; supplément « pâte épaisse / calzone » +1 € / +2 € (Betting) ou +1,50 € / +3 € (Saint-Avold) en 29 / 40 cm, rien d’imprimé en 40x60 cm. Quelle règle par secteur ? Le calzone existe-t-il en 40x60 ? À Forbach, +1,50 € vaut-il pour toutes les tailles ? La « pâte épaisse » existe-t-elle à Forbach ?
+
+### B7. Supplément double pâte fromage
+« + 2 € » sans taille à Forbach ; + 2 / + 4 / + 6 € selon la taille à Betting et Saint-Avold. Quel montant par taille à Forbach ?
+
+### B8. Marques halal qui diffèrent ou se contredisent
+La salade O’Cadre porte l’étoile halal à Betting et Saint-Avold alors que sa composition contient du jambon de Parme (pas d’étoile à Forbach) : erreur d’impression ? La pizza n° 33 Poivre a l’étoile à Betting et Saint-Avold, pas à Forbach. La salade Poulet mariné a l’étoile à Forbach, pas ailleurs. Aucun organisme de certification n’est imprimé. Quelles mentions halal le site peut-il afficher, produit par produit ? D’ici là : étoile reprise seulement là où elle est imprimée, et jamais sur la salade O’Cadre.
+
+### B9. Sicilienne : huile piquante
+Forbach imprime « Anchois, oignons, olives, huile piquante » avec le pictogramme piment ; Betting et Saint-Avold « Anchois, oignons, olives » sans piment. Recette différente ou oubli ?
+
+### B10. Produits présents sur un dépliant et pas sur un autre
+Scampi (absent à Saint-Avold), Escalope Curry (absente à Saint-Avold ; « oignons » en plus à Betting), salade Parisienne (absente à Forbach), flamm Carbo (absente à Forbach), mousse au chocolat (Forbach seulement), tiramisu Nutella en ligne séparée (Forbach, Saint-Avold), Lambrusco (Betting, Saint-Avold), Bitburger, Licorne Black, San Pellegrino et sodas 50 cl (Forbach seulement), « Gratiné (au four) + 1 € » pour les pâtes (Betting, Saint-Avold). Disponibilités réelles par secteur ?
+
+### B11. Escalope Parmigiana
+14,90 € avec « mozzarella » dans la composition à Forbach ; 14,50 € sans mozzarella à Betting et Saint-Avold. Confirmer prix et recette.
+
+### B12. Frais et zones de livraison
+Forbach et Saint-Avold : barème par montant (offerte au-dessus de 25 €, 2 € de 20 à 25 €, 3 € de 15 à 20 €, 4 € en dessous de 15 €), sans zone ni minimum, bornes 15 / 20 / 25 € non départagées. Betting : barème par secteur (+ 2 €, offert pour 25 € ; hors secteur + 4 €, offert pour 40 €) avec listes de communes. Le site contient des valeurs de travail qui ne viennent d’aucun dépliant (2,50 € de frais, 15 € de minimum, gratuité à 30 €) et des listes de communes différentes (Cocheren et Rosbruck sous Forbach sur le site, sous Betting sur le dépliant ; Macheren et Saint-Avold sous Betting sur le dépliant). Quel barème et quelles communes par secteur ? (Le site garde livraison_validee = false.)
+
+### B13. Pizza n° 1 : « Pepperoni »
+Le mot est imprimé nettement ; le dépliant ne dit pas s’il s’agit de saucisson piquant ou de poivrons/piments. Que mettre dans la description ?
+
+### B14. Bases des pizzas n° 12, 25, 27, 33
+Le dépliant annonce « Base sauce tomate et fromage ». Dame Blanche (crème fraîche en tête de composition), Kebab (crème fraîche), Carbo (« base carbonara ») et Poivre (« base poivrée ») : la base annoncée remplace-t-elle la sauce tomate, ou s’y ajoute-t-elle ? Le catalogue garde le texte imprimé et signale l’hypothèse retenue.
+
+### B15. Pizza n° 29 Spéciale
+« 4 ingrédients au choix » : quels ingrédients sont éligibles (tous ceux de la carte ? saumon, Saint-Jacques compris ?) et y a-t-il un supplément selon l’ingrédient ? Le n° 29 est exclu du calzone sur les trois dépliants.
+
+### B16. Dimensions réelles
+Les dépliants impriment « 29 cm », « 40 cm » et « 40x60 cm » sans le mot « carré ». L’audit suppose 29 x 29 cm et 40 x 40 cm. À confirmer, ainsi que le nombre de parts ou de personnes par taille (non imprimé pour les pizzas ; imprimé seulement pour la pizza dessert).
+
+### B17. Photos des dépliants
+Mention imprimée : « Photographies non contractuelles. Crédits photos : Arobase Design, O’Cadre, 123RF. » 123RF est une banque d’images. Quelles photos sont celles des plats de la maison (les pizzas et flamms légendées par numéro ou par nom le semblent), lesquelles viennent de la banque d’images ? Sans réponse, un recadrage ne peut pas être présenté comme la photo du plat servi.
+
+### B18. Flamm Forestière 40x60 à Forbach
+24 € imprimé, soit le même prix que la Gratinée (24 €) alors que la Forestière est plus chère dans les deux autres tailles. Lu identique par les deux lecteurs et relu sur le scan : coquille du dépliant ou prix réel ?
+
+### B19. Sauces Rustico et Scampi
+« pignons de pain » est imprimé (Forbach, Saint-Avold) : probablement « pignons de pin ». À Betting, la composition de Rustico est plus courte (« pesto tomate séchée, jambon de Parme ») et un seul « + 5 € » est imprimé entre les lignes Rustico et Scampi : vaut-il pour les deux ? Les neuf autres sauces n’ont aucune composition imprimée.
+
+### B20. Desserts
+Tiramisu à 4,50 € (Forbach, Saint-Avold) ou 4 € « au choix : nature / nutella / speculos » (Betting). « Pizza Nutella » Normale (4 personnes) 11 € / Maxi (8 personnes) 20 € à Forbach ; « Pizza dessert » 2-4 pers. 11 €, 4-8 pers. 20 €, 8-12 pers. 30 € à Betting et Saint-Avold, avec une composition différente. Quelle version par secteur ?
+
+### B21. Mentions de commande et de paiement
+Les dépliants impriment « Commandez sur notre site internet www.ocadre.com » et, à Forbach et Saint-Avold, « Carte bancaire acceptée en livraison » (absent à Betting). Toujours d’actualité, et vrai aussi à Betting ?
+
+### B22. Orthographes qui varient
+« Arancina à la viande » (Forbach) / « Arancini à la viande » (Betting, Saint-Avold) ; « Poulet mariné chaud » (Forbach) / « Poulet mariné » ; « Penne » / « Penne Rigate » (Betting) ; « Crème champignons - poulet mariné » / « Poulet mariné crème champignons » (Betting). Quelle forme retenir ?
+
+---
+
+## C. Décisions de fond (aucune n’est engagée)
+
+1. **Mesurer avant de retirer.** Aucune recette n’a été retirée ni masquée. `MENU_ENGINEERING.md` décrit ce qu’il faudrait relever en caisse pendant 8 à 12 semaines (ventes par produit, par taille, par restaurant ; coût matière) pour décider sur preuves. Le restaurant veut-il faire ce relevé ?
+2. **Idées de produits nouveaux** (pizza deux saveurs, quatre quarts, pizza du mois, formats à partager, formules) : décrites dans `CONCEPTS.md` avec leurs contraintes de cuisine. Aucune n’existe sur un dépliant, aucune n’est affichée. Lesquelles intéressent la maison ?
+3. **Une recette « à l’affiche ».** L’emplacement existe et reste éteint. Seul le propriétaire peut y nommer une recette et dire pourquoi.
+4. **Les noms des collections** (Les Signatures, Les Classiques, Les Gourmandes, Les Intenses, Mer & Jardin, L’Atelier italien) et des cinq envies de l’entrée sont des propositions éditoriales du site, pas des intitulés des dépliants. À valider ou à renommer.
+5. **Dimensions.** Le site écrit « 29 cm », « 40 cm », « 40x60 cm » comme les dépliants et ne donne ni nombre de parts ni nombre de personnes pour les pizzas (non imprimé). La page d’accueil compare la surface d’un carré à celle d’un rond : le carré fait-il bien 29 x 29 cm et 40 x 40 cm ?

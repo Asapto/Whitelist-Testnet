@@ -2,6 +2,8 @@
 
 Document de travail du 3 décembre 2026. Fichiers associés : `menu-engineering.csv` (une ligne par produit) et `menu-engineering-lignes.csv` (une ligne par produit, secteur et taille). F = Forbach, B = Betting, SA = Saint-Avold.
 
+> **Mise à jour du 4 décembre 2026, après la construction du site.** Rien de ce document n’est affiché sur le site : aucune classe (« star », « plowhorse »…), aucune popularité, aucune marge. Les colonnes de ventes et de coûts des deux CSV sont toujours vides : elles ne peuvent être remplies que par le restaurant. Les CSV se régénèrent par `python3 docs/carte/construire_strategie.py` (qui lit `docs/donnees/catalogue.json`). Les leviers du § 2.5 construits sur le site se limitent à une suggestion « Avec ça » par ajout, au prix imprimé, jamais précochée, jamais de l’alcool, jamais répétée dans la session. Les formules du § 2.6 restent des hypothèses, éteintes.
+
 **État des données**
 
 - **Connu** : les noms, les catégories, les compositions et les prix imprimés sur trois dépliants non datés. Ces prix restent « à confirmer à la commande ».
@@ -129,7 +131,7 @@ Remarques :
 - `collection` reprend les maisons de `STRATEGIES.md`, chapitre 7.
 - La colonne `halal_etoile_verte` reprend l’impression, y compris pour la salade O’Cadre (B, SA), où l’étoile contredit le jambon de Parme de la composition. Ne pas s’en servir pour afficher quoi que ce soit sans réponse du propriétaire.
 - Les lignes de type « composant » (sauces de pâtes) et « option » portent un supplément, pas un prix de vente complet.
-- Les deux fichiers sont produits par `work/build.py` à partir du catalogue. Les corriger à la main serait perdu à la prochaine génération : corriger le catalogue.
+- Les deux fichiers sont produits par `construire_strategie.py` à partir du catalogue. Les corriger à la main serait perdu à la prochaine génération : corriger le catalogue.
 
 ---
 

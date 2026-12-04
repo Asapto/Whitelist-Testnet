@@ -1,8 +1,12 @@
-# O'Cadre v6 « Le Fil » : le système
+# O'Cadre v7 : le système
 
 Référence de travail pour qui reprend le site. Tout vit dans **une feuille**, `assets/css/ocadre.css`
-(treize sections numérotées, sommaire en tête de fichier), et trois scripts : `main.js` (structure),
-`fx.js` (mouvement, facultatif), `order.js` (commande). Aucun build, aucune bibliothèque.
+(quinze sections numérotées, sommaire en tête de fichier), et quatre scripts : `main.js` (structure),
+`fx.js` (mouvement, facultatif), `order.js` (moteur de commande et page Commander), `carte.js` (la carte).
+Aucun build, aucune bibliothèque.
+
+La v7 garde le langage de la v6 (couleurs, typographie, coutures, images de synthèse) et refait la carte
+et la commande : voir le chapitre 8. Les documents de décision sont dans `docs/carte/`.
 
 Ce dossier `docs/` n'est pas à publier (voir `README.md`).
 
@@ -15,7 +19,8 @@ Ce dossier `docs/` n'est pas à publier (voir `README.md`).
 - La technique comme image : chaque rendu 3D chaud existe aussi en **fil de fer** ; au défilement, l'un
   se fond dans l'autre. Des étiquettes à trait de rappel nomment ce qu'on voit.
 - Des découpes : coutures de section à encoche, cartes vertes à onglet, images à cran.
-- Petits boutons rectangulaires (rayon 6 px). Aucune pilule.
+- **Tout est carré** depuis la v7 : boutons, cartes et images ont un rayon de 0. Seule la capsule
+  d'en-tête garde 8 px. Aucune pilule.
 
 ## 2. Jetons (section 1 de la feuille)
 
@@ -77,7 +82,7 @@ prend la couleur d'accent, sans italique.
 
 `--bord` (marge d'écran, 16 à 64 px), `--large` (largeur utile, 1360 à 1560 px), `--bloc` (haut et bas de
 section, 72 à 160 px), `--cap-haut` / `--cap-h` (capsule), `--enc-h` / `--enc-l` (encoche des coutures),
-`--cran` (cran des cartes) ; `--ray-btn` 6 px, `--ray-image` 10 px, `--ray-carte` 14 px ;
+`--cran` (cran des cartes) ; `--ray-btn`, `--ray-image`, `--ray-carte` : 0 px depuis la v7 (6, 10 et 14 px en v6) ;
 `--courbe` `cubic-bezier(0.16, 1, 0.3, 1)`, `--d-etat` 280 ms, `--d-pose` 900 ms.
 `--entete-h` et `--barre-h` réservent la place de la capsule et de la barre du bas.
 
@@ -97,8 +102,10 @@ Chaque composant a son exemple de balisage en commentaire, au-dessus de ses règ
 | 9. Mouvement | `[data-rv]`, `[data-frappe]`, `[data-allume]`, `.paire` / `[data-fondu]`, `.scene`, `[data-poussiere]`, `.fumee` | voir plus bas |
 | 10. Accessibilité | focus, mouvement réduit, couleurs forcées, impression | |
 | 11. Accueil | préfixe `.acc-` | ouverture épinglée, traits, calcul carré / rond, planche, parole |
-| 12. Commander, carte | `.item`, `.secteur`, `.stepper`, `.panier`, `.modal`, `.checkout`, `.ticket`, `.chap` | |
+| 12. Commande, socle | remise à zéro de `<main>`, `.secteur`, `.stepper`, `.checkout`, `.ticket` | ce qui reste de la v6 et sert encore aux deux pages |
 | 13. Avis, contact, mentions | préfixe `.pg-` | |
+| 14. Commander | préfixe `.cm-` | ticket, compte, coordonnées, appel (`commander.html`) |
+| 15. La carte | préfixe `.ct-` | entrée, envies, collections, toute la carte, fiche, composer, pâtes, numéro, ticket (`carte.html`) |
 
 **Étiquette de rendu** (`.volet__etiq`) : `--x` et `--y` en pourcentage de l'image placent le point
 exactement sur le détail ; `--haut` ou `--bas` choisit le côté du trait de rappel ; le texte est dans un
@@ -106,8 +113,8 @@ exactement sur le détail ; `--haut` ou `--bas` choisit le côté du trait de ra
 
 **Section 12** : dans `<main>` de `commander.html` et `carte.html`, une règle de spécificité nulle rend
 à chaque élément sa valeur de navigateur, puis les défauts sont reposés. Ces deux pages partent donc
-d'une page blanche ; c'est voulu, ne pas la retirer sans recontrôler chaque état de la commande
-(essayé : la fiche d'un plat, le ticket et plusieurs coupes de ligne bougent).
+d'une page blanche ; c'est voulu, ne pas la retirer sans recontrôler chaque état de la commande.
+Les règles de l'ancienne carte et de l'ancien panier (v6) ont été retirées de cette section en v7.
 
 ## 4. Mouvement (`fx.js`)
 
@@ -142,14 +149,21 @@ rien avant.
 3. Un rendu 3D en image principale porte la légende mono **« Image de synthèse »** (`.synthese`), et les
    mentions légales créditent les rendus. Les cartes de plats gardent les vraies photos.
 4. `logo.png` n'est ni redessiné, ni recoloré, ni étiré.
-5. Prix « indicatifs », frais de livraison « à confirmer », tant que `tarifs_valides` et
-   `livraison_validee` sont à `false` dans `assets/data/menu.json` ; `sms_commande` reste à `false`.
+5. Tant que `tarifs_valides` est à `false` dans `assets/data/menu.json`, les prix sont présentés par la
+   phrase « Prix de la carte publiée par le restaurant, confirmés à la commande. » (jamais « indicatifs »,
+   jamais « garantis »). Tant que `livraison_validee` est à `false`, aucun frais de livraison n'est ajouté
+   au total : le barème imprimé est cité, « à confirmer ». `sms_commande` reste à `false`.
 6. Le site ne dit jamais qu'une commande est envoyée ou reçue : le client téléphone au restaurant avec
    son ticket.
 7. Les avis clients sont cités mot pour mot.
 8. Cibles tactiles de 44 px au téléphone, focus visible, aucun défilement horizontal de 320 à 1920 px,
    un seul `h1` par page.
 9. `order.js` : ne pas renommer les `id`, les clés de stockage ni les champs de `menu.json`.
+10. Aucun prix, ingrédient, produit, délai, chiffre de vente ni mot de popularité (« best-seller »,
+    « préféré »…) qui ne soit imprimé sur un dépliant. Les idées de produits (`docs/carte/CONCEPTS.md`)
+    restent éteintes : `concepts.actif = false`.
+11. Une marque « sans viande ni poisson » se calcule d'après la composition imprimée et le dit ; l'étoile
+    verte n'est reprise que là où le dépliant du secteur l'imprime ; aucune mention d'allergène.
 
 ## 6. Les rendus 3D
 
@@ -193,6 +207,11 @@ emplacement**.
 
 ### Images en service
 
+Dans `assets/img/carte/` (v7) : `fil-720.webp` (le carré filaire de l'entrée et de la n° 29), cinq découpes
+d'ingrédients en 96 et 192 px (`tomate`, `basilic`, `olive`, `champignon`, `oignon`), tirées des images de
+synthèse ci-dessous et légendées comme elles ; et quatre photos recadrées du dépliant de Forbach
+(`pizza-11`, `-17`, `-22`, `-24`, 231 à 249 px, jamais agrandies). Dans `assets/img/3d/` :
+
 `hero-jour`, `hero-fil` (et `-m` pour les écrans plus hauts que 4:5), `dessus-jour`, `dessus-fil`,
 `tomate`, `tomate-fil`, `basilic`, `basilic-fil`, `olive`, `champignon`, `oignon`. Les découpes
 `poivron`, `mozzarella`, `piment` et `champignon-fil` ont été rendues puis retirées du site (aucune page
@@ -200,7 +219,89 @@ ne les emploie) ; les scripts savent les refaire.
 
 ## 7. Contrôles
 
-- Aperçu : `python3 -m http.server 8831 --bind 127.0.0.1` depuis la racine du site.
+- Aperçu : `python3 -m http.server 8931 --bind 127.0.0.1` depuis la racine du site.
+- Tests (Playwright, Chromium), le serveur d'aperçu lancé : voir le chapitre 8, « Contrôles automatiques ».
 - Avant de livrer une modification : les six pages à 320, 390, 768, 1440 et 1920 px ; console sans
   erreur ; parcours de commande complet (secteur, carte, fiche, panier, coordonnées, erreur, ticket,
   retour) ; mouvement réduit ; JavaScript coupé.
+
+## 8. La carte et la commande (v7)
+
+### Données : un catalogue, un fichier servi, une page générée
+
+```
+docs/donnees/catalogue.json      les trois dépliants transcrits (79 produits, prix par secteur et par taille)
+   └─ python3 docs/donnees/construire_menu.py   →  assets/data/menu.json  (schéma 7, lu par order.js)
+        ├─ python3 docs/donnees/valider_menu.py      recompte produits, prix, compositions, marques
+        └─ python3 docs/donnees/generer_carte.py     réécrit carte.html entre <!-- gen:carte:debut --> et <!-- gen:carte:fin -->
+```
+
+On ne corrige jamais `menu.json` ni la partie générée de `carte.html` à la main : on corrige
+`catalogue.json` (un fait imprimé) ou `construire_menu.py` (la couche éditoriale : envies, collections,
+phrases, filtres, suggestions), puis on relance les trois scripts. `generer_carte.py --verifier` dit si
+`carte.html` est à jour.
+
+`menu.json` porte, par produit, `prix[secteur][taille]`, la disponibilité par secteur, et `par_secteur`
+(nom, composition, marques tels qu'imprimés sur ce dépliant quand ils diffèrent). Drapeaux :
+`tarifs_valides`, `livraison_validee`, `concepts.actif`, `editorial.a_l_affiche.actif`,
+`photos.depliants_actives`, tous éteints sauf le dernier.
+
+### `carte.html` : statique d'abord
+
+Toute la carte, avec ses prix pour les trois secteurs, est dans le HTML. Trois boutons radio (`#sec-…`)
+placés avant `<main>` choisissent le secteur ; la feuille ne montre que les éléments `[data-s]` du secteur
+coché. Sans JavaScript, la page est donc la carte entière, lisible, avec ses prix et les numéros à
+appeler. Avec `carte.js`, la même page devient une suite de vues tenues par le hachage :
+
+| Hachage | Vue |
+|---|---|
+| `#/` | l'entrée : un damier de six cases (cinq envies, « Toute la carte »), puis les collections |
+| `#/envie/<id>` | une envie : quelques recettes, trois prix par ligne |
+| `#/collection/<id>` | une collection |
+| `#/carte` (`?q=`, `?f=`, `?tri=`, `?c=`) | toute la carte : recherche, filtres, tri |
+| `#/p/<id>` | la fiche : taille, pâte, suppléments, total, « Ajouter au ticket » |
+| `#/composer` | la n° 29 : quatre ingrédients dans un carré 2 × 2 |
+| `#/pates` | pâtes fraîches : base, sauce, fromage |
+| `#/numero` | le plan des numéros |
+| `#/ticket` | le ticket, puis `commander.html` |
+
+Règles de la carte : six choix au premier écran ; un prix à un tap ; trois prix sur chaque ligne de pizza
+ou de flamm ; un seul aplat tomate par écran (l'action) ; la barre d'action de la fiche reste à l'écran
+au téléphone et devient la confirmation après l'ajout ; à la première visite la question « Pour quel
+restaurant ? » est posée au moment d'ajouter, et si le prix change avec la carte choisie rien n'est
+ajouté sans un second tap ; les images de synthèse sont du décor légendé, jamais un plat ; les quatre
+photos du dépliant sont affichées à leur taille d'origine avec leur légende.
+
+### `order.js` : le moteur
+
+`window.OCadre.commande` (API v7) est la seule source des prix, des refus et du ticket ; `carte.js` et la
+page Commander n'additionnent rien eux-mêmes. Stockage : `localStorage["ocadre-commande-v7"]`
+(`{ v, secteur, mode, lignes }`), `sessionStorage["ocadre-derniere-commande-v7"]` (dernier ticket préparé),
+`sessionStorage["ocadre-avec-vues"]` (suggestions déjà montrées). Événements : `ocadre:panier`,
+`ocadre:secteur`. Les autres pages mènent à `carte.html` ; `main.js` fait pointer les liens
+`a[data-ticket]` vers `commander.html` dès que le ticket contient une ligne.
+
+`commander.html` : le ticket (quantités, retrait, « modifier » qui rouvre la fiche avec `&de=commande`),
+le compte (sous-total ; livraison « à confirmer » avec le barème imprimé), le créneau, les coordonnées,
+puis l'appel : le client lit son ticket au téléphone. Rien n'est envoyé.
+
+### Contrôles automatiques
+
+Depuis la racine du site, serveur d'aperçu lancé sur le port 8931 :
+
+```
+node docs/tests/fumee-carte.js       # la carte : parcours, vérité des prix affichés, sans JS, mouvement réduit, largeurs
+node docs/tests/fumee-retouches.js   # contrôles ajoutés après les relectures (prix qui change, confirmation, retours)
+node docs/tests/fumee-commande.js    # la page Commander de bout en bout, cinq largeurs ; doit finir par « no errors »
+node docs/tests/prix-moteur.js       # chaque produit, taille, option, supplément : prix du moteur = prix du catalogue
+```
+
+Ils demandent `playwright` (Chromium) installé hors du site ; le site lui-même n'a aucune dépendance.
+
+### Écarts connus
+
+- La plus grande image au chargement (LCP) à 1440 px est le carré filaire de l'entrée, pas du texte.
+- `order.js` (81 Ko) et `carte.js` (58 Ko) non minifiés dépassent les budgets de poids visés à la
+  spécification ; aucune minification, faute de build.
+- Polices servies par Google Fonts (héritage de la v6), chargées sans bloquer le rendu.
+

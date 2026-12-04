@@ -1,6 +1,8 @@
 # O’Cadre : trois stratégies de carte, une recommandation, une architecture
 
-Document de travail du 3 décembre 2026. Il s’appuie sur le catalogue vérifié (`../catalogue/catalogue.json`) et sur l’audit (`../catalogue/AUDIT.md`).
+Document de travail du 3 décembre 2026. Il s’appuie sur le catalogue vérifié (`../donnees/catalogue.json`) et sur l’audit (`AUDIT.md`).
+
+> **Mise à jour du 4 décembre 2026, après la construction du site.** Le temps 1 de la recommandation (chapitre 6) est construit ; les temps 2 et 3 n’ont pas commencé et aucune donnée de vente n’existe toujours. Quatre points de ce document ne correspondent pas au site tel qu’il est : (1) le premier écran montre six cases (cinq envies et « Toute la carte »), pas la liste du § 7.5 ; les Signatures sont sous « Découvrir » et en tête des collections ; (2) aucune variation n’est repliée derrière une recette de tête ; (3) Les Classiques sont décrits par leur règle réelle, « Autour du jambon : la Reine et ses variantes », la formule « jambon, champignons, olives » ne valant pas pour les dix (la n° 13 Mozzarella n’a pas de champignons) ; (4) chaque carte écrit les noms comme son dépliant (« Pizza dessert », « Arancini à la viande », « Poulet mariné » à Betting et Saint-Avold). Détail des écarts : `COMPARAISON.md`, § 5 et § 7.
 
 **Comment lire ce document**
 
@@ -437,7 +439,7 @@ Règle d’affectation : Catégorie imprimée « Boissons ».
 | Vin rouge | (aucune composition imprimée) | F, B, SA | - |
 | Lambrusco | (aucune composition imprimée) | B, SA seulement | - |
 
-Contrôle (script `work/build.py`) : 79 produits du catalogue, 79 affectés, chacun une seule fois (Les Signatures 5 ; Les Classiques 10 ; Les Gourmandes 6 ; Les Intenses 7 ; Mer & Jardin 7 ; Composer mon carré 1 ; Les Flamms 9 ; L’Atelier italien 7 ; Les Salades 10 ; Les Desserts 4 ; Les Boissons 13), plus le bloc composé des pâtes fraîches rangé dans L’Atelier italien.
+Contrôle (script `construire_strategie.py`) : 79 produits du catalogue, 79 affectés, chacun une seule fois (Les Signatures 5 ; Les Classiques 10 ; Les Gourmandes 6 ; Les Intenses 7 ; Mer & Jardin 7 ; Composer mon carré 1 ; Les Flamms 9 ; L’Atelier italien 7 ; Les Salades 10 ; Les Desserts 4 ; Les Boissons 13), plus le bloc composé des pâtes fraîches rangé dans L’Atelier italien.
 <!-- /gen:affectation -->
 
 ### 7.4 Cas à signaler
@@ -480,4 +482,4 @@ Compte : cinq produits visibles d’abord, au lieu de 35 lignes de pizzas. Les 9
 4. Le mot « carré » pour les 29 et 40 cm, et les dimensions réelles.
 5. Les marques halal affichables, produit par produit.
 6. L’accès aux ventes de caisse par produit et par taille, sans quoi le temps 3 n’a pas lieu.
-7. Les 22 questions du catalogue (`../catalogue/AUDIT.md`, § 9), dont celles qui touchent l’architecture : calzone, n° 29, bases des n° 12, 25, 27 et 33.
+7. Les 22 questions du catalogue (`AUDIT.md`, § 9), dont celles qui touchent l’architecture : calzone, n° 29, bases des n° 12, 25, 27 et 33.

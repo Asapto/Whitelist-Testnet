@@ -17,11 +17,37 @@ ensuite demandé pour O'Cadre deux adaptations successives :
   design: https://landonorris.com/ » → version du commit 71972c1 (jugée « pas mal »).
 - « maintenant une version comme: https://terminal-industries.com/ si il te manque
   des images ou des ressources utilisent blender et genere des aliments legumes
-  fruit etc » → version actuelle (principes repris, rien de copié ; voir
+  fruit etc » → version du commit 9afb37c, base du site actuel (principes repris, rien de copié ; voir
   `docs/SYSTEME.md` et `docs/RENDUS.md`).
 
 Il autorise donc des images 3D faites avec Blender quand les photos manquent. Elles
 sont légendées « Image de synthèse » et ne remplacent pas les photos des plats.
+
+Toujours le 3 décembre 2026 : « parfait utlise chatgpt pour un rendu photorealist ».
+L'assistant n'a pas accès à ChatGPT ; le propriétaire a refusé de fournir une clé
+OpenAI, a demandé les prompts (« genere les prompt alors »), puis a généré lui-même
+les images dans ChatGPT et les a envoyées. Elles sont dans `assets/img/3d/` et
+restent légendées « Image de synthèse ».
+
+## Refonte de la carte (brief du 4 décembre 2026)
+
+Brief « Refonte stratégique, commerciale et visuelle de la carte ». Règles qu'il a
+écrites et qui restent valables pour toute suite :
+
+- « N'invente aucune donnée commerciale, aucun prix, aucun ingrédient ni aucune
+  statistique de vente. Distingue clairement les informations vérifiées des
+  hypothèses. »
+- « Ne modifie pas les tarifs commerciaux ni les recettes réellement vendues sans
+  validation. Présente les innovations culinaires comme des concepts tant qu'elles
+  ne sont pas approuvées. »
+- « Moins de choix apparents. Plus de désir. Une identité plus forte. »
+
+Les prix et compositions du site viennent des dépliants scannés publiés sur
+ocadre.com (`docs/donnees/catalogue.json`). Les questions en attente de sa réponse
+sont dans `docs/carte/QUESTIONS_PROPRIETAIRE.md`.
+
+Le projet « de la commande à la livraison, en 1 clic » (vraie commande en ligne) a
+été remis à plus tard par lui (« pour plus tard ») : ne pas le commencer sans demande.
 
 Avant de s'en inspirer, ouvrir réellement ces sites (ou demander des captures).
 landonorris.com et terminal-industries.com ont pu être consultés (hôtes autorisés

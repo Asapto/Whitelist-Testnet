@@ -37,7 +37,7 @@
       <a href="contact.html" aria-current="page">Contact</a>
     </nav>
     <div class="capsule__actes">
-      <a class="btn btn--accent capsule__commander" href="commander.html">Commander</a>
+      <a class="btn btn--accent capsule__commander" href="carte.html" data-ticket>Commander</a>
       <a class="btn btn--gris capsule__repli" href="#pied">Menu</a>
       <button class="capsule__burger" type="button" aria-expanded="false" aria-controls="menu" aria-label="Ouvrir le menu"><i></i><i></i></button>
     </div>
@@ -47,7 +47,7 @@
   <ul class="menu__liens">
     <li><a href="index.html" style="--i:0">Accueil</a></li>
     <li><a href="carte.html" style="--i:1">La carte</a></li>
-    <li><a href="commander.html" style="--i:2">Commander</a></li>
+    <li><a href="carte.html" data-ticket style="--i:2">Commander</a></li>
     <li><a href="index.html#restaurants" style="--i:3">Nos restaurants</a></li>
     <li><a href="avis.html" style="--i:4">Avis</a></li>
     <li><a href="contact.html" style="--i:5" aria-current="page">Événements &amp; contact</a></li>
@@ -172,7 +172,7 @@
           <p class="mono pg-plan__repli">Plan Google Maps · 40 rue Nationale, Forbach</p>
           <iframe title="Plan d’accès O’Cadre Forbach" src="https://www.google.com/maps?q=40+rue+Nationale+57600+Forbach&amp;output=embed" loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe>
         </div>
-        <p class="pg-lieu__actes"><a class="btn btn--sombre" href="commander.html?secteur=forbach" aria-label="Commander à Forbach">Commander</a><a class="btn btn--gris" href="https://www.google.com/maps/search/?api=1&amp;query=40+rue+Nationale+57600+Forbach" target="_blank" rel="noopener" aria-label="Itinéraire vers O’Cadre Forbach">Itinéraire</a></p>
+        <p class="pg-lieu__actes"><a class="btn btn--sombre" href="carte.html?secteur=forbach" aria-label="Commander à Forbach">Commander</a><a class="btn btn--gris" href="https://www.google.com/maps/search/?api=1&amp;query=40+rue+Nationale+57600+Forbach" target="_blank" rel="noopener" aria-label="Itinéraire vers O’Cadre Forbach">Itinéraire</a></p>
       </li>
       <li class="casier pg-lieu" data-rv style="--i:1">
         <p class="mono casier__no">02 Restaurant</p>
@@ -183,7 +183,7 @@
           <p class="mono pg-plan__repli">Plan Google Maps · 34 rue Nationale, Betting</p>
           <iframe title="Plan d’accès O’Cadre Betting" src="https://www.google.com/maps?q=34+rue+Nationale+57800+Betting&amp;output=embed" loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe>
         </div>
-        <p class="pg-lieu__actes"><a class="btn btn--sombre" href="commander.html?secteur=merlebach" aria-label="Commander à Freyming-Merlebach">Commander</a><a class="btn btn--gris" href="https://www.google.com/maps/search/?api=1&amp;query=34+rue+Nationale+57800+Betting" target="_blank" rel="noopener" aria-label="Itinéraire vers O’Cadre Betting">Itinéraire</a></p>
+        <p class="pg-lieu__actes"><a class="btn btn--sombre" href="carte.html?secteur=merlebach" aria-label="Commander à Freyming-Merlebach">Commander</a><a class="btn btn--gris" href="https://www.google.com/maps/search/?api=1&amp;query=34+rue+Nationale+57800+Betting" target="_blank" rel="noopener" aria-label="Itinéraire vers O’Cadre Betting">Itinéraire</a></p>
       </li>
       <li class="casier pg-lieu" data-rv style="--i:2">
         <p class="mono casier__no">03 Secteur desservi</p>
@@ -195,7 +195,7 @@
           <p class="mono">Même numéro que Freyming&#8209;Merlebach</p>
           <p class="synthese synthese--haut">Image de synthèse</p>
         </div>
-        <p class="pg-lieu__actes"><a class="btn btn--sombre" href="commander.html?secteur=saint-avold" aria-label="Commander à Saint-Avold">Commander</a><a class="btn btn--gris" href="tel:+33387006662" aria-label="Appeler pour Saint-Avold&nbsp;: 03 87 00 66 62">Appeler</a></p>
+        <p class="pg-lieu__actes"><a class="btn btn--sombre" href="carte.html?secteur=saint-avold" aria-label="Commander à Saint-Avold">Commander</a><a class="btn btn--gris" href="tel:+33387006662" aria-label="Appeler pour Saint-Avold&nbsp;: 03 87 00 66 62">Appeler</a></p>
       </li>
     </ul>
     <ul class="pg-vues" aria-label="Photos des restaurants">
@@ -208,7 +208,7 @@
 </section>
 
 <!-- 3 · QUESTIONS. Uniquement des faits déjà présents sur le site : horaires, secteurs, numéros, déroulé de la commande,
-     prix indicatifs, moyens de paiement prévus, événements. <details> natif ; les puces (main.js) filtrent par sujet. -->
+     prix de la carte publiée, moyens de paiement prévus, événements. <details> natif ; les puces (main.js) filtrent par sujet. -->
 <section class="bloc enc-haut enc-c-basilic pg-faq" aria-labelledby="faq-title">
   <div class="boite pg-deux pg-deux--etroit">
     <div class="pg-deux__texte pg-deux__texte--colle">
@@ -227,11 +227,11 @@
       <div class="accs" id="faq-liste">
         <details class="acc" data-themes="commande" open>
           <summary>Comment passer commande&#8239;?</summary>
-          <div class="acc__corps"><p>En ligne, sans inscription&nbsp;: vous choisissez votre secteur, votre repas et votre créneau. Le site prépare votre commande, et c’est vous qui la transmettez au restaurant par téléphone. Vous pouvez aussi appeler directement.</p><p><a class="lien" href="commander.html">Commander en ligne</a></p></div>
+          <div class="acc__corps"><p>En ligne, sans inscription&nbsp;: vous choisissez votre secteur, votre repas et votre créneau. Le site prépare votre commande, et c’est vous qui la transmettez au restaurant par téléphone. Vous pouvez aussi appeler directement.</p><p><a class="lien" href="carte.html" data-ticket>Commander en ligne</a></p></div>
         </details>
         <details class="acc" data-themes="commande">
           <summary>Les prix affichés sont&#8209;ils définitifs&#8239;?</summary>
-          <div class="acc__corps"><p>Non. Les prix de la carte sont indicatifs&nbsp;: le restaurant confirme le total à la commande. Les frais de livraison sont à confirmer avec le restaurant.</p></div>
+          <div class="acc__corps"><p>Non. Les prix affichés sont ceux de la carte publiée par le restaurant&nbsp;: il les confirme, avec le total, à la commande. Les frais de livraison sont à confirmer avec le restaurant.</p></div>
         </details>
         <details class="acc" data-themes="commande">
           <summary>Peut&#8209;on payer en ligne&#8239;?</summary>
@@ -267,7 +267,7 @@
   <i class="pied__cadre" aria-hidden="true"></i>
   <div class="pied__appel">
     <p class="pied__phrase">Goûtez la différence.</p>
-    <a class="btn btn--sombre btn--lg" href="commander.html">Commander en ligne</a>
+    <a class="btn btn--sombre btn--lg" href="carte.html" data-ticket>Commander en ligne</a>
   </div>
   <div class="pied__cols">
     <div class="pied__marque">
@@ -310,7 +310,7 @@
   </div>
 </footer>
 <div class="barre">
-  <a class="btn btn--accent" href="commander.html">Commander en ligne <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+  <a class="btn btn--accent" href="carte.html" data-ticket>Choisir et commander <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
   <a class="btn btn--gris" href="index.html#restaurants" data-calls aria-label="Appeler&nbsp;: choisir le restaurant"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6.2 6.2l1.3-1.3a2 2 0 0 1 2.1-.5c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z"/></svg></a>
 </div>
 <script src="assets/js/main.js" defer></script>

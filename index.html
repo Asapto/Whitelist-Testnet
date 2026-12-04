@@ -39,7 +39,7 @@
       <a href="contact.html">Contact</a>
     </nav>
     <div class="capsule__actes">
-      <a class="btn btn--accent capsule__commander" href="commander.html">Commander</a>
+      <a class="btn btn--accent capsule__commander" href="carte.html" data-ticket>Commander</a>
       <a class="btn btn--gris capsule__repli" href="#pied">Menu</a>
       <button class="capsule__burger" type="button" aria-expanded="false" aria-controls="menu" aria-label="Ouvrir le menu"><i></i><i></i></button>
     </div>
@@ -49,7 +49,7 @@
   <ul class="menu__liens">
     <li><a href="index.html" style="--i:0" aria-current="page">Accueil</a></li>
     <li><a href="carte.html" style="--i:1">La carte</a></li>
-    <li><a href="commander.html" style="--i:2">Commander</a></li>
+    <li><a href="carte.html" data-ticket style="--i:2">Commander</a></li>
     <li><a href="index.html#restaurants" style="--i:3">Nos restaurants</a></li>
     <li><a href="avis.html" style="--i:4">Avis</a></li>
     <li><a href="contact.html" style="--i:5">Événements &amp; contact</a></li>
@@ -78,7 +78,7 @@
         <picture class="paire__fil"><source media="(max-aspect-ratio: 4/5)" srcset="assets/img/3d/hero-fil-m.webp" width="1024" height="1536"><img src="assets/img/3d/hero-fil.webp" alt="" width="1536" height="1024" loading="lazy" decoding="async"></picture>
         <div class="acc-ouv__cadre" aria-hidden="true">
           <span class="volet__etiq acc-ouv__etiq acc-ouv__etiq--a"><b>Carrée</b></span>
-          <span class="volet__etiq acc-ouv__etiq acc-ouv__etiq--b"><b>Pâte fine ou épaisse</b></span>
+          <span class="volet__etiq acc-ouv__etiq acc-ouv__etiq--b"><b>Trois tailles</b></span>
         </div>
       </figure>
       <div class="acc-ouv__bas">
@@ -102,28 +102,26 @@
   </div>
 </section>
 
-<!-- 3 · LA CARTE. Couture nuit → blanc. Une grille à croix : une famille par case (35 pizzas et 8 flamms sont les
-     chiffres de la maison ; les autres familles portent leur mot). Chaque case ouvre la famille dans la commande.
+<!-- 3 · LA CARTE. Couture nuit → blanc. Une grille à croix : les six entrées de la carte (cinq envies, et toute la
+     carte), les mêmes que le plateau de carte.html. « 35 pizzas » est le compte de assets/data/menu.json ; aucun prix ici.
      Puis les trois façons de manger O’Cadre, en cartes grises numérotées, avec de vraies photos (jamais agrandies). -->
 <section class="bloc enc-haut enc-c-nuit acc-carte" id="carte" aria-labelledby="carte-h">
   <img class="acc-flot acc-flot--tomate" data-derive="0.1" src="assets/img/3d/tomate.webp" alt="" width="900" height="900" loading="lazy">
   <div class="boite">
     <header class="tete">
       <p class="sur">La carte</p>
-      <h2 id="carte-h">35 pizzas, 8&nbsp;flamms, en pâte fine ou pâte épaisse.</h2>
-      <p class="tete__texte">Un vaste choix de pizzas, flamms, spécialités italiennes, pâtes et raviolis frais faits maison, avec un large choix de sauces et de fromages pour les accompagner.</p>
+      <h2 id="carte-h">35 pizzas carrées. Six façons d’y entrer.</h2>
+      <p class="tete__texte">Cinq envies pour choisir sans tout lire, et toute la carte, numéros et prix, à un geste.</p>
     </header>
-    <ul class="quadri acc-familles" style="--g-n-large: 4" aria-label="Les familles de la carte">
-      <li class="quadri__case"><a class="acc-fam" href="commander.html#cat-pizzas" aria-label="35 pizzas. Commander"><span class="quadri__chiffre">35</span><span class="mono">Pizzas carrées</span></a></li>
-      <li class="quadri__case"><a class="acc-fam" href="commander.html#cat-flamms" aria-label="8 flamms. Commander"><span class="quadri__chiffre">8</span><span class="mono">Flamms</span></a></li>
-      <li class="quadri__case"><a class="acc-fam" href="commander.html#cat-pates"><span class="ts-carte">Pâtes fraîches</span><span class="mono">À composer</span></a></li>
-      <li class="quadri__case"><a class="acc-fam" href="commander.html#cat-raviolis"><span class="ts-carte">Raviolis maison</span><span class="mono">Trois farces</span></a></li>
-      <li class="quadri__case"><a class="acc-fam" href="commander.html#cat-specialites"><span class="ts-carte">Spécialités</span><span class="mono">Arancinis, lasagnes</span></a></li>
-      <li class="quadri__case"><a class="acc-fam" href="commander.html#cat-salades"><span class="ts-carte">Salades</span><span class="mono">Produits frais</span></a></li>
-      <li class="quadri__case"><a class="acc-fam" href="commander.html#cat-desserts"><span class="ts-carte">Desserts</span><span class="mono">Faits maison</span></a></li>
-      <li class="quadri__case"><a class="acc-fam acc-fam--tout" href="carte.html"><span class="ts-carte">Toute la carte</span><span class="mono mono--accent">Lire <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></a></li>
+    <ul class="quadri acc-familles" style="--g-n-large: 3" aria-label="Six entrées dans la carte">
+      <li class="quadri__case"><a class="acc-fam" href="carte.html#/envie/classique"><span class="ts-carte">Un classique</span><span class="mono">Jambon, champignons, olives</span></a></li>
+      <li class="quadri__case"><a class="acc-fam" href="carte.html#/envie/decouvrir"><span class="ts-carte">Découvrir</span><span class="mono">Le carré qui porte notre nom</span></a></li>
+      <li class="quadri__case"><a class="acc-fam" href="carte.html#/envie/genereux"><span class="ts-carte">Généreux</span><span class="mono">Six garnitures, ou la pâte en double</span></a></li>
+      <li class="quadri__case"><a class="acc-fam" href="carte.html#/envie/releve"><span class="ts-carte">Relevé</span><span class="mono">Poivre, moutarde, épices</span></a></li>
+      <li class="quadri__case"><a class="acc-fam" href="carte.html#/composer"><span class="ts-carte">Composer</span><span class="mono">N°&nbsp;29&nbsp;: vos 4&nbsp;ingrédients</span></a></li>
+      <li class="quadri__case"><a class="acc-fam acc-fam--tout" href="carte.html#/carte"><span class="ts-carte">Toute la carte</span><span class="mono mono--accent">Tous les numéros, tous les prix <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></a></li>
     </ul>
-    <p class="mono acc-carte__note">Carte et prix indicatifs, en cours de validation par le restaurant</p>
+    <p class="mono acc-carte__note">Prix de la carte publiée par le restaurant, confirmés à la commande.</p>
 
     <header class="tete acc-voies__tete">
       <p class="sur">Trois façons</p>
@@ -142,14 +140,14 @@
         <h3 class="casier__titre">Commandez en ligne, sans inscription</h3>
         <p class="casier__texte">Votre secteur, votre repas, votre créneau. Vous transmettez la commande au restaurant par téléphone.</p>
         <img class="casier__image" style="max-width: 400px" src="assets/img/cadres/comptoir.jpg" alt="Le comptoir d’un restaurant O’Cadre" width="400" height="400" loading="lazy">
-        <a class="btn btn--gris btn--bloc" href="commander.html?mode=emporter">Commander à emporter</a>
+        <a class="btn btn--gris btn--bloc" href="carte.html?mode=emporter">Commander à emporter</a>
       </li>
       <li class="casier" data-rv style="--i: 2">
         <p class="mono casier__no">03 Livraison</p>
         <h3 class="casier__titre">Livré dans trois secteurs</h3>
         <p class="casier__texte">Forbach, Freyming&#8209;Merlebach (Betting) et Saint&#8209;Avold. Frais de livraison à confirmer avec le restaurant.</p>
         <img class="casier__image" style="max-width: 560px" src="assets/img/cadres/facade.jpg" alt="La façade d’un restaurant O’Cadre, enseigne «&nbsp;Pizzas &amp; pâtes&nbsp;», et deux voitures de livraison aux couleurs de l’enseigne" width="560" height="386" loading="lazy">
-        <a class="btn btn--gris btn--bloc" href="commander.html?mode=livraison">Commander en livraison</a>
+        <a class="btn btn--gris btn--bloc" href="carte.html?mode=livraison">Commander en livraison</a>
       </li>
     </ul>
   </div>
@@ -202,7 +200,7 @@
         <div class="verte__interieur">
           <p class="ts-carte">C’est de la géométrie.</p>
           <p class="doux6 petit acc-calcul__mot">Un rond n’occupe que 78,5&#8239;% du carré&nbsp;: les quatre coins sont en plus. Et c’est une exclusivité O’Cadre.</p>
-          <a class="btn btn--blanc" href="commander.html#cat-pizzas">Choisir une carrée</a>
+          <a class="btn btn--blanc" href="carte.html#carte-pizzas">Choisir une carrée</a>
         </div>
       </div>
     </div>
@@ -222,8 +220,8 @@
     <article class="trait">
       <div class="trait__texte">
         <p class="mono trait__no">01</p>
-        <h3 class="ts-trait ts-fort">Fine ou épaisse</h3>
-        <p class="ts-trait" data-allume>35 pizzas et 8 flamms, en pâte fine ou pâte épaisse, pour tous les goûts.</p>
+        <h3 class="ts-trait ts-fort">Trois tailles</h3>
+        <p class="ts-trait" data-allume>35 pizzas carrées, presque toutes en trois tailles&nbsp;: 29&nbsp;cm, 40&nbsp;cm et 40x60&nbsp;cm. Et des flamms.</p>
       </div>
       <figure class="volet volet--haut">
         <img src="assets/img/3d/dessus-jour.webp" alt="Image de synthèse&nbsp;: une pizza carrée vue de dessus, sur une pelle en bois" width="1254" height="1254" loading="lazy">
@@ -305,19 +303,19 @@
           <p class="mono acc-lieu__cp">57600</p>
           <div class="acc-lieu__nom"><h3 class="ts-sous">Forbach</h3><address>40 rue Nationale, 57600 Forbach</address></div>
           <div class="acc-lieu__tel"><a class="tel6" href="tel:+33387875432">03&nbsp;87&nbsp;87&nbsp;54&nbsp;32</a><small>Fermé le dimanche midi</small></div>
-          <p class="acc-lieu__actes"><a class="btn btn--gris" href="commander.html?secteur=forbach" aria-label="Commander à Forbach">Commander</a><a class="lien" href="https://www.google.com/maps/search/?api=1&amp;query=40+rue+Nationale+57600+Forbach" target="_blank" rel="noopener" aria-label="Itinéraire vers O’Cadre Forbach">Itinéraire</a></p>
+          <p class="acc-lieu__actes"><a class="btn btn--gris" href="carte.html?secteur=forbach" aria-label="Commander à Forbach">Commander</a><a class="lien" href="https://www.google.com/maps/search/?api=1&amp;query=40+rue+Nationale+57600+Forbach" target="_blank" rel="noopener" aria-label="Itinéraire vers O’Cadre Forbach">Itinéraire</a></p>
         </li>
         <li class="acc-lieu">
           <p class="mono acc-lieu__cp">57800</p>
           <div class="acc-lieu__nom"><h3 class="ts-sous">Freyming&#8209;Merlebach</h3><address>34 rue Nationale, 57800 Betting</address></div>
           <div class="acc-lieu__tel"><a class="tel6" href="tel:+33387006662">03&nbsp;87&nbsp;00&nbsp;66&nbsp;62</a><small>Fermé le samedi midi et le dimanche midi</small></div>
-          <p class="acc-lieu__actes"><a class="btn btn--gris" href="commander.html?secteur=merlebach" aria-label="Commander à Freyming-Merlebach">Commander</a><a class="lien" href="https://www.google.com/maps/search/?api=1&amp;query=34+rue+Nationale+57800+Betting" target="_blank" rel="noopener" aria-label="Itinéraire vers O’Cadre Betting">Itinéraire</a></p>
+          <p class="acc-lieu__actes"><a class="btn btn--gris" href="carte.html?secteur=merlebach" aria-label="Commander à Freyming-Merlebach">Commander</a><a class="lien" href="https://www.google.com/maps/search/?api=1&amp;query=34+rue+Nationale+57800+Betting" target="_blank" rel="noopener" aria-label="Itinéraire vers O’Cadre Betting">Itinéraire</a></p>
         </li>
         <li class="acc-lieu">
           <p class="mono acc-lieu__cp">57500</p>
           <div class="acc-lieu__nom"><h3 class="ts-sous">Saint&#8209;Avold</h3><address>Secteur desservi</address></div>
           <div class="acc-lieu__tel"><a class="tel6" href="tel:+33387006662">03&nbsp;87&nbsp;00&nbsp;66&nbsp;62</a><small>Fermé le samedi midi et le dimanche midi</small></div>
-          <p class="acc-lieu__actes"><a class="btn btn--gris" href="commander.html?secteur=saint-avold" aria-label="Commander à Saint-Avold">Commander</a><a class="lien" href="contact.html" aria-label="Contacter O’Cadre Saint-Avold">Contact</a></p>
+          <p class="acc-lieu__actes"><a class="btn btn--gris" href="carte.html?secteur=saint-avold" aria-label="Commander à Saint-Avold">Commander</a><a class="lien" href="contact.html" aria-label="Contacter O’Cadre Saint-Avold">Contact</a></p>
         </li>
       </ul>
       <div class="verte verte--onglet acc-cmd" id="commander">
@@ -326,9 +324,9 @@
         <p class="doux6 acc-cmd__texte">Votre secteur, votre repas, votre créneau. Vous la transmettez par téléphone.</p>
         <ol class="acc-cmd__etapes" aria-label="Les trois étapes"><li><b>01</b>Secteur</li><li><b>02</b>Repas</li><li><b>03</b>Créneau</li></ol>
         <div class="verte__interieur">
-          <a class="btn btn--accent btn--bloc btn--lg" href="commander.html">Commander en ligne</a>
+          <a class="btn btn--accent btn--bloc btn--lg" href="carte.html" data-ticket>Commander en ligne</a>
           <a class="btn btn--sombre btn--bloc" href="carte.html">Voir la carte</a>
-          <p class="doux6 petit">Prix indicatifs&nbsp;; frais de livraison à confirmer avec le restaurant.</p>
+          <p class="doux6 petit">Prix de la carte publiée par le restaurant, confirmés à la commande. Frais de livraison à confirmer avec le restaurant.</p>
         </div>
       </div>
     </div>
@@ -340,7 +338,7 @@
   <i class="pied__cadre" aria-hidden="true"></i>
   <div class="pied__appel">
     <p class="pied__phrase">Goûtez la différence.</p>
-    <a class="btn btn--sombre btn--lg" href="commander.html">Commander en ligne</a>
+    <a class="btn btn--sombre btn--lg" href="carte.html" data-ticket>Commander en ligne</a>
   </div>
   <div class="pied__cols">
     <div class="pied__marque">
@@ -383,7 +381,7 @@
   </div>
 </footer>
 <div class="barre">
-  <a class="btn btn--accent" href="commander.html">Commander en ligne <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+  <a class="btn btn--accent" href="carte.html" data-ticket>Choisir et commander <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
   <a class="btn btn--gris" href="index.html#restaurants" data-calls aria-label="Appeler&nbsp;: choisir le restaurant"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6.2 6.2l1.3-1.3a2 2 0 0 1 2.1-.5c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z"/></svg></a>
 </div>
 <script src="assets/js/main.js" defer></script>

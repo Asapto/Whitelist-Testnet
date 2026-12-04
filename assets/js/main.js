@@ -11,7 +11,7 @@
   if (toggle && menu) {
     /* html.menu-ouvert : la page derrière ne défile pas ; le reste du document est inerte (le focus reste
        dans la capsule et le menu, qui se suivent dans le DOM) */
-    var behind = document.querySelectorAll("main, .pied, .barre, .note");
+    var behind = document.querySelectorAll("main, .pied, .barre, .note, .ct-radio");
     var isOpen = function () { return menu.classList.contains("is-ouvert"); };
     var setNav = function (open) {
       menu.classList.toggle("is-ouvert", open);
@@ -49,6 +49,15 @@
       else if (large.addListener) large.addListener(onLarge);
     }
   }
+
+  /* ---- « Commander » : sans ticket, on commence par la carte (c'est le lien écrit dans le HTML) ; avec un ticket
+     en cours, les mêmes boutons mènent droit à la page Commander ------------------------------------------------ */
+  try {
+    var tk = JSON.parse(localStorage.getItem("ocadre-commande-v7") || "null");
+    if (tk && tk.v === 7 && tk.lignes && tk.lignes.length) {
+      document.querySelectorAll("a[data-ticket]").forEach(function (a) { a.setAttribute("href", "commander.html"); });
+    }
+  } catch (e) { /* stockage indisponible : les liens restent sur la carte */ }
 
   /* ---- Lien actif : capsule, menu, pied (le HTML le pose déjà ; filet si une page l'oublie) ---- */
   var path = location.pathname.split("/").pop() || "index.html";
