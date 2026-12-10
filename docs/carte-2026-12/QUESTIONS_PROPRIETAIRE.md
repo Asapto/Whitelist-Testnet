@@ -29,7 +29,7 @@ Les dépliants impriment trois tarifs (« légumes », « viande / poisson », �
 Le dépliant dit seulement « 4 ingrédients au choix ». Le site propose les garnitures imprimées sur les autres pizzas de la carte du secteur, sans le saumon ni les sauces, au prix imprimé quel que soit le choix, et écrit « Le restaurant confirme vos quatre ingrédients au téléphone ». À confirmer : la liste admise, les ingrédients exclus ou avec supplément, le même ingrédient en double ou non.
 
 ### A7. Étoile verte « viande halal »
-Le site reprend l’étoile telle qu’imprimée, restaurant par restaurant, sous le libellé « Étoile verte de la carte : viande halal », sans nommer d’organisme (aucun n’est imprimé). Il ne la reprend pas sur la salade O’Cadre, qui la porte à Betting et Saint-Avold alors que sa composition contient du jambon de Parme. À confirmer : l’étoile de la salade O’Cadre est-elle une erreur d’impression ? La n° 33 Poivre (étoile à Betting et Saint-Avold, pas à Forbach) ? Peut-on publier cette marque en ligne, et avec quelle formule ?
+Le site reprend l’étoile telle qu’imprimée, restaurant par restaurant, sous le libellé « Étoile verte de la carte : viande halal », sans nommer d’organisme (aucun n’est imprimé). Il ne la reprend pas sur la salade O’Cadre, qui la porte à Betting et Saint-Avold alors que sa composition contient du jambon de Parme. À confirmer : l’étoile de la salade O’Cadre est-elle une erreur d’impression ? La n° 33 Poivre (étoile à Betting et Saint-Avold, pas à Forbach) ? Peut-on publier cette marque en ligne, et avec quelle formule ? À Betting, la légende imprimée est « Nos plats disponibles avec ✱ Viande Halal » : le plat étoilé est-il toujours préparé avec de la viande halal, ou seulement sur demande ? D’ici la réponse, la carte de Betting du site de commande écrit « Étoile verte du dépliant : viande halal » et non « Halal ».
 
 ### A8. « Sans viande ni poisson »
 La marque est calculée d’après la composition imprimée et le site précise qu’elle ne dit rien des allergènes ni de la préparation. Le site ne publie aucune information sur les allergènes. **Le restaurant doit fournir sa liste d’allergènes par plat s’il veut qu’elle figure en ligne** (obligation d’information pour la vente à distance : à vérifier avec votre conseil, le site ne tranche pas ce point de droit).
@@ -90,7 +90,7 @@ Forbach et Saint-Avold : barème par montant (offerte au-dessus de 25 €, 2 €
 Le mot est imprimé nettement ; le dépliant ne dit pas s’il s’agit de saucisson piquant ou de poivrons/piments. Que mettre dans la description ?
 
 ### B14. Bases des pizzas n° 12, 25, 27, 33
-Le dépliant annonce « Base sauce tomate et fromage ». Dame Blanche (crème fraîche en tête de composition), Kebab (crème fraîche), Carbo (« base carbonara ») et Poivre (« base poivrée ») : la base annoncée remplace-t-elle la sauce tomate, ou s’y ajoute-t-elle ? Le catalogue garde le texte imprimé et signale l’hypothèse retenue.
+Le dépliant annonce « Base sauce tomate et fromage ». Dame Blanche (crème fraîche en tête de composition), Kebab (crème fraîche), Carbo (« base carbonara ») et Poivre (« base poivrée ») : la base annoncée remplace-t-elle la sauce tomate, ou s’y ajoute-t-elle ? Le catalogue garde le texte imprimé et signale l’hypothèse retenue. Même question à Betting pour les n° 34 et 35 (« mi-crème, mi-tomate ») et pour la flamm Carbo (« base sauce carbonara » sous « Base crème fraîche »).
 
 ### B15. Pizza n° 29 Spéciale
 « 4 ingrédients au choix » : quels ingrédients sont éligibles (tous ceux de la carte ? saumon, Saint-Jacques compris ?) et y a-t-il un supplément selon l’ingrédient ? Le n° 29 est exclu du calzone sur les trois dépliants.
@@ -105,7 +105,7 @@ Mention imprimée : « Photographies non contractuelles. Crédits photos : Aroba
 24 € imprimé, soit le même prix que la Gratinée (24 €) alors que la Forestière est plus chère dans les deux autres tailles. Lu identique par les deux lecteurs et relu sur le scan : coquille du dépliant ou prix réel ?
 
 ### B19. Sauces Rustico et Scampi
-« pignons de pain » est imprimé (Forbach, Saint-Avold) : probablement « pignons de pin ». À Betting, la composition de Rustico est plus courte (« pesto tomate séchée, jambon de Parme ») et un seul « + 5 € » est imprimé entre les lignes Rustico et Scampi : vaut-il pour les deux ? Les neuf autres sauces n’ont aucune composition imprimée.
+« pignons de pain » est imprimé (Forbach, Saint-Avold) : probablement « pignons de pin ». À Betting, la composition de Rustico est plus courte (« pesto tomate séchée, jambon de Parme ») et un seul « + 5 € » est imprimé entre les lignes Rustico et Scampi : vaut-il pour les deux ? Les neuf autres sauces n’ont aucune composition imprimée. Prix des pâtes : « PÂTES 9,80 € + 1 SAUCE (+ 1 € à + 5 €) + 1 FROMAGE » est lu comme 9,80 € plus le montant de la sauce, premier fromage sans supplément (donc 10,80 € au minimum) : est-ce bien ainsi que le restaurant facture ?
 
 ### B20. Desserts
 Tiramisu à 4,50 € (Forbach, Saint-Avold) ou 4 € « au choix : nature / nutella / speculos » (Betting). « Pizza Nutella » Normale (4 personnes) 11 € / Maxi (8 personnes) 20 € à Forbach ; « Pizza dessert » 2-4 pers. 11 €, 4-8 pers. 20 €, 8-12 pers. 30 € à Betting et Saint-Avold, avec une composition différente. Quelle version par secteur ?

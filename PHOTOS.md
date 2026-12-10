@@ -1,12 +1,12 @@
 # Photos individuelles des plats
 
-Le projet contient désormais **121 visuels d’illustration** : **77 articles de la nouvelle carte Forbach** et les **44 articles Betting conservés**. Les JPEG de 768 × 768 pixels sont intégrés à la carte web, à la commande et aux ressources natives iOS. Saint-Avold est fermé.
+Le projet contient **147 visuels d’illustration** : **77 articles de la carte Forbach** et **70 articles de la carte Betting**, qui reprennent à l’identique le visuel du plat de même nom à Forbach (pour huit d’entre eux la composition imprimée à Betting diffère un peu : voir la réserve de `CARTE-BETTING.md`, section « Visuels »). Quatre plats propres à Betting (Sucuk, flamm Carbo, salade Parisienne, Lambrusco) n’ont pas de photo — **photo à fournir** — et n’empruntent celle d’aucun autre plat ; voir [CARTE-BETTING.md](CARTE-BETTING.md). Les JPEG de 768 × 768 pixels sont intégrés à la carte web, à la commande et aux ressources natives iOS. Saint-Avold est fermé.
 
 La carte et la commande affichent ces photos dans des fiches adaptatives avec chargement différé et textes alternatifs. Les URL renvoyées par l’API sont conservées si elles sont du même site ; une URL externe est écartée au profit du fichier local. Les favoris reprennent également les photos.
 
-Le seed serveur utilise la photo du produit, puis celle de la catégorie en repli. Pour une base déjà initialisée, relancer le seed selon `server/README.md` pour synchroniser les URL. Aucun seed n’a été exécuté sur une base réelle dans cette livraison.
+Le seed serveur utilise la photo du produit ; un produit sans photo n’a pas d’image (`imageUrl` nul), sans repli sur la photo de la catégorie. Pour une base déjà initialisée, relancer le seed selon `server/README.md` pour synchroniser les URL. Aucun seed n’a été exécuté sur une base réelle dans cette livraison.
 
-L’application embarque 121 catalogues `Dish_*`, sélectionnés par identifiant de produit avant le repli de catégorie ; les photos restent donc disponibles hors ligne, même avec une ancienne URL de catégorie côté API. Les fiches et le panier utilisent cette correspondance.
+L’application embarque 147 catalogues `Dish_*`, sélectionnés par identifiant de produit ; les photos restent donc disponibles hors ligne. Un plat sans photo y est présenté dans un cadre neutre. Les fiches et le panier utilisent cette correspondance.
 
 La nouvelle série Forbach compte 69 images nouvelles ou corrigées et 8 images compatibles réutilisées. Les pizzas salées et les flamms représentées sont carrées ; la pizza au Nutella reste ronde, conformément à la vraie carte fournie. Les compositions au choix montrent une présentation possible.
 
@@ -14,4 +14,4 @@ La galerie Forbach, ses 77 originaux PNG de 1254 × 1254 pixels, ses 77 aperçus
 
 Les formats, la provenance, les chemins d’intégration et les contrôles sont détaillés dans [PHOTOS-MENU.md](PHOTOS-MENU.md). La répartition des 77 articles Forbach figure dans [CARTE-FORBACH.md](CARTE-FORBACH.md).
 
-Les 121 copies JPEG web/iOS ont été comparées par SHA-256 et correspondent. Ce contrôle de ressources a été effectué sous Windows ; la compilation et le rendu natif iOS restent à vérifier sur Mac avec Xcode.
+Les 147 copies JPEG web/iOS sont comparées octet par octet par `node ios/Scripts/verify-catalogue.cjs` et correspondent ; la compilation et le rendu natif iOS restent à vérifier sur Mac avec Xcode.

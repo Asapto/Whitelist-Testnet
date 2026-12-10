@@ -174,9 +174,13 @@ final class CatalogPricingTests: XCTestCase {
 
     func testBundledPhotosDoNotCollideForSameSlugAcrossCatalogues() {
         XCTAssertEqual(ProductPhotos.asset(for: "forbach--reine", url: nil), "Dish_forbach__reine")
-        XCTAssertEqual(ProductPhotos.asset(for: "reine", url: nil), "Dish_reine")
+        XCTAssertEqual(ProductPhotos.asset(for: "betting--reine", url: nil), "Dish_betting__reine")
         XCTAssertEqual(ProductPhotos.asset(for: nil, url: "https://example.test/assets/img/plats/forbach/reine.jpg"), "Dish_forbach__reine")
-        XCTAssertEqual(ProductPhotos.asset(for: nil, url: "assets/img/plats/reine.jpg"), "Dish_reine")
+        XCTAssertEqual(ProductPhotos.asset(for: nil, url: "assets/img/plats/betting/reine.jpg"), "Dish_betting__reine")
+        XCTAssertNil(ProductPhotos.asset(for: nil, url: "assets/img/plats/reine.jpg"))
+        // Betting-only dishes have no photo of their own and must not borrow one.
+        XCTAssertNil(ProductPhotos.asset(for: "betting--sucuk", url: nil))
+        XCTAssertNil(Theme.imageName(for: nil, productId: "betting--lambrusco"))
         XCTAssertNil(ProductPhotos.asset(for: nil, url: "assets/img/plats/other/reine.jpg"))
     }
 }

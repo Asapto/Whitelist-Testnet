@@ -6,6 +6,8 @@ import { isFormatPriceMap, isPriceCents } from './product-options';
 export type CatalogueChoice = {
   id: string; nom: string; priceDeltaCents: number; isDefault: boolean;
   formatKey?: string; priceDeltaByFormat?: Record<string, number>;
+  /** Import-time declaration only: formats in which the printed menu gives no amount, so the choice is not offered there. */
+  unavailableFormats?: string[];
 };
 export type CatalogueOption = {
   label: string; kind: 'standard' | 'format'; isRequired: boolean; minChoices: number;
@@ -59,6 +61,9 @@ export function parseCatalogue(value: unknown): WhitelistMenu {
         || (choice.isDefault !== undefined && typeof choice.isDefault !== 'boolean')
         || (choice.formatKey != null && (!text(choice.formatKey, 30) || !/^[a-z0-9][a-z0-9_-]*$/.test(choice.formatKey)))
         || (choice.priceDeltaByFormat != null && !isFormatPriceMap(choice.priceDeltaByFormat))
+        || (choice.unavailableFormats !== undefined && (!Array.isArray(choice.unavailableFormats) || !choice.unavailableFormats.length
+          || choice.priceDeltaByFormat == null || new Set(choice.unavailableFormats).size !== choice.unavailableFormats.length
+          || choice.unavailableFormats.some((format: unknown) => typeof format !== 'string' || !/^[a-z0-9][a-z0-9_-]{0,29}$/.test(format) || Object.hasOwn(choice.priceDeltaByFormat as object, format))))
         || (kind === 'format' && (!choice.formatKey || choice.priceDeltaByFormat != null))
         || (kind !== 'format' && choice.formatKey != null)) fail(`options.${key}.choix`);
       return { ...choice, isDefault: choice.isDefault ?? defaults.includes(legacy ? choice.nom : choice.id) } as CatalogueChoice;
@@ -70,6 +75,11 @@ export function parseCatalogue(value: unknown): WhitelistMenu {
     if (defaultCount > maxChoices || (defaultCount > 0 && defaultCount < minChoices)) fail(`options.${key}.defaut`);
     const defaut = legacy && option.defaut != null ? (Array.isArray(option.defaut) ? option.defaut.map(choiceSlug) : choiceSlug(option.defaut)) : option.defaut ?? null;
     options[key] = { label: option.label, kind, isRequired, minChoices, maxChoices, defaut, choix };
+  }
+  // A mistyped format key would silently drop a supplement: every key must be a format that exists in this catalogue.
+  const knownFormats = new Set(Object.values(options).filter((option) => option.kind === 'format').flatMap((option) => option.choix.map((choice) => choice.formatKey!)));
+  for (const [key, option] of Object.entries(options)) for (const choice of option.choix) {
+    if ([...Object.keys(choice.priceDeltaByFormat ?? {}), ...(choice.unavailableFormats ?? [])].some((format) => !knownFormats.has(format))) fail(`options.${key}.format-inconnu`);
   }
   const references = (keys: unknown, path: string): string[] => {
     if (!Array.isArray(keys) || keys.some((key) => !identifier(key) || !Object.hasOwn(options, key))
@@ -99,8 +109,17 @@ export function parseCatalogue(value: unknown): WhitelistMenu {
       const groups = keys.map((key) => options[key]);
       const formats = groups.filter((group) => group.kind === 'format');
       if (formats.length > 1) fail(`${product.id}.formats`);
-      for (const group of groups) for (const choice of group.choix) {
-        if (choice.priceDeltaByFormat && (!formats.length || formats[0].choix.some((format) => !Object.hasOwn(choice.priceDeltaByFormat!, format.formatKey!)))) fail(`${product.id}.prix-par-format`);
+      // Strict by default: a price map covers every format of the product. The only exception is a format the
+      // catalogue declares in unavailableFormats ("not offered there"); no amount is ever guessed for it.
+      const offered = (choice: CatalogueChoice, formatKey: string) => !choice.priceDeltaByFormat || Object.hasOwn(choice.priceDeltaByFormat, formatKey);
+      for (const group of groups) {
+        if (group.kind === 'format') continue;
+        for (const choice of group.choix) {
+          if (choice.priceDeltaByFormat && (!formats.length || !formats[0].choix.some((format) => offered(choice, format.formatKey!))
+            || formats[0].choix.some((format) => !offered(choice, format.formatKey!) && !(choice.unavailableFormats ?? []).includes(format.formatKey!)))) fail(`${product.id}.prix-par-format`);
+        }
+        const required = Math.max(group.minChoices, group.isRequired ? 1 : 0);
+        if (required && formats.length && formats[0].choix.some((format) => group.choix.filter((choice) => offered(choice, format.formatKey!)).length < required)) fail(`${product.id}.prix-par-format`);
       }
     }
   }

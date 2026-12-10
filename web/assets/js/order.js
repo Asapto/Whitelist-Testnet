@@ -100,7 +100,7 @@
     if (!anchor) return;
     var note = anchor.parentNode.querySelector(".menu-photo-note") || document.createElement("p");
     note.className = "fineprint menu-photo-note";
-    note.textContent = activeRestaurant === "forbach" ? "Tarifs de la carte Forbach fournie. Visuels d’illustration ; compositions et boissons au choix peuvent varier." : "Carte de Betting : sélection et tarifs indicatifs à confirmer. Visuels d’illustration.";
+    note.textContent = activeRestaurant === "forbach" ? "Tarifs de la carte Forbach fournie. Visuels d’illustration ; compositions et boissons au choix peuvent varier." : "Carte de Betting : prix du dépliant publié par le restaurant (non daté), à confirmer à la commande. Visuels d’illustration ; un plat sans visuel n’a pas encore de photo.";
     anchor.parentNode.insertBefore(note, anchor);
   }
   function tel(s) { return esc(String(s).replace(/ /g, NBSP)); }
@@ -615,7 +615,8 @@
      aucune donnée de vente ne le fonde. */
   function badge(item) {
     var b = [];
-    if (item.halal_carte) b.push('<span class="item__tag">Halal</span>');
+    /* halal_mention : libellé propre au dépliant du restaurant (Betting : l'étoile signale une disponibilité). */
+    if (item.halal_carte) b.push('<span class="item__tag">' + T(item.halal_mention || "Halal") + '</span>');
     if (item.veg) b.push('<span class="item__tag item__tag--veg">Végétarien</span>');
     if (item.epice) b.push('<span class="item__tag item__tag--epice">Épicé</span>');
     return b.join("");
@@ -741,15 +742,33 @@
   function modalTotal() {
     if (!modalItem) return;
     var q = modalQty();
-    var selected = selectedOptions(), price = (Math.round(modalItem.prix * 100) + selected.deltaCents) / 100;
+    var selected = selectedOptions(), dropped = [];
+    /* Un choix sans montant pour le format sélectionné n'y est pas proposé : il est grisé, et retiré s'il était coché. */
+    (modalItem.optionGroups || []).forEach(function (g) { g.choices.forEach(function (c) {
+      var input = document.getElementById("choice-" + c.id);
+      if (!input) return;
+      var off = selected.format != null && effectiveChoicePrice(c, selected.format) == null;
+      input.disabled = off;
+      if (!off || !input.checked) return;
+      input.checked = false;
+      var none = document.getElementById("none-" + g.id);
+      if (none) none.checked = true;
+      dropped.push(c.name);
+    }); });
+    if (dropped.length) {
+      selected = selectedOptions();
+      $("#modal-error").textContent = "Non proposé dans ce format, retiré de votre choix : " + dropped.join(", ") + ".";
+    }
+    var price = (Math.round(modalItem.prix * 100) + selected.deltaCents) / 100;
     var badPrice = (modalItem.optionGroups || []).some(function (g) { return g.choices.some(function (c) { return selected.ids.indexOf(c.id) >= 0 && effectiveChoicePrice(c, selected.format) == null; }); });
-    $("#modal-price").textContent = badPrice ? "Choisissez un format disponible" : money(price);
-    $("#modal-ok").innerHTML = "<span>Ajouter</span><b class=\"tnum\">" + (badPrice ? "—" : money(price * q)) + "</b>";
+    $("#modal-price").textContent = badPrice ? "Option non proposée dans ce format : retirez-la ou changez de format" : money(price);
+    /* seul le montant change : réécrire le bouton entre l'appui et le relâchement de la souris ferait perdre le clic */
+    $("b", $("#modal-ok")).textContent = badPrice ? "—" : money(price * q);
     $$("[data-choice-price]", $("#modal-options")).forEach(function (el) {
       var choice;
       modalItem.optionGroups.some(function (g) { choice = g.choices.find(function (c) { return c.id === el.getAttribute("data-choice-price"); }); return !!choice; });
       var delta = effectiveChoicePrice(choice, selected.format);
-      el.textContent = delta == null ? " (format indisponible)" : delta ? " (" + (delta > 0 ? "+" : "−") + money(Math.abs(delta) / 100) + ")" : "";
+      el.textContent = delta == null ? " (non proposé dans ce format)" : delta ? " (" + (delta > 0 ? "+" : "−") + money(Math.abs(delta) / 100) + ")" : "";
     });
   }
   function openModal(item, optKeys) {
@@ -1128,7 +1147,7 @@
     var originals = MENU.categories;
     MENU.categories = catalogue.categories.map(function (c) {
       var old = originals.find(function (x) { return x.id === c.id || x.id === c.slug; }) || {};
-      return { id: c.id, nom: c.name, sous_titre: c.description || old.sous_titre || "", image: old.image, image_largeur: old.image_largeur || 160, options: [], items: c.products.map(function (p) {
+      return { id: c.id, nom: c.name, sous_titre: (activeRestaurant === "forbach" ? c.description || old.sous_titre : old.sous_titre || c.description) || "", image: old.image, image_largeur: old.image_largeur || 160, options: [], items: c.products.map(function (p) {
         var oldItem = (old.items || []).find(function (x) { return x.id === p.id; }) || {};
         var image = productPhoto(p.imageUrl) ? p.imageUrl : oldItem.image;
         var oldChoices = (oldItem.optionGroups || []).reduce(function (choices, group) { return choices.concat(group.choices); }, []);
@@ -1595,9 +1614,9 @@
     var local = activeRestaurant === "forbach", name = restaurantName(activeRestaurant);
     $$("[data-menu-headline]").forEach(function (el) { el.innerHTML = pizzaCount + ' pizzas, <em>' + flammCount + '&nbsp;flamms.</em>'; });
     $$("[data-menu-overview]").forEach(function (el) { el.textContent = MENU.categories.length + " familles · " + count + " choix · " + name; });
-    $$("[data-menu-intro]").forEach(function (el) { el.textContent = local ? "La carte complète de Forbach, avec ses formats, compositions et suppléments au choix." : "La sélection de " + name + ", conservée avec ses compositions et tarifs indicatifs. La nouvelle carte Forbach s’applique uniquement à Forbach."; });
+    $$("[data-menu-intro]").forEach(function (el) { el.textContent = local ? "La carte complète de Forbach, avec ses formats, compositions et suppléments au choix." : "La carte de " + name + ", transcrite du dépliant publié par le restaurant, avec ses formats, compositions et suppléments."; });
     $$("[data-menu-count]").forEach(function (el) { var category = MENU.categories.find(function (c) { return c.id === el.getAttribute("data-menu-count"); }); el.textContent = category ? category.items.length + " " + category.nom.toLowerCase() : ""; });
-    $$("[data-tarifs-notice], #tarifs-notice").forEach(function (el) { el.textContent = local ? "Tarifs de la carte Forbach fournie, à confirmer auprès du restaurant avant commande." : "Carte et tarifs indicatifs de " + name + ", à confirmer auprès du restaurant."; });
+    $$("[data-tarifs-notice], #tarifs-notice").forEach(function (el) { el.textContent = local ? "Tarifs de la carte Forbach fournie, à confirmer auprès du restaurant avant commande." : "Prix du dépliant de " + name + " (non daté), à confirmer auprès du restaurant avant commande."; });
     $$("#carte-nav a").forEach(function (a) { if (!commande) a.hidden = !MENU.categories.some(function (c) { return a.hash === "#" + c.id; }); });
     $$(".chap .lead[data-source-copy]").forEach(function (el) { el.hidden = !local; });
     $$(".chap .more").forEach(function (a) { var u = new URL(a.href); u.searchParams.set("secteur", activeRestaurant); a.href = u.href; });

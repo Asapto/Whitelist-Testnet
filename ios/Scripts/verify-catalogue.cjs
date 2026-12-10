@@ -13,21 +13,26 @@ const entries = [...source.matchAll(/^        "([a-z0-9-]+)": "(Dish_[a-z0-9_]+)
 const mapping = new Map(entries.map(match => [match[1], match[2]]));
 const pathEntries = [...source.matchAll(/^        "(assets\/img\/plats\/[^\"]+)": "(Dish_[a-z0-9_]+)",$/gm)];
 const imagePaths = new Map(pathEntries.map(match => [match[1], match[2]]));
+// Counts are derived from the catalogues; a Betting dish without its own photo has no bundled image.
+const illustrated = products.filter(product => product.image !== undefined);
+const withoutPhoto = products.filter(product => product.image === undefined);
 assert.equal(forbachProducts.length, 77);
-assert.equal(otherProducts.length, 44);
-assert.equal(products.length, 121);
-assert.equal(entries.length, 121);
-assert.equal(mapping.size, 121);
-assert.equal(new Set(mapping.values()).size, 121);
-assert.equal(imagePaths.size, 121);
+assert.ok(forbachProducts.every(product => product.id.startsWith('forbach--') && product.image));
+assert.ok(otherProducts.length > 0 && otherProducts.every(product => product.id.startsWith('betting--')));
+assert.equal(new Set(products.map(product => product.id)).size, products.length);
+assert.equal(entries.length, illustrated.length);
+assert.equal(mapping.size, illustrated.length);
+assert.equal(new Set(mapping.values()).size, illustrated.length);
+assert.equal(imagePaths.size, illustrated.length);
 assert.deepEqual(menu.restaurant_ids, ['forbach']);
 assert.deepEqual(otherMenu.restaurant_ids, ['merlebach']);
-assert.deepEqual([...mapping.keys()].sort(), products.map(product => product.id).sort());
+assert.deepEqual([...mapping.keys()].sort(), illustrated.map(product => product.id).sort());
+for (const product of withoutPhoto) assert.ok(!mapping.has(product.id) && !source.includes(`"${product.id}"`), `No photo expected: ${product.id}`);
 
 const assetRoot = path.join(iosRoot, 'Assets.xcassets');
 JSON.parse(fs.readFileSync(path.join(assetRoot, 'Contents.json'), 'utf8'));
 const dishSets = fs.readdirSync(assetRoot).filter(name => /^Dish_.*\.imageset$/.test(name));
-assert.equal(dishSets.length, 121);
+assert.equal(dishSets.length, illustrated.length);
 let jsonCount = 0;
 const missing = [];
 for (const directory of fs.readdirSync(assetRoot)) {
@@ -48,7 +53,8 @@ for (const directory of fs.readdirSync(assetRoot)) {
     }
   }
 }
-for (const product of products) {
+for (const product of illustrated) {
+  assert.equal(product.image, `assets/img/plats/${product.id.replace('--', '/')}.jpg`);
   const contents = JSON.parse(fs.readFileSync(path.join(assetRoot, `${mapping.get(product.id)}.imageset/Contents.json`), 'utf8'));
   assert.equal(contents.images[0].filename, path.posix.basename(product.image));
   assert.equal(imagePaths.get(product.image), mapping.get(product.id));
@@ -59,8 +65,12 @@ for (const product of products) {
     assert.ok(fs.readFileSync(target).equals(fs.readFileSync(original)), `Outdated photo: ${product.id}`);
   }
 }
-assert.notEqual(mapping.get('forbach--reine'), mapping.get('reine'));
-assert.notEqual(imagePaths.get('assets/img/plats/forbach/reine.jpg'), imagePaths.get('assets/img/plats/reine.jpg'));
+assert.ok(mapping.get('forbach--reine') && mapping.get('betting--reine'));
+assert.notEqual(mapping.get('forbach--reine'), mapping.get('betting--reine'));
+assert.notEqual(imagePaths.get('assets/img/plats/forbach/reine.jpg'), imagePaths.get('assets/img/plats/betting/reine.jpg'));
+assert.equal(imagePaths.get('assets/img/plats/reine.jpg'), undefined);
+const square = fs.readFileSync(path.join(iosRoot, 'Sources/Views/ContentView.swift'), 'utf8');
+assert.ok(square.includes('productId != nil && (url ?? "").isEmpty'), 'A product without a photo must render the neutral frame');
 const models = fs.readFileSync(path.join(iosRoot, 'Sources/API/Generated/Models.swift'), 'utf8');
 for (const field of ['kind: String? = nil', 'formatKey: String? = nil', 'priceDeltaByFormat: [String: Int]? = nil',
                      'minimumPriceCents: Int? = nil', 'priceFormats: [ProductPriceFormatDto]? = nil', 'menuNumber: Int? = nil', 'halalOnMenu: Bool? = nil']) {
@@ -80,6 +90,6 @@ assert.ok(app.includes('catalogues[item.restaurantId]'));
 assert.ok(app.includes('catalogueRequestId == requestId'));
 assert.ok(!app.includes('APIClient.shared.menu()'));
 console.log(JSON.stringify({ products: products.length, mapping: mapping.size, dishAssets: dishSets.length,
-                            forbach: forbachProducts.length, others: otherProducts.length, imagePaths: imagePaths.size,
+                            forbach: forbachProducts.length, others: otherProducts.length, withoutPhoto: withoutPhoto.length, imagePaths: imagePaths.size,
                             parsedAssetJSON: jsonCount + 1, pendingPhotos: missing.length,
                             verification: 'Static resource and reference checks only; XCTest and iOS build require Xcode.' }));

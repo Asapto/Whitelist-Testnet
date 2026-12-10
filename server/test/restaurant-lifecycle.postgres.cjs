@@ -42,7 +42,8 @@ test('closure migration and repeated seed preserve historical orders while rejec
       assert.deepEqual(await prisma.order.findUnique({ where: { id: 'legacy-order' }, include: { items: true } }), snapshot);
     }
     assert.equal(await prisma.restaurant.count(), 3); // closed row is retained, never recreated as active
-    assert.equal(await prisma.product.count({ where: { isAvailable: true } }), 121);
+    const catalogueSize = ['menu.json', 'menu-autres.json'].reduce((total, name) => total + JSON.parse(fs.readFileSync(path.resolve(server, '../web/assets/data', name), 'utf8')).categories.reduce((sum, category) => sum + category.items.length, 0), 0);
+    assert.equal(await prisma.product.count({ where: { isAvailable: true } }), catalogueSize);
     assert.equal(await prisma.product.count({ where: { restaurantIds: { has: 'saint-avold' } } }), 0);
     const service = new OrdersService(prisma, {});
     const controller = new CatalogController(prisma, service);
@@ -51,7 +52,7 @@ test('closure migration and repeated seed preserve historical orders while rejec
     for (const mode of ['PICKUP', 'DELIVERY']) {
       await assert.rejects(service.slots('saint-avold', mode, '2026-12-09'), /Restaurant introuvable/);
       process.env.PRICES_VALIDATED = 'true'; process.env.ORDERS_ENABLED = 'true';
-      await assert.rejects(service.create({ id: 'legacy-user', name: 'Legacy fixture' }, { restaurantId: 'saint-avold', mode, slotStart: new Date().toISOString(), contactPhone: '0600000000', items: [{ productId: 'margherita', quantity: 1, choiceIds: [] }] }), /restaurant est fermé/);
+      await assert.rejects(service.create({ id: 'legacy-user', name: 'Legacy fixture' }, { restaurantId: 'saint-avold', mode, slotStart: new Date().toISOString(), contactPhone: '0600000000', items: [{ productId: 'betting--escalope-panee', quantity: 1, choiceIds: [] }] }), /restaurant est fermé/);
     }
     assert.equal((await service.get('legacy-user', 'legacy-order')).items[0].productName, 'Historical pizza');
     assert.equal((await service.list('legacy-user')).length, 1);

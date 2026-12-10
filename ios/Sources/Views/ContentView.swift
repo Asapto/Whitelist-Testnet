@@ -86,6 +86,9 @@ struct SquareImage: View {
             .overlay {
                 if let name = Theme.imageName(for: url, productId: productId) {
                     Image(name).resizable().scaledToFill()
+                } else if productId != nil && (url ?? "").isEmpty {
+                    // A dish without a photo of its own: neutral frame, never another dish's picture.
+                    CadreMark().frame(width: 38, height: 38)
                 } else {
                     AsyncImage(url: AppConfig.imageURL(url)) { phase in
                         if let image = phase.image {

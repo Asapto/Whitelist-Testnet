@@ -36,10 +36,15 @@ async function main() {
     ]);
   }
   // Keep old products and historical order snapshots; hide products absent from this catalogue.
+  // A retired product also loses its picture link: its file may have left the site with it.
   const activeIds = allIds;
   const categoryIds = new Map<string, string>();
+  // A category row is shared by both restaurants: its subtitle is stored only when every catalogue agrees,
+  // so the API never serves one restaurant's subtitle (counts, dish names) for the other.
+  const subtitles = new Map<string, Set<string>>();
+  for (const { menu } of catalogues) for (const category of menu.categories) subtitles.set(category.id, (subtitles.get(category.id) ?? new Set()).add(category.sous_titre));
   for (const { menu, restaurantIds } of catalogues) for (const [categoryIndex, category] of menu.categories.entries()) {
-    const data = { name: category.nom, description: category.sous_titre, sortOrder: categoryIndex };
+    const data = { name: category.nom, description: subtitles.get(category.id)!.size === 1 ? category.sous_titre : null, sortOrder: categoryIndex };
     const saved = categoryIds.has(category.id) ? { id: categoryIds.get(category.id)! } : await prisma.category.upsert({ where: { slug: category.id }, create: { id: category.id, slug: category.id, ...data }, update: data });
     categoryIds.set(category.id, saved.id);
     for (const [productIndex, product] of category.items.entries()) {
@@ -51,7 +56,8 @@ async function main() {
         minimumPriceCents: product.prix_min_cents ?? null,
         priceFormats: product.prix_formats?.map((format) => ({ name: format.nom, priceCents: Math.round(format.prix * 100) })) ?? Prisma.DbNull,
         menuNumber: product.numero ?? null, halalOnMenu: product.halal_carte ?? null,
-        imageUrl: `${origin}/${(product.image || category.image).replace(/^\//, '')}`,
+        // No photo of its own: no image at all, never another dish's picture.
+        imageUrl: product.image ? `${origin}/${product.image.replace(/^\//, '')}` : null,
         isFeatured: !!product.populaire, isAvailable: true, sortOrder: productIndex,
         restaurantIds,
       };
@@ -75,7 +81,7 @@ async function main() {
       });
     }
   }
-  await prisma.product.updateMany({ where: { id: { notIn: activeIds } }, data: { isAvailable: false } });
+  await prisma.product.updateMany({ where: { id: { notIn: activeIds } }, data: { isAvailable: false, imageUrl: null } });
   console.log(`Catalogues synchronisés : ${catalogue.secteurs.length} restaurants, ${activeIds.length} produits (${catalogue.categories.reduce((total, category) => total + category.items.length, 0)} Forbach). Aucun compte de test créé.`);
 }
 

@@ -14,14 +14,23 @@ const products = [...forbachProducts, ...otherProducts];
 const shouldCopy = process.argv.includes('--copy');
 const catalogueOnly = process.argv.includes('--catalogues-only');
 if (shouldCopy === catalogueOnly) throw new Error('Choose --catalogues-only or --copy.');
-if (forbachProducts.length !== 77 || otherProducts.length !== 44 || new Set(products.map(product => product.id)).size !== 121) {
-  throw new Error('Expected 77 Forbach products and 44 unchanged products for the other restaurants.');
+// Counts are derived from the two catalogues. IDs are `forbach--<slug>` or `betting--<slug>`,
+// photos live in `assets/img/plats/<forbach|betting>/<slug>.jpg`.
+if (!forbachProducts.length || !otherProducts.length || new Set(products.map(product => product.id)).size !== products.length) {
+  throw new Error('Expected two non-empty catalogues with distinct product IDs.');
 }
-const resources = products.map(product => {
+if (!forbachProducts.every(product => product.id.startsWith('forbach--')) || !otherProducts.every(product => product.id.startsWith('betting--'))) {
+  throw new Error('Expected forbach-- IDs in menu.json and betting-- IDs in menu-autres.json.');
+}
+// A Betting dish without a photo of its own gets no bundled image: the app shows a neutral frame.
+const withoutPhoto = otherProducts.filter(product => product.image === undefined);
+if (forbachProducts.some(product => !product.image)) throw new Error('Every Forbach product must keep its photo.');
+const resources = products.filter(product => product.image !== undefined).map(product => {
   if (!/^[a-z0-9]+(?:--?[a-z0-9]+)*$/.test(product.id)) throw new Error(`Unsafe product ID: ${product.id}`);
   const isForbach = product.id.startsWith('forbach--');
-  const slug = isForbach ? product.id.slice('forbach--'.length) : product.id;
-  const expectedPath = `assets/img/plats/${isForbach ? 'forbach/' : ''}${slug}.jpg`;
+  const folder = isForbach ? 'forbach' : 'betting';
+  const slug = product.id.slice(folder.length + 2);
+  const expectedPath = `assets/img/plats/${folder}/${slug}.jpg`;
   if (product.image !== expectedPath) throw new Error(`Unexpected photo path: ${product.id}`);
   return {
     id: product.id,
@@ -53,14 +62,15 @@ for (const resource of resources) {
     info: { author: 'xcode', version: 1 },
   };
   fs.writeFileSync(path.join(directory, 'Contents.json'), `${JSON.stringify(contents, null, 2)}\n`);
-  // The original 44 photos are already final and must remain bundled while Forbach renders.
-  if (shouldCopy || !resource.isForbach) fs.copyFileSync(resource.source, path.join(directory, resource.filename));
+  // --catalogues-only still bundles every photo already present in the web folder.
+  if (fs.existsSync(resource.source)) fs.copyFileSync(resource.source, path.join(directory, resource.filename));
 }
 const mapping = resources.map(resource => `        ${JSON.stringify(resource.id)}: ${JSON.stringify(resource.asset)},`).join('\n');
 const paths = resources.map(resource => `        ${JSON.stringify(resource.imagePath)}: ${JSON.stringify(resource.asset)},`).join('\n');
 const swift = `import Foundation
 
-/// Resource mapping for 77 Forbach and 44 other products; no menu prices are embedded here.
+/// Resource mapping for ${forbachProducts.length} Forbach and ${otherProducts.length - withoutPhoto.length} Betting products with a photo; no menu prices are embedded here.
+/// Betting dishes without a photo of their own are absent on purpose (${withoutPhoto.length}): no other dish's picture is shown.
 enum ProductPhotos {
     static let assets: [String: String] = [
 ${mapping}
@@ -80,5 +90,5 @@ ${paths}
 `;
 fs.writeFileSync(path.join(iosRoot, 'Sources/App/ProductPhotos.swift'), swift);
 console.log(JSON.stringify({ products: products.length, forbach: forbachProducts.length, others: otherProducts.length,
-                            catalogues: resources.length, copied: shouldCopy ? resources.length : otherProducts.length,
-                            missingSourcePhotos: missing.length }));
+                            catalogues: resources.length, copied: resources.length - missing.length,
+                            withoutPhoto: withoutPhoto.map(product => product.id), missingSourcePhotos: missing.length }));

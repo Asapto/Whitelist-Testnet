@@ -76,7 +76,7 @@ test('every printed pizza and flamm format matches source plus size-dependent su
   }
 });
 
-test('menus stay isolated: 77 Forbach products, 44 unchanged Betting products', async () => {
+test('menus stay isolated: 77 Forbach products, the Betting leaflet products apart', async () => {
   const controller = new CatalogController(prisma, service);
   const expectedOtherIds = readOtherCatalogue().categories.flatMap((category) => category.items.map((p) => p.id));
   const idsFor = (menu) => menu.categories.flatMap((category) => category.products.map((p) => p.id));
@@ -86,13 +86,17 @@ test('menus stay isolated: 77 Forbach products, 44 unchanged Betting products', 
   for (const restaurantId of ['merlebach']) {
     const menu = await controller.menu(restaurantId), ids = idsFor(menu);
     assert.deepEqual(new Set(ids), new Set(expectedOtherIds));
-    assert.equal(ids.length, 44);
+    assert.equal(ids.length, expectedOtherIds.length);
+    assert.ok(ids.every((id) => id.startsWith('betting--')));
     assert.ok(ids.every((id) => !id.startsWith('forbach--')));
     for (const category of menu.categories) for (const p of category.products) {
       assert.deepEqual(p.restaurantIds, ['merlebach']);
+      // A dish without its own photo has no image at all, never the category picture.
+      const source = readOtherCatalogue().categories.flatMap((entry) => entry.items).find((item) => item.id === p.id);
+      assert.equal(p.imageUrl === null, !source.image, p.id);
     }
   }
-  assert.equal(await prisma.product.count({ where: { isAvailable: true } }), 121);
+  assert.equal(await prisma.product.count({ where: { isAvailable: true } }), 77 + expectedOtherIds.length);
   await assert.rejects(controller.menu('unknown-restaurant'), /Restaurant introuvable/);
   await assert.rejects(controller.menu('../invalid'), /Identifiant invalide/);
 });
@@ -105,6 +109,32 @@ test('a valid available product cannot cross restaurant boundaries when creating
   const otherSlot = (await service.slots('merlebach', 'PICKUP', addDays(parisParts(new Date()).date, 1))).find((entry) => entry.available).start;
   await assert.rejects(service.create(user, { restaurantId: 'merlebach', mode: 'PICKUP', slotStart: otherSlot, contactPhone: '0612345678', items: [{ productId: p.id, quantity: 1, choiceIds: defaults(p) }] }), /n'est pas proposé par ce restaurant/);
   assert.equal(await prisma.order.count({ where: { userId: user.id } }), 0);
+});
+
+test('Betting orders: calzone and thick dough priced in 29 and 40 cm, refused in 40x60, with the seeded options', async () => {
+  process.env.PRICES_VALIDATED = 'true'; process.env.ORDERS_ENABLED = 'true';
+  const p = await prisma.product.findUnique({ where: { id: 'betting--napolitaine' }, include: { optionGroups: { include: { choices: true } } } });
+  const otherSlot = (await service.slots('merlebach', 'PICKUP', addDays(parisParts(new Date()).date, 1))).find((entry) => entry.available).start;
+  const order = (choiceIds) => service.create(user, { restaurantId: 'merlebach', clientRequestId: randomUUID(), mode: 'PICKUP', slotStart: otherSlot, contactPhone: '0612345678', items: [{ productId: p.id, quantity: 1, choiceIds }] });
+  const format = (key) => option(p, 'fmt-800-1600-2300', key);
+  // Stored tables hold no 40x60 amount at all: nothing can be charged for it.
+  for (const id of ['calzone', 'epaisse']) assert.deepEqual(p.optionGroups.flatMap((group) => group.choices).find((choice) => choice.id === option(p, 'preparation', id)).priceDeltaByFormat, { 29: 100, 40: 200 });
+  assert.equal((await order([format('29'), option(p, 'preparation', 'calzone')])).totalCents, 900);
+  assert.equal((await order([format('40'), option(p, 'preparation', 'epaisse'), option(p, 'double-pate', 'double')])).totalCents, 2200);
+  assert.equal((await order([format('40x60'), option(p, 'double-pate', 'double'), option(p, 'extra-saumon-saint-jacques-escargots', 'escargots')])).totalCents, 3800);
+  const before = await prisma.order.count({ where: { userId: user.id } });
+  for (const id of ['calzone', 'epaisse']) await assert.rejects(order([format('40x60'), option(p, 'preparation', id)]), /options ou tarifs invalides/);
+  await assert.rejects(order([format('29'), option(p, 'preparation', 'calzone'), option(p, 'preparation', 'epaisse')]), /incomplet ou trop nombreux/);
+  assert.equal(await prisma.order.count({ where: { userId: user.id } }), before);
+});
+
+test('a shared category never serves one restaurant\u2019s subtitle to the other', async () => {
+  const controller = new CatalogController(prisma, service);
+  const local = { forbach: readCatalogue(), merlebach: readOtherCatalogue() };
+  for (const [restaurantId, source] of Object.entries(local)) for (const category of (await controller.menu(restaurantId)).categories) {
+    const own = source.categories.find((entry) => entry.id === category.id).sous_titre;
+    assert.ok(category.description === null || category.description === own, `${restaurantId}/${category.id}`);
+  }
 });
 
 test('Calzone exists only on 23 pizzas and 6 flamms; Bacon and Kansas only offer 29 cm', () => {

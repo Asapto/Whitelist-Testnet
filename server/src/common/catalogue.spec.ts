@@ -1,5 +1,7 @@
 import { catalogueSettings, catalogueOptionId, choiceSlug, parseCatalogue, readCatalogue, readOtherCatalogue } from './catalogue';
-import { createHash } from 'crypto';
+import { priceSelectedOptions } from './product-options';
+import { readFileSync } from 'fs';
+import { join } from 'path';
 
 describe('shared Whitelist catalogue', () => {
   const originalEnvironment = { ...process.env };
@@ -25,13 +27,39 @@ describe('shared Whitelist catalogue', () => {
     expect(catalogueSettings()).toEqual({ tarifsValides: true, ordersEnabled: true, paymentsEnabled: false });
   });
 
-  it('keeps all 44 Betting products, prices, options and IDs unchanged', () => {
+  it('serves the Betting leaflet with betting-- IDs, distinct from every Forbach product', () => {
     const catalogue = readOtherCatalogue() as ReturnType<typeof readOtherCatalogue> & { restaurant_ids: string[] };
-    const digest = (value: unknown) => createHash('sha256').update(JSON.stringify(value)).digest('hex');
-    // Product data is byte-for-byte equivalent after parsing, including photo paths.
-    expect(catalogue.categories.reduce((total, category) => total + category.items.length, 0)).toBe(44);
-    expect(digest(catalogue.categories)).toBe('3034fabf4a9b0205293adf76d8d45b47d778ba164018c0d10cb32b819dec0473');
+    const products = catalogue.categories.flatMap((category) => category.items);
+    const forbach = new Set(readCatalogue().categories.flatMap((category) => category.items.map((item) => item.id)));
+    // Every leaflet line available at Betting, plus the two "à composer" articles (pâtes, raviolis).
+    const leaflet = JSON.parse(readFileSync(join(__dirname, '..', '..', '..', 'docs', 'carte-2026-12', 'catalogue.json'), 'utf8'));
+    expect(products.length).toBe(leaflet.produits.filter((product: any) => product.disponible.merlebach).length + 2);
+    expect(products.length).toBe(74);
+    expect(products.every((product) => /^betting--[a-z0-9]+(?:-[a-z0-9]+)*$/.test(product.id) && !forbach.has(product.id))).toBe(true);
+    expect(catalogue.categories.map((category) => category.id)).toEqual(readCatalogue().categories.map((category) => category.id));
     expect(catalogue.restaurant_ids).toEqual(['merlebach']);
+    expect(catalogue.tarifs_valides).toBe(false);
+  });
+
+  it('prices Betting calzone and thick dough in 29 and 40 cm only, never in 40x60', () => {
+    const catalogue = readOtherCatalogue();
+    const groups = (id: string) => {
+      const product = catalogue.categories.flatMap((category) => category.items).find((item) => item.id === id)!;
+      return (product.options ?? []).map((key) => ({ id: key, name: catalogue.options[key].label, kind: catalogue.options[key].kind, isRequired: catalogue.options[key].isRequired,
+        minChoices: catalogue.options[key].minChoices, maxChoices: catalogue.options[key].maxChoices,
+        choices: catalogue.options[key].choix.map((choice) => ({ ...choice, id: `${key}--${choice.id}`, name: choice.nom })) }));
+    };
+    const napolitaine = { name: 'Napolitaine', optionGroups: groups('betting--napolitaine') };
+    const format = napolitaine.optionGroups.find((group) => group.kind === 'format')!;
+    const pick = (key: string) => format.choices.find((choice) => choice.formatKey === key)!;
+    expect(priceSelectedOptions(napolitaine, [pick('29').id, 'preparation--calzone']).delta).toBe(100);
+    expect(priceSelectedOptions(napolitaine, [pick('40').id, 'preparation--epaisse']).delta).toBe(pick('40').priceDeltaCents + 200);
+    for (const choice of ['preparation--calzone', 'preparation--epaisse']) expect(() => priceSelectedOptions(napolitaine, [pick('40x60').id, choice])).toThrow();
+    expect(() => priceSelectedOptions(napolitaine, [pick('29').id, 'preparation--calzone', 'preparation--epaisse'])).toThrow();
+    expect(priceSelectedOptions(napolitaine, [pick('40x60').id, 'double-pate--double']).delta).toBe(pick('40x60').priceDeltaCents + 600);
+    // No triangle on the leaflet: calzone is not a choice at all.
+    expect(groups('betting--fruits-de-mer').flatMap((group) => group.choices.map((choice) => choice.id))).not.toContain('preparation--calzone');
+    expect(groups('betting--flamm-carbo').some((group) => group.name === 'Préparation')).toBe(false);
   });
 });
 
@@ -55,10 +83,34 @@ describe('catalogue import validation', () => {
     expect(parseCatalogue(data).categories[0].items[0].options).toEqual([]);
   });
 
-  it.each(['unknown-reference', 'missing-map-key', 'duplicate-id', 'format-limits', 'bad-price', 'bad-default', 'unsafe-id', 'unknown-product-format'])('fails closed before seed for %s', (scenario) => {
+  it('accepts a supplement not offered in one format only when the catalogue declares it', () => {
+    const data: any = fixture();
+    delete data.options.extra.choix[0].priceDeltaByFormat['40'];
+    data.options.extra.choix[0].unavailableFormats = ['40'];
+    expect(parseCatalogue(data).options.extra.choix[0].priceDeltaByFormat).toEqual({ '29': 200 });
+  });
+
+  it('keeps Forbach price tables complete: no format is declared unavailable there', () => {
+    const choices = Object.values(readCatalogue().options).flatMap((option) => option.choix);
+    expect(choices.some((choice) => choice.priceDeltaByFormat)).toBe(true);
+    expect(choices.every((choice) => choice.unavailableFormats === undefined)).toBe(true);
+  });
+
+  it('declares 40x60 unavailable at Betting for calzone and thick dough only', () => {
+    const declared = Object.entries(readOtherCatalogue().options).flatMap(([key, option]) => option.choix.filter((choice) => choice.unavailableFormats).map((choice) => `${key}/${choice.id}:${choice.unavailableFormats}`));
+    expect(declared).toEqual(['preparation/calzone:40x60', 'preparation/epaisse:40x60', 'preparation-calzone/calzone:40x60', 'preparation-epaisse/epaisse:40x60']);
+  });
+
+  it.each(['unknown-reference', 'missing-map-key', 'mistyped-map-key', 'unavailable-format-also-priced', 'unavailable-format-without-map', 'unavailable-format-unknown', 'map-without-product-format', 'required-choice-missing-in-a-format', 'duplicate-id', 'format-limits', 'bad-price', 'bad-default', 'unsafe-id', 'unknown-product-format'])('fails closed before seed for %s', (scenario) => {
     const data: any = fixture();
     if (scenario === 'unknown-reference') data.categories[0].items[0].options = ['absent'];
     if (scenario === 'missing-map-key') delete data.options.extra.choix[0].priceDeltaByFormat['40'];
+    if (scenario === 'mistyped-map-key') data.options.extra.choix[0].priceDeltaByFormat['4o'] = 400;
+    if (scenario === 'unavailable-format-also-priced') data.options.extra.choix[0].unavailableFormats = ['40'];
+    if (scenario === 'unavailable-format-without-map') { delete data.options.extra.choix[0].priceDeltaByFormat; data.options.extra.choix[0].unavailableFormats = ['40']; }
+    if (scenario === 'unavailable-format-unknown') data.options.extra.choix[0].unavailableFormats = ['60'];
+    if (scenario === 'map-without-product-format') data.options.extra.choix[0].priceDeltaByFormat = { '40x60': 600 };
+    if (scenario === 'required-choice-missing-in-a-format') { data.options.extra.isRequired = true; data.options.extra.minChoices = 1; delete data.options.extra.choix[0].priceDeltaByFormat['40']; data.options.extra.choix[0].unavailableFormats = ['40']; }
     if (scenario === 'duplicate-id') data.categories[0].items.push({ ...data.categories[0].items[0] });
     if (scenario === 'format-limits') data.options.format.maxChoices = 2;
     if (scenario === 'bad-price') data.options.extra.choix[0].priceDeltaCents = -100;

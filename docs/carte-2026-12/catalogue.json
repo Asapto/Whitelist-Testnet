@@ -1046,7 +1046,11 @@
     "merlebach": true,
     "saint-avold": true
    },
-   "par_secteur": {},
+   "par_secteur": {
+    "merlebach": {
+     "composition_imprimee": "Pepperoni, jambon, champignons frais, olives"
+    }
+   },
    "sans_viande_ni_poisson": false,
    "prix_par_secteur": {
     "forbach": {
@@ -1122,7 +1126,11 @@
     "merlebach": true,
     "saint-avold": true
    },
-   "par_secteur": {},
+   "par_secteur": {
+    "merlebach": {
+     "composition_imprimee": "Jambon, champignons frais, olives"
+    }
+   },
    "sans_viande_ni_poisson": false,
    "prix_par_secteur": {
     "forbach": {
@@ -3515,8 +3523,7 @@
     "40x60": 30
    },
    "notes": [
-    "« Base carbonara » imprimée : lue comme remplaçant la base sauce tomate (hypothèse).",
-    "Le n° 27 est « Carbo » sur le dépliant Forbach."
+    "Le n° 27 est « Carbo » sur le dépliant Forbach. À Betting, la composition imprimée du n° 27 ne mentionne aucune base carbonara."
    ],
    "disponible": {
     "forbach": false,

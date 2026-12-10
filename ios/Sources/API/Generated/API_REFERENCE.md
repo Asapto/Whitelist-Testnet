@@ -86,7 +86,8 @@ The client accepts optional fields to remain compatible with existing API respon
 | `ProductDto` | `halalOnMenu` | `Bool?` |
 
 `ProductPriceFormatDto` contains `name: String` and `priceCents: Int`. A format map replaces
-the fixed choice delta. Missing formats or missing keys must fail validation. Cart prices
+the fixed choice delta. A format key missing from the map means the choice is not offered in
+that format (Betting: calzone and thick dough have no 40x60 price); selecting it must fail validation. Cart prices
 are refreshed using the current API catalogue after restoration and immediately before
 order creation. Keep these optional fields when regenerating the API client.
 
@@ -95,6 +96,7 @@ order creation. Keep these optional fields when regenerating the API client.
 `menu(restaurantId: String? = nil)` supports the restaurant query parameter. The application
 always supplies the selected restaurant ID. The API default Forbach catalogue is not used
 for other locations. Forbach products use `forbach--<slug>` IDs and image paths under
-`assets/img/plats/forbach/`; the 44 historical products retain their original IDs and paths
-for Betting (stable restaurant ID `merlebach`). The visible catalogue is cleared on selection, and
+`assets/img/plats/forbach/`; Betting products (stable restaurant ID `merlebach`) use `betting--<slug>`
+IDs and image paths under `assets/img/plats/betting/`. A Betting dish without a photo of its own has a
+null `imageUrl` and no bundled asset. The visible catalogue is cleared on selection, and
 each persisted cart is validated against a catalogue fetched for its own restaurant ID.

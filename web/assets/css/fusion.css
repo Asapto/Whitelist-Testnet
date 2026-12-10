@@ -37,6 +37,8 @@
 .item__formats { font: 400 .75rem/1.6 var(--ff-grot); opacity: .8; margin: .75rem 0 0; }
 .item__formats span { opacity: .5; padding: 0 .2rem; }
 .opt__choices label span { white-space: nowrap; }
+/* choix sans montant imprimé pour le format sélectionné : grisé, non cliquable */
+.opt__choices input:disabled + label { opacity: .45; cursor: not-allowed; border-style: dashed; }
 .opt__choices label small, .item__options small { display: block; font-size: .75rem; line-height: 1.5; margin-top: .35rem; }
 .item__options { margin-top: .8rem; font: 400 .8rem/1.6 var(--ff-grot); }
 .item__options summary { cursor: pointer; text-decoration: underline; text-underline-offset: .2em; padding-block: .5rem; }

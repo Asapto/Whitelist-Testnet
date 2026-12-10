@@ -1,5 +1,5 @@
 {
-  "_commentaire": "Carte et tarifs INDICATIFS à valider par O'Cadre avant mise en ligne. Tant que 'tarifs_valides' est false, une mention 'tarifs indicatifs' est affichée sur la page de commande. Les prix sont en euros TTC.",
+  "_commentaire": "Carte du restaurant de Betting, générée par tools/build-betting-catalogue.cjs à partir du relevé du dépliant Betting (docs/carte-2026-12/catalogue.json). Ne pas modifier à la main. Le dépliant n’est pas daté : les prix restent à confirmer par le restaurant (tarifs_valides = false) ; commandes et paiements restent fermés tant qu’ils ne sont pas activés. Les blocs « secteurs » (dont les frais de livraison) et « commande » sont repris tels quels de menu.json et ne sont pas les barèmes imprimés. Les intitulés et identifiants de familles sont ceux de Forbach. Hypothèses et plats sans photo : CARTE-BETTING.md.",
   "tarifs_valides": false,
   "devise": "€",
   "commande": {
@@ -117,513 +117,3639 @@
     }
   ],
   "options": {
-    "pate": {
-      "label": "Pâte",
+    "preparation": {
+      "label": "Préparation",
+      "kind": "standard",
+      "isRequired": false,
+      "minChoices": 0,
+      "maxChoices": 1,
+      "defaut": null,
       "choix": [
-        "Fine",
-        "Épaisse"
-      ],
-      "defaut": "Fine"
+        {
+          "id": "calzone",
+          "nom": "En calzone",
+          "priceDeltaCents": 100,
+          "priceDeltaByFormat": {
+            "29": 100,
+            "40": 200
+          },
+          "unavailableFormats": [
+            "40x60"
+          ],
+          "isDefault": false
+        },
+        {
+          "id": "epaisse",
+          "nom": "Pâte épaisse",
+          "priceDeltaCents": 100,
+          "priceDeltaByFormat": {
+            "29": 100,
+            "40": 200
+          },
+          "unavailableFormats": [
+            "40x60"
+          ],
+          "isDefault": false
+        }
+      ]
     },
-    "sauce": {
-      "label": "Sauce",
+    "preparation-calzone": {
+      "label": "Préparation",
+      "kind": "standard",
+      "isRequired": false,
+      "minChoices": 0,
+      "maxChoices": 1,
+      "defaut": null,
       "choix": [
-        "Tomate",
-        "Crème",
-        "Bolognaise",
-        "Carbonara",
-        "Pesto",
-        "Arrabbiata",
-        "4 fromages"
-      ],
-      "defaut": "Tomate"
+        {
+          "id": "calzone",
+          "nom": "En calzone",
+          "priceDeltaCents": 100,
+          "priceDeltaByFormat": {
+            "29": 100,
+            "40": 200
+          },
+          "unavailableFormats": [
+            "40x60"
+          ],
+          "isDefault": false
+        }
+      ]
     },
-    "fromage": {
-      "label": "Fromage",
+    "preparation-epaisse": {
+      "label": "Préparation",
+      "kind": "standard",
+      "isRequired": false,
+      "minChoices": 0,
+      "maxChoices": 1,
+      "defaut": null,
       "choix": [
-        "Mozzarella",
-        "Parmesan",
-        "Chèvre",
-        "Gorgonzola",
-        "Sans fromage"
-      ],
-      "defaut": "Mozzarella"
+        {
+          "id": "epaisse",
+          "nom": "Pâte épaisse",
+          "priceDeltaCents": 100,
+          "priceDeltaByFormat": {
+            "29": 100,
+            "40": 200
+          },
+          "unavailableFormats": [
+            "40x60"
+          ],
+          "isDefault": false
+        }
+      ]
     },
-    "pates": {
-      "label": "Pâtes",
+    "double-pate": {
+      "label": "Double pâte fromage",
+      "kind": "standard",
+      "isRequired": false,
+      "minChoices": 0,
+      "maxChoices": 1,
+      "defaut": null,
       "choix": [
-        "Penne",
-        "Fusilli",
-        "Tagliatelles",
-        "Spaghetti"
+        {
+          "id": "double",
+          "nom": "Double pâte fromage",
+          "priceDeltaCents": 200,
+          "priceDeltaByFormat": {
+            "29": 200,
+            "40": 400,
+            "40x60": 600
+          },
+          "isDefault": false
+        }
+      ]
+    },
+    "extra-legume-fromage": {
+      "label": "Suppléments légumes ou fromage",
+      "kind": "standard",
+      "isRequired": false,
+      "minChoices": 0,
+      "maxChoices": 18,
+      "defaut": null,
+      "choix": [
+        {
+          "id": "champignons-frais",
+          "nom": "Champignons frais",
+          "priceDeltaCents": 100,
+          "priceDeltaByFormat": {
+            "29": 100,
+            "40": 200,
+            "40x60": 300
+          },
+          "isDefault": false
+        },
+        {
+          "id": "oignons",
+          "nom": "Oignons",
+          "priceDeltaCents": 100,
+          "priceDeltaByFormat": {
+            "29": 100,
+            "40": 200,
+            "40x60": 300
+          },
+          "isDefault": false
+        },
+        {
+          "id": "olives",
+          "nom": "Olives",
+          "priceDeltaCents": 100,
+          "priceDeltaByFormat": {
+            "29": 100,
+            "40": 200,
+            "40x60": 300
+          },
+          "isDefault": false
+        },
+        {
+          "id": "poivrons",
+          "nom": "Poivrons",
+          "priceDeltaCents": 100,
+          "priceDeltaByFormat": {
+            "29": 100,
+            "40": 200,
+            "40x60": 300
+          },
+          "isDefault": false
+        },
+        {
+          "id": "coeurs-d-artichauts",
+          "nom": "Cœurs d’artichauts",
+          "priceDeltaCents": 100,
+          "priceDeltaByFormat": {
+            "29": 100,
+            "40": 200,
+            "40x60": 300
+          },
+          "isDefault": false
+        },
+        {
+          "id": "asperges",
+          "nom": "Asperges",
+          "priceDeltaCents": 100,
+          "priceDeltaByFormat": {
+            "29": 100,
+            "40": 200,
+            "40x60": 300
+          },
+          "isDefault": false
+        },
+        {
+          "id": "mais",
+          "nom": "Maïs",
+          "priceDeltaCents": 100,
+          "priceDeltaByFormat": {
+            "29": 100,
+            "40": 200,
+            "40x60": 300
+          },
+          "isDefault": false
+        },
+        {
+          "id": "capres",
+          "nom": "Câpres",
+          "priceDeltaCents": 100,
+          "priceDeltaByFormat": {
+            "29": 100,
+            "40": 200,
+            "40x60": 300
+          },
+          "isDefault": false
+        },
+        {
+          "id": "tomates",
+          "nom": "Tomates",
+          "priceDeltaCents": 100,
+          "priceDeltaByFormat": {
+            "29": 100,
+            "40": 200,
+            "40x60": 300
+          },
+          "isDefault": false
+        },
+        {
+          "id": "tomates-cerises",
+          "nom": "Tomates cerises",
+          "priceDeltaCents": 100,
+          "priceDeltaByFormat": {
+            "29": 100,
+            "40": 200,
+            "40x60": 300
+          },
+          "isDefault": false
+        },
+        {
+          "id": "roquette",
+          "nom": "Roquette",
+          "priceDeltaCents": 100,
+          "priceDeltaByFormat": {
+            "29": 100,
+            "40": 200,
+            "40x60": 300
+          },
+          "isDefault": false
+        },
+        {
+          "id": "pommes-de-terre",
+          "nom": "Pommes de terre",
+          "priceDeltaCents": 100,
+          "priceDeltaByFormat": {
+            "29": 100,
+            "40": 200,
+            "40x60": 300
+          },
+          "isDefault": false
+        },
+        {
+          "id": "mozzarella",
+          "nom": "Mozzarella",
+          "priceDeltaCents": 100,
+          "priceDeltaByFormat": {
+            "29": 100,
+            "40": 200,
+            "40x60": 300
+          },
+          "isDefault": false
+        },
+        {
+          "id": "chevre",
+          "nom": "Chèvre",
+          "priceDeltaCents": 100,
+          "priceDeltaByFormat": {
+            "29": 100,
+            "40": 200,
+            "40x60": 300
+          },
+          "isDefault": false
+        },
+        {
+          "id": "raclette",
+          "nom": "Raclette",
+          "priceDeltaCents": 100,
+          "priceDeltaByFormat": {
+            "29": 100,
+            "40": 200,
+            "40x60": 300
+          },
+          "isDefault": false
+        },
+        {
+          "id": "mimolette",
+          "nom": "Mimolette",
+          "priceDeltaCents": 100,
+          "priceDeltaByFormat": {
+            "29": 100,
+            "40": 200,
+            "40x60": 300
+          },
+          "isDefault": false
+        },
+        {
+          "id": "parmesan",
+          "nom": "Parmesan",
+          "priceDeltaCents": 100,
+          "priceDeltaByFormat": {
+            "29": 100,
+            "40": 200,
+            "40x60": 300
+          },
+          "isDefault": false
+        },
+        {
+          "id": "emmental",
+          "nom": "Emmental",
+          "priceDeltaCents": 100,
+          "priceDeltaByFormat": {
+            "29": 100,
+            "40": 200,
+            "40x60": 300
+          },
+          "isDefault": false
+        }
+      ]
+    },
+    "extra-viande": {
+      "label": "Suppléments viande ou poisson",
+      "kind": "standard",
+      "isRequired": false,
+      "minChoices": 0,
+      "maxChoices": 15,
+      "defaut": null,
+      "choix": [
+        {
+          "id": "pepperoni",
+          "nom": "Pepperoni",
+          "priceDeltaCents": 200,
+          "priceDeltaByFormat": {
+            "29": 200,
+            "40": 400,
+            "40x60": 600
+          },
+          "isDefault": false
+        },
+        {
+          "id": "jambon",
+          "nom": "Jambon",
+          "priceDeltaCents": 200,
+          "priceDeltaByFormat": {
+            "29": 200,
+            "40": 400,
+            "40x60": 600
+          },
+          "isDefault": false
+        },
+        {
+          "id": "salami",
+          "nom": "Salami",
+          "priceDeltaCents": 200,
+          "priceDeltaByFormat": {
+            "29": 200,
+            "40": 400,
+            "40x60": 600
+          },
+          "isDefault": false
+        },
+        {
+          "id": "chorizo",
+          "nom": "Chorizo",
+          "priceDeltaCents": 200,
+          "priceDeltaByFormat": {
+            "29": 200,
+            "40": 400,
+            "40x60": 600
+          },
+          "isDefault": false
+        },
+        {
+          "id": "merguez",
+          "nom": "Merguez",
+          "priceDeltaCents": 200,
+          "priceDeltaByFormat": {
+            "29": 200,
+            "40": 400,
+            "40x60": 600
+          },
+          "isDefault": false
+        },
+        {
+          "id": "poulet-marine",
+          "nom": "Poulet mariné",
+          "priceDeltaCents": 200,
+          "priceDeltaByFormat": {
+            "29": 200,
+            "40": 400,
+            "40x60": 600
+          },
+          "isDefault": false
+        },
+        {
+          "id": "boeuf-hache",
+          "nom": "Bœuf haché",
+          "priceDeltaCents": 200,
+          "priceDeltaByFormat": {
+            "29": 200,
+            "40": 400,
+            "40x60": 600
+          },
+          "isDefault": false
+        },
+        {
+          "id": "viande-de-kebab",
+          "nom": "Viande de kebab",
+          "priceDeltaCents": 200,
+          "priceDeltaByFormat": {
+            "29": 200,
+            "40": 400,
+            "40x60": 600
+          },
+          "isDefault": false
+        },
+        {
+          "id": "bacon",
+          "nom": "Bacon",
+          "priceDeltaCents": 200,
+          "priceDeltaByFormat": {
+            "29": 200,
+            "40": 400,
+            "40x60": 600
+          },
+          "isDefault": false
+        },
+        {
+          "id": "jambon-de-parme",
+          "nom": "Jambon de Parme",
+          "priceDeltaCents": 200,
+          "priceDeltaByFormat": {
+            "29": 200,
+            "40": 400,
+            "40x60": 600
+          },
+          "isDefault": false
+        },
+        {
+          "id": "jambon-fume",
+          "nom": "Jambon fumé",
+          "priceDeltaCents": 200,
+          "priceDeltaByFormat": {
+            "29": 200,
+            "40": 400,
+            "40x60": 600
+          },
+          "isDefault": false
+        },
+        {
+          "id": "thon",
+          "nom": "Thon",
+          "priceDeltaCents": 200,
+          "priceDeltaByFormat": {
+            "29": 200,
+            "40": 400,
+            "40x60": 600
+          },
+          "isDefault": false
+        },
+        {
+          "id": "anchois",
+          "nom": "Anchois",
+          "priceDeltaCents": 200,
+          "priceDeltaByFormat": {
+            "29": 200,
+            "40": 400,
+            "40x60": 600
+          },
+          "isDefault": false
+        },
+        {
+          "id": "fruits-de-mer",
+          "nom": "Fruits de mer",
+          "priceDeltaCents": 200,
+          "priceDeltaByFormat": {
+            "29": 200,
+            "40": 400,
+            "40x60": 600
+          },
+          "isDefault": false
+        },
+        {
+          "id": "moules",
+          "nom": "Moules",
+          "priceDeltaCents": 200,
+          "priceDeltaByFormat": {
+            "29": 200,
+            "40": 400,
+            "40x60": 600
+          },
+          "isDefault": false
+        }
+      ]
+    },
+    "extra-saumon-saint-jacques-escargots": {
+      "label": "Suppléments saumon, Saint-Jacques ou escargots",
+      "kind": "standard",
+      "isRequired": false,
+      "minChoices": 0,
+      "maxChoices": 3,
+      "defaut": null,
+      "choix": [
+        {
+          "id": "saumon",
+          "nom": "Saumon",
+          "priceDeltaCents": 300,
+          "priceDeltaByFormat": {
+            "29": 300,
+            "40": 600,
+            "40x60": 900
+          },
+          "isDefault": false
+        },
+        {
+          "id": "noix-de-saint-jacques",
+          "nom": "Noix de Saint-Jacques",
+          "priceDeltaCents": 300,
+          "priceDeltaByFormat": {
+            "29": 300,
+            "40": 600,
+            "40x60": 900
+          },
+          "isDefault": false
+        },
+        {
+          "id": "escargots",
+          "nom": "Escargots",
+          "priceDeltaCents": 300,
+          "priceDeltaByFormat": {
+            "29": 300,
+            "40": 600,
+            "40x60": 900
+          },
+          "isDefault": false
+        }
+      ]
+    },
+    "speciale-quatre": {
+      "label": "4 ingrédients inclus au choix",
+      "kind": "standard",
+      "isRequired": true,
+      "minChoices": 4,
+      "maxChoices": 4,
+      "defaut": [
+        "jambon",
+        "champignons-frais",
+        "olives",
+        "poivrons"
       ],
-      "defaut": "Penne"
+      "choix": [
+        {
+          "id": "pepperoni",
+          "nom": "Pepperoni",
+          "priceDeltaCents": 0,
+          "isDefault": false
+        },
+        {
+          "id": "jambon",
+          "nom": "Jambon",
+          "priceDeltaCents": 0,
+          "isDefault": true
+        },
+        {
+          "id": "salami",
+          "nom": "Salami",
+          "priceDeltaCents": 0,
+          "isDefault": false
+        },
+        {
+          "id": "chorizo",
+          "nom": "Chorizo",
+          "priceDeltaCents": 0,
+          "isDefault": false
+        },
+        {
+          "id": "merguez",
+          "nom": "Merguez",
+          "priceDeltaCents": 0,
+          "isDefault": false
+        },
+        {
+          "id": "poulet-marine",
+          "nom": "Poulet mariné",
+          "priceDeltaCents": 0,
+          "isDefault": false
+        },
+        {
+          "id": "boeuf-hache",
+          "nom": "Bœuf haché",
+          "priceDeltaCents": 0,
+          "isDefault": false
+        },
+        {
+          "id": "viande-de-kebab",
+          "nom": "Viande de kebab",
+          "priceDeltaCents": 0,
+          "isDefault": false
+        },
+        {
+          "id": "bacon",
+          "nom": "Bacon",
+          "priceDeltaCents": 0,
+          "isDefault": false
+        },
+        {
+          "id": "jambon-de-parme",
+          "nom": "Jambon de Parme",
+          "priceDeltaCents": 0,
+          "isDefault": false
+        },
+        {
+          "id": "jambon-fume",
+          "nom": "Jambon fumé",
+          "priceDeltaCents": 0,
+          "isDefault": false
+        },
+        {
+          "id": "thon",
+          "nom": "Thon",
+          "priceDeltaCents": 0,
+          "isDefault": false
+        },
+        {
+          "id": "anchois",
+          "nom": "Anchois",
+          "priceDeltaCents": 0,
+          "isDefault": false
+        },
+        {
+          "id": "fruits-de-mer",
+          "nom": "Fruits de mer",
+          "priceDeltaCents": 0,
+          "isDefault": false
+        },
+        {
+          "id": "noix-de-saint-jacques",
+          "nom": "Noix de Saint-Jacques",
+          "priceDeltaCents": 0,
+          "isDefault": false
+        },
+        {
+          "id": "moules",
+          "nom": "Moules",
+          "priceDeltaCents": 0,
+          "isDefault": false
+        },
+        {
+          "id": "saumon",
+          "nom": "Saumon",
+          "priceDeltaCents": 0,
+          "isDefault": false
+        },
+        {
+          "id": "champignons-frais",
+          "nom": "Champignons frais",
+          "priceDeltaCents": 0,
+          "isDefault": true
+        },
+        {
+          "id": "oignons",
+          "nom": "Oignons",
+          "priceDeltaCents": 0,
+          "isDefault": false
+        },
+        {
+          "id": "olives",
+          "nom": "Olives",
+          "priceDeltaCents": 0,
+          "isDefault": true
+        },
+        {
+          "id": "poivrons",
+          "nom": "Poivrons",
+          "priceDeltaCents": 0,
+          "isDefault": true
+        },
+        {
+          "id": "coeurs-d-artichauts",
+          "nom": "Cœurs d’artichauts",
+          "priceDeltaCents": 0,
+          "isDefault": false
+        },
+        {
+          "id": "asperges",
+          "nom": "Asperges",
+          "priceDeltaCents": 0,
+          "isDefault": false
+        },
+        {
+          "id": "mais",
+          "nom": "Maïs",
+          "priceDeltaCents": 0,
+          "isDefault": false
+        },
+        {
+          "id": "capres",
+          "nom": "Câpres",
+          "priceDeltaCents": 0,
+          "isDefault": false
+        },
+        {
+          "id": "tomates",
+          "nom": "Tomates",
+          "priceDeltaCents": 0,
+          "isDefault": false
+        },
+        {
+          "id": "tomates-cerises",
+          "nom": "Tomates cerises",
+          "priceDeltaCents": 0,
+          "isDefault": false
+        },
+        {
+          "id": "roquette",
+          "nom": "Roquette",
+          "priceDeltaCents": 0,
+          "isDefault": false
+        },
+        {
+          "id": "pommes-de-terre",
+          "nom": "Pommes de terre",
+          "priceDeltaCents": 0,
+          "isDefault": false
+        },
+        {
+          "id": "oeuf",
+          "nom": "Œuf",
+          "priceDeltaCents": 0,
+          "isDefault": false
+        },
+        {
+          "id": "mozzarella",
+          "nom": "Mozzarella",
+          "priceDeltaCents": 0,
+          "isDefault": false
+        },
+        {
+          "id": "chevre",
+          "nom": "Chèvre",
+          "priceDeltaCents": 0,
+          "isDefault": false
+        },
+        {
+          "id": "raclette",
+          "nom": "Raclette",
+          "priceDeltaCents": 0,
+          "isDefault": false
+        },
+        {
+          "id": "mimolette",
+          "nom": "Mimolette",
+          "priceDeltaCents": 0,
+          "isDefault": false
+        },
+        {
+          "id": "parmesan",
+          "nom": "Parmesan",
+          "priceDeltaCents": 0,
+          "isDefault": false
+        },
+        {
+          "id": "emmental",
+          "nom": "Emmental",
+          "priceDeltaCents": 0,
+          "isDefault": false
+        },
+        {
+          "id": "ananas",
+          "nom": "Ananas",
+          "priceDeltaCents": 0,
+          "isDefault": false
+        },
+        {
+          "id": "miel",
+          "nom": "Miel",
+          "priceDeltaCents": 0,
+          "isDefault": false
+        }
+      ]
+    },
+    "sauce-pates": {
+      "label": "Sauce maison",
+      "kind": "standard",
+      "isRequired": true,
+      "minChoices": 1,
+      "maxChoices": 1,
+      "defaut": "tomates-basilic",
+      "choix": [
+        {
+          "id": "tomates-basilic",
+          "nom": "Tomates-basilic",
+          "priceDeltaCents": 100,
+          "isDefault": true
+        },
+        {
+          "id": "arrabbiata",
+          "nom": "Arrabbiata",
+          "priceDeltaCents": 100,
+          "description": "Piment imprimé sur le dépliant",
+          "isDefault": false
+        },
+        {
+          "id": "4-fromages",
+          "nom": "4 fromages",
+          "priceDeltaCents": 200,
+          "isDefault": false
+        },
+        {
+          "id": "bolognaise",
+          "nom": "Bolognaise",
+          "priceDeltaCents": 200,
+          "description": "Étoile verte du dépliant : viande halal",
+          "isDefault": false
+        },
+        {
+          "id": "carbonara",
+          "nom": "Carbonara",
+          "priceDeltaCents": 200,
+          "isDefault": false
+        },
+        {
+          "id": "pesto-basilic",
+          "nom": "Pesto-basilic",
+          "priceDeltaCents": 200,
+          "isDefault": false
+        },
+        {
+          "id": "champignons",
+          "nom": "Champignons",
+          "priceDeltaCents": 200,
+          "isDefault": false
+        },
+        {
+          "id": "creme-champignons-poulet-marine",
+          "nom": "Poulet mariné crème champignons",
+          "priceDeltaCents": 400,
+          "description": "Étoile verte du dépliant : viande halal",
+          "isDefault": false
+        },
+        {
+          "id": "saumon-fume",
+          "nom": "Saumon fumé",
+          "priceDeltaCents": 400,
+          "isDefault": false
+        },
+        {
+          "id": "scampi",
+          "nom": "Scampi",
+          "priceDeltaCents": 500,
+          "description": "Sauce crème, épinard, crevette, ail, tomates cerises",
+          "isDefault": false
+        },
+        {
+          "id": "rustico",
+          "nom": "Rustico",
+          "priceDeltaCents": 500,
+          "description": "Pesto tomate séchée, jambon de Parme",
+          "isDefault": false
+        }
+      ]
+    },
+    "fromage-inclus": {
+      "label": "Fromage inclus",
+      "kind": "standard",
+      "isRequired": true,
+      "minChoices": 1,
+      "maxChoices": 1,
+      "defaut": "mozzarella",
+      "choix": [
+        {
+          "id": "emmental",
+          "nom": "Emmental",
+          "priceDeltaCents": 0,
+          "isDefault": false
+        },
+        {
+          "id": "mozzarella",
+          "nom": "Mozzarella",
+          "priceDeltaCents": 0,
+          "isDefault": true
+        },
+        {
+          "id": "parmesan",
+          "nom": "Parmesan",
+          "priceDeltaCents": 0,
+          "isDefault": false
+        },
+        {
+          "id": "gratine-au-four",
+          "nom": "Gratiné (au four)",
+          "priceDeltaCents": 100,
+          "isDefault": false
+        }
+      ]
+    },
+    "deuxieme-fromage": {
+      "label": "Deuxième fromage (+0,50 €)",
+      "kind": "standard",
+      "isRequired": false,
+      "minChoices": 0,
+      "maxChoices": 1,
+      "defaut": null,
+      "choix": [
+        {
+          "id": "emmental",
+          "nom": "Emmental",
+          "priceDeltaCents": 50,
+          "isDefault": false
+        },
+        {
+          "id": "mozzarella",
+          "nom": "Mozzarella",
+          "priceDeltaCents": 50,
+          "isDefault": false
+        },
+        {
+          "id": "parmesan",
+          "nom": "Parmesan",
+          "priceDeltaCents": 50,
+          "isDefault": false
+        }
+      ]
+    },
+    "forme-pates": {
+      "label": "Forme de pâtes",
+      "kind": "standard",
+      "isRequired": true,
+      "minChoices": 1,
+      "maxChoices": 1,
+      "defaut": "penne-rigate",
+      "choix": [
+        {
+          "id": "spaghettis",
+          "nom": "Spaghettis",
+          "priceDeltaCents": 0,
+          "isDefault": false
+        },
+        {
+          "id": "penne-rigate",
+          "nom": "Penne Rigate",
+          "priceDeltaCents": 0,
+          "isDefault": true
+        },
+        {
+          "id": "fusilli",
+          "nom": "Fusilli",
+          "priceDeltaCents": 0,
+          "isDefault": false
+        },
+        {
+          "id": "tagliatelles",
+          "nom": "Tagliatelles",
+          "priceDeltaCents": 0,
+          "isDefault": false
+        },
+        {
+          "id": "gnocchis",
+          "nom": "Gnocchis",
+          "priceDeltaCents": 0,
+          "isDefault": false
+        }
+      ]
+    },
+    "farce-raviolis": {
+      "label": "Farce des raviolis",
+      "kind": "standard",
+      "isRequired": true,
+      "minChoices": 1,
+      "maxChoices": 1,
+      "defaut": "speck-lardons",
+      "choix": [
+        {
+          "id": "speck-lardons",
+          "nom": "Speck (lardons)",
+          "priceDeltaCents": 0,
+          "isDefault": true
+        },
+        {
+          "id": "champignons",
+          "nom": "Champignons",
+          "priceDeltaCents": 0,
+          "isDefault": false
+        },
+        {
+          "id": "ricotta-epinards",
+          "nom": "Ricotta (+ épinards)",
+          "priceDeltaCents": 0,
+          "isDefault": false
+        },
+        {
+          "id": "saumon",
+          "nom": "Saumon",
+          "priceDeltaCents": 170,
+          "isDefault": false
+        }
+      ]
+    },
+    "fmt-800-1600-2300": {
+      "label": "Format",
+      "kind": "format",
+      "isRequired": true,
+      "minChoices": 1,
+      "maxChoices": 1,
+      "defaut": "29",
+      "choix": [
+        {
+          "id": "29",
+          "nom": "29 cm",
+          "priceDeltaCents": 0,
+          "formatKey": "29",
+          "isDefault": true
+        },
+        {
+          "id": "40",
+          "nom": "40 cm",
+          "priceDeltaCents": 800,
+          "formatKey": "40",
+          "isDefault": false
+        },
+        {
+          "id": "40x60",
+          "nom": "40 × 60 cm",
+          "priceDeltaCents": 1500,
+          "formatKey": "40x60",
+          "isDefault": false
+        }
+      ]
+    },
+    "fmt-950-1900-2700": {
+      "label": "Format",
+      "kind": "format",
+      "isRequired": true,
+      "minChoices": 1,
+      "maxChoices": 1,
+      "defaut": "29",
+      "choix": [
+        {
+          "id": "29",
+          "nom": "29 cm",
+          "priceDeltaCents": 0,
+          "formatKey": "29",
+          "isDefault": true
+        },
+        {
+          "id": "40",
+          "nom": "40 cm",
+          "priceDeltaCents": 950,
+          "formatKey": "40",
+          "isDefault": false
+        },
+        {
+          "id": "40x60",
+          "nom": "40 × 60 cm",
+          "priceDeltaCents": 1750,
+          "formatKey": "40x60",
+          "isDefault": false
+        }
+      ]
+    },
+    "fmt-980-1950-2850": {
+      "label": "Format",
+      "kind": "format",
+      "isRequired": true,
+      "minChoices": 1,
+      "maxChoices": 1,
+      "defaut": "29",
+      "choix": [
+        {
+          "id": "29",
+          "nom": "29 cm",
+          "priceDeltaCents": 0,
+          "formatKey": "29",
+          "isDefault": true
+        },
+        {
+          "id": "40",
+          "nom": "40 cm",
+          "priceDeltaCents": 970,
+          "formatKey": "40",
+          "isDefault": false
+        },
+        {
+          "id": "40x60",
+          "nom": "40 × 60 cm",
+          "priceDeltaCents": 1870,
+          "formatKey": "40x60",
+          "isDefault": false
+        }
+      ]
+    },
+    "fmt-1050-2100-3000": {
+      "label": "Format",
+      "kind": "format",
+      "isRequired": true,
+      "minChoices": 1,
+      "maxChoices": 1,
+      "defaut": "29",
+      "choix": [
+        {
+          "id": "29",
+          "nom": "29 cm",
+          "priceDeltaCents": 0,
+          "formatKey": "29",
+          "isDefault": true
+        },
+        {
+          "id": "40",
+          "nom": "40 cm",
+          "priceDeltaCents": 1050,
+          "formatKey": "40",
+          "isDefault": false
+        },
+        {
+          "id": "40x60",
+          "nom": "40 × 60 cm",
+          "priceDeltaCents": 1950,
+          "formatKey": "40x60",
+          "isDefault": false
+        }
+      ]
+    },
+    "fmt-1100-x-x": {
+      "label": "Format",
+      "kind": "format",
+      "isRequired": true,
+      "minChoices": 1,
+      "maxChoices": 1,
+      "defaut": "29",
+      "choix": [
+        {
+          "id": "29",
+          "nom": "29 cm",
+          "priceDeltaCents": 0,
+          "formatKey": "29",
+          "isDefault": true
+        }
+      ]
+    },
+    "fmt-850-1700-2450": {
+      "label": "Format",
+      "kind": "format",
+      "isRequired": true,
+      "minChoices": 1,
+      "maxChoices": 1,
+      "defaut": "29",
+      "choix": [
+        {
+          "id": "29",
+          "nom": "29 cm",
+          "priceDeltaCents": 0,
+          "formatKey": "29",
+          "isDefault": true
+        },
+        {
+          "id": "40",
+          "nom": "40 cm",
+          "priceDeltaCents": 850,
+          "formatKey": "40",
+          "isDefault": false
+        },
+        {
+          "id": "40x60",
+          "nom": "40 × 60 cm",
+          "priceDeltaCents": 1600,
+          "formatKey": "40x60",
+          "isDefault": false
+        }
+      ]
+    },
+    "fmt-900-1800-2600": {
+      "label": "Format",
+      "kind": "format",
+      "isRequired": true,
+      "minChoices": 1,
+      "maxChoices": 1,
+      "defaut": "29",
+      "choix": [
+        {
+          "id": "29",
+          "nom": "29 cm",
+          "priceDeltaCents": 0,
+          "formatKey": "29",
+          "isDefault": true
+        },
+        {
+          "id": "40",
+          "nom": "40 cm",
+          "priceDeltaCents": 900,
+          "formatKey": "40",
+          "isDefault": false
+        },
+        {
+          "id": "40x60",
+          "nom": "40 × 60 cm",
+          "priceDeltaCents": 1700,
+          "formatKey": "40x60",
+          "isDefault": false
+        }
+      ]
+    },
+    "fmt-950-1900-2750": {
+      "label": "Format",
+      "kind": "format",
+      "isRequired": true,
+      "minChoices": 1,
+      "maxChoices": 1,
+      "defaut": "29",
+      "choix": [
+        {
+          "id": "29",
+          "nom": "29 cm",
+          "priceDeltaCents": 0,
+          "formatKey": "29",
+          "isDefault": true
+        },
+        {
+          "id": "40",
+          "nom": "40 cm",
+          "priceDeltaCents": 950,
+          "formatKey": "40",
+          "isDefault": false
+        },
+        {
+          "id": "40x60",
+          "nom": "40 × 60 cm",
+          "priceDeltaCents": 1800,
+          "formatKey": "40x60",
+          "isDefault": false
+        }
+      ]
+    },
+    "fmt-1000-2000-2900": {
+      "label": "Format",
+      "kind": "format",
+      "isRequired": true,
+      "minChoices": 1,
+      "maxChoices": 1,
+      "defaut": "29",
+      "choix": [
+        {
+          "id": "29",
+          "nom": "29 cm",
+          "priceDeltaCents": 0,
+          "formatKey": "29",
+          "isDefault": true
+        },
+        {
+          "id": "40",
+          "nom": "40 cm",
+          "priceDeltaCents": 1000,
+          "formatKey": "40",
+          "isDefault": false
+        },
+        {
+          "id": "40x60",
+          "nom": "40 × 60 cm",
+          "priceDeltaCents": 1900,
+          "formatKey": "40x60",
+          "isDefault": false
+        }
+      ]
+    },
+    "fmt-1050-2100-2950": {
+      "label": "Format",
+      "kind": "format",
+      "isRequired": true,
+      "minChoices": 1,
+      "maxChoices": 1,
+      "defaut": "29",
+      "choix": [
+        {
+          "id": "29",
+          "nom": "29 cm",
+          "priceDeltaCents": 0,
+          "formatKey": "29",
+          "isDefault": true
+        },
+        {
+          "id": "40",
+          "nom": "40 cm",
+          "priceDeltaCents": 1050,
+          "formatKey": "40",
+          "isDefault": false
+        },
+        {
+          "id": "40x60",
+          "nom": "40 × 60 cm",
+          "priceDeltaCents": 1900,
+          "formatKey": "40x60",
+          "isDefault": false
+        }
+      ]
+    },
+    "fmt-1150-2300-3300": {
+      "label": "Format",
+      "kind": "format",
+      "isRequired": true,
+      "minChoices": 1,
+      "maxChoices": 1,
+      "defaut": "29",
+      "choix": [
+        {
+          "id": "29",
+          "nom": "29 cm",
+          "priceDeltaCents": 0,
+          "formatKey": "29",
+          "isDefault": true
+        },
+        {
+          "id": "40",
+          "nom": "40 cm",
+          "priceDeltaCents": 1150,
+          "formatKey": "40",
+          "isDefault": false
+        },
+        {
+          "id": "40x60",
+          "nom": "40 × 60 cm",
+          "priceDeltaCents": 2150,
+          "formatKey": "40x60",
+          "isDefault": false
+        }
+      ]
+    },
+    "fmt-1200-2400-3400": {
+      "label": "Format",
+      "kind": "format",
+      "isRequired": true,
+      "minChoices": 1,
+      "maxChoices": 1,
+      "defaut": "29",
+      "choix": [
+        {
+          "id": "29",
+          "nom": "29 cm",
+          "priceDeltaCents": 0,
+          "formatKey": "29",
+          "isDefault": true
+        },
+        {
+          "id": "40",
+          "nom": "40 cm",
+          "priceDeltaCents": 1200,
+          "formatKey": "40",
+          "isDefault": false
+        },
+        {
+          "id": "40x60",
+          "nom": "40 × 60 cm",
+          "priceDeltaCents": 2200,
+          "formatKey": "40x60",
+          "isDefault": false
+        }
+      ]
+    },
+    "fmt-parts-1100-2000-3000": {
+      "label": "Format",
+      "kind": "format",
+      "isRequired": true,
+      "minChoices": 1,
+      "maxChoices": 1,
+      "defaut": "2-4-personnes",
+      "choix": [
+        {
+          "id": "2-4-personnes",
+          "nom": "2-4 personnes",
+          "priceDeltaCents": 0,
+          "formatKey": "2-4",
+          "isDefault": true
+        },
+        {
+          "id": "4-8-personnes",
+          "nom": "4-8 personnes",
+          "priceDeltaCents": 900,
+          "formatKey": "4-8",
+          "isDefault": false
+        },
+        {
+          "id": "8-12-personnes",
+          "nom": "8-12 personnes",
+          "priceDeltaCents": 1900,
+          "formatKey": "8-12",
+          "isDefault": false
+        }
+      ]
+    },
+    "fruit-pizza-dessert": {
+      "label": "Fruit au choix (selon saison)",
+      "kind": "standard",
+      "isRequired": true,
+      "minChoices": 1,
+      "maxChoices": 1,
+      "defaut": null,
+      "choix": [
+        {
+          "id": "poire",
+          "nom": "Poire",
+          "priceDeltaCents": 0,
+          "isDefault": false
+        },
+        {
+          "id": "banane",
+          "nom": "Banane",
+          "priceDeltaCents": 0,
+          "isDefault": false
+        },
+        {
+          "id": "ananas",
+          "nom": "Ananas",
+          "priceDeltaCents": 0,
+          "isDefault": false
+        },
+        {
+          "id": "pomme",
+          "nom": "Pomme",
+          "priceDeltaCents": 0,
+          "isDefault": false
+        },
+        {
+          "id": "fraise",
+          "nom": "Fraise",
+          "priceDeltaCents": 0,
+          "isDefault": false
+        }
+      ]
+    },
+    "parfum-tiramisu": {
+      "label": "Parfum",
+      "kind": "standard",
+      "isRequired": true,
+      "minChoices": 1,
+      "maxChoices": 1,
+      "defaut": null,
+      "choix": [
+        {
+          "id": "nature",
+          "nom": "Nature",
+          "priceDeltaCents": 0,
+          "isDefault": false
+        },
+        {
+          "id": "nutella",
+          "nom": "Nutella",
+          "priceDeltaCents": 0,
+          "isDefault": false
+        },
+        {
+          "id": "speculos",
+          "nom": "Speculos",
+          "priceDeltaCents": 0,
+          "isDefault": false
+        }
+      ]
+    },
+    "choix-sodas-33": {
+      "label": "Boisson",
+      "kind": "standard",
+      "isRequired": true,
+      "minChoices": 1,
+      "maxChoices": 1,
+      "defaut": null,
+      "choix": [
+        {
+          "id": "coca-cola",
+          "nom": "Coca-Cola",
+          "priceDeltaCents": 0,
+          "isDefault": false
+        },
+        {
+          "id": "coca-zero",
+          "nom": "Coca-Zero",
+          "priceDeltaCents": 0,
+          "isDefault": false
+        },
+        {
+          "id": "coca-cherry",
+          "nom": "Coca-Cherry",
+          "priceDeltaCents": 0,
+          "isDefault": false
+        },
+        {
+          "id": "sprite",
+          "nom": "Sprite",
+          "priceDeltaCents": 0,
+          "isDefault": false
+        },
+        {
+          "id": "fanta-orange",
+          "nom": "Fanta Orange",
+          "priceDeltaCents": 0,
+          "isDefault": false
+        },
+        {
+          "id": "ice-tea",
+          "nom": "Ice-Tea",
+          "priceDeltaCents": 0,
+          "isDefault": false
+        },
+        {
+          "id": "oasis-tropical",
+          "nom": "Oasis Tropical",
+          "priceDeltaCents": 0,
+          "isDefault": false
+        },
+        {
+          "id": "oasis-fruits-rouges",
+          "nom": "Oasis Fruits Rouges",
+          "priceDeltaCents": 0,
+          "isDefault": false
+        }
+      ]
+    },
+    "choix-maxi-sodas": {
+      "label": "Boisson",
+      "kind": "standard",
+      "isRequired": true,
+      "minChoices": 1,
+      "maxChoices": 1,
+      "defaut": null,
+      "choix": [
+        {
+          "id": "coca-cola",
+          "nom": "Coca-Cola",
+          "priceDeltaCents": 0,
+          "isDefault": false
+        },
+        {
+          "id": "coca-zero",
+          "nom": "Coca-Zero",
+          "priceDeltaCents": 0,
+          "isDefault": false
+        },
+        {
+          "id": "coca-cherry",
+          "nom": "Coca-Cherry",
+          "priceDeltaCents": 0,
+          "isDefault": false
+        },
+        {
+          "id": "sprite",
+          "nom": "Sprite",
+          "priceDeltaCents": 0,
+          "isDefault": false
+        },
+        {
+          "id": "fanta-orange",
+          "nom": "Fanta Orange",
+          "priceDeltaCents": 0,
+          "isDefault": false
+        },
+        {
+          "id": "ice-tea",
+          "nom": "Ice-Tea",
+          "priceDeltaCents": 0,
+          "isDefault": false
+        }
+      ]
     }
   },
   "categories": [
     {
       "id": "pizzas",
       "nom": "Pizzas",
-      "sous_titre": "Carrées, pâte fine ou épaisse",
-      "image": "assets/img/plats/margherita.jpg",
-      "options": [
-        "pate"
-      ],
+      "sous_titre": "35 recettes · 29 cm, 40 cm ou 40 × 60 cm",
+      "image": "assets/img/plats/betting/napolitaine.jpg",
+      "image_largeur": 768,
       "items": [
         {
-          "id": "margherita",
-          "nom": "Margherita",
-          "desc": "Tomate, mozzarella, origan",
-          "prix": 8.5,
-          "veg": true,
-          "image": "assets/img/plats/margherita.jpg",
-          "image_alt": "Margherita — visuel d’illustration"
+          "id": "betting--napolitaine",
+          "nom": "Napolitaine",
+          "desc": "Sauce tomate et fromage. Pepperoni, jambon, champignons frais, olives",
+          "prix": 8,
+          "prix_min_cents": 800,
+          "numero": 1,
+          "base": "sauce tomate et fromage",
+          "calzone_autorisee": true,
+          "halal_carte": false,
+          "epice": false,
+          "prix_formats": [
+            {
+              "nom": "29 cm",
+              "prix": 8
+            },
+            {
+              "nom": "40 cm",
+              "prix": 16
+            },
+            {
+              "nom": "40x60 cm",
+              "prix": 23
+            }
+          ],
+          "image": "assets/img/plats/betting/napolitaine.jpg",
+          "image_alt": "Napolitaine — visuel d’illustration",
+          "options": [
+            "fmt-800-1600-2300",
+            "preparation",
+            "double-pate",
+            "extra-legume-fromage",
+            "extra-viande",
+            "extra-saumon-saint-jacques-escargots"
+          ],
+          "ref_carte": "pizza-01-napolitaine"
         },
         {
-          "id": "reine",
+          "id": "betting--reine",
           "nom": "Reine",
-          "desc": "Tomate, mozzarella, jambon, champignons",
-          "prix": 10.5,
-          "populaire": true,
-          "image": "assets/img/plats/reine.jpg",
-          "image_alt": "Reine — visuel d’illustration"
+          "desc": "Sauce tomate et fromage. Jambon, champignons frais, olives",
+          "prix": 8,
+          "prix_min_cents": 800,
+          "numero": 2,
+          "base": "sauce tomate et fromage",
+          "calzone_autorisee": true,
+          "halal_carte": false,
+          "epice": false,
+          "prix_formats": [
+            {
+              "nom": "29 cm",
+              "prix": 8
+            },
+            {
+              "nom": "40 cm",
+              "prix": 16
+            },
+            {
+              "nom": "40x60 cm",
+              "prix": 23
+            }
+          ],
+          "image": "assets/img/plats/betting/reine.jpg",
+          "image_alt": "Reine — visuel d’illustration",
+          "options": [
+            "fmt-800-1600-2300",
+            "preparation",
+            "double-pate",
+            "extra-legume-fromage",
+            "extra-viande",
+            "extra-saumon-saint-jacques-escargots"
+          ],
+          "ref_carte": "pizza-02-reine"
         },
         {
-          "id": "4-saisons",
-          "nom": "Quatre saisons",
-          "desc": "Tomate, mozzarella, jambon, champignons, artichauts, olives",
-          "prix": 11.5,
-          "image": "assets/img/plats/4-saisons.jpg",
-          "image_alt": "Quatre saisons — visuel d’illustration"
+          "id": "betting--sicilienne",
+          "nom": "Sicilienne",
+          "desc": "Sauce tomate et fromage. Anchois, oignons, olives",
+          "prix": 9.5,
+          "prix_min_cents": 950,
+          "numero": 3,
+          "base": "sauce tomate et fromage",
+          "calzone_autorisee": true,
+          "halal_carte": false,
+          "epice": false,
+          "prix_formats": [
+            {
+              "nom": "29 cm",
+              "prix": 9.5
+            },
+            {
+              "nom": "40 cm",
+              "prix": 19
+            },
+            {
+              "nom": "40x60 cm",
+              "prix": 27
+            }
+          ],
+          "image": "assets/img/plats/betting/sicilienne.jpg",
+          "image_alt": "Sicilienne — visuel d’illustration",
+          "options": [
+            "fmt-950-1900-2700",
+            "preparation",
+            "double-pate",
+            "extra-legume-fromage",
+            "extra-viande",
+            "extra-saumon-saint-jacques-escargots"
+          ],
+          "ref_carte": "pizza-03-sicilienne"
         },
         {
-          "id": "4-fromages",
+          "id": "betting--quatre-fromages",
           "nom": "Quatre fromages",
-          "desc": "Tomate, mozzarella, chèvre, gorgonzola, parmesan",
-          "prix": 11.5,
-          "veg": true,
-          "image": "assets/img/plats/4-fromages.jpg",
-          "image_alt": "Quatre fromages — visuel d’illustration"
+          "desc": "Sauce tomate et fromage. Mozzarella, chèvre, raclette, mimolette",
+          "prix": 9.5,
+          "prix_min_cents": 950,
+          "numero": 4,
+          "base": "sauce tomate et fromage",
+          "calzone_autorisee": true,
+          "halal_carte": false,
+          "epice": false,
+          "prix_formats": [
+            {
+              "nom": "29 cm",
+              "prix": 9.5
+            },
+            {
+              "nom": "40 cm",
+              "prix": 19
+            },
+            {
+              "nom": "40x60 cm",
+              "prix": 27
+            }
+          ],
+          "image": "assets/img/plats/betting/quatre-fromages.jpg",
+          "image_alt": "Quatre fromages — visuel d’illustration",
+          "options": [
+            "fmt-950-1900-2700",
+            "preparation",
+            "double-pate",
+            "extra-legume-fromage",
+            "extra-viande",
+            "extra-saumon-saint-jacques-escargots"
+          ],
+          "ref_carte": "pizza-04-quatre-fromages"
         },
         {
-          "id": "dynamite",
-          "nom": "Dynamite",
-          "desc": "Tomate, mozzarella, merguez, poivrons, oignons, piment",
-          "prix": 12,
-          "populaire": true,
-          "epice": true,
-          "image": "assets/img/plats/dynamite.jpg",
-          "image_alt": "Dynamite — visuel d’illustration"
+          "id": "betting--catalane",
+          "nom": "Catalane",
+          "desc": "Sauce tomate et fromage. Thon, champignons frais, poivrons, olives, maïs",
+          "prix": 9.5,
+          "prix_min_cents": 950,
+          "numero": 5,
+          "base": "sauce tomate et fromage",
+          "calzone_autorisee": true,
+          "halal_carte": false,
+          "epice": false,
+          "prix_formats": [
+            {
+              "nom": "29 cm",
+              "prix": 9.5
+            },
+            {
+              "nom": "40 cm",
+              "prix": 19
+            },
+            {
+              "nom": "40x60 cm",
+              "prix": 27
+            }
+          ],
+          "image": "assets/img/plats/betting/catalane.jpg",
+          "image_alt": "Catalane — visuel d’illustration",
+          "options": [
+            "fmt-950-1900-2700",
+            "preparation",
+            "double-pate",
+            "extra-legume-fromage",
+            "extra-viande",
+            "extra-saumon-saint-jacques-escargots"
+          ],
+          "ref_carte": "pizza-05-catalane"
         },
         {
-          "id": "orientale",
-          "nom": "Orientale",
-          "desc": "Tomate, mozzarella, merguez, poivrons, œuf",
-          "prix": 11.5,
-          "image": "assets/img/plats/orientale.jpg",
-          "image_alt": "Orientale — visuel d’illustration"
+          "id": "betting--romaine",
+          "nom": "Romaine",
+          "desc": "Sauce tomate et fromage. Anchois, jambon, champignons frais, olives",
+          "prix": 9.5,
+          "prix_min_cents": 950,
+          "numero": 6,
+          "base": "sauce tomate et fromage",
+          "calzone_autorisee": true,
+          "halal_carte": false,
+          "epice": false,
+          "prix_formats": [
+            {
+              "nom": "29 cm",
+              "prix": 9.5
+            },
+            {
+              "nom": "40 cm",
+              "prix": 19
+            },
+            {
+              "nom": "40x60 cm",
+              "prix": 27
+            }
+          ],
+          "image": "assets/img/plats/betting/romaine.jpg",
+          "image_alt": "Romaine — visuel d’illustration",
+          "options": [
+            "fmt-950-1900-2700",
+            "preparation",
+            "double-pate",
+            "extra-legume-fromage",
+            "extra-viande",
+            "extra-saumon-saint-jacques-escargots"
+          ],
+          "ref_carte": "pizza-06-romaine"
         },
         {
-          "id": "chevre-miel",
-          "nom": "Chèvre miel",
-          "desc": "Crème, mozzarella, chèvre, miel, noix",
-          "prix": 12,
-          "veg": true,
-          "image": "assets/img/plats/chevre-miel.jpg",
-          "image_alt": "Chèvre miel — visuel d’illustration"
+          "id": "betting--salami",
+          "nom": "Salami",
+          "desc": "Sauce tomate et fromage. Salami, champignons frais, olives",
+          "prix": 9.5,
+          "prix_min_cents": 950,
+          "numero": 7,
+          "base": "sauce tomate et fromage",
+          "calzone_autorisee": true,
+          "halal_carte": false,
+          "epice": false,
+          "prix_formats": [
+            {
+              "nom": "29 cm",
+              "prix": 9.5
+            },
+            {
+              "nom": "40 cm",
+              "prix": 19
+            },
+            {
+              "nom": "40x60 cm",
+              "prix": 27
+            }
+          ],
+          "image": "assets/img/plats/betting/salami.jpg",
+          "image_alt": "Salami — visuel d’illustration",
+          "options": [
+            "fmt-950-1900-2700",
+            "preparation",
+            "double-pate",
+            "extra-legume-fromage",
+            "extra-viande",
+            "extra-saumon-saint-jacques-escargots"
+          ],
+          "ref_carte": "pizza-07-salami"
         },
         {
-          "id": "savoyarde",
-          "nom": "Savoyarde",
-          "desc": "Crème, mozzarella, lardons, pommes de terre, reblochon, oignons",
-          "prix": 12.5,
-          "image": "assets/img/plats/savoyarde.jpg",
-          "image_alt": "Savoyarde — visuel d’illustration"
+          "id": "betting--sophia",
+          "nom": "Sophia",
+          "desc": "Sauce tomate et fromage. Œufs, champignons frais, jambon, olives",
+          "prix": 9.5,
+          "prix_min_cents": 950,
+          "numero": 8,
+          "base": "sauce tomate et fromage",
+          "calzone_autorisee": true,
+          "halal_carte": false,
+          "epice": false,
+          "prix_formats": [
+            {
+              "nom": "29 cm",
+              "prix": 9.5
+            },
+            {
+              "nom": "40 cm",
+              "prix": 19
+            },
+            {
+              "nom": "40x60 cm",
+              "prix": 27
+            }
+          ],
+          "image": "assets/img/plats/betting/sophia.jpg",
+          "image_alt": "Sophia — visuel d’illustration",
+          "options": [
+            "fmt-950-1900-2700",
+            "preparation",
+            "double-pate",
+            "extra-legume-fromage",
+            "extra-viande",
+            "extra-saumon-saint-jacques-escargots"
+          ],
+          "ref_carte": "pizza-08-sophia"
         },
         {
-          "id": "saumon",
-          "nom": "Saumon",
-          "desc": "Crème, mozzarella, saumon fumé, aneth, citron",
-          "prix": 13,
-          "image": "assets/img/plats/saumon.jpg",
-          "image_alt": "Saumon — visuel d’illustration"
-        },
-        {
-          "id": "poulet-curry",
-          "nom": "Poulet curry",
-          "desc": "Crème, mozzarella, poulet, curry, poivrons",
-          "prix": 12,
-          "image": "assets/img/plats/poulet-curry.jpg",
-          "image_alt": "Poulet curry — visuel d’illustration"
-        },
-        {
-          "id": "bolognaise",
-          "nom": "Bolognaise",
-          "desc": "Tomate, mozzarella, viande hachée, oignons",
-          "prix": 11.5,
-          "image": "assets/img/plats/bolognaise.jpg",
-          "image_alt": "Bolognaise — visuel d’illustration"
-        },
-        {
-          "id": "calzone",
-          "nom": "Calzone",
-          "desc": "Tomate, mozzarella, jambon, champignons, œuf (fermée)",
-          "prix": 11.5,
-          "image": "assets/img/plats/calzone.jpg",
-          "image_alt": "Calzone — visuel d’illustration"
-        },
-        {
-          "id": "vegetarienne",
+          "id": "betting--vegetarienne",
           "nom": "Végétarienne",
-          "desc": "Tomate, mozzarella, poivrons, champignons, oignons, olives, artichauts",
-          "prix": 11.5,
-          "veg": true,
-          "image": "assets/img/plats/vegetarienne.jpg",
-          "image_alt": "Végétarienne — visuel d’illustration"
+          "desc": "Sauce tomate et fromage. Asperges, maïs, champignons frais, cœurs d’artichauts, poivrons, olives",
+          "prix": 9.5,
+          "prix_min_cents": 950,
+          "numero": 9,
+          "base": "sauce tomate et fromage",
+          "calzone_autorisee": true,
+          "halal_carte": false,
+          "epice": false,
+          "prix_formats": [
+            {
+              "nom": "29 cm",
+              "prix": 9.5
+            },
+            {
+              "nom": "40 cm",
+              "prix": 19
+            },
+            {
+              "nom": "40x60 cm",
+              "prix": 27
+            }
+          ],
+          "image": "assets/img/plats/betting/vegetarienne.jpg",
+          "image_alt": "Végétarienne — visuel d’illustration",
+          "options": [
+            "fmt-950-1900-2700",
+            "preparation",
+            "double-pate",
+            "extra-legume-fromage",
+            "extra-viande",
+            "extra-saumon-saint-jacques-escargots"
+          ],
+          "ref_carte": "pizza-09-vegetarienne"
         },
         {
-          "id": "ocadre",
-          "nom": "O'Cadre",
-          "desc": "La spéciale maison : tomate, mozzarella, jambon, chorizo, champignons, olives, œuf",
-          "prix": 13.5,
-          "populaire": true,
-          "image": "assets/img/plats/ocadre.jpg",
-          "image_alt": "O'Cadre — visuel d’illustration"
+          "id": "betting--chorizo",
+          "nom": "Chorizo",
+          "desc": "Sauce tomate et fromage. Chorizo, champignons frais, olives",
+          "prix": 9.5,
+          "prix_min_cents": 950,
+          "numero": 10,
+          "base": "sauce tomate et fromage",
+          "calzone_autorisee": true,
+          "halal_carte": false,
+          "epice": false,
+          "prix_formats": [
+            {
+              "nom": "29 cm",
+              "prix": 9.5
+            },
+            {
+              "nom": "40 cm",
+              "prix": 19
+            },
+            {
+              "nom": "40x60 cm",
+              "prix": 27
+            }
+          ],
+          "image": "assets/img/plats/betting/chorizo.jpg",
+          "image_alt": "Chorizo — visuel d’illustration",
+          "options": [
+            "fmt-950-1900-2700",
+            "preparation",
+            "double-pate",
+            "extra-legume-fromage",
+            "extra-viande",
+            "extra-saumon-saint-jacques-escargots"
+          ],
+          "ref_carte": "pizza-10-chorizo"
         },
         {
-          "id": "kebab",
+          "id": "betting--quatre-saisons",
+          "nom": "Quatre saisons",
+          "desc": "Sauce tomate et fromage. Jambon, cœurs d’artichauts, champignons frais, asperges, poivrons, olives",
+          "prix": 9.5,
+          "prix_min_cents": 950,
+          "numero": 11,
+          "base": "sauce tomate et fromage",
+          "calzone_autorisee": true,
+          "halal_carte": false,
+          "epice": false,
+          "prix_formats": [
+            {
+              "nom": "29 cm",
+              "prix": 9.5
+            },
+            {
+              "nom": "40 cm",
+              "prix": 19
+            },
+            {
+              "nom": "40x60 cm",
+              "prix": 27
+            }
+          ],
+          "image": "assets/img/plats/betting/quatre-saisons.jpg",
+          "image_alt": "Quatre saisons — visuel d’illustration",
+          "options": [
+            "fmt-950-1900-2700",
+            "preparation",
+            "double-pate",
+            "extra-legume-fromage",
+            "extra-viande",
+            "extra-saumon-saint-jacques-escargots"
+          ],
+          "ref_carte": "pizza-11-quatre-saisons"
+        },
+        {
+          "id": "betting--dame-blanche",
+          "nom": "Dame blanche",
+          "desc": "Sauce tomate et fromage. Crème fraîche, champignons frais, jambon, olives",
+          "prix": 9.5,
+          "prix_min_cents": 950,
+          "numero": 12,
+          "base": "sauce tomate et fromage",
+          "calzone_autorisee": true,
+          "halal_carte": false,
+          "epice": false,
+          "prix_formats": [
+            {
+              "nom": "29 cm",
+              "prix": 9.5
+            },
+            {
+              "nom": "40 cm",
+              "prix": 19
+            },
+            {
+              "nom": "40x60 cm",
+              "prix": 27
+            }
+          ],
+          "image": "assets/img/plats/betting/dame-blanche.jpg",
+          "image_alt": "Dame blanche — visuel d’illustration",
+          "options": [
+            "fmt-950-1900-2700",
+            "preparation",
+            "double-pate",
+            "extra-legume-fromage",
+            "extra-viande",
+            "extra-saumon-saint-jacques-escargots"
+          ],
+          "ref_carte": "pizza-12-dame-blanche"
+        },
+        {
+          "id": "betting--mozzarella",
+          "nom": "Mozzarella",
+          "desc": "Sauce tomate et fromage. Mozzarella fraîche, jambon, olives",
+          "prix": 9.5,
+          "prix_min_cents": 950,
+          "numero": 13,
+          "base": "sauce tomate et fromage",
+          "calzone_autorisee": true,
+          "halal_carte": false,
+          "epice": false,
+          "prix_formats": [
+            {
+              "nom": "29 cm",
+              "prix": 9.5
+            },
+            {
+              "nom": "40 cm",
+              "prix": 19
+            },
+            {
+              "nom": "40x60 cm",
+              "prix": 27
+            }
+          ],
+          "image": "assets/img/plats/betting/mozzarella.jpg",
+          "image_alt": "Mozzarella — visuel d’illustration",
+          "options": [
+            "fmt-950-1900-2700",
+            "preparation",
+            "double-pate",
+            "extra-legume-fromage",
+            "extra-viande",
+            "extra-saumon-saint-jacques-escargots"
+          ],
+          "ref_carte": "pizza-13-mozzarella"
+        },
+        {
+          "id": "betting--bolognaise",
+          "nom": "Bolognaise",
+          "desc": "Sauce tomate et fromage. Viande hachée pur bœuf",
+          "prix": 9.8,
+          "prix_min_cents": 980,
+          "numero": 14,
+          "base": "sauce tomate et fromage",
+          "calzone_autorisee": true,
+          "halal_carte": true,
+          "epice": false,
+          "prix_formats": [
+            {
+              "nom": "29 cm",
+              "prix": 9.8
+            },
+            {
+              "nom": "40 cm",
+              "prix": 19.5
+            },
+            {
+              "nom": "40x60 cm",
+              "prix": 28.5
+            }
+          ],
+          "halal_mention": "Étoile verte du dépliant : viande halal",
+          "image": "assets/img/plats/betting/bolognaise.jpg",
+          "image_alt": "Bolognaise — visuel d’illustration",
+          "options": [
+            "fmt-980-1950-2850",
+            "preparation",
+            "double-pate",
+            "extra-legume-fromage",
+            "extra-viande",
+            "extra-saumon-saint-jacques-escargots"
+          ],
+          "ref_carte": "pizza-14-bolognaise"
+        },
+        {
+          "id": "betting--chevre-miel",
+          "nom": "Chèvre miel",
+          "desc": "Sauce tomate et fromage. Fromage de chèvre, miel, champignons frais, jambon, olives",
+          "prix": 9.8,
+          "prix_min_cents": 980,
+          "numero": 15,
+          "base": "sauce tomate et fromage",
+          "calzone_autorisee": true,
+          "halal_carte": false,
+          "epice": false,
+          "prix_formats": [
+            {
+              "nom": "29 cm",
+              "prix": 9.8
+            },
+            {
+              "nom": "40 cm",
+              "prix": 19.5
+            },
+            {
+              "nom": "40x60 cm",
+              "prix": 28.5
+            }
+          ],
+          "image": "assets/img/plats/betting/chevre-miel.jpg",
+          "image_alt": "Chèvre miel — visuel d’illustration",
+          "options": [
+            "fmt-980-1950-2850",
+            "preparation",
+            "double-pate",
+            "extra-legume-fromage",
+            "extra-viande",
+            "extra-saumon-saint-jacques-escargots"
+          ],
+          "ref_carte": "pizza-15-chevre-miel"
+        },
+        {
+          "id": "betting--fruits-de-mer",
+          "nom": "Fruits de mer",
+          "desc": "Sauce tomate et fromage. Fruits de mer, champignons frais, olives",
+          "prix": 9.8,
+          "prix_min_cents": 980,
+          "numero": 16,
+          "base": "sauce tomate et fromage",
+          "calzone_autorisee": false,
+          "halal_carte": false,
+          "epice": false,
+          "prix_formats": [
+            {
+              "nom": "29 cm",
+              "prix": 9.8
+            },
+            {
+              "nom": "40 cm",
+              "prix": 19.5
+            },
+            {
+              "nom": "40x60 cm",
+              "prix": 28.5
+            }
+          ],
+          "image": "assets/img/plats/betting/fruits-de-mer.jpg",
+          "image_alt": "Fruits de mer — visuel d’illustration",
+          "options": [
+            "fmt-980-1950-2850",
+            "preparation-epaisse",
+            "double-pate",
+            "extra-legume-fromage",
+            "extra-viande",
+            "extra-saumon-saint-jacques-escargots"
+          ],
+          "ref_carte": "pizza-16-fruits-de-mer"
+        },
+        {
+          "id": "betting--dynamite",
+          "nom": "Dynamite",
+          "desc": "Sauce tomate et fromage. Salami, jambon, chorizo, merguez, champignons frais, olives",
+          "prix": 9.8,
+          "prix_min_cents": 980,
+          "numero": 17,
+          "base": "sauce tomate et fromage",
+          "calzone_autorisee": true,
+          "halal_carte": false,
+          "epice": false,
+          "prix_formats": [
+            {
+              "nom": "29 cm",
+              "prix": 9.8
+            },
+            {
+              "nom": "40 cm",
+              "prix": 19.5
+            },
+            {
+              "nom": "40x60 cm",
+              "prix": 28.5
+            }
+          ],
+          "image": "assets/img/plats/betting/dynamite.jpg",
+          "image_alt": "Dynamite — visuel d’illustration",
+          "options": [
+            "fmt-980-1950-2850",
+            "preparation",
+            "double-pate",
+            "extra-legume-fromage",
+            "extra-viande",
+            "extra-saumon-saint-jacques-escargots"
+          ],
+          "ref_carte": "pizza-17-dynamite"
+        },
+        {
+          "id": "betting--parme",
+          "nom": "Parme",
+          "desc": "Sauce tomate et fromage. Jambon de Parme, champignons frais, olives",
+          "prix": 9.8,
+          "prix_min_cents": 980,
+          "numero": 18,
+          "base": "sauce tomate et fromage",
+          "calzone_autorisee": true,
+          "halal_carte": false,
+          "epice": false,
+          "prix_formats": [
+            {
+              "nom": "29 cm",
+              "prix": 9.8
+            },
+            {
+              "nom": "40 cm",
+              "prix": 19.5
+            },
+            {
+              "nom": "40x60 cm",
+              "prix": 28.5
+            }
+          ],
+          "image": "assets/img/plats/betting/parme.jpg",
+          "image_alt": "Parme — visuel d’illustration",
+          "options": [
+            "fmt-980-1950-2850",
+            "preparation",
+            "double-pate",
+            "extra-legume-fromage",
+            "extra-viande",
+            "extra-saumon-saint-jacques-escargots"
+          ],
+          "ref_carte": "pizza-18-parme"
+        },
+        {
+          "id": "betting--capri",
+          "nom": "Capri",
+          "desc": "Sauce tomate et fromage. Câpres, anchois, champignons frais, jambon, olives",
+          "prix": 9.8,
+          "prix_min_cents": 980,
+          "numero": 19,
+          "base": "sauce tomate et fromage",
+          "calzone_autorisee": true,
+          "halal_carte": false,
+          "epice": false,
+          "prix_formats": [
+            {
+              "nom": "29 cm",
+              "prix": 9.8
+            },
+            {
+              "nom": "40 cm",
+              "prix": 19.5
+            },
+            {
+              "nom": "40x60 cm",
+              "prix": 28.5
+            }
+          ],
+          "image": "assets/img/plats/betting/capri.jpg",
+          "image_alt": "Capri — visuel d’illustration",
+          "options": [
+            "fmt-980-1950-2850",
+            "preparation",
+            "double-pate",
+            "extra-legume-fromage",
+            "extra-viande",
+            "extra-saumon-saint-jacques-escargots"
+          ],
+          "ref_carte": "pizza-19-capri"
+        },
+        {
+          "id": "betting--palm-beach",
+          "nom": "Palm Beach",
+          "desc": "Sauce tomate et fromage. Ananas, champignons frais, jambon, olives",
+          "prix": 9.8,
+          "prix_min_cents": 980,
+          "numero": 20,
+          "base": "sauce tomate et fromage",
+          "calzone_autorisee": true,
+          "halal_carte": false,
+          "epice": false,
+          "prix_formats": [
+            {
+              "nom": "29 cm",
+              "prix": 9.8
+            },
+            {
+              "nom": "40 cm",
+              "prix": 19.5
+            },
+            {
+              "nom": "40x60 cm",
+              "prix": 28.5
+            }
+          ],
+          "image": "assets/img/plats/betting/palm-beach.jpg",
+          "image_alt": "Palm Beach — visuel d’illustration",
+          "options": [
+            "fmt-980-1950-2850",
+            "preparation",
+            "double-pate",
+            "extra-legume-fromage",
+            "extra-viande",
+            "extra-saumon-saint-jacques-escargots"
+          ],
+          "ref_carte": "pizza-20-palm-beach"
+        },
+        {
+          "id": "betting--orientale",
+          "nom": "Orientale",
+          "desc": "Sauce tomate et fromage. Merguez, poivrons, champignons frais, olives",
+          "prix": 9.8,
+          "prix_min_cents": 980,
+          "numero": 21,
+          "base": "sauce tomate et fromage",
+          "calzone_autorisee": true,
+          "halal_carte": true,
+          "epice": false,
+          "prix_formats": [
+            {
+              "nom": "29 cm",
+              "prix": 9.8
+            },
+            {
+              "nom": "40 cm",
+              "prix": 19.5
+            },
+            {
+              "nom": "40x60 cm",
+              "prix": 28.5
+            }
+          ],
+          "halal_mention": "Étoile verte du dépliant : viande halal",
+          "image": "assets/img/plats/betting/orientale.jpg",
+          "image_alt": "Orientale — visuel d’illustration",
+          "options": [
+            "fmt-980-1950-2850",
+            "preparation",
+            "double-pate",
+            "extra-legume-fromage",
+            "extra-viande",
+            "extra-saumon-saint-jacques-escargots"
+          ],
+          "ref_carte": "pizza-21-orientale"
+        },
+        {
+          "id": "betting--saint-tropez",
+          "nom": "Saint-Tropez",
+          "desc": "Sauce tomate et fromage. Anchois, basilic, tomates fraîches, oignons, cœurs d’artichauts, olives",
+          "prix": 9.8,
+          "prix_min_cents": 980,
+          "numero": 22,
+          "base": "sauce tomate et fromage",
+          "calzone_autorisee": true,
+          "halal_carte": false,
+          "epice": false,
+          "prix_formats": [
+            {
+              "nom": "29 cm",
+              "prix": 9.8
+            },
+            {
+              "nom": "40 cm",
+              "prix": 19.5
+            },
+            {
+              "nom": "40x60 cm",
+              "prix": 28.5
+            }
+          ],
+          "image": "assets/img/plats/betting/saint-tropez.jpg",
+          "image_alt": "Saint-Tropez — visuel d’illustration",
+          "options": [
+            "fmt-980-1950-2850",
+            "preparation",
+            "double-pate",
+            "extra-legume-fromage",
+            "extra-viande",
+            "extra-saumon-saint-jacques-escargots"
+          ],
+          "ref_carte": "pizza-22-saint-tropez"
+        },
+        {
+          "id": "betting--royale",
+          "nom": "Royale",
+          "desc": "Sauce tomate et fromage. Salami, jambon, champignons frais, cœurs d’artichauts, olives",
+          "prix": 9.8,
+          "prix_min_cents": 980,
+          "numero": 23,
+          "base": "sauce tomate et fromage",
+          "calzone_autorisee": true,
+          "halal_carte": false,
+          "epice": false,
+          "prix_formats": [
+            {
+              "nom": "29 cm",
+              "prix": 9.8
+            },
+            {
+              "nom": "40 cm",
+              "prix": 19.5
+            },
+            {
+              "nom": "40x60 cm",
+              "prix": 28.5
+            }
+          ],
+          "image": "assets/img/plats/betting/royale.jpg",
+          "image_alt": "Royale — visuel d’illustration",
+          "options": [
+            "fmt-980-1950-2850",
+            "preparation",
+            "double-pate",
+            "extra-legume-fromage",
+            "extra-viande",
+            "extra-saumon-saint-jacques-escargots"
+          ],
+          "ref_carte": "pizza-23-royale"
+        },
+        {
+          "id": "betting--mexicaine",
+          "nom": "Mexicaine",
+          "desc": "Sauce tomate et fromage. Chorizo, jambon, maïs, poivrons frais, olives",
+          "prix": 9.8,
+          "prix_min_cents": 980,
+          "numero": 24,
+          "base": "sauce tomate et fromage",
+          "calzone_autorisee": true,
+          "halal_carte": false,
+          "epice": false,
+          "prix_formats": [
+            {
+              "nom": "29 cm",
+              "prix": 9.8
+            },
+            {
+              "nom": "40 cm",
+              "prix": 19.5
+            },
+            {
+              "nom": "40x60 cm",
+              "prix": 28.5
+            }
+          ],
+          "image": "assets/img/plats/betting/mexicaine.jpg",
+          "image_alt": "Mexicaine — visuel d’illustration",
+          "options": [
+            "fmt-980-1950-2850",
+            "preparation",
+            "double-pate",
+            "extra-legume-fromage",
+            "extra-viande",
+            "extra-saumon-saint-jacques-escargots"
+          ],
+          "ref_carte": "pizza-24-mexicaine"
+        },
+        {
+          "id": "betting--kebab",
           "nom": "Kebab",
-          "desc": "Tomate, mozzarella, viande kebab, oignons, sauce blanche",
-          "prix": 12.5,
-          "image": "assets/img/plats/kebab.jpg",
-          "image_alt": "Kebab — visuel d’illustration"
+          "desc": "Sauce tomate et fromage. Viande de kebab, crème fraîche, tomates, poivrons, oignons, olives",
+          "prix": 10.5,
+          "prix_min_cents": 1050,
+          "numero": 25,
+          "base": "sauce tomate et fromage",
+          "calzone_autorisee": true,
+          "halal_carte": true,
+          "epice": false,
+          "prix_formats": [
+            {
+              "nom": "29 cm",
+              "prix": 10.5
+            },
+            {
+              "nom": "40 cm",
+              "prix": 21
+            },
+            {
+              "nom": "40x60 cm",
+              "prix": 30
+            }
+          ],
+          "halal_mention": "Étoile verte du dépliant : viande halal",
+          "image": "assets/img/plats/betting/kebab.jpg",
+          "image_alt": "Kebab — visuel d’illustration",
+          "options": [
+            "fmt-1050-2100-3000",
+            "preparation",
+            "double-pate",
+            "extra-legume-fromage",
+            "extra-viande",
+            "extra-saumon-saint-jacques-escargots"
+          ],
+          "ref_carte": "pizza-25-kebab"
         },
         {
-          "id": "tartiflette",
-          "nom": "Tartiflette",
-          "desc": "Crème, mozzarella, pommes de terre, lardons, oignons, reblochon",
-          "prix": 12.5,
-          "image": "assets/img/plats/tartiflette.jpg",
-          "image_alt": "Tartiflette — visuel d’illustration"
+          "id": "betting--poulet",
+          "nom": "Poulet",
+          "desc": "Sauce tomate et fromage. Blanc de poulet mariné, champignons frais, poivrons, olives, sauce andalouse",
+          "prix": 10.5,
+          "prix_min_cents": 1050,
+          "numero": 26,
+          "base": "sauce tomate et fromage",
+          "calzone_autorisee": false,
+          "halal_carte": true,
+          "epice": false,
+          "prix_formats": [
+            {
+              "nom": "29 cm",
+              "prix": 10.5
+            },
+            {
+              "nom": "40 cm",
+              "prix": 21
+            },
+            {
+              "nom": "40x60 cm",
+              "prix": 30
+            }
+          ],
+          "halal_mention": "Étoile verte du dépliant : viande halal",
+          "image": "assets/img/plats/betting/poulet.jpg",
+          "image_alt": "Poulet — visuel d’illustration",
+          "options": [
+            "fmt-1050-2100-3000",
+            "preparation-epaisse",
+            "double-pate",
+            "extra-legume-fromage",
+            "extra-viande",
+            "extra-saumon-saint-jacques-escargots"
+          ],
+          "ref_carte": "pizza-26-poulet"
+        },
+        {
+          "id": "betting--sucuk",
+          "nom": "Sucuk",
+          "desc": "Sauce tomate et fromage. Saucisse turque, poivrons, champignons frais, olives",
+          "prix": 10.5,
+          "prix_min_cents": 1050,
+          "numero": 27,
+          "base": "sauce tomate et fromage",
+          "calzone_autorisee": true,
+          "halal_carte": true,
+          "epice": false,
+          "prix_formats": [
+            {
+              "nom": "29 cm",
+              "prix": 10.5
+            },
+            {
+              "nom": "40 cm",
+              "prix": 21
+            },
+            {
+              "nom": "40x60 cm",
+              "prix": 30
+            }
+          ],
+          "halal_mention": "Étoile verte du dépliant : viande halal",
+          "options": [
+            "fmt-1050-2100-3000",
+            "preparation",
+            "double-pate",
+            "extra-legume-fromage",
+            "extra-viande",
+            "extra-saumon-saint-jacques-escargots"
+          ],
+          "ref_carte": "pizza-27-sucuk"
+        },
+        {
+          "id": "betting--saumon",
+          "nom": "Saumon",
+          "desc": "Sauce tomate et fromage. Saumon, artichauts",
+          "prix": 10.5,
+          "prix_min_cents": 1050,
+          "numero": 28,
+          "base": "sauce tomate et fromage",
+          "calzone_autorisee": true,
+          "halal_carte": false,
+          "epice": false,
+          "prix_formats": [
+            {
+              "nom": "29 cm",
+              "prix": 10.5
+            },
+            {
+              "nom": "40 cm",
+              "prix": 21
+            },
+            {
+              "nom": "40x60 cm",
+              "prix": 30
+            }
+          ],
+          "image": "assets/img/plats/betting/saumon.jpg",
+          "image_alt": "Saumon — visuel d’illustration",
+          "options": [
+            "fmt-1050-2100-3000",
+            "preparation",
+            "double-pate",
+            "extra-legume-fromage",
+            "extra-viande",
+            "extra-saumon-saint-jacques-escargots"
+          ],
+          "ref_carte": "pizza-28-saumon"
+        },
+        {
+          "id": "betting--speciale",
+          "nom": "Spéciale",
+          "desc": "Sauce tomate et fromage. 4 ingrédients au choix",
+          "prix": 10.5,
+          "prix_min_cents": 1050,
+          "numero": 29,
+          "base": "sauce tomate et fromage",
+          "calzone_autorisee": false,
+          "halal_carte": false,
+          "epice": false,
+          "prix_formats": [
+            {
+              "nom": "29 cm",
+              "prix": 10.5
+            },
+            {
+              "nom": "40 cm",
+              "prix": 21
+            },
+            {
+              "nom": "40x60 cm",
+              "prix": 30
+            }
+          ],
+          "image_exemple": "Exemple : jambon, champignons, poivrons et olives.",
+          "image": "assets/img/plats/betting/speciale.jpg",
+          "image_alt": "Spéciale — visuel d’illustration",
+          "options": [
+            "fmt-1050-2100-3000",
+            "speciale-quatre",
+            "preparation-epaisse",
+            "double-pate",
+            "extra-legume-fromage",
+            "extra-viande",
+            "extra-saumon-saint-jacques-escargots"
+          ],
+          "ref_carte": "pizza-29-speciale"
+        },
+        {
+          "id": "betting--o-cadre",
+          "nom": "O’Cadre",
+          "desc": "Sauce tomate et fromage. Roquette, jambon de Parme, copeaux de parmesan, crème balsamique, tomates cerises · Pizza tiède",
+          "prix": 10.5,
+          "prix_min_cents": 1050,
+          "numero": 30,
+          "base": "sauce tomate et fromage",
+          "calzone_autorisee": false,
+          "halal_carte": false,
+          "epice": false,
+          "prix_formats": [
+            {
+              "nom": "29 cm",
+              "prix": 10.5
+            },
+            {
+              "nom": "40 cm",
+              "prix": 21
+            },
+            {
+              "nom": "40x60 cm",
+              "prix": 30
+            }
+          ],
+          "image": "assets/img/plats/betting/o-cadre.jpg",
+          "image_alt": "O’Cadre — visuel d’illustration",
+          "options": [
+            "fmt-1050-2100-3000",
+            "preparation-epaisse",
+            "double-pate",
+            "extra-legume-fromage",
+            "extra-viande",
+            "extra-saumon-saint-jacques-escargots"
+          ],
+          "ref_carte": "pizza-30-o-cadre"
+        },
+        {
+          "id": "betting--texane",
+          "nom": "Texane",
+          "desc": "Sauce tomate et fromage. Viande de bœuf hachée, poivrons, oignons, champignons frais, sauce barbecue, olives",
+          "prix": 10.5,
+          "prix_min_cents": 1050,
+          "numero": 31,
+          "base": "sauce tomate et fromage",
+          "calzone_autorisee": true,
+          "halal_carte": true,
+          "epice": false,
+          "prix_formats": [
+            {
+              "nom": "29 cm",
+              "prix": 10.5
+            },
+            {
+              "nom": "40 cm",
+              "prix": 21
+            },
+            {
+              "nom": "40x60 cm",
+              "prix": 30
+            }
+          ],
+          "halal_mention": "Étoile verte du dépliant : viande halal",
+          "image": "assets/img/plats/betting/texane.jpg",
+          "image_alt": "Texane — visuel d’illustration",
+          "options": [
+            "fmt-1050-2100-3000",
+            "preparation",
+            "double-pate",
+            "extra-legume-fromage",
+            "extra-viande",
+            "extra-saumon-saint-jacques-escargots"
+          ],
+          "ref_carte": "pizza-31-texane"
+        },
+        {
+          "id": "betting--dijonnaise",
+          "nom": "Dijonnaise",
+          "desc": "Sauce tomate et fromage. Poulet, moutarde, oignons, tomates fraîches, basilic",
+          "prix": 10.5,
+          "prix_min_cents": 1050,
+          "numero": 32,
+          "base": "sauce tomate et fromage",
+          "calzone_autorisee": false,
+          "halal_carte": true,
+          "epice": false,
+          "prix_formats": [
+            {
+              "nom": "29 cm",
+              "prix": 10.5
+            },
+            {
+              "nom": "40 cm",
+              "prix": 21
+            },
+            {
+              "nom": "40x60 cm",
+              "prix": 30
+            }
+          ],
+          "halal_mention": "Étoile verte du dépliant : viande halal",
+          "image": "assets/img/plats/betting/dijonnaise.jpg",
+          "image_alt": "Dijonnaise — visuel d’illustration",
+          "options": [
+            "fmt-1050-2100-3000",
+            "preparation-epaisse",
+            "double-pate",
+            "extra-legume-fromage",
+            "extra-viande",
+            "extra-saumon-saint-jacques-escargots"
+          ],
+          "ref_carte": "pizza-32-dijonnaise"
+        },
+        {
+          "id": "betting--poivre",
+          "nom": "Poivre",
+          "desc": "Viande hachée, base poivrée, beurre persillé, oignons",
+          "prix": 10.5,
+          "prix_min_cents": 1050,
+          "numero": 33,
+          "base": "poivrée",
+          "calzone_autorisee": true,
+          "halal_carte": true,
+          "epice": false,
+          "prix_formats": [
+            {
+              "nom": "29 cm",
+              "prix": 10.5
+            },
+            {
+              "nom": "40 cm",
+              "prix": 21
+            },
+            {
+              "nom": "40x60 cm",
+              "prix": 30
+            }
+          ],
+          "halal_mention": "Étoile verte du dépliant : viande halal",
+          "image": "assets/img/plats/betting/poivre.jpg",
+          "image_alt": "Poivre — visuel d’illustration",
+          "options": [
+            "fmt-1050-2100-3000",
+            "preparation",
+            "double-pate",
+            "extra-legume-fromage",
+            "extra-viande",
+            "extra-saumon-saint-jacques-escargots"
+          ],
+          "ref_carte": "pizza-33-poivre"
+        },
+        {
+          "id": "betting--bacon",
+          "nom": "Bacon",
+          "desc": "Double pâte fromage, mi-crème, mi-tomate, bacon, oignons, tomates fraîches, emmental · Uniquement en 29 cm",
+          "prix": 11,
+          "prix_min_cents": 1100,
+          "numero": 34,
+          "base": "moitié crème, moitié sauce tomate",
+          "calzone_autorisee": false,
+          "halal_carte": false,
+          "epice": false,
+          "prix_formats": [
+            {
+              "nom": "29 cm",
+              "prix": 11
+            }
+          ],
+          "image": "assets/img/plats/betting/bacon.jpg",
+          "image_alt": "Bacon — visuel d’illustration",
+          "options": [
+            "fmt-1100-x-x",
+            "extra-legume-fromage",
+            "extra-viande",
+            "extra-saumon-saint-jacques-escargots"
+          ],
+          "ref_carte": "pizza-34-bacon"
+        },
+        {
+          "id": "betting--kansas",
+          "nom": "Kansas",
+          "desc": "Double pâte fromage, mi-crème, mi-tomate, viande hachée de bœuf, oignons, tomates fraîches, emmental · Uniquement en 29 cm",
+          "prix": 11,
+          "prix_min_cents": 1100,
+          "numero": 35,
+          "base": "moitié crème, moitié sauce tomate",
+          "calzone_autorisee": false,
+          "halal_carte": true,
+          "epice": false,
+          "prix_formats": [
+            {
+              "nom": "29 cm",
+              "prix": 11
+            }
+          ],
+          "halal_mention": "Étoile verte du dépliant : viande halal",
+          "image": "assets/img/plats/betting/kansas.jpg",
+          "image_alt": "Kansas — visuel d’illustration",
+          "options": [
+            "fmt-1100-x-x",
+            "extra-legume-fromage",
+            "extra-viande",
+            "extra-saumon-saint-jacques-escargots"
+          ],
+          "ref_carte": "pizza-35-kansas"
         }
-      ],
-      "image_largeur": 768
+      ]
     },
     {
       "id": "flamms",
       "nom": "Flamms",
-      "sous_titre": "Pâte fine, crème et oignons",
-      "image": "assets/img/plats/flamm-tradition.jpg",
+      "sous_titre": "9 recettes · 29 cm, 40 cm ou 40 × 60 cm",
+      "image": "assets/img/plats/betting/flamm.jpg",
+      "image_largeur": 768,
       "items": [
         {
-          "id": "flamm-tradition",
-          "nom": "Flamm tradition",
-          "desc": "Crème, oignons, lardons",
+          "id": "betting--flamm",
+          "nom": "Flamm",
+          "desc": "Base crème fraîche. Lardons, oignons",
+          "prix": 8.5,
+          "prix_min_cents": 850,
+          "base": "crème fraîche",
+          "calzone_autorisee": true,
+          "halal_carte": false,
+          "prix_formats": [
+            {
+              "nom": "29 cm",
+              "prix": 8.5
+            },
+            {
+              "nom": "40 cm",
+              "prix": 17
+            },
+            {
+              "nom": "40x60 cm",
+              "prix": 24.5
+            }
+          ],
+          "image": "assets/img/plats/betting/flamm.jpg",
+          "image_alt": "Flamm — visuel d’illustration",
+          "options": [
+            "fmt-850-1700-2450",
+            "preparation-calzone",
+            "double-pate",
+            "extra-legume-fromage",
+            "extra-viande",
+            "extra-saumon-saint-jacques-escargots"
+          ],
+          "ref_carte": "flamm-flamm"
+        },
+        {
+          "id": "betting--flamm-gratinee",
+          "nom": "Flamm Gratinée",
+          "desc": "Base crème fraîche. Lardons, oignons, mozzarella",
           "prix": 9,
-          "populaire": true,
-          "image": "assets/img/plats/flamm-tradition.jpg",
-          "image_alt": "Flamm tradition — visuel d’illustration"
+          "prix_min_cents": 900,
+          "base": "crème fraîche",
+          "calzone_autorisee": true,
+          "halal_carte": false,
+          "prix_formats": [
+            {
+              "nom": "29 cm",
+              "prix": 9
+            },
+            {
+              "nom": "40 cm",
+              "prix": 18
+            },
+            {
+              "nom": "40x60 cm",
+              "prix": 26
+            }
+          ],
+          "image": "assets/img/plats/betting/flamm-gratinee.jpg",
+          "image_alt": "Flamm Gratinée — visuel d’illustration",
+          "options": [
+            "fmt-900-1800-2600",
+            "preparation-calzone",
+            "double-pate",
+            "extra-legume-fromage",
+            "extra-viande",
+            "extra-saumon-saint-jacques-escargots"
+          ],
+          "ref_carte": "flamm-gratinee"
         },
         {
-          "id": "flamm-gratinee",
-          "nom": "Flamm gratinée",
-          "desc": "Crème, oignons, lardons, gruyère",
+          "id": "betting--flamm-forestiere",
+          "nom": "Flamm Forestière",
+          "desc": "Base crème fraîche. Lardons, champignons frais, oignons, mozzarella",
+          "prix": 9.5,
+          "prix_min_cents": 950,
+          "base": "crème fraîche",
+          "calzone_autorisee": true,
+          "halal_carte": false,
+          "prix_formats": [
+            {
+              "nom": "29 cm",
+              "prix": 9.5
+            },
+            {
+              "nom": "40 cm",
+              "prix": 19
+            },
+            {
+              "nom": "40x60 cm",
+              "prix": 27.5
+            }
+          ],
+          "image": "assets/img/plats/betting/flamm-forestiere.jpg",
+          "image_alt": "Flamm Forestière — visuel d’illustration",
+          "options": [
+            "fmt-950-1900-2750",
+            "preparation-calzone",
+            "double-pate",
+            "extra-legume-fromage",
+            "extra-viande",
+            "extra-saumon-saint-jacques-escargots"
+          ],
+          "ref_carte": "flamm-forestiere"
+        },
+        {
+          "id": "betting--flamm-provencale",
+          "nom": "Flamm Provençale",
+          "desc": "Base crème fraîche. Jambon blanc, raclette, oignons, tomates, mozzarella",
           "prix": 10,
-          "image": "assets/img/plats/flamm-gratinee.jpg",
-          "image_alt": "Flamm gratinée — visuel d’illustration"
+          "prix_min_cents": 1000,
+          "base": "crème fraîche",
+          "calzone_autorisee": true,
+          "halal_carte": false,
+          "prix_formats": [
+            {
+              "nom": "29 cm",
+              "prix": 10
+            },
+            {
+              "nom": "40 cm",
+              "prix": 20
+            },
+            {
+              "nom": "40x60 cm",
+              "prix": 29
+            }
+          ],
+          "image": "assets/img/plats/betting/flamm-provencale.jpg",
+          "image_alt": "Flamm Provençale — visuel d’illustration",
+          "options": [
+            "fmt-1000-2000-2900",
+            "preparation-calzone",
+            "double-pate",
+            "extra-legume-fromage",
+            "extra-viande",
+            "extra-saumon-saint-jacques-escargots"
+          ],
+          "ref_carte": "flamm-provencale"
         },
         {
-          "id": "flamm-poulet",
-          "nom": "Flamm au poulet",
-          "desc": "Crème, oignons, poulet, poivrons",
+          "id": "betting--flamm-raclette",
+          "nom": "Flamm Raclette",
+          "desc": "Base crème fraîche. Jambon fumé, pommes de terre, raclette, oignons, mozzarella",
           "prix": 10.5,
-          "image": "assets/img/plats/flamm-poulet.jpg",
-          "image_alt": "Flamm au poulet — visuel d’illustration"
+          "prix_min_cents": 1050,
+          "base": "crème fraîche",
+          "calzone_autorisee": true,
+          "halal_carte": false,
+          "prix_formats": [
+            {
+              "nom": "29 cm",
+              "prix": 10.5
+            },
+            {
+              "nom": "40 cm",
+              "prix": 21
+            },
+            {
+              "nom": "40x60 cm",
+              "prix": 29.5
+            }
+          ],
+          "image": "assets/img/plats/betting/flamm-raclette.jpg",
+          "image_alt": "Flamm Raclette — visuel d’illustration",
+          "options": [
+            "fmt-1050-2100-2950",
+            "preparation-calzone",
+            "double-pate",
+            "extra-legume-fromage",
+            "extra-viande",
+            "extra-saumon-saint-jacques-escargots"
+          ],
+          "ref_carte": "flamm-raclette"
         },
         {
-          "id": "flamm-saumon",
-          "nom": "Flamm au saumon",
-          "desc": "Crème, oignons, saumon fumé, aneth",
+          "id": "betting--flamm-carbo",
+          "nom": "Flamm Carbo",
+          "desc": "Base sauce carbonara, parmesan, œuf",
+          "prix": 10.5,
+          "prix_min_cents": 1050,
+          "base": "carbonara",
+          "calzone_autorisee": false,
+          "halal_carte": false,
+          "prix_formats": [
+            {
+              "nom": "29 cm",
+              "prix": 10.5
+            },
+            {
+              "nom": "40 cm",
+              "prix": 21
+            },
+            {
+              "nom": "40x60 cm",
+              "prix": 29.5
+            }
+          ],
+          "options": [
+            "fmt-1050-2100-2950",
+            "double-pate",
+            "extra-legume-fromage",
+            "extra-viande",
+            "extra-saumon-saint-jacques-escargots"
+          ],
+          "ref_carte": "flamm-carbo"
+        },
+        {
+          "id": "betting--flamm-saumon",
+          "nom": "Flamm Saumon",
+          "desc": "Base crème fraîche. Saumon, oignons, mozzarella",
           "prix": 11.5,
-          "image": "assets/img/plats/flamm-saumon.jpg",
-          "image_alt": "Flamm au saumon — visuel d’illustration"
+          "prix_min_cents": 1150,
+          "base": "crème fraîche",
+          "calzone_autorisee": true,
+          "halal_carte": false,
+          "prix_formats": [
+            {
+              "nom": "29 cm",
+              "prix": 11.5
+            },
+            {
+              "nom": "40 cm",
+              "prix": 23
+            },
+            {
+              "nom": "40x60 cm",
+              "prix": 33
+            }
+          ],
+          "image": "assets/img/plats/betting/flamm-saumon.jpg",
+          "image_alt": "Flamm Saumon — visuel d’illustration",
+          "options": [
+            "fmt-1150-2300-3300",
+            "preparation-calzone",
+            "double-pate",
+            "extra-legume-fromage",
+            "extra-viande",
+            "extra-saumon-saint-jacques-escargots"
+          ],
+          "ref_carte": "flamm-saumon"
+        },
+        {
+          "id": "betting--flamm-poulet",
+          "nom": "Flamm Poulet",
+          "desc": "Base crème fraîche. Blanc de poulet mariné, champignons frais, poivrons, olives, mozzarella",
+          "prix": 11.5,
+          "prix_min_cents": 1150,
+          "base": "crème fraîche",
+          "calzone_autorisee": false,
+          "halal_carte": true,
+          "prix_formats": [
+            {
+              "nom": "29 cm",
+              "prix": 11.5
+            },
+            {
+              "nom": "40 cm",
+              "prix": 23
+            },
+            {
+              "nom": "40x60 cm",
+              "prix": 33
+            }
+          ],
+          "halal_mention": "Étoile verte du dépliant : viande halal",
+          "image": "assets/img/plats/betting/flamm-poulet.jpg",
+          "image_alt": "Flamm Poulet — visuel d’illustration",
+          "options": [
+            "fmt-1150-2300-3300",
+            "double-pate",
+            "extra-legume-fromage",
+            "extra-viande",
+            "extra-saumon-saint-jacques-escargots"
+          ],
+          "ref_carte": "flamm-poulet"
+        },
+        {
+          "id": "betting--flamm-saint-jacques",
+          "nom": "Flamm Saint-Jacques",
+          "desc": "Base crème fraîche. Noix de Saint-Jacques, moules, persil, mozzarella",
+          "prix": 12,
+          "prix_min_cents": 1200,
+          "base": "crème fraîche",
+          "calzone_autorisee": false,
+          "halal_carte": false,
+          "prix_formats": [
+            {
+              "nom": "29 cm",
+              "prix": 12
+            },
+            {
+              "nom": "40 cm",
+              "prix": 24
+            },
+            {
+              "nom": "40x60 cm",
+              "prix": 34
+            }
+          ],
+          "image": "assets/img/plats/betting/flamm-saint-jacques.jpg",
+          "image_alt": "Flamm Saint-Jacques — visuel d’illustration",
+          "options": [
+            "fmt-1200-2400-3400",
+            "double-pate",
+            "extra-legume-fromage",
+            "extra-viande",
+            "extra-saumon-saint-jacques-escargots"
+          ],
+          "ref_carte": "flamm-saint-jacques"
         }
-      ],
-      "image_largeur": 768
+      ]
     },
     {
       "id": "pates",
       "nom": "Pâtes fraîches",
-      "sous_titre": "Choisissez vos pâtes, la sauce et le fromage",
-      "image": "assets/img/plats/pates-composer.jpg",
-      "options": [
-        "pates",
-        "sauce",
-        "fromage"
-      ],
+      "sous_titre": "5 formes, 11 sauces maison et fromage au choix",
+      "image": "assets/img/plats/betting/pates-composer.jpg",
+      "image_largeur": 768,
       "items": [
         {
-          "id": "pates-composer",
+          "id": "betting--pates-composer",
           "nom": "Pâtes fraîches à composer",
-          "desc": "Pâtes fraîches maison, sauce et fromage au choix",
-          "prix": 10,
-          "populaire": true,
-          "image": "assets/img/plats/pates-composer.jpg",
-          "image_alt": "Pâtes fraîches à composer — visuel d’illustration"
-        },
-        {
-          "id": "fusilli-saumon",
-          "nom": "Fusilli saumon & câpres",
-          "desc": "Fusilli, crème, saumon, câpres, aneth",
-          "prix": 12.5,
-          "image": "assets/img/plats/fusilli-saumon.jpg",
-          "image_alt": "Fusilli saumon & câpres — visuel d’illustration"
-        },
-        {
-          "id": "penne-aubergines",
-          "nom": "Penne aux aubergines",
-          "desc": "Penne, tomate, aubergines grillées, roquette, parmesan",
-          "prix": 11.5,
-          "veg": true,
-          "image": "assets/img/plats/penne-aubergines.jpg",
-          "image_alt": "Penne aux aubergines — visuel d’illustration"
-        },
-        {
-          "id": "tagliatelles-carbonara",
-          "nom": "Tagliatelles carbonara",
-          "desc": "Tagliatelles, crème, lardons, parmesan, jaune d'œuf",
-          "prix": 11.5,
-          "image": "assets/img/plats/tagliatelles-carbonara.jpg",
-          "image_alt": "Tagliatelles carbonara — visuel d’illustration"
-        },
-        {
-          "id": "spaghetti-bolognaise",
-          "nom": "Spaghetti bolognaise",
-          "desc": "Spaghetti, sauce bolognaise maison, parmesan",
-          "prix": 11,
-          "image": "assets/img/plats/spaghetti-bolognaise.jpg",
-          "image_alt": "Spaghetti bolognaise — visuel d’illustration"
+          "desc": "Spaghettis, Penne Rigate, Fusilli, Tagliatelles ou Gnocchis. Fabriquées sur place. Base 9,80 € ; une sauce maison à choisir en supplément (dès +1,00 €). Un fromage inclus.",
+          "prix": 9.8,
+          "prix_min_cents": 1080,
+          "image": "assets/img/plats/betting/pates-composer.jpg",
+          "image_alt": "Pâtes fraîches à composer — visuel d’illustration",
+          "options": [
+            "forme-pates",
+            "sauce-pates",
+            "fromage-inclus",
+            "deuxieme-fromage"
+          ],
+          "image_exemple": "Exemple : penne, sauce tomates-basilic et mozzarella.",
+          "ref_carte": "pates-fraiches/pates"
         }
-      ],
-      "image_largeur": 768
+      ]
     },
     {
       "id": "raviolis",
       "nom": "Raviolis maison",
-      "sous_titre": "Farce au choix, sauce et fromage au choix",
-      "image": "assets/img/plats/raviolis-lardons.jpg",
-      "options": [
-        "sauce",
-        "fromage"
-      ],
+      "sous_titre": "4 farces, 11 sauces maison et fromage au choix",
+      "image": "assets/img/plats/betting/raviolis-maison.jpg",
+      "image_largeur": 768,
       "items": [
         {
-          "id": "raviolis-lardons",
-          "nom": "Raviolis aux lardons",
-          "desc": "Raviolis maison farcis aux lardons",
-          "prix": 11.5,
-          "image": "assets/img/plats/raviolis-lardons.jpg",
-          "image_alt": "Raviolis aux lardons — visuel d’illustration"
-        },
-        {
-          "id": "raviolis-saumon",
-          "nom": "Raviolis au saumon",
-          "desc": "Raviolis maison farcis au saumon",
-          "prix": 12.5,
-          "populaire": true,
-          "image": "assets/img/plats/raviolis-saumon.jpg",
-          "image_alt": "Raviolis au saumon — visuel d’illustration"
-        },
-        {
-          "id": "raviolis-champignons",
-          "nom": "Raviolis aux champignons",
-          "desc": "Raviolis maison farcis aux champignons",
-          "prix": 11.5,
-          "veg": true,
-          "image": "assets/img/plats/raviolis-champignons.jpg",
-          "image_alt": "Raviolis aux champignons — visuel d’illustration"
+          "id": "betting--raviolis-maison",
+          "nom": "Raviolis à composer",
+          "desc": "Speck (lardons), Champignons, Ricotta (+ épinards) ou Saumon (+1,70 €). Pâtes fraîches fabriquées sur place. Base 10,80 € ; une sauce maison à choisir en supplément (dès +1,00 €). Un fromage inclus.",
+          "prix": 10.8,
+          "prix_min_cents": 1180,
+          "image": "assets/img/plats/betting/raviolis-maison.jpg",
+          "image_alt": "Raviolis à composer — visuel d’illustration",
+          "options": [
+            "farce-raviolis",
+            "sauce-pates",
+            "fromage-inclus",
+            "deuxieme-fromage"
+          ],
+          "image_exemple": "Exemple : farce speck, sauce tomates-basilic et mozzarella.",
+          "ref_carte": "pates-fraiches/raviolis"
         }
-      ],
-      "image_largeur": 768
+      ]
     },
     {
       "id": "specialites",
-      "nom": "Spécialités",
-      "sous_titre": "À l'italienne, faites maison",
-      "image": "assets/img/plats/arancinis.jpg",
+      "nom": "Spécialités italiennes",
+      "sous_titre": "Arancini à la viande et lasagnes bolognaise",
+      "image": "assets/img/plats/betting/arancini-viande.jpg",
+      "image_largeur": 768,
       "items": [
         {
-          "id": "arancinis",
-          "nom": "Arancinis (x3)",
-          "desc": "Boulettes de risotto panées, sauce tomate, salade",
-          "prix": 8.5,
-          "image": "assets/img/plats/arancinis.jpg",
-          "image_alt": "Arancinis (x3) — visuel d’illustration"
+          "id": "betting--arancini-viande",
+          "nom": "Arancini à la viande",
+          "desc": "Boules de riz, petits pois, sauce tomate, mozzarella, viande hachée · Les 2 avec salade fraîcheur",
+          "prix": 13.8,
+          "prix_min_cents": 1380,
+          "halal_carte": true,
+          "halal_mention": "Étoile verte du dépliant : viande halal",
+          "image": "assets/img/plats/betting/arancini-viande.jpg",
+          "image_alt": "Arancini à la viande — visuel d’illustration",
+          "ref_carte": "specialite-arancina-a-la-viande"
         },
         {
-          "id": "lasagnes",
-          "nom": "Lasagnes maison",
-          "desc": "Lasagnes à la bolognaise, gratinées",
-          "prix": 11.5,
-          "populaire": true,
-          "image": "assets/img/plats/lasagnes.jpg",
-          "image_alt": "Lasagnes maison — visuel d’illustration"
-        },
-        {
-          "id": "escalope-milanaise",
-          "nom": "Escalope milanaise",
-          "desc": "Escalope panée, pâtes fraîches sauce tomate",
-          "prix": 13.5,
-          "image": "assets/img/plats/escalope-milanaise.jpg",
-          "image_alt": "Escalope milanaise — visuel d’illustration"
+          "id": "betting--lasagnes-bolognaise",
+          "nom": "Lasagnes bolognaise",
+          "desc": "La part avec salade fraîcheur",
+          "prix": 12.8,
+          "prix_min_cents": 1280,
+          "halal_carte": true,
+          "halal_mention": "Étoile verte du dépliant : viande halal",
+          "image": "assets/img/plats/betting/lasagnes-bolognaise.jpg",
+          "image_alt": "Lasagnes bolognaise — visuel d’illustration",
+          "ref_carte": "specialite-lasagnes-bolognaise"
         }
-      ],
-      "image_largeur": 768
+      ]
+    },
+    {
+      "id": "viandes",
+      "nom": "Viandes",
+      "sous_titre": "5 escalopes de poulet, pâtes fraîches et salade",
+      "image": "assets/img/plats/betting/escalope-panee.jpg",
+      "image_largeur": 768,
+      "items": [
+        {
+          "id": "betting--escalope-panee",
+          "nom": "Escalope panée",
+          "desc": "Escalope de poulet panée · Avec pâtes fraîches et salade",
+          "prix": 12.9,
+          "prix_min_cents": 1290,
+          "halal_carte": true,
+          "halal_mention": "Étoile verte du dépliant : viande halal",
+          "image": "assets/img/plats/betting/escalope-panee.jpg",
+          "image_alt": "Escalope panée — visuel d’illustration",
+          "ref_carte": "viande-escalope-panee"
+        },
+        {
+          "id": "betting--escalope-forestiere",
+          "nom": "Escalope forestière",
+          "desc": "Escalope de poulet panée, crème, champignons · Avec pâtes fraîches et salade",
+          "prix": 14.5,
+          "prix_min_cents": 1450,
+          "halal_carte": true,
+          "halal_mention": "Étoile verte du dépliant : viande halal",
+          "image": "assets/img/plats/betting/escalope-forestiere.jpg",
+          "image_alt": "Escalope forestière — visuel d’illustration",
+          "ref_carte": "viande-escalope-forestiere"
+        },
+        {
+          "id": "betting--escalope-parmigiana",
+          "nom": "Escalope parmigiana",
+          "desc": "Escalope de poulet panée, sauce tomate, aubergine, tomates, parmesan · Avec pâtes fraîches et salade",
+          "prix": 14.5,
+          "prix_min_cents": 1450,
+          "halal_carte": true,
+          "halal_mention": "Étoile verte du dépliant : viande halal",
+          "image": "assets/img/plats/betting/escalope-parmigiana.jpg",
+          "image_alt": "Escalope parmigiana — visuel d’illustration",
+          "ref_carte": "viande-escalope-parmigiana"
+        },
+        {
+          "id": "betting--escalope-curry",
+          "nom": "Escalope curry",
+          "desc": "Escalope de poulet panée, sauce curry, poivrons, oignons · Avec pâtes fraîches et salade",
+          "prix": 14.5,
+          "prix_min_cents": 1450,
+          "halal_carte": true,
+          "halal_mention": "Étoile verte du dépliant : viande halal",
+          "image": "assets/img/plats/betting/escalope-curry.jpg",
+          "image_alt": "Escalope curry — visuel d’illustration",
+          "ref_carte": "viande-escalope-curry"
+        },
+        {
+          "id": "betting--escalope-gorgonzola",
+          "nom": "Escalope gorgonzola",
+          "desc": "Escalope de poulet panée, gorgonzola, crème, mozzarella · Avec pâtes fraîches et salade",
+          "prix": 14.5,
+          "prix_min_cents": 1450,
+          "halal_carte": true,
+          "halal_mention": "Étoile verte du dépliant : viande halal",
+          "image": "assets/img/plats/betting/escalope-gorgonzola.jpg",
+          "image_alt": "Escalope gorgonzola — visuel d’illustration",
+          "ref_carte": "viande-escalope-gorgonzola"
+        }
+      ]
     },
     {
       "id": "salades",
-      "nom": "Salades",
-      "sous_titre": "Produits frais",
-      "image": "assets/img/plats/salade-vosgienne.jpg",
+      "nom": "Salades fraîches",
+      "sous_titre": "10 recettes",
+      "image": "assets/img/plats/betting/salade-fraicheur.jpg",
+      "image_largeur": 768,
       "items": [
         {
-          "id": "salade-vosgienne",
+          "id": "betting--salade-fraicheur",
+          "nom": "Salade fraîcheur",
+          "desc": "Salade verte, tomates, croûtons de pain, olives",
+          "prix": 3,
+          "prix_min_cents": 300,
+          "halal_carte": false,
+          "image": "assets/img/plats/betting/salade-fraicheur.jpg",
+          "image_alt": "Salade fraîcheur — visuel d’illustration",
+          "ref_carte": "salade-fraicheur"
+        },
+        {
+          "id": "betting--salade-vosgienne",
           "nom": "Vosgienne",
-          "desc": "Salade, lardons, pommes de terre, œuf, croûtons, crème",
-          "prix": 10.5,
-          "image": "assets/img/plats/salade-vosgienne.jpg",
-          "image_alt": "Vosgienne — visuel d’illustration"
+          "desc": "Salade verte, tomates, crème fraîche, lardons, croûtons de pain, olives",
+          "prix": 12,
+          "prix_min_cents": 1200,
+          "halal_carte": false,
+          "image": "assets/img/plats/betting/salade-vosgienne.jpg",
+          "image_alt": "Vosgienne — visuel d’illustration",
+          "ref_carte": "salade-vosgienne"
         },
         {
-          "id": "salade-oceane",
+          "id": "betting--salade-oceane",
           "nom": "Océane",
-          "desc": "Salade, saumon, crevettes, tomates, citron",
-          "prix": 12,
-          "image": "assets/img/plats/salade-oceane.jpg",
-          "image_alt": "Océane — visuel d’illustration"
-        },
-        {
-          "id": "salade-nicoise",
-          "nom": "Niçoise",
-          "desc": "Salade, thon, œuf, tomates, olives, haricots verts, anchois",
-          "prix": 10.5,
-          "image": "assets/img/plats/salade-nicoise.jpg",
-          "image_alt": "Niçoise — visuel d’illustration"
-        },
-        {
-          "id": "salade-poulet",
-          "nom": "Poulet",
-          "desc": "Salade, poulet grillé, tomates, croûtons, parmesan",
+          "desc": "Salade verte, thon, tomates, œuf, olives",
           "prix": 11,
-          "image": "assets/img/plats/salade-poulet.jpg",
-          "image_alt": "Poulet — visuel d’illustration"
+          "prix_min_cents": 1100,
+          "halal_carte": false,
+          "image": "assets/img/plats/betting/salade-oceane.jpg",
+          "image_alt": "Océane — visuel d’illustration",
+          "ref_carte": "salade-oceane"
         },
         {
-          "id": "salade-saumon",
-          "nom": "Saumon",
-          "desc": "Salade, saumon fumé, tomates, œuf, citron",
+          "id": "betting--salade-nicoise",
+          "nom": "Niçoise",
+          "desc": "Salade verte, tomates, œufs durs, anchois, maïs, olives",
+          "prix": 11,
+          "prix_min_cents": 1100,
+          "halal_carte": false,
+          "image": "assets/img/plats/betting/salade-nicoise.jpg",
+          "image_alt": "Niçoise — visuel d’illustration",
+          "ref_carte": "salade-nicoise"
+        },
+        {
+          "id": "betting--salade-ocadre",
+          "nom": "O’Cadre",
+          "desc": "Salade verte, roquette, copeaux de parmesan, tomates, crème balsamique, jambon de Parme, olives",
+          "prix": 13,
+          "prix_min_cents": 1300,
+          "halal_carte": false,
+          "image": "assets/img/plats/betting/salade-ocadre.jpg",
+          "image_alt": "O’Cadre — visuel d’illustration",
+          "ref_carte": "salade-o-cadre"
+        },
+        {
+          "id": "betting--salade-cesar",
+          "nom": "César",
+          "desc": "Salade verte, tomates, copeaux de parmesan, œuf dur, blancs de poulet panés, sauce césar",
+          "prix": 13,
+          "prix_min_cents": 1300,
+          "halal_carte": true,
+          "halal_mention": "Étoile verte du dépliant : viande halal",
+          "image": "assets/img/plats/betting/salade-cesar.jpg",
+          "image_alt": "César — visuel d’illustration",
+          "ref_carte": "salade-cesar"
+        },
+        {
+          "id": "betting--salade-kebab",
+          "nom": "Kebab",
+          "desc": "Salade verte, tomates, oignons, olives, viande kebab, sauce kebab",
           "prix": 12,
-          "image": "assets/img/plats/salade-saumon.jpg",
-          "image_alt": "Saumon — visuel d’illustration"
+          "prix_min_cents": 1200,
+          "halal_carte": true,
+          "halal_mention": "Étoile verte du dépliant : viande halal",
+          "image": "assets/img/plats/betting/salade-kebab.jpg",
+          "image_alt": "Kebab — visuel d’illustration",
+          "ref_carte": "salade-kebab"
+        },
+        {
+          "id": "betting--salade-poulet-marine",
+          "nom": "Poulet mariné",
+          "desc": "Salade verte, tomates, olives, oignons, champignons frais, poulet mariné",
+          "prix": 12,
+          "prix_min_cents": 1200,
+          "halal_carte": false,
+          "image": "assets/img/plats/betting/salade-poulet-marine.jpg",
+          "image_alt": "Poulet mariné — visuel d’illustration",
+          "ref_carte": "salade-poulet-marine"
+        },
+        {
+          "id": "betting--salade-saumon",
+          "nom": "Saumon",
+          "desc": "Salade verte, saumon, oignons, tomates, olives, aneth",
+          "prix": 13.5,
+          "prix_min_cents": 1350,
+          "halal_carte": false,
+          "image": "assets/img/plats/betting/salade-saumon.jpg",
+          "image_alt": "Saumon — visuel d’illustration",
+          "ref_carte": "salade-saumon"
+        },
+        {
+          "id": "betting--salade-parisienne",
+          "nom": "Parisienne",
+          "desc": "Salade verte, tomates, jambon, œuf, emmental, olives",
+          "prix": 12,
+          "prix_min_cents": 1200,
+          "halal_carte": false,
+          "ref_carte": "salade-parisienne"
         }
-      ],
-      "image_largeur": 768
+      ]
     },
     {
       "id": "desserts",
-      "nom": "Desserts",
-      "sous_titre": "La note sucrée",
-      "image": "assets/img/plats/pizza-nutella-banane.jpg",
+      "nom": "Desserts maison",
+      "sous_titre": "Pizza dessert et tiramisu",
+      "image": "assets/img/plats/betting/pizza-dessert.jpg",
+      "image_largeur": 768,
       "items": [
         {
-          "id": "pizza-nutella-banane",
-          "nom": "Pizza Nutella Banane",
-          "desc": "Pâte fine, Nutella, bananes",
-          "prix": 8,
-          "populaire": true,
-          "image": "assets/img/plats/pizza-nutella-banane.jpg",
-          "image_alt": "Pizza Nutella Banane — visuel d’illustration"
+          "id": "betting--pizza-dessert",
+          "nom": "Pizza dessert",
+          "desc": "Base : Nutella. Nappage : chocolat. Fruits : poire, banane, ananas, pomme ou fraise (selon saison)",
+          "prix": 11,
+          "prix_min_cents": 1100,
+          "halal_carte": false,
+          "prix_formats": [
+            {
+              "nom": "2-4 personnes",
+              "prix": 11
+            },
+            {
+              "nom": "4-8 personnes",
+              "prix": 20
+            },
+            {
+              "nom": "8-12 personnes",
+              "prix": 30
+            }
+          ],
+          "image_exemple": "Exemple avec banane.",
+          "image": "assets/img/plats/betting/pizza-dessert.jpg",
+          "image_alt": "Pizza dessert — visuel d’illustration",
+          "options": [
+            "fmt-parts-1100-2000-3000",
+            "fruit-pizza-dessert"
+          ],
+          "ref_carte": "dessert-pizza-nutella"
         },
         {
-          "id": "pizza-sucree",
-          "nom": "Pizza sucrée",
-          "desc": "Pâte fine, Nutella, sucre glace",
-          "prix": 7,
-          "image": "assets/img/plats/pizza-sucree.jpg",
-          "image_alt": "Pizza sucrée — visuel d’illustration"
-        },
-        {
-          "id": "tiramisu-nutella",
-          "nom": "Tiramisu Nutella",
-          "desc": "Tiramisu maison au Nutella",
-          "prix": 4.5,
-          "image": "assets/img/plats/tiramisu-nutella.jpg",
-          "image_alt": "Tiramisu Nutella — visuel d’illustration"
-        },
-        {
-          "id": "ben-jerrys",
-          "nom": "Glace Ben & Jerry's",
-          "desc": "Pot 100 ml, parfum au choix",
-          "prix": 3.5,
-          "image": "assets/img/plats/ben-jerrys.jpg",
-          "image_alt": "Glace Ben & Jerry's — visuel d’illustration"
+          "id": "betting--tiramisu",
+          "nom": "Tiramisu",
+          "desc": "Au choix : nature / nutella / speculos · La portion",
+          "prix": 4,
+          "prix_min_cents": 400,
+          "halal_carte": false,
+          "image": "assets/img/plats/betting/tiramisu.jpg",
+          "image_alt": "Tiramisu — visuel d’illustration",
+          "options": [
+            "parfum-tiramisu"
+          ],
+          "ref_carte": "dessert-tiramisu"
         }
-      ],
-      "image_largeur": 768
+      ]
     },
     {
       "id": "boissons",
       "nom": "Boissons",
-      "sous_titre": "Pour accompagner",
-      "image": "assets/img/plats/soda-33.jpg",
+      "sous_titre": "Sodas, eaux, bières et vins",
+      "image": "assets/img/plats/betting/sodas-33.jpg",
+      "image_largeur": 768,
       "items": [
         {
-          "id": "soda-33",
-          "nom": "Soda 33 cl",
-          "desc": "Coca-Cola, Coca Zero, Fanta, Sprite, Ice Tea",
+          "id": "betting--sodas-33",
+          "nom": "Sodas 33 cl",
+          "desc": "33 cl · Coca-Cola, Coca-Zero, Coca-Cherry, Sprite, Fanta Orange, Ice-Tea, Oasis Tropical, Oasis Fruits Rouges",
           "prix": 2,
-          "image": "assets/img/plats/soda-33.jpg",
-          "image_alt": "Soda 33 cl — visuel d’illustration"
+          "prix_min_cents": 200,
+          "halal_carte": false,
+          "volume_ml": 330,
+          "image": "assets/img/plats/betting/sodas-33.jpg",
+          "image_alt": "Sodas 33 cl — visuel d’illustration",
+          "options": [
+            "choix-sodas-33"
+          ],
+          "ref_carte": "boisson-sodas-33-cl"
         },
         {
-          "id": "soda-150",
-          "nom": "Soda 1,5 L",
-          "desc": "Coca-Cola, Coca Zero, Fanta, Ice Tea",
-          "prix": 3.5,
-          "image": "assets/img/plats/soda-150.jpg",
-          "image_alt": "Soda 1,5 L — visuel d’illustration"
+          "id": "betting--maxi-sodas",
+          "nom": "Maxi sodas 1,25 L",
+          "desc": "1,25 L · Coca-Cola, Coca-Zero, Coca-Cherry, Sprite, Fanta Orange, Ice-Tea",
+          "prix": 4,
+          "prix_min_cents": 400,
+          "halal_carte": false,
+          "volume_ml": 1250,
+          "image": "assets/img/plats/betting/maxi-sodas.jpg",
+          "image_alt": "Maxi sodas 1,25 L — visuel d’illustration",
+          "options": [
+            "choix-maxi-sodas"
+          ],
+          "ref_carte": "boisson-maxi-sodas-1-25-l"
         },
         {
-          "id": "eau-50",
-          "nom": "Eau 50 cl",
-          "desc": "Plate ou gazeuse",
-          "prix": 1.5,
-          "image": "assets/img/plats/eau-50.jpg",
-          "image_alt": "Eau 50 cl — visuel d’illustration"
+          "id": "betting--eaux-minerales-50",
+          "nom": "Eaux minérales 50 cl",
+          "desc": "50 cl",
+          "prix": 2,
+          "prix_min_cents": 200,
+          "halal_carte": false,
+          "volume_ml": 500,
+          "image": "assets/img/plats/betting/eaux-minerales-50.jpg",
+          "image_alt": "Eaux minérales 50 cl — visuel d’illustration",
+          "ref_carte": "boisson-eaux-minerales-50-cl"
         },
         {
-          "id": "biere-33",
-          "nom": "Bière 33 cl",
-          "desc": "Blonde",
-          "prix": 3,
-          "image": "assets/img/plats/biere-33.jpg",
-          "image_alt": "Bière 33 cl — visuel d’illustration"
+          "id": "betting--kronenbourg",
+          "nom": "Kronenbourg 25 cl",
+          "desc": "25 cl · 4,2°",
+          "prix": 2.5,
+          "prix_min_cents": 250,
+          "halal_carte": false,
+          "volume_ml": 250,
+          "alcool_degres": 4.2,
+          "image": "assets/img/plats/betting/kronenbourg.jpg",
+          "image_alt": "Kronenbourg 25 cl — visuel d’illustration",
+          "ref_carte": "boisson-kronenbourg-25-cl"
+        },
+        {
+          "id": "betting--heineken",
+          "nom": "Heineken 33 cl",
+          "desc": "33 cl · 5°",
+          "prix": 3.3,
+          "prix_min_cents": 330,
+          "halal_carte": false,
+          "volume_ml": 330,
+          "alcool_degres": 5,
+          "image": "assets/img/plats/betting/heineken.jpg",
+          "image_alt": "Heineken 33 cl — visuel d’illustration",
+          "ref_carte": "boisson-heineken-33-cl"
+        },
+        {
+          "id": "betting--desperados",
+          "nom": "Desperados 33 cl",
+          "desc": "33 cl · 5,9°",
+          "prix": 3.8,
+          "prix_min_cents": 380,
+          "halal_carte": false,
+          "volume_ml": 330,
+          "alcool_degres": 5.9,
+          "image": "assets/img/plats/betting/desperados.jpg",
+          "image_alt": "Desperados 33 cl — visuel d’illustration",
+          "ref_carte": "boisson-desperados-33-cl"
+        },
+        {
+          "id": "betting--vin-rose",
+          "nom": "Vin rosé 75 cl",
+          "desc": "75 cl · 12,5°",
+          "prix": 10.8,
+          "prix_min_cents": 1080,
+          "halal_carte": false,
+          "volume_ml": 750,
+          "alcool_degres": 12.5,
+          "image": "assets/img/plats/betting/vin-rose.jpg",
+          "image_alt": "Vin rosé 75 cl — visuel d’illustration",
+          "ref_carte": "boisson-vin-rose-75-cl"
+        },
+        {
+          "id": "betting--vin-rouge",
+          "nom": "Vin rouge 75 cl",
+          "desc": "75 cl · 12,5°",
+          "prix": 11.8,
+          "prix_min_cents": 1180,
+          "halal_carte": false,
+          "volume_ml": 750,
+          "alcool_degres": 12.5,
+          "image": "assets/img/plats/betting/vin-rouge.jpg",
+          "image_alt": "Vin rouge 75 cl — visuel d’illustration",
+          "ref_carte": "boisson-vin-rouge-75-cl"
+        },
+        {
+          "id": "betting--lambrusco",
+          "nom": "Lambrusco 75 cl",
+          "desc": "75 cl · 12,5°",
+          "prix": 12.8,
+          "prix_min_cents": 1280,
+          "halal_carte": false,
+          "volume_ml": 750,
+          "alcool_degres": 12.5,
+          "ref_carte": "boisson-lambrusco-75-cl"
         }
-      ],
-      "image_largeur": 768
+      ]
     }
   ],
-  "suggestions": [
-    "pizza-nutella-banane",
-    "tiramisu-nutella",
-    "soda-150",
-    "arancinis"
-  ],
+  "suggestions": [],
   "restaurant_ids": [
     "merlebach"
   ],
   "source_carte": {
     "restaurant": "Betting",
-    "note": "Catalogue existant conservé pour Betting ; la nouvelle carte Forbach ne lui est pas appliquée."
+    "fichiers": [
+      "ocadre-betting-2.jpg",
+      "ocadre-betting-1.jpg"
+    ],
+    "origine": "Scans du dépliant Betting publiés sur ocadre.com",
+    "date_lecture": "2026-12-03",
+    "depliant_date": false,
+    "releve": "docs/carte-2026-12/catalogue.json",
+    "note": "Dépliant non daté : aucun prix n’est « en vigueur » tant que le restaurant ne l’a pas confirmé."
   }
 }
