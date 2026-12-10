@@ -47,6 +47,23 @@ describe('persisted option pricing', () => {
     for (const ids of [['29', 'creme', 'jambon', 'champignons', 'poivrons', 'olives'], ['29', 'jambon'], ['29', 'sauce-tomate', 'creme']]) expect(() => price(groups, ids)).toThrow();
   });
 
+  it('refuses a paid supplement for an ingredient that still fits in a free included slot', () => {
+    const included = group('Inclus', ['Jambon', 'Olives', 'Merguez', 'Œuf'].map((name) => choice(`inclus-${name}`, 0, { name })), { minChoices: 0, maxChoices: 3 });
+    const paid = group('Suppléments', [choice('extra-olives', 100, { name: 'Olives', priceDeltaByFormat: { '29': 100, '40': 200, '40x60': 300 } }), choice('extra-merguez', 200, { name: ' merguez ' }), choice('extra-escargots', 300, { name: 'Escargots' })]);
+    const groups = [format(), included, paid];
+    // Free slots left: the same ingredient may not be charged, whatever the format and however many slots are used.
+    for (const ids of [['29', 'extra-olives'], ['40x60', 'extra-olives'], ['29', 'inclus-Jambon', 'extra-merguez'], ['29', 'inclus-Jambon', 'inclus-Œuf', 'extra-olives']]) {
+      expect(() => price(groups, ids)).toThrow(/ingrédients inclus encore disponibles/);
+    }
+    // Accepted: three slots used; an ingredient that is not on the included list; a second, paid portion.
+    expect(price(groups, ['29', 'inclus-Jambon', 'inclus-Merguez', 'inclus-Œuf', 'extra-olives']).delta).toBe(100);
+    expect(price(groups, ['29', 'extra-escargots']).delta).toBe(300);
+    expect(price(groups, ['29', 'inclus-Olives', 'extra-olives']).delta).toBe(100);
+    // Not an included group: every choice ticked allowed, or a paid choice inside.
+    const open = group('Garnitures', ['Jambon', 'Olives'].map((name) => choice(`g-${name}`, 0, { name })));
+    expect(price([format(), open, paid], ['29', 'extra-olives']).delta).toBe(100);
+  });
+
   it('requires sauce and a free first cheese, then charges 50 for the optional second cheese', () => {
     const groups = [
       group('Sauce', [choice('tomate', 100), choice('scampi', 500)], { isRequired: true, minChoices: 1, maxChoices: 1 }),

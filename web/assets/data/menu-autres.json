@@ -2749,7 +2749,7 @@
               "prix": 30
             }
           ],
-          "image_exemple": "Exemple : jambon, champignons, poivrons et olives.",
+          "image_exemple": "Photo d’illustration : jambon, champignons, poivrons et olives, soit 3 ingrédients inclus et 1 en supplément.",
           "image": "assets/img/plats/freyming/speciale.jpg",
           "image_alt": "Spéciale — visuel d’illustration",
           "options": [

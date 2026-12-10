@@ -14,6 +14,7 @@ enum CatalogPricingError: LocalizedError {
     case choiceCount(String, Int, Int)
     case missingFormat
     case unavailableFormat(String)
+    case includedFirst(String, String)
     case invalidCart
     case wrongRestaurant
 
@@ -27,6 +28,8 @@ enum CatalogPricingError: LocalizedError {
             return "\(group) : choisissez entre \(minimum) et \(maximum) options."
         case .missingFormat: return "Choisissez un format pour calculer les suppléments."
         case .unavailableFormat(let choice): return "\(choice) n’est pas disponible dans ce format."
+        case .includedFirst(let choice, let group):
+            return "\(choice) fait partie des ingrédients inclus encore disponibles : choisissez-le dans « \(group) » avant de prendre un supplément."
         case .invalidCart: return "Vérifiez les quantités et les options du panier."
         case .wrongRestaurant: return "Le restaurant a changé. Rechargez sa carte avant de commander."
         }
@@ -70,6 +73,16 @@ enum CatalogPricing {
         return (max(minimum, group.isRequired ? 1 : 0), maximum)
     }
 
+    /// A multi-choice group, capped below its list, whose choices are all free: « jusqu’à N ingrédients inclus ».
+    static func isIncludedGroup(_ group: OptionGroupDto) -> Bool {
+        (group.kind ?? "standard") == "standard" && group.maxChoices > 1 && Int(exactly: group.maxChoices).map { $0 < group.choices.count } == true
+            && group.choices.allSatisfy { $0.priceDeltaCents == 0 && $0.priceDeltaByFormat == nil }
+    }
+
+    private static func normalized(_ name: String) -> String {
+        name.trimmingCharacters(in: .whitespacesAndNewlines).lowercased(with: Locale(identifier: "fr"))
+    }
+
     static func quote(product: ProductDto, choiceIDs: [String]) throws -> ProductQuote {
         guard product.isAvailable else { throw CatalogPricingError.unavailable }
         let selected = Set(choiceIDs)
@@ -96,6 +109,16 @@ enum CatalogPricing {
                 guard !sum.overflow else { throw CatalogPricingError.invalidCatalogue }
                 unit = sum.partialValue
                 choices.append(CartChoice(choiceId: choice.id, groupName: group.name, name: choice.name, priceDeltaCents: delta))
+            }
+        }
+        // « Jusqu’à N inclus, au-delà en supplément » : same rule as the server (product-options.ts). While a free
+        // included slot is left, the same ingredient may not be charged in another group.
+        for included in product.optionGroups where isIncludedGroup(included) {
+            let taken = included.choices.filter { selected.contains($0.id) }.count
+            guard let maximum = Int(exactly: included.maxChoices), taken < maximum else { continue }
+            let free = Set(included.choices.filter { !selected.contains($0.id) }.map { normalized($0.name) })
+            if let charged = choices.first(where: { $0.groupName != included.name && $0.priceDeltaCents > 0 && free.contains(normalized($0.name)) }) {
+                throw CatalogPricingError.includedFirst(charged.name, included.name)
             }
         }
         guard !unit.multipliedReportingOverflow(by: 20).overflow else { throw CatalogPricingError.invalidCatalogue }

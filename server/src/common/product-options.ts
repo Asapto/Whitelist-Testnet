@@ -26,6 +26,11 @@ export function isFormatPriceMap(value: unknown): value is Record<string, number
     && Object.entries(value).every(([key, price]) => /^[a-z0-9][a-z0-9_-]{0,29}$/.test(key) && isPriceCents(price));
 }
 
+/** A multi-choice group, capped below its list, whose choices are all free: « jusqu'à N ingrédients inclus ». */
+export const isIncludedGroup = (group: PricedGroup) => (group.kind ?? 'standard') === 'standard'
+  && group.maxChoices > 1 && group.maxChoices < group.choices.length
+  && group.choices.every((choice) => choice.priceDeltaCents === 0 && choice.priceDeltaByFormat == null);
+
 /** Use only the persisted catalogue. A format map replaces, never adds to, the flat delta. */
 export function priceSelectedOptions(product: { name: string; optionGroups: PricedGroup[] }, choiceIds: string[]) {
   const invalid = () => new BadRequestException(`${product.name} : options ou tarifs invalides, veuillez vérifier votre sélection.`);
@@ -59,6 +64,19 @@ export function priceSelectedOptions(product: { name: string; optionGroups: Pric
     if (!isPriceCents(price)) throw invalid();
     return { groupName: group.name, choiceName: choice.name, priceDeltaCents: price };
   }));
+  // « Jusqu'à N inclus, au-delà en supplément » : a capped group of free choices must be used before the same
+  // ingredient is charged in another group. Derived from the persisted groups only (no extra column).
+  const sameName = (a: string, b: string) => a.trim().toLocaleLowerCase('fr') === b.trim().toLocaleLowerCase('fr');
+  for (const included of groups.filter(isIncludedGroup)) {
+    const taken = included.choices.filter((choice) => choiceIds.includes(choice.id));
+    if (taken.length >= included.maxChoices) continue;
+    const free = included.choices.filter((choice) => !taken.includes(choice));
+    const charged = chosen.find((choice) => choice.groupName !== included.name && choice.priceDeltaCents > 0
+      && free.some((candidate) => sameName(candidate.name, choice.choiceName)));
+    if (charged) {
+      throw new BadRequestException(`${product.name} : « ${charged.choiceName} » fait partie des ingrédients inclus encore disponibles ; choisissez-le dans « ${included.name} » avant de prendre un supplément.`);
+    }
+  }
   const delta = chosen.reduce((sum, choice) => sum + choice.priceDeltaCents, 0);
   if (!Number.isSafeInteger(delta)) throw invalid();
   return { chosen, delta };

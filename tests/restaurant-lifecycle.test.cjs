@@ -320,6 +320,9 @@ test('Réponses A6 à A10 : mots du propriétaire consignés tels que reçus, le
   for (const name of ['pizza_speciale', 'halal', 'creneaux', 'noms']) assert.ok(owner[name].points_ouverts.length, name);
   const open = answers.non_tranche.join(' | ');
   for (const pattern of [/moins de trois ingrédients/, /saumon, noix de Saint-Jacques/, /même ingrédient deux fois/i, /salade O’Cadre/, /pas de 15 minutes/, /horizon de deux jours/, /Allergènes/]) assert.match(open, pattern);
+  // Points relevés à la vérification du 10 décembre 2026 : listés pour le propriétaire, dans la décision et dans non_tranche.
+  for (const pattern of [/Œuf, ananas et miel/, /escargots n’existent qu’en supplément/, /deuxième portion payante/, /toute la viande halal dans les deux restaurants/, /poulet mariné chaud/]) assert.match(open, pattern);
+  for (const [name, pattern] of [['pizza_speciale', /Œuf, ananas et miel/], ['pizza_speciale', /escargots/], ['halal', /toute la viande est halal/], ['noms', /poulet mariné chaud/]]) assert.ok(owner[name].points_ouverts.some(point => pattern.test(point)), `${name} ${pattern}`);
   assert.doesNotMatch(JSON.stringify(answers), /certifié|AVS|ARGML|Achahada/i);
 });
 
@@ -336,6 +339,9 @@ test('Deux restaurants : pizza n° 29 Spéciale, base tomate ou crème, jusqu’
     assert.equal(item.nom, 'Spéciale');
     assert.equal(item.desc, 'Base sauce tomate ou crème, fromage. Jusqu’à 3 ingrédients au choix inclus ; au-delà, en supplément');
     assert.doesNotMatch(JSON.stringify(item), /4 ingrédients|quatre/i);
+    // La photo montre quatre ingrédients (décision, « photo ») : la légende dit que trois sont inclus, pas « Exemple : … ».
+    assert.deepEqual(rule.photo.ingredients_visibles, ['jambon', 'champignons', 'poivrons', 'olives']);
+    assert.equal(item.image_exemple, 'Photo d’illustration : jambon, champignons, poivrons et olives, soit 3 ingrédients inclus et 1 en supplément.');
     // Format, base, ingrédients inclus, pâte épaisse (pas de calzone), double pâte, puis les trois groupes de suppléments payants.
     assert.deepEqual(item.options, [`fmt-${prices.join('-')}`, ...SPECIAL, 'preparation-epaisse', 'double-pate', ...SHARED.slice(4)]);
     assert.equal(item.calzone_autorisee, false);
@@ -349,6 +355,12 @@ test('Deux restaurants : pizza n° 29 Spéciale, base tomate ou crème, jusqu’
     assert.ok([...base.choix, ...included.choix].every(choice => choice.priceDeltaCents === 0 && !choice.priceDeltaByFormat));
     assert.ok(included.choix.every(choice => choice.isDefault === false));
     assert.equal(menu.options['speciale-quatre'], undefined);
+    // Règle « inclus avant supplément » : déduite des groupes par le site, le serveur et l’application. Elle suppose que
+    // les mêmes ingrédients portent le même nom dans les deux listes ; seuls ces écarts existent, et sont des points ouverts.
+    assert.equal(rule.inclus_avant_supplement, true);
+    const paidNames = SHARED.slice(4).flatMap(key => menu.options[key].choix.map(choice => choice.nom));
+    assert.deepEqual(list.filter(name => !paidNames.includes(name)), ['Œuf', 'Ananas', 'Miel']);
+    assert.deepEqual(paidNames.filter(name => !list.includes(name)), ['Escargots']);
     // Le quatrième ingrédient se paie au tarif ordinaire des suppléments, par format.
     const tiers = SHARED.slice(4).map(key => menu.options[key].choix[0].priceDeltaByFormat);
     assert.deepEqual(tiers, [{ '29': 100, '40': 200, '40x60': 300 }, { '29': 200, '40': 400, '40x60': 600 }, { '29': 300, '40': 600, '40x60': 900 }]);

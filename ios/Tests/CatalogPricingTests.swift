@@ -100,6 +100,27 @@ final class CatalogPricingTests: XCTestCase {
         XCTAssertThrowsError(try CatalogPricing.quote(product: special, choiceIDs: ["small", "tomato", "cream"]))
     }
 
+    /// Tant qu’une place d’ingrédient inclus est libre, le même ingrédient ne peut pas être facturé en supplément
+    /// (cas écrit le 10 décembre 2026 après vérification, non exécuté hors Xcode).
+    func testSpecialRefusesPaidSupplementWhileAnIncludedSlotIsFree() throws {
+        func named(_ id: String, _ name: String, delta: Double = 0, prices: [String: Int]? = nil) -> OptionChoiceDto {
+            OptionChoiceDto(id: id, name: name, priceDeltaCents: delta, isDefault: false, sortOrder: 0, formatKey: nil, priceDeltaByFormat: prices)
+        }
+        let special = product(base: 1_050, groups: [
+            formats,
+            group("included", minimum: 0, maximum: 3, choices: [named("i-ham", "Jambon"), named("i-olives", "Olives"), named("i-merguez", "Merguez"), named("i-egg", "Œuf")]),
+            group("extras", minimum: 0, maximum: 3, choices: [
+                named("x-olives", "Olives", delta: 100, prices: ["29": 100, "40": 200, "40x60": 300]),
+                named("x-merguez", "Merguez", delta: 200), named("x-snails", "Escargots", delta: 300)
+            ])
+        ])
+        XCTAssertThrowsError(try CatalogPricing.quote(product: special, choiceIDs: ["small", "x-olives"]))
+        XCTAssertThrowsError(try CatalogPricing.quote(product: special, choiceIDs: ["large", "i-ham", "i-egg", "x-merguez"]))
+        XCTAssertEqual(try CatalogPricing.quote(product: special, choiceIDs: ["small", "i-ham", "i-merguez", "i-egg", "x-olives"]).unitPriceCents, 1_150)
+        XCTAssertEqual(try CatalogPricing.quote(product: special, choiceIDs: ["small", "x-snails"]).unitPriceCents, 1_350)
+        XCTAssertEqual(try CatalogPricing.quote(product: special, choiceIDs: ["small", "i-olives", "x-olives"]).unitPriceCents, 1_150)
+    }
+
     func testInvalidPricesDuplicateAndUnknownChoicesAreRejected() throws {
         XCTAssertThrowsError(try CatalogPricing.quote(product: product(base: 10.5), choiceIDs: []))
         XCTAssertThrowsError(try CatalogPricing.quote(product: product(base: -.infinity), choiceIDs: []))

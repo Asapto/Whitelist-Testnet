@@ -306,3 +306,57 @@ for(const online of [false,true]){
   }finally{x.dom.window.close();}
  });
 }
+
+/* n° 29 Spéciale, règle « jusqu'à 3 au choix, et si plus c'est supplément » : tant qu'une place d'ingrédient inclus est
+   libre, le même ingrédient ne peut pas être facturé en supplément ; deux sélections de mêmes noms mais de groupes
+   différents donnent deux lignes de panier, lisibles (« Inclus : … · Suppléments : … »). */
+for(const online of [false,true])for(const [label,id,fmtKey,base] of [['Forbach','forbach--speciale','fmt-1050-1950-2900',10.5],['Freyming','freyming--speciale','fmt-1050-2100-3000',10.5]]){
+ const p=id+'--',inc=p+'speciale-inclus--',olives=p+'extra-legume-fromage--olives',merguez=p+'extra-viande--merguez',escargots=p+'extra-saumon-saint-jacques-escargots--escargots';
+ const euro=v=>new RegExp(v.toFixed(2).replace('.',','));
+ const openIt=async x=>{if(label==='Forbach')open(x,id);else await openFreyming(x,id);};
+ test((online?'API':'Statique')+' : '+label+', Spéciale, aucun supplément facturé tant qu’une place d’ingrédient inclus est libre',async()=>{
+  const x=await boot({online});try{await openIt(x);const price=()=>x.$('#modal-price').textContent,el=i=>x.$('#choice-'+i);
+   /* légende de la photo : quatre ingrédients visibles, trois inclus */
+   assert.equal(x.$('.item[data-id="'+id+'"] .item__example').textContent.replace(/[\u00a0\u202f]/g,' '),'Photo d’illustration : jambon, champignons, poivrons et olives, soit 3 ingrédients inclus et 1 en supplément.');
+   /* aucune place prise : les suppléments qui existent parmi les inclus sont grisés et le disent ; les escargots (supplément seulement) restent proposés */
+   assert.equal(el(olives).disabled,true);assert.equal(el(merguez).disabled,true);assert.equal(el(escargots).disabled,false);
+   assert.match(x.$('[data-choice-price="'+olives+'"]').textContent,/à choisir d’abord parmi les 3 inclus/);assert.match(x.$('[data-choice-price="'+escargots+'"]').textContent,/3,00/);
+   /* coché malgré tout : compté parmi les inclus, sans supplément */
+   el(olives).disabled=false;choose(x,olives);assert.equal(el(olives).checked,false);assert.equal(el(inc+'olives').checked,true);assert.match(price(),euro(base));assert.match(x.$('#modal-error').textContent,/Compté parmi vos ingrédients inclus, sans supplément : Olives/);
+   /* deux places prises : toujours grisé ; trois : les suppléments s'ouvrent, au tarif du format */
+   choose(x,inc+'jambon');assert.equal(el(merguez).disabled,true);choose(x,inc+'champignons-frais');assert.equal(el(merguez).disabled,false);assert.equal(el(olives).disabled,false);assert.match(x.$('[data-choice-price="'+merguez+'"]').textContent,/2,00/);
+   choose(x,merguez);assert.match(price(),euro(base+2));
+   /* une place se libère : le supplément payant devient l'ingrédient inclus */
+   choose(x,inc+'olives',false);assert.equal(el(merguez).checked,false);assert.equal(el(inc+'merguez').checked,true);assert.match(price(),euro(base));
+   /* deuxième portion d'un ingrédient déjà inclus : acceptée une fois les trois places prises */
+   choose(x,merguez);assert.match(price(),euro(base+2));x.$('#modal-ok').click();assert.equal(x.$('#modal').hidden,true);
+   const cart=JSON.parse(x.w.localStorage.getItem('ocadre-order')).cart;assert.equal(cart.length,1);assert.equal(cart[0].prix,base+2);
+   assert.equal(cart[0].label,'29 cm · Sauce tomate · Inclus : Jambon, Merguez, Champignons frais · Suppléments : Merguez');
+  }finally{x.dom.window.close();}
+ });
+ test((online?'API':'Statique')+' : '+label+', Spéciale, mêmes noms inclus ou en supplément : deux lignes de panier au bon prix',async()=>{
+  const x=await boot({online});try{const lines=()=>[...x.w.document.querySelectorAll('#panier-lignes .ligne')];
+   const add=async(included,paid)=>{await openIt(x);for(const name of included)choose(x,inc+name);for(const c of paid)choose(x,c);x.$('#modal-ok').click();assert.equal(x.$('#modal').hidden,true);};
+   await add(['jambon','champignons-frais','olives'],[merguez]);await add(['jambon','champignons-frais','merguez'],[olives]);
+   let cart=JSON.parse(x.w.localStorage.getItem('ocadre-order')).cart;
+   assert.deepEqual(cart.map(l=>[l.qty,l.prix]),[[1,base+2],[1,base+1]]);
+   assert.match(cart[0].label,/Inclus : .*Olives.* · Suppléments : Merguez$/);assert.match(cart[1].label,/Inclus : .*Merguez.* · Suppléments : Olives$/);assert.notEqual(cart[0].key,cart[1].key);
+   assert.equal(lines().length,2);assert.match(lines()[0].textContent.replace(/[\u00a0\u202f]/g,' '),/Inclus : .*Suppléments : Merguez/);
+   /* la même sélection une seconde fois : même ligne, quantité 2 ; sans supplément : une troisième ligne */
+   await add(['jambon','champignons-frais','merguez'],[olives]);await add(['olives'],[]);
+   cart=JSON.parse(x.w.localStorage.getItem('ocadre-order')).cart;assert.deepEqual(cart.map(l=>[l.qty,l.prix]),[[1,base+2],[2,base+1],[1,base]]);assert.equal(cart[2].label,'29 cm · Sauce tomate · Inclus : Olives');
+  }finally{x.dom.window.close();}
+ });
+}
+test('Panier enregistré : Spéciale avec un supplément facturé alors qu’une place incluse est libre, ou avec les anciens choix, retirée',async()=>{
+ const p='forbach--speciale--',ok=[p+'fmt-1050-1950-2900--29',p+'speciale-base--sauce-tomate'];
+ const saved={secteur:'forbach',mode:'emporter',cart:[
+  {id:'forbach--speciale',qty:1,prix:11.5,options:{},choiceIds:[...ok,p+'extra-legume-fromage--olives']},
+  {id:'forbach--speciale',qty:1,prix:10.5,options:{},choiceIds:[p+'fmt-1050-1950-2900--29',...['jambon','champignons-frais','poivrons','olives'].map(n=>p+'speciale-quatre--'+n)]},
+  {id:'forbach--speciale',qty:1,prix:0.01,options:{},choiceIds:[...ok,p+'speciale-inclus--olives']},
+  {id:'forbach--speciale',qty:2,prix:0.01,options:{},choiceIds:[p+'speciale-inclus--olives',...ok]}]};
+ const x=await boot({online:false,saved});try{
+  const cart=JSON.parse(x.w.localStorage.getItem('ocadre-order')).cart;
+  assert.deepEqual(cart.map(l=>[l.qty,l.prix,l.label]),[[3,10.5,'29 cm · Sauce tomate · Inclus : Olives']]);assert.match(x.$('#panier-retraits').textContent,/2 articles ont été retirés/);
+ }finally{x.dom.window.close();}
+});

@@ -247,7 +247,8 @@ function build() {
       keys.push(...shared.keysFor({ pizza, triangle, imposed }));
       item.prix_formats = formats.map((format) => ({ nom: FORMAT_LABELS[format][1], prix: prices[format] }));
       item.prix = prices[formats[0]];
-      if (local.au_choix && forbachId && forbachItems.get(forbachId).image_exemple) item.image_exemple = forbachItems.get(forbachId).image_exemple;
+      /* Même photo qu'à Forbach, même légende, écrite depuis la décision du propriétaire (et non recopiée de menu.json). */
+      if (local.au_choix && forbachId && forbachItems.get(forbachId).image_exemple) item.image_exemple = owner.special.example;
     } else {
       need(explicit.has(source.id), `plat sans correspondance : ${source.id}`);
       ({ productSlug, forbachId } = explicit.get(source.id));

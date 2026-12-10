@@ -98,6 +98,11 @@ describe('shared Whitelist catalogue', () => {
     expect([0, 1, 2].map((index) => total(index, ['speciale-base--creme', ...three, paid[0]]) - printed[index])).toEqual([100, 200, 300]);
     expect([0, 1, 2].map((index) => total(index, ['speciale-base--creme', ...three, ...paid]) - printed[index])).toEqual([600, 1200, 1800]);
     expect(() => total(0, ['speciale-base--creme', ...three, 'speciale-inclus--olives'])).toThrow();
+    // While an included slot is free, the same ingredient may not be charged; escargots exist only as a supplement.
+    for (const ids of [[paid[0]], [three[0], paid[1]], [three[0], three[1], paid[0]]]) expect(() => total(0, ['speciale-base--creme', ...ids])).toThrow(/ingrédients inclus encore disponibles/);
+    expect(total(0, ['speciale-base--creme', 'extra-saumon-saint-jacques-escargots--escargots']) - printed[0]).toBe(300);
+    expect(total(0, ['speciale-base--creme', 'speciale-inclus--olives', paid[0]]) - printed[0]).toBe(100);
+    expect(item.image_exemple).toBe('Photo d’illustration : jambon, champignons, poivrons et olives, soit 3 ingrédients inclus et 1 en supplément.');
     expect(() => total(0, three)).toThrow();
     expect(() => total(0, ['speciale-base--sauce-tomate', 'speciale-base--creme'])).toThrow();
     expect(() => total(0, ['speciale-base--creme', 'preparation--calzone'])).toThrow();

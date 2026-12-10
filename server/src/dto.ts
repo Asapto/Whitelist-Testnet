@@ -115,7 +115,7 @@ export class ProductDto {
   @ApiPropertyOptional({ type: Number, nullable: true, description: 'Prix minimum avec les options obligatoires, en centimes.' }) minimumPriceCents?: number | null;
   @ApiPropertyOptional({ type: [PriceFormatDto], nullable: true }) priceFormats?: PriceFormatDto[] | null;
   @ApiPropertyOptional({ type: Number, nullable: true }) menuNumber?: number | null;
-  @ApiPropertyOptional({ type: Boolean, nullable: true, description: 'Présence du marqueur sur la carte imprimée.' }) halalOnMenu?: boolean | null;
+  @ApiPropertyOptional({ type: Boolean, nullable: true, description: 'Marque « Viande halal » de la carte en ligne, commune aux deux restaurants ; aucun organisme de certification n’est nommé.' }) halalOnMenu?: boolean | null;
   @ApiProperty({ type: String, nullable: true }) imageUrl: string | null;
   @ApiProperty() isFeatured: boolean;
   @ApiProperty() isAvailable: boolean;

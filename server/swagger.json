@@ -1313,7 +1313,7 @@
           "halalOnMenu": {
             "type": "boolean",
             "nullable": true,
-            "description": "Présence du marqueur sur la carte imprimée."
+            "description": "Marque « Viande halal » de la carte en ligne, commune aux deux restaurants ; aucun organisme de certification n’est nommé."
           },
           "imageUrl": {
             "type": "string",

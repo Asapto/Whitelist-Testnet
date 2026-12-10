@@ -91,11 +91,19 @@
    "ingredients_inclus": { "minimum": 0, "maximum": 3 },
    "au_dela": "supplement",
    "remplace": "4 ingrédients au choix",
-   "lecture": "Mots du propriétaire : base sauce tomate ou crème, fromage, le reste au choix jusqu’à 3, supplément au-delà. Lecture du site : un choix obligatoire de base, sans supplément (« Sauce tomate », la base imprimée sur les dépliants, est proposée d’abord) ; le fromage est compris ; un groupe « jusqu’à 3 ingrédients inclus », sans supplément et sans rien de coché d’avance ; à partir du quatrième ingrédient, le client passe par les suppléments ordinaires des pizzas, aux tarifs par taille des deux restaurants. La liste des ingrédients proposés (speciale-ingredients.json) reste celle que le site proposait déjà. La mention imprimée « 4 ingrédients au choix » reste dans catalogue.json comme fait imprimé ; elle n’est plus appliquée.",
+   "inclus_avant_supplement": true,
+   "photo": {
+    "ingredients_visibles": ["jambon", "champignons", "poivrons", "olives"],
+    "note": "Ce que montre la photo publiée de la n° 29 (web/assets/img/plats/forbach/speciale.jpg), vérifié sur l’image : quatre ingrédients. La légende de la carte dit donc que trois sont inclus et que le quatrième est en supplément. Ce n’est pas une réponse du propriétaire."
+   },
+   "lecture": "Mots du propriétaire : base sauce tomate ou crème, fromage, le reste au choix jusqu’à 3, supplément au-delà. Lecture du site : un choix obligatoire de base, sans supplément (« Sauce tomate », la base imprimée sur les dépliants, est proposée d’abord) ; le fromage est compris ; un groupe « jusqu’à 3 ingrédients inclus », sans supplément et sans rien de coché d’avance ; à partir du quatrième ingrédient, le client passe par les suppléments ordinaires des pizzas, aux tarifs par taille des deux restaurants. La liste des ingrédients proposés (speciale-ingredients.json) reste celle que le site proposait déjà. La mention imprimée « 4 ingrédients au choix » reste dans catalogue.json comme fait imprimé ; elle n’est plus appliquée. Conséquence appliquée par le site, le serveur et l’application (inclus_avant_supplement) : tant qu’il reste une place parmi les ingrédients inclus, un ingrédient de la liste des inclus qui n’y est pas déjà coché ne peut pas être facturé en supplément ; le site le compte parmi les inclus. Une fois les trois places prises, tout supplément est accepté. Dans le panier, le ticket et le message de commande, la ligne distingue « Inclus : … » et « Suppléments : … ».",
    "points_ouverts": [
     "Peut-on commander la Spéciale avec moins de trois ingrédients, ou sans aucun ? Le site l’accepte (0 à 3).",
     "Les ingrédients les plus chers (saumon, noix de Saint-Jacques) peuvent-ils faire partie des trois inclus ? Le site les y laisse, comme avant.",
-    "Le même ingrédient peut-il être pris deux fois parmi les trois ? Le site ne le permet pas dans le groupe inclus."
+    "Le même ingrédient peut-il être pris deux fois parmi les trois ? Le site ne le permet pas dans le groupe inclus.",
+    "Œuf, ananas et miel sont dans la liste des ingrédients inclus mais dans aucune liste de suppléments : ils ne peuvent pas être pris comme quatrième ingrédient. À quel tarif les proposer en supplément ?",
+    "Les escargots n’existent qu’en supplément payant (ligne de tarif imprimée à Freyming) : ils ne sont pas proposés parmi les trois inclus et restent facturés même s’il reste une place. Peuvent-ils compter parmi les trois ?",
+    "Un ingrédient déjà coché parmi les inclus peut être repris en supplément (deuxième portion, payante) même s’il reste une place : est-ce voulu ?"
    ]
   },
   "halal": {
@@ -107,7 +115,8 @@
    "points_ouverts": [
     "Salade O’Cadre : étoile imprimée à Freyming alors que la composition contient du jambon de Parme. La marque n’est affichée dans aucun des deux restaurants tant que le restaurant n’a pas tranché.",
     "« Disponibles avec viande halal » (légende du dépliant Freyming) : toujours préparé ainsi, ou sur demande ? Le propriétaire ne l’a pas précisé.",
-    "La liste produit par produit est déduite des deux dépliants, le propriétaire ne l’a pas dictée."
+    "La liste produit par produit est déduite des deux dépliants, le propriétaire ne l’a pas dictée.",
+    "Portée de la réponse : « halal forbach et freyming » veut-il dire « les mêmes plats marqués dans les deux restaurants » (lecture retenue par le site) ou « toute la viande est halal dans les deux restaurants », y compris les plats sans étoile sur les dépliants ? Le site ne marque que les plats dont un dépliant imprime l’étoile."
    ]
   },
   "allergenes": {
@@ -133,7 +142,8 @@
    },
    "lecture": "Un seul nom par produit, dans les deux restaurants : « Pizza Nutella » (et non « Pizza dessert »), « Arancini » (et non « Arancina à la viande » ou « Arancini à la viande »), « Poulet mariné » (et non « Poulet mariné chaud »). Les clés sont les identifiants de catalogue.json. Seuls les noms changent : compositions, prix, identifiants techniques et photos restent ceux de chaque carte. Les noms imprimés restent dans catalogue.json.",
    "points_ouverts": [
-    "Les autres écarts d’orthographe de la question B22 (« Penne » / « Penne Rigate », sauce « Crème champignons - poulet mariné » / « Poulet mariné crème champignons ») ne sont pas tranchés : chaque carte garde l’intitulé de son dépliant."
+    "Les autres écarts d’orthographe de la question B22 (« Penne » / « Penne Rigate », sauce « Crème champignons - poulet mariné » / « Poulet mariné crème champignons ») ne sont pas tranchés : chaque carte garde l’intitulé de son dépliant.",
+    "La composition de la salade « Poulet mariné » de Forbach dit toujours « poulet mariné chaud » (texte de la carte de Forbach) ; celle de Freyming ne dit pas « chaud ». Seuls les noms ont été unifiés : les compositions ne sont pas modifiées sans validation."
    ]
   }
  },
@@ -142,10 +152,10 @@
   "Pâte épaisse : le propriétaire n’a pas dit sur quels produits ; l’hypothèse de Freyming est gardée dans les deux restaurants (toutes les pizzas sans pâte imposée, aucune flamm).",
   "Liste des ingrédients vendus en supplément (supplements-ingredients.json) et supplément « sauce » : toujours à confirmer.",
   "Date et validité des deux grilles de prix.",
-  "Pizza n° 29 Spéciale (réponse A6) : moins de trois ingrédients inclus, ou aucun, est-ce permis ? Les ingrédients les plus chers (saumon, noix de Saint-Jacques) peuvent-ils compter parmi les trois inclus ? Le même ingrédient deux fois ? La liste des ingrédients proposés reste une proposition du site.",
-  "Halal (réponse A7) : la salade O’Cadre (jambon de Parme dans la composition, étoile imprimée à Freyming) reste sans marque dans les deux restaurants ; « toujours » ou « sur demande » n’est pas précisé ; aucun organisme de certification n’est connu.",
+  "Pizza n° 29 Spéciale (réponse A6) : moins de trois ingrédients inclus, ou aucun, est-ce permis ? Les ingrédients les plus chers (saumon, noix de Saint-Jacques) peuvent-ils compter parmi les trois inclus ? Le même ingrédient deux fois ? La liste des ingrédients proposés reste une proposition du site. Œuf, ananas et miel n’ont pas de tarif de supplément (impossibles en quatrième ingrédient) ; les escargots n’existent qu’en supplément payant ; une deuxième portion payante d’un ingrédient déjà inclus est acceptée même s’il reste une place.",
+  "Halal (réponse A7) : la salade O’Cadre (jambon de Parme dans la composition, étoile imprimée à Freyming) reste sans marque dans les deux restaurants ; « toujours » ou « sur demande » n’est pas précisé ; aucun organisme de certification n’est connu. Portée de la réponse à confirmer : mêmes plats marqués dans les deux restaurants (lecture retenue), ou toute la viande halal dans les deux restaurants.",
   "Allergènes (réponse A8) : la liste viendra du propriétaire ; rien n’est publié d’ici là.",
   "Créneaux (réponse A9) : seul le délai minimum de 30 minutes est confirmé ; le pas de 15 minutes et l’horizon de deux jours restent à confirmer.",
-  "Noms (réponse A10) : seuls trois noms sont unifiés ; « Penne » / « Penne Rigate » et le nom de la sauce au poulet mariné restent ceux de chaque dépliant."
+  "Noms (réponse A10) : seuls trois noms sont unifiés ; « Penne » / « Penne Rigate » et le nom de la sauce au poulet mariné restent ceux de chaque dépliant. La composition de la salade Poulet mariné de Forbach dit encore « poulet mariné chaud »."
  ]
 }

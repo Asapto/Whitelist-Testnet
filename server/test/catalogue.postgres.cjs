@@ -73,6 +73,8 @@ test('every printed pizza and flamm format matches source plus size-dependent su
     for (const [index, choice] of format.choices.entries()) {
       const ids = defaults(saved).filter((id) => !format.choices.some((entry) => entry.id === id));
       ids.push(choice.id, option(saved, 'extra-viande', 'jambon'), option(saved, 'extra-saumon-saint-jacques-escargots', 'saumon'), option(saved, 'extra-legume-fromage', 'olives'));
+      // n° 29 Spéciale : les suppléments ne se paient qu'une fois les trois ingrédients inclus choisis.
+      if (saved.optionGroups.some((group) => group.id === catalogueOptionId(saved.id, 'speciale-inclus'))) ids.push(...['bacon', 'thon', 'mais'].map((id) => option(saved, 'speciale-inclus', id)));
       const supplement = ({ '29': 600, '40': 1200, '40x60': 1800 })[choice.formatKey];
       assert.equal(saved.basePriceCents + priceSelectedOptions(saved, ids).delta, Math.round(source.prix_formats[index].prix * 100) + supplement, `${source.id}/${choice.formatKey}`);
     }
@@ -151,6 +153,9 @@ test('Freyming Spéciale orders: free base, three included ingredients, paid sup
   const before = await prisma.order.count({ where: { userId: user.id } });
   await assert.rejects(order([format('29'), option(p, 'speciale-base', 'creme'), ...three, option(p, 'speciale-inclus', 'olives')]), /incomplet ou trop nombreux/);
   await assert.rejects(order([format('29'), ...three]), /incomplet ou trop nombreux/);
+  // While an included slot is free, the same ingredient may not be charged as a supplement; no order is created.
+  await assert.rejects(order([format('29'), option(p, 'speciale-base', 'sauce-tomate'), paid[0]]), /ingrédients inclus encore disponibles/);
+  await assert.rejects(order([format('40'), option(p, 'speciale-base', 'creme'), three[0], three[1], paid[1]]), /ingrédients inclus encore disponibles/);
   assert.equal(await prisma.order.count({ where: { userId: user.id } }), before);
   const saved = Object.fromEntries((await prisma.product.findMany({ where: { id: { in: ['forbach--poivre', 'freyming--poivre', 'forbach--salade-poulet-marine-chaud', 'freyming--salade-poulet-marine', 'forbach--salade-ocadre', 'freyming--salade-ocadre', 'forbach--pizza-nutella', 'freyming--pizza-dessert', 'forbach--arancina-viande', 'freyming--arancini-viande'] } } })).map((entry) => [entry.id, entry]));
   for (const id of ['forbach--poivre', 'freyming--poivre', 'forbach--salade-poulet-marine-chaud', 'freyming--salade-poulet-marine']) assert.equal(saved[id].halalOnMenu, true, id);
@@ -232,6 +237,9 @@ test('Spéciale needs one base, accepts zero to three included ingredients, char
   // Au-delà de trois : suppléments payants, 3 + 6 + 9 € en 40x60 cm.
   assert.equal(p.basePriceCents + priceSelectedOptions(p, [...cream, ...three, option(p, 'extra-legume-fromage', 'olives'), option(p, 'extra-viande', 'merguez'), option(p, 'extra-saumon-saint-jacques-escargots', 'saumon')]).delta, 4700);
   assert.throws(() => priceSelectedOptions(p, [...ids, ...three, option(p, 'speciale-inclus', 'olives')]));
+  // Une place incluse libre : pas de supplément payant pour un ingrédient de la liste ; les escargots (supplément seulement) restent facturés.
+  assert.throws(() => priceSelectedOptions(p, [...ids, option(p, 'extra-legume-fromage', 'olives')]), /ingrédients inclus encore disponibles/);
+  assert.equal(p.basePriceCents + priceSelectedOptions(p, [...ids, option(p, 'extra-saumon-saint-jacques-escargots', 'escargots')]).delta, 1350);
   assert.throws(() => priceSelectedOptions(p, ids.slice(0, 1)));
   assert.throws(() => priceSelectedOptions(p, [...ids, option(p, 'speciale-base', 'creme')]));
   const nutella = product('pizza-nutella');

@@ -110,7 +110,7 @@ function sharedOptions({ catalogue, answers, ingredients } = readSources()) {
 
 /* Décisions du propriétaire valables pour les deux restaurants (réponses A6 à A10, 10 décembre 2026).
    Renvoie :
-   - special : { numero, keys, options, desc, base } pour la pizza n° 29 Spéciale ;
+   - special : { numero, keys, options, desc, base, example } pour la pizza n° 29 Spéciale ;
    - halal : { label, of(produit du relevé), ofSauce(sauce du relevé), exceptions } ;
    - names : Map identifiant du relevé -> nom unique ;
    - delaiMinimumMin : délai minimum confirmé, à comparer à commande.delai_preparation_min. */
@@ -137,6 +137,13 @@ function ownerRules({ catalogue, answers, speciale } = readSources()) {
   const bases = [...printedBase, ...rule.bases.filter((name) => name !== printedBase[0])];
   need(new Set(speciale.ingredients.map(slug)).size === speciale.ingredients.length && speciale.ingredients.every((name) => /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug(name))), 'ingrédients de la Spéciale');
   const lower = (name) => name.toLocaleLowerCase('fr');
+  /* Légende de la photo : elle montre plus d'ingrédients que le nombre inclus (vérifié sur l'image, voir la note de
+     la décision) ; la carte doit le dire au lieu de laisser croire qu'ils sont tous compris. Le serveur, le site et
+     l'application refusent un supplément payant tant qu'une place d'ingrédient inclus reste libre : la règle est
+     déduite des groupes (un groupe gratuit plafonné), rien n'est à écrire dans les catalogues. */
+  const shown = (rule.photo || {}).ingredients_visibles;
+  need(rule.inclus_avant_supplement === true && Array.isArray(shown) && shown.length > maximum && shown.every((name) => name && name === lower(name)), 'photo de la Spéciale');
+  const extra = shown.length - maximum;
   const special = {
     numero: rule.numero,
     keys: [baseKey, includedKey],
@@ -146,6 +153,7 @@ function ownerRules({ catalogue, answers, speciale } = readSources()) {
     },
     base: `${bases.map(lower).join(' ou ')}, et fromage`,
     desc: `Base ${bases.map(lower).join(' ou ')}, fromage. Jusqu’à ${maximum} ingrédients au choix inclus ; au-delà, en supplément`,
+    example: `Photo d’illustration : ${shown.slice(0, -1).join(', ')} et ${shown.at(-1)}, soit ${maximum} ingrédients inclus et ${extra} en supplément.`,
   };
 
   /* A7 — « halal forbach et freyming » : même marque dans les deux restaurants. Produit vendu dans les deux : étoile

@@ -164,6 +164,46 @@
     }
     return choice.priceDeltaCents;
   }
+  /* « Jusqu'à N ingrédients inclus, au-delà en supplément » (n° 29 Spéciale, réponse du propriétaire) : un groupe
+     plafonné dont tous les choix sont gratuits. Même définition que le serveur (product-options.ts). */
+  function isIncludedGroup(g) {
+    return g.kind !== "format" && g.maxChoices > 1 && g.maxChoices < g.choices.length && g.choices.every(function (c) { return c.priceDeltaCents === 0 && c.priceDeltaByFormat == null; });
+  }
+  function sameName(a, b) { return String(a).trim().toLocaleLowerCase("fr") === String(b).trim().toLocaleLowerCase("fr"); }
+  /* Suppléments payants à ne pas facturer : il reste une place parmi les inclus et l'ingrédient y est proposé, non coché.
+     Renvoie [{ group, choice, included, twin }] ; ids = choix cochés, format = clé du format coché. */
+  function chargedBeforeIncluded(item, ids, format) {
+    var groups = item.optionGroups || [], found = [];
+    groups.filter(isIncludedGroup).forEach(function (included) {
+      var free = included.choices.filter(function (c) { return ids.indexOf(c.id) < 0; });
+      if (included.choices.length - free.length >= included.maxChoices) return;
+      groups.forEach(function (g) {
+        if (g === included || g.kind === "format") return;
+        g.choices.forEach(function (c) {
+          var twin = free.filter(function (f) { return sameName(f.name, c.name); })[0];
+          if (!twin) return;
+          var price = effectiveChoicePrice(c, format);
+          if (price == null ? c.priceDeltaCents > 0 || c.priceDeltaByFormat != null : price > 0) found.push({ group: g, choice: c, included: included, twin: twin });
+        });
+      });
+    });
+    return found;
+  }
+  /* Texte d'une ligne (panier, ticket, message) : avec un groupe « inclus », les ingrédients compris et les suppléments
+     payants sont nommés à part, sinon « Olives » inclus et « Olives » en supplément se liraient de la même façon. */
+  function selectionLabel(groups, ids) {
+    var split = groups.some(isIncludedGroup), parts = [], extras = null;
+    groups.forEach(function (g) {
+      var names = g.choices.filter(function (c) { return ids.indexOf(c.id) >= 0; }).map(function (c) { return c.name; });
+      if (!names.length) return;
+      if (!split || g.maxChoices <= 1) { parts.push.apply(parts, names); return; }
+      if (isIncludedGroup(g)) { parts.push({ label: "Inclus", names: names }); return; }
+      if (!extras) { extras = { label: "Suppléments", names: [] }; parts.push(extras); }
+      extras.names.push.apply(extras.names, names);
+    });
+    return parts.map(function (part) { return typeof part === "string" ? part : part.label + " : " + part.names.join(", "); }).join(" · ");
+  }
+  function lineKey(id, ids, note) { return id + "|" + (ids || []).slice().sort().join(",") + "|" + (note || ""); }
   function selection(item, ids) {
     var groups = item.optionGroups || [], labels = {}, delta = 0, format = null, invalid = null;
     var known = groups.reduce(function (all, g) { return all.concat(g.choices.map(function (c) { return c.id; })); }, []);
@@ -180,7 +220,9 @@
       else delta += price;
       labels[g.id + "|" + c.id] = c.name;
     }); });
-    return { ids: ids, labels: labels, deltaCents: delta, delta: delta / 100, format: format, invalid: invalid };
+    var early = chargedBeforeIncluded(item, ids, format).filter(function (entry) { return ids.indexOf(entry.choice.id) >= 0; })[0];
+    if (early) invalid = invalid || early.included.name + " : " + early.choice.name + " y est compris, inutile de le prendre en supplément";
+    return { ids: ids, labels: labels, label: selectionLabel(groups, ids), deltaCents: delta, delta: delta / 100, format: format, invalid: invalid };
   }
   function minimumPrice(item) {
     var groups = item.optionGroups || [], formatGroup = groups.find(function (g) { return g.kind === "format"; });
@@ -272,8 +314,9 @@
         if (selected.invalid) { dropped++; return; }
         line.choiceIds = selected.ids;
         line.options = selected.labels;
+        line.label = selected.label;
         line.prix = (Math.round(item.prix * 100) + selected.deltaCents) / 100;
-        line.key = item.id + "|" + optLabel(line.options) + "|" + line.note;
+        line.key = lineKey(item.id, line.choiceIds, line.note);
         var duplicate = clean.find(function (l) { return l.key === line.key; });
         if (duplicate) duplicate.qty = Math.min(20, duplicate.qty + line.qty); else clean.push(line);
       });
@@ -764,6 +807,18 @@
       if (none) none.checked = true;
       dropped.push(c.name);
     }); });
+    if (dropped.length) $("#modal-error").textContent = "Non proposé dans ce format, retiré de votre choix : " + dropped.join(", ") + ".";
+    /* Tant qu'il reste une place parmi les inclus, le même ingrédient ne se prend pas en supplément payant : sa case
+       est grisée. S'il était déjà coché (une place vient de se libérer), il passe parmi les inclus, sans supplément. */
+    var checkedIds = function () { return $$("input:checked", $("#modal-options")).map(function (el) { return el.value; }).filter(Boolean); };
+    var moved = [], blocked = {}, guard = 0;
+    while (guard++ < 60) {
+      var early = chargedBeforeIncluded(modalItem, checkedIds(), selected.format).filter(function (entry) { var el = document.getElementById("choice-" + entry.choice.id); return el && el.checked; })[0];
+      if (!early) break;
+      var twin = document.getElementById("choice-" + early.twin.id);
+      document.getElementById("choice-" + early.choice.id).checked = false;
+      if (twin) { twin.disabled = false; twin.checked = true; moved.push(early.choice.name); }
+    }
     /* Groupe à nombre de choix limité (n° 29 Spéciale : trois ingrédients inclus) : le plafond atteint, les cases
        encore libres sont grisées ; décocher un choix les rend. Un ingrédient de plus se prend dans les suppléments. */
     (modalItem.optionGroups || []).forEach(function (g) {
@@ -772,10 +827,12 @@
       var full = inputs.filter(function (input) { return input.checked; }).length >= g.maxChoices;
       inputs.forEach(function (input) { if (full && !input.checked) input.disabled = true; });
     });
-    if (dropped.length) {
-      selected = selectedOptions();
-      $("#modal-error").textContent = "Non proposé dans ce format, retiré de votre choix : " + dropped.join(", ") + ".";
-    }
+    chargedBeforeIncluded(modalItem, checkedIds(), selected.format).forEach(function (entry) {
+      var el = document.getElementById("choice-" + entry.choice.id);
+      if (el) { el.disabled = true; blocked[entry.choice.id] = entry.included.maxChoices; }
+    });
+    if (moved.length) $("#modal-error").textContent = (moved.length > 1 ? "Comptés parmi vos ingrédients inclus, sans supplément : " : "Compté parmi vos ingrédients inclus, sans supplément : ") + moved.join(", ") + ".";
+    if (dropped.length || moved.length) selected = selectedOptions();
     var price = (Math.round(modalItem.prix * 100) + selected.deltaCents) / 100;
     var badPrice = (modalItem.optionGroups || []).some(function (g) { return g.choices.some(function (c) { return selected.ids.indexOf(c.id) >= 0 && effectiveChoicePrice(c, selected.format) == null; }); });
     $("#modal-price").textContent = badPrice ? "Option non proposée dans ce format : retirez-la ou changez de format" : money(price);
@@ -785,7 +842,7 @@
       var choice;
       modalItem.optionGroups.some(function (g) { choice = g.choices.find(function (c) { return c.id === el.getAttribute("data-choice-price"); }); return !!choice; });
       var delta = effectiveChoicePrice(choice, selected.format);
-      el.textContent = delta == null ? " (non proposé dans ce format)" : delta ? " (" + (delta > 0 ? "+" : "−") + money(Math.abs(delta) / 100) + ")" : "";
+      el.textContent = delta == null ? " (non proposé dans ce format)" : blocked[choice.id] ? " (à choisir d’abord parmi les " + blocked[choice.id] + " inclus)" : delta ? " (" + (delta > 0 ? "+" : "−") + money(Math.abs(delta) / 100) + ")" : "";
     });
   }
   function openModal(item, optKeys) {
@@ -817,20 +874,24 @@
   function confirmModal() {
     var selected = selectedOptions();
     if (selected.invalid) { $("#modal-error").textContent = "Vérifiez votre choix pour « " + selected.invalid + " »."; return; }
-    addLine(modalItem, selected.labels, modalQty(), $("#modal-note").value.trim().slice(0, 100), selected.ids, selected.delta);
+    addLine(modalItem, selected.labels, modalQty(), $("#modal-note").value.trim().slice(0, 100), selected.ids, selected.delta, selected.label);
     closeModal();
   }
 
   /* ---------- panier ---------- */
-  function optLabel(options) {
+  function optLabel(line) {
+    if (typeof line.label === "string") return line.label;
+    var options = line.options || {};
     return Object.keys(options).map(function (k) { return options[k]; }).join(" · ");
   }
-  function addLine(item, options, qty, note, choiceIds, delta) {
-    var key = item.id + "|" + optLabel(options) + "|" + note;
+  /* Clé d'une ligne : produit, choix (identifiants triés) et note. Deux sélections qui portent les mêmes noms dans des
+     groupes différents (« Olives » inclus, « Olives » en supplément) n'ont pas le même prix : ce sont deux lignes. */
+  function addLine(item, options, qty, note, choiceIds, delta, label) {
+    var key = lineKey(item.id, choiceIds, note);
     var existing = state.cart.filter(function (l) { return l.key === key; })[0];
     if (!existing && state.cart.length >= 50) { toast("La commande est limitée à 50 lignes. Appelez-nous pour une commande de groupe."); return; }
     if (existing) existing.qty = Math.min(20, existing.qty + qty);
-    else state.cart.push({ key: key, id: item.id, nom: item.nom, prix: (Math.round(item.prix * 100) + Math.round((delta || 0) * 100)) / 100, qty: qty, options: options, note: note, choiceIds: choiceIds || [] });
+    else state.cart.push({ key: key, id: item.id, nom: item.nom, prix: (Math.round(item.prix * 100) + Math.round((delta || 0) * 100)) / 100, qty: qty, options: options, label: typeof label === "string" ? label : optLabel({ options: options }), note: note, choiceIds: choiceIds || [] });
     save();
     renderCart();
     flashCart(item.nom);
@@ -881,7 +942,7 @@
       lines.innerHTML = state.cart.map(function (l) {
         return '<div class="ligne">' +
           '<div class="ligne__info"><strong>' + T(l.nom) + "</strong>" +
-          (optLabel(l.options) ? '<span class="ligne__opt">' + T(optLabel(l.options)) + "</span>" : "") +
+          (optLabel(l) ? '<span class="ligne__opt">' + T(optLabel(l)) + "</span>" : "") +
           (l.note ? '<span class="ligne__opt">«' + NBSP + T(l.note) + NBSP + "»</span>" : "") + "</div>" +
           '<div class="ligne__qty"><button type="button" aria-label="Retirer un : ' + T(l.nom) + '" data-key="' + esc(l.key) + '" data-d="-1">−</button><span class="tnum">' + l.qty + '</span><button type="button" aria-label="Ajouter un : ' + T(l.nom) + '" data-key="' + esc(l.key) + '" data-d="1">+</button></div>' +
           '<div class="ligne__prix tnum">' + money(l.prix * l.qty) + "</div></div>";
@@ -1010,7 +1071,7 @@
   }
   function renderRecap() {
     $("#recap-lignes").innerHTML = state.cart.map(function (l) {
-      return "<li><span>" + l.qty + NBSP + "×" + NBSP + T(l.nom) + (optLabel(l.options) ? " <em>(" + T(optLabel(l.options)) + ")</em>" : "") + '</span><span class="tnum">' + money(l.prix * l.qty) + "</span></li>";
+      return "<li><span>" + l.qty + NBSP + "×" + NBSP + T(l.nom) + (optLabel(l) ? " <em>(" + T(optLabel(l)) + ")</em>" : "") + '</span><span class="tnum">' + money(l.prix * l.qty) + "</span></li>";
     }).join("") + (deliveryFee() ? '<li><span>Livraison</span><span class="tnum">' + money(deliveryFee()) + "</span></li>" : (horsLivraison() ? "<li><span>Livraison</span><span>À confirmer</span></li>" : ""));
     $("#recap-total-label").textContent = horsLivraison() ? "Total hors livraison" : "Total";
     $("#recap-total").textContent = money(total());
@@ -1025,7 +1086,7 @@
       ""
     ];
     order.lignes.forEach(function (l) {
-      lines.push(l.qty + " x " + l.nom + (optLabel(l.options) ? " (" + optLabel(l.options) + ")" : "") + (l.note ? " – " + l.note : "") + " : " + moneyTxt(l.prix * l.qty));
+      lines.push(l.qty + " x " + l.nom + (optLabel(l) ? " (" + optLabel(l) + ")" : "") + (l.note ? " – " + l.note : "") + " : " + moneyTxt(l.prix * l.qty));
     });
     if (order.livraison) lines.push("Livraison : " + moneyTxt(order.livraison));
     else if (order.mode === "livraison" && !livraisonValidee()) lines.push("Livraison : frais à confirmer avec le restaurant");
@@ -1095,7 +1156,7 @@
     var telBtn = '<a class="btn btn--lg confirm__tel ' + (callFirst ? "btn--primary" : "btn--ghost") + '" href="tel:' + esc(s.tel_lien) + '">Appeler le ' + tel(s.telephone) + "</a>";
     var rows = order.lignes.map(function (l) {
       return '<li><b class="tnum">' + l.qty + "</b><span>" + T(l.nom) +
-        (optLabel(l.options) ? "<em>" + T(optLabel(l.options)) + "</em>" : "") +
+        (optLabel(l) ? "<em>" + T(optLabel(l)) + "</em>" : "") +
         (l.note ? "<em>«" + NBSP + T(l.note) + NBSP + "»</em>" : "") + '</span><i class="tnum">' + money(l.prix * l.qty) + "</i></li>";
     }).join("");
     box.innerHTML =

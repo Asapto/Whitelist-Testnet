@@ -13,7 +13,7 @@
    - les groupes d'options communs (remplacés par la sortie de tools/options-communes.cjs, la même que pour
      menu-autres.json), la liste « options » et le champ « calzone_autorisee » des pizzas et flamms ;
    - la pizza n° 29 Spéciale (réponse A6) : groupes « speciale-base » et « speciale-inclus » à la place de l'ancien
-     « speciale-quatre », description et base ;
+     « speciale-quatre », description, base et légende de la photo ;
    - la marque halal (réponse A7) : « halal_carte » et « halal_mention » des produits, note des sauces des pâtes ;
      pour un produit vendu dans les deux restaurants, étoile si l'un des deux dépliants l'imprime ;
    - les noms uniques (réponse A10) : « nom », « image_alt » et sous-titre de famille des produits renommés ;
@@ -116,7 +116,7 @@ function apply(current, sources = readSources()) {
       /* n° 29 Spéciale (réponse A6) : base au choix, jusqu'à 3 ingrédients inclus, puis les suppléments ordinaires. */
       const special = pizza && item.numero === owner.special.numero;
       need(special === (product.au_choix === true), `pizza au choix : ${item.id}`);
-      if (special) { kept.push(...owner.special.keys); item.desc = owner.special.desc; item.base = owner.special.base; }
+      if (special) { kept.push(...owner.special.keys); item.desc = owner.special.desc; item.base = owner.special.base; need(item.image && item.image_exemple, 'photo de la Spéciale'); item.image_exemple = owner.special.example; }
       if (item.calzone_autorisee !== triangle) change('calzone_autorisee', item, item.calzone_autorisee, triangle);
       item.calzone_autorisee = triangle;
       item.options = [...kept, ...shared.keysFor({ pizza, triangle, imposed })];
