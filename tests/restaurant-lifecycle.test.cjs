@@ -893,7 +893,7 @@ test('Réponses b21 à b26 : carte bancaire en livraison, « Penne Rigate », sa
 
   // Points encore ouverts : listés ; ceux que les réponses tranchent ne le sont plus.
   const open = answers.non_tranche.join(' | ');
-  for (const pattern of [/Laquelle|laquelle des deux compositions imprimées de Rustico vaut/, /premier fromage compris : confirmés/, /raviolis à 10,80 € \+ la sauce : confirmés/, /neuf autres sauces n’ont aucune composition imprimée/, /Paiement en livraison \(réponse b21\)/, /poulet mariné chaud/]) assert.match(open, pattern);
+  for (const pattern of [/Laquelle|laquelle des deux compositions imprimées de Rustico vaut/, /premier fromage compris, raviolis à 10,80 € \+ la sauce : confirmés/, /raviolis à 10,80 € \+ la sauce : confirmés/, /neuf autres sauces n’ont aucune composition imprimée/, /Paiement en livraison \(réponse b21\)/, /poulet mariné chaud/]) assert.match(open, pattern);
   assert.doesNotMatch(open, /« pignons de pain » \/ « pignons de pin »|restent ceux de chaque dépliant/);
   assert.doesNotMatch(JSON.stringify([owner.noms.points_ouverts, owner.sauces_pates_rustico_scampi.points_ouverts]), /non tranché|ne sont pas tranchés|non confirmée/);
   // Chaque message reçu est cité par une décision.
