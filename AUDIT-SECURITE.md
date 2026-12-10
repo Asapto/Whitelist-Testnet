@@ -62,6 +62,8 @@ Les recommandations de session et CSRF sont alignées sur les [fiches OWASP de g
 
 Le contrôle a porté sur le projet local et les données de test. L’infrastructure de production, ses accès réseau, son TLS, ses sauvegardes et ses secrets n’ont pas été éprouvés ici. La recette Stripe avec clés de test et webhook réel reste à effectuer ; aucun paiement réel n’a été déclenché. Les formulaires contact/avis restent explicitement non connectés à un service d’envoi.
 
+> Note du 10 décembre 2026 : le formulaire d’avis n’existe plus (page des avis retirée à la demande du propriétaire). Le formulaire de contact reste non connecté à un service d’envoi. Cette note ne rapporte aucun nouveau contrôle de sécurité.
+
 La limitation de requêtes est en mémoire par instance : un déploiement distribué demande un mécanisme partagé. Les JWT natifs valides sept jours n’ont pas de révocation individuelle anticipée. Les clients anciens qui omettent `clientRequestId` ne bénéficient pas de la garantie de reprise ; les clients web et iOS livrés envoient la clé. Les styles inline restent autorisés pour le design et ses animations ; le JavaScript inline et eval restent interdits.
 
 Une annulation de commande payée ne déclenche pas automatiquement un remboursement Stripe. Les tarifs, coordonnées, allergènes et informations d’éditeur/hébergement issus des archives restent à valider avant ouverture. iOS doit être compilé et testé sur Mac/Xcode.

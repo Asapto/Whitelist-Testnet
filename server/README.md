@@ -66,7 +66,9 @@ Le serveur recalcule les prix, vérifie les options et réserve le créneau dans
 
 Stripe demande ses clés de test et un webhook signé sur `/api/webhooks/stripe`. L’inscription automatique de webhooks est désactivée. Le web appelle `POST /api/orders/:id/checkout?client=web`, iOS utilise `client=ios`. Le montant, la devise et les identifiants de paiement sont vérifiés avant de marquer une commande payée. Un retour de navigateur ou un statut de contestation ne vaut pas confirmation. Annuler une commande déjà payée ne déclenche pas automatiquement un remboursement ; ce traitement reste à effectuer dans Stripe.
 
-Les formulaires de contact et d’avis ne sont reliés à aucun service d’envoi ; les pages affichent à leur place les numéros de téléphone tant qu’un service n’est pas configuré.
+Le formulaire de demande de devis (`web/contact.html`) n’est relié à aucun service d’envoi ; la page affiche à sa place les numéros de téléphone tant qu’un service n’est pas configuré.
+
+> Note du 10 décembre 2026 : la page des avis et son formulaire ont été retirés du site à la demande du propriétaire ; il ne reste que le formulaire de demande de devis (`web/contact.html`), toujours non relié. Aucune route du serveur ne concernait les avis.
 
 ## Contrôles
 

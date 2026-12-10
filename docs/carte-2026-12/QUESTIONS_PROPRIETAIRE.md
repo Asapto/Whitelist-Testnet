@@ -217,3 +217,23 @@ Les dépliants impriment « Commandez sur notre site internet www.ocadre.com » 
 3. **Une recette « à l’affiche ».** L’emplacement existe et reste éteint. Seul le propriétaire peut y nommer une recette et dire pourquoi.
 4. **Les noms des collections** (Les Signatures, Les Classiques, Les Gourmandes, Les Intenses, Mer & Jardin, L’Atelier italien) et des cinq envies de l’entrée sont des propositions éditoriales du site, pas des intitulés des dépliants. À valider ou à renommer.
 5. **Dimensions.** Le site écrit « 29 cm », « 40 cm », « 40x60 cm » comme les dépliants et ne donne ni nombre de parts ni nombre de personnes pour les pizzas (non imprimé). La page d’accueil compare la surface d’un carré à celle d’un rond : le carré fait-il bien 29 x 29 cm et 40 x 40 cm ?
+
+---
+
+## D. Hors carte : avis, formulaires, mentions légales (ajout du 10 décembre 2026)
+
+Ces points ne viennent pas des dépliants. Ils ont été posés au propriétaire après la passe de finition du site ; ses mots sont dans `reponses-proprietaire.json` (messages `message-c1`, `message-c3`, `choix-avis`).
+
+### D1. Avis clients
+Le site affichait « 4,8 / 5 » sur 42 avis et une sélection de témoignages, repris de l’ancien site (pas de Google).
+
+> **Réponses du 10 décembre 2026 (appliquées).** « 1 avis google a update », puis « retire l'avis google » ; à la question de ce qu’il fallait retirer (le site n’affichait aucun chiffre Google), il a choisi « Retirer tous les avis ». La page Avis, la note et les témoignages de l’accueil, les liens du menu et du pied de page sont retirés. **Toujours ouvert** : les avis pourront revenir quand il aura des chiffres à jour (note Google et nombre d’avis de chaque restaurant, datés).
+
+### D2. Formulaires
+> **Réponses du 10 décembre 2026 (en attente).** « 3 a voir avec le gérant », puis « formulaires a la fin ». Le formulaire de demande de devis reste remplacé par les deux numéros de téléphone ; le formulaire d’avis a disparu avec la page Avis. **À fournir à la fin** : l’adresse ou le service qui recevra les demandes de devis.
+
+### D3. Mentions légales
+> **Réponses du 10 décembre 2026 (en attente).** « 4 a la fin », puis « mention legale a la fin ». **À fournir à la fin** : hébergeur, e-mail de contact, responsable des données.
+
+### D4. Questions de carte encore ouvertes
+> **10 décembre 2026, en attente.** « idem questions de carte je dois voir avec le gerant ». Les questions des parties A, B et C marquées « Toujours ouvert » attendent ce que dira le gérant ; rien n’est modifié sur les cartes d’ici là.

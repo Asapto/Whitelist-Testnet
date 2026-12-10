@@ -245,10 +245,10 @@
     sheet.addEventListener("click", function () { setCalls(false); });
   }
 
-  /* ---- Formulaires (avis, devis) ----------------------------------------- */
+  /* ---- Formulaire (devis) ------------------------------------------------ */
   document.querySelectorAll("form[data-form]").forEach(function (form) {
     var msg = form.querySelector(".form-msg");
-    /* un champ refusé est signalé (aria-invalid ; data-invalid sur le groupe de la note) jusqu'à sa correction */
+    /* un champ refusé est signalé (aria-invalid) jusqu'à sa correction */
     /* Formulaire relié à aucun service d'envoi (action vide ou "#") : les champs sont retirés de l'écran AVANT toute
        saisie et le bloc [data-form-attente] donne les deux numéros. Personne ne remplit une demande qui ne partirait pas. */
     var attente = form.querySelector("[data-form-attente]");
@@ -259,34 +259,23 @@
       if (onglet) onglet.hidden = true;
       attente.hidden = false;
       form.classList.add("fiche--attente");
-      /* les mêmes numéros ne sont pas donnés deux fois côte à côte, et le bouton qui mène ici ne promet plus un formulaire */
-      var section = form.closest("section") || document;
-      Array.prototype.forEach.call(section.querySelectorAll("[data-attente-doublon]"), function (el) { el.hidden = true; });
-      Array.prototype.forEach.call(document.querySelectorAll("[data-attente-texte]"), function (el) { el.textContent = el.getAttribute("data-attente-texte"); });
       form.addEventListener("submit", function (e) { e.preventDefault(); });
       return;
     }
     var mark = function (el) {
       if (!el.willValidate) return;
-      var bad = !el.validity.valid;
-      if (el.type === "radio") {
-        var group = el.closest("fieldset");
-        if (group) { if (bad) group.setAttribute("data-invalid", ""); else group.removeAttribute("data-invalid"); }
-        return;
-      }
-      if (bad) el.setAttribute("aria-invalid", "true");
+      if (!el.validity.valid) el.setAttribute("aria-invalid", "true");
       else el.removeAttribute("aria-invalid");
     };
     var recheck = function (e) {
       var el = e.target;
       if (!el || !el.validity) return;
-      if (el.hasAttribute("aria-invalid") || el.type === "radio") mark(el);
+      if (el.hasAttribute("aria-invalid")) mark(el);
     };
     form.addEventListener("input", recheck);
     form.addEventListener("change", recheck);
     form.addEventListener("reset", function () {
       form.querySelectorAll("[aria-invalid]").forEach(function (el) { el.removeAttribute("aria-invalid"); });
-      form.querySelectorAll("[data-invalid]").forEach(function (el) { el.removeAttribute("data-invalid"); });
     });
     form.addEventListener("submit", function (e) {
       e.preventDefault();

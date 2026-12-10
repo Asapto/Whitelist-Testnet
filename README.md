@@ -37,7 +37,9 @@ Pour iOS, suivre [ios/README.md](ios/README.md). Xcode et XcodeGen sur Mac sont 
 
 Les prix et coordonnées fournis dans Whitelist sont indicatifs. Les commandes sont fermées par défaut. Après validation par le restaurant, activer les réglages décrits dans le guide serveur. Stripe nécessite ses clés, un webhook et une recette en mode test. Un retour de paiement ne suffit pas à déclarer une commande payée : son état vient du serveur.
 
-Les formulaires de contact et d’avis ne sont reliés à aucun service d’envoi : tant que c’est le cas, les pages affichent à leur place un panneau « Par téléphone pour l’instant » avec les deux numéros.
+Le formulaire de demande de devis de `contact.html` n’est relié à aucun service d’envoi : tant que c’est le cas, la page affiche à sa place un panneau « Par téléphone pour l’instant » avec les deux numéros.
+
+> **Note du 10 décembre 2026.** À la demande du propriétaire (« retire l'avis google », puis le choix « Retirer tous les avis »), la page `avis.html`, la note et les témoignages ont été retirés du site, avec le formulaire d’avis. Le site compte désormais **sept pages** (les mentions « huit pages » de ce document décrivent les contrôles d’avant ce retrait). Il ne reste qu’un formulaire, la demande de devis de `contact.html`, toujours remplacé par le panneau « Par téléphone pour l’instant ». Les avis pourront revenir quand il aura des chiffres à jour ; détail dans `docs/carte-2026-12/reponses-proprietaire.json` (décisions `avis`, `formulaires`, `mentions_legales`, `questions_de_carte`).
 
 ## Vérifications
 

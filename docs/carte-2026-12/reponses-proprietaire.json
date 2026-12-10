@@ -5,7 +5,8 @@
   "Dans chaque décision, « sources » renvoie aux mots du propriétaire (messages, cités tels que reçus) ; « lecture » est l’interprétation qu’en fait le site, à corriger s’il le faut ; « points_ouverts » dit ce qu’il n’a pas tranché.",
   "Montants en euros, clés de taille comme dans catalogue.json (« 29 », « 40 », « 40x60 »).",
   "Les premières réponses (messages 1 et 2, A6 à A10) fixent des options. La réponse B1 confirme les prix de Freyming et les donne à Forbach pour les plats communs. Aucune n’ouvre la commande sur ce site : tarifs_valides reste false, la commande en ligne reste celle d’ocadre.com (réponse A12).",
-  "Réponses b21 à b26 (10 décembre 2026) : carte bancaire en livraison, « Penne Rigate », sauce « Poulet mariné crème champignons », composition de la sauce Rustico et prix des pâtes. Les outils y lisent les deux noms, la correction « pignons de pin » et la composition commune ; le prix des pâtes est seulement vérifié, aucun prix ne change. La phrase « phrase_du_site » du paiement en livraison est comparée (--check) ou écrite par les deux outils dans web/livraison.html (paragraphe « data-paiement-livraison »)."
+  "Réponses b21 à b26 (10 décembre 2026) : carte bancaire en livraison, « Penne Rigate », sauce « Poulet mariné crème champignons », composition de la sauce Rustico et prix des pâtes. Les outils y lisent les deux noms, la correction « pignons de pin » et la composition commune ; le prix des pâtes est seulement vérifié, aucun prix ne change. La phrase « phrase_du_site » du paiement en livraison est comparée (--check) ou écrite par les deux outils dans web/livraison.html (paragraphe « data-paiement-livraison »).",
+  "Message c3 et choix « Retirer tous les avis » (10 décembre 2026) : la note, les témoignages et la page Avis sont retirés du site (décision avis) ; formulaires et mentions légales sont remis « a la fin » ; les questions de carte encore ouvertes attendent le gérant (décision questions_de_carte). Aucun outil ne lit ces quatre décisions : aucun prix, nom ni composition ne change."
  ],
  "date": "2026-12-10",
  "auteur": "propriétaire d’O’Cadre",
@@ -285,6 +286,19 @@
    "date": "2026-12-10",
    "texte": "(envoi du fichier visuels-carte-5-images.zip : sucuk.jpg, flamm-carbo.jpg, salade-parisienne.jpg, lambrusco.jpg, pizza-nutella.jpg)",
    "note": "Envoi d’un fichier, sans texte : le propriétaire n’a rien écrit, la ligne « texte » décrit seulement ce qui a été reçu. Cinq images carrées de 1254 × 1254 pixels (JPEG). Lecture, non écrite par lui dans cet envoi : d’après message-c1 (« donne moi le prompt pour chatgpt je vais les générer »), ce sont les images qu’il a générées dans ChatGPT à partir des prompts de docs/carte-2026-12/PROMPTS-PHOTOS.md ; l’envoi lui-même ne dit ni l’outil ni les prompts utilisés."
+  },
+  {
+   "id": "message-c3",
+   "date": "2026-12-10",
+   "texte": "retire l'avis google, formulaires a la fin, mention legale a la fin , idem questions de carte je dois voir avec le gerant",
+   "note": "Texte reçu, orthographe d’origine. Quatre points : retirer « l'avis google » ; formulaires « a la fin » ; mention légale « a la fin » ; questions de carte : « je dois voir avec le gerant ». Le site n’affichait aucun chiffre Google : la note 4,8 sur 42 avis et les témoignages venaient de son ancien site. La question choix-avis a donc été posée pour savoir quoi retirer."
+  },
+  {
+   "id": "choix-avis",
+   "date": "2026-12-10",
+   "question": "« Retire l'avis google » : le site n'affiche aucun chiffre Google aujourd'hui, seulement la note 4,8 sur 42 avis et une sélection d'avis de votre ancien site (accueil et page Avis). Que dois-je retirer ? Choix proposés : « Rien, on garde tel quel » ; « Retirer la note chiffrée » ; « Retirer tous les avis ».",
+   "texte": "Retirer tous les avis",
+   "note": "Question posée telle quelle, réponse choisie parmi les trois choix proposés."
   }
  ],
  "decisions": {
@@ -874,32 +888,59 @@
   },
   "avis": {
    "sources": [
-    "message-c1"
+    "message-c1",
+    "message-c3",
+    "choix-avis"
    ],
    "origine_dite": "Google",
    "a_mettre_a_jour": true,
-   "lecture": "Mots du propriétaire : « avis google a update », suivi d’un lien de recherche Google. Lecture du site : les avis de référence sont ceux de Google et les chiffres affichés doivent être mis à jour. Le lien n’a pas pu être ouvert depuis cet environnement (google.com bloqué par le réseau) : rien n’est changé sur le site. La note 4,8 et les 42 avis affichés viennent des avis du site d’origine (35 × 5, 4 × 4, 3 × 3), pas de Google.",
+   "affiches_sur_le_site": false,
+   "date_retrait": "2026-12-10",
+   "retire": [
+    "web/avis.html : la page entière (note 4,8 sur 5, les 42 carrés, le mur de témoignages, le formulaire « Donner mon avis », qui n’était relié à aucun service)",
+    "web/index.html : la section « Ils ont goûté la différence » (note 4,8 sur 5, « Sur 42 avis déposés par nos clients », la citation signée « Aïcha », les liens « Lire d’autres avis » et « Donner le vôtre ») et, dans la section des photos, la citation « Samir · avis client, 5 sur 5 »",
+    "Les sept pages restantes : le lien « Avis » du menu et le lien « Les avis » du pied de page",
+    "web/sitemap.xml : l’adresse de avis.html",
+    "web/mentions-legales.html : la phrase de confidentialité ne parle plus que du formulaire de demande de devis",
+    "web/assets/css/ocadre.css et web/assets/js/main.js : les règles et les crochets qui ne servaient qu’à ces blocs"
+   ],
+   "lecture": "Mots du propriétaire : d’abord « avis google a update », suivi d’un lien de recherche Google (message-c1) ; puis « retire l'avis google » (message-c3) ; enfin, à la question de ce qu’il fallait retirer, l’option « Retirer tous les avis » (choix-avis). Ce qui vient de lui : les avis de référence sont ceux de Google, et tous les avis sont à retirer. Lecture du site : la note 4,8 et les 42 avis affichés venaient des avis de son ancien site (35 × 5, 4 × 4, 3 × 3), pas de Google ; le site n’a jamais affiché de chiffre Google, et le lien envoyé n’a pas pu être ouvert depuis cet environnement (google.com bloqué par le réseau). Le site ne montre donc plus aucune note, aucun témoignage ni aucune page Avis ; les données structurées de l’accueil n’ont jamais porté de note. « Jusqu’à ce qu’il ait des chiffres à jour » est le texte de l’option proposée, pas une phrase écrite par lui. Les fichiers retirés restent dans l’historique git (web/avis.html, dernier état au commit 15eca68).",
    "points_ouverts": [
-    "Note Google et nombre d’avis de chaque restaurant, à la date du jour : à fournir par le propriétaire (ou capture d’écran).",
-    "Faut-il garder la sélection d’avis du site d’origine (dont celui signé « Aïcha ») à côté de la note Google, ou la retirer ?"
+    "Les avis pourront revenir quand le propriétaire aura des chiffres à jour : note Google et nombre d’avis de chaque restaurant, avec leur date (ou une capture d’écran).",
+    "À ce moment-là : faut-il remettre des témoignages, lesquels, et sous quelle source (Google ou ancien site) ? Rien n’est décidé."
    ]
   },
   "formulaires": {
    "sources": [
-    "message-c1"
+    "message-c1",
+    "message-c3"
    ],
-   "lecture": "Mots du propriétaire : « a voir avec le gérant ». Rien n’est décidé : les formulaires de devis et d’avis restent remplacés par le panneau téléphone.",
+   "a_la_fin": true,
+   "lecture": "Mots du propriétaire : « a voir avec le gérant » (message-c1), puis « formulaires a la fin » (message-c3). Lecture du site : la destination des formulaires sera traitée à la fin du chantier ; « la fin » n’est pas datée par lui. Rien n’est décidé ni changé d’ici là : le formulaire de demande de devis (page Événements & contact) reste remplacé par le panneau « Par téléphone pour l’instant ». Le formulaire d’avis n’existe plus sur le site : il a disparu avec la page Avis (décision avis), pas par une décision sur les formulaires.",
    "points_ouverts": [
-    "Destination des formulaires de devis et d’avis : réponse du gérant attendue."
+    "Destination du formulaire de demande de devis (adresse ou service d’envoi) : à traiter à la fin ; réponse du gérant attendue (message-c1).",
+    "Si les avis reviennent : faut-il de nouveau un formulaire d’avis, et vers où l’envoyer ?"
    ]
   },
   "mentions_legales": {
    "sources": [
-    "message-c1"
+    "message-c1",
+    "message-c3"
    ],
-   "lecture": "Mots du propriétaire : « a la fin ». Hébergeur, e-mail de contact et responsable des données seront donnés à la fin ; rien n’est changé.",
+   "a_la_fin": true,
+   "lecture": "Mots du propriétaire : « a la fin » (message-c1), puis « mention legale a la fin » (message-c3). Lecture du site : hébergeur, e-mail de contact et responsable des données seront donnés à la fin du chantier ; « la fin » n’est pas datée par lui. Rien n’est ajouté aux mentions légales d’ici là. Seul changement du 10 décembre 2026, dû au retrait des avis et non à cette réponse : la phrase de confidentialité ne cite plus le formulaire d’avis.",
    "points_ouverts": [
-    "Hébergeur, e-mail de contact, responsable des données : attendus avant publication."
+    "Hébergeur, e-mail de contact, responsable des données : attendus à la fin, avant publication."
+   ]
+  },
+  "questions_de_carte": {
+   "sources": [
+    "message-c3"
+   ],
+   "en_attente_du_gerant": true,
+   "lecture": "Mots du propriétaire : « idem questions de carte je dois voir avec le gerant ». Lecture du site : les questions de carte encore ouvertes (QUESTIONS_PROPRIETAIRE.md, et la liste non_tranche de ce fichier) attendent ce que dira le gérant ; « idem » peut aussi vouloir dire qu’elles seront traitées « à la fin », comme les formulaires et les mentions légales : le propriétaire ne l’a pas précisé. Aucune de ces questions n’est tranchée par ce message : rien ne change sur les cartes, ni prix, ni nom, ni composition, et la commande reste fermée sur ce site (tarifs_valides = false).",
+   "points_ouverts": [
+    "Toutes les questions de carte restées ouvertes : réponse attendue après que le propriétaire aura vu le gérant. Il n’a pas dit lesquelles en premier, ni quand."
    ]
   }
  },
@@ -922,6 +963,9 @@
   "Horaires (réponse B3) : heures des services non précisées. Siège (réponse B4) : « 18 rue François, 57800 Freyming-Merlebach » non mentionné.",
   "Photos des dépliants (B17) : « b17 (je dois voir avec le gérant », précisé « b17 c'est les photos des dépliants ». En attente du gérant : quelles photos sont celles de la maison, lesquelles viennent de la banque d’images 123RF. Le site n’utilise aucune photo des dépliants.",
   "Pâtes (réponses b19, b24 à b28) : + 5 € pour Rustico et Scampi, « pignons de pin », même composition de Rustico dans les deux restaurants et prix des pâtes à 9,80 € + la sauce, premier fromage compris, raviolis à 10,80 € + la sauce : confirmés. Restent ouverts : laquelle des deux compositions imprimées de Rustico vaut (le site a pris la plus complète, celle de Forbach) ; le « Gratiné (au four) » à + 1 € imprimé à Freyming (gardé) ; les neuf autres sauces n’ont aucune composition imprimée.",
-  "Paiement en livraison (réponse b21) : carte bancaire acceptée en livraison dans les deux restaurants, confirmé. Le formulaire propose aussi « Espèces » et « Tickets restaurant » comme moyen prévu : la réponse n’en parle pas, rien n’a été modifié. Aucun paiement en ligne n’est ouvert sur ce site."
+  "Paiement en livraison (réponse b21) : carte bancaire acceptée en livraison dans les deux restaurants, confirmé. Le formulaire propose aussi « Espèces » et « Tickets restaurant » comme moyen prévu : la réponse n’en parle pas, rien n’a été modifié. Aucun paiement en ligne n’est ouvert sur ce site.",
+  "Avis (message-c1, message-c3, choix « Retirer tous les avis ») : la note, les témoignages et la page Avis sont retirés du site. Ils pourront revenir quand le propriétaire aura des chiffres à jour (note Google et nombre d’avis de chaque restaurant, datés) ; rien n’est décidé sur des témoignages.",
+  "Formulaires et mentions légales (message-c3) : « a la fin ». Destination du formulaire de devis, hébergeur, e-mail de contact et responsable des données restent à fournir ; rien n’est changé d’ici là.",
+  "Questions de carte (message-c3) : « je dois voir avec le gerant ». Toutes les questions de carte ouvertes ci-dessus attendent le gérant ; aucune n’est tranchée par ce message."
  ]
 }

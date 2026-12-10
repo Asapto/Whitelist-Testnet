@@ -13,9 +13,9 @@
      7. Structure        .entete, .menu, .pied (carte à onglet dans son cadre rouge), .barre, .note, .rideau
      8. Mouvement        [data-rv], [data-px], transitions de page
      9. Accessibilité    focus, mouvement réduit, couleurs forcées, impression
-    10. Accueil          index.html : .ouv, .mani, .epar, .preuve, .familles, .cmd (.choix, .zone), .hist, .temoin
+    10. Accueil          index.html : .ouv, .mani, .epar, .preuve, .familles, .cmd (.choix, .zone), .hist
     11. Commande, carte  commander.html et carte.html : C1 à C7 (.order-hero, .chooser, .sector, .cat, .item, .panier…)
-    12. Pages            avis, contact, mentions légales : P0 à P3 (.avo, .mur, .cto, .appel, .lgo, .registre…)
+    12. Pages            contact, mentions légales : P0 à P3 (.cto, .appel, .lgo, .registre…)
 
    RÈGLES D'EMPLOI
      · UN accent : le rouge O'Cadre. Texte rouge sur sombre = --rouge-400 ; aplat = --rouge-500 (texte blanc pur).
@@ -1066,7 +1066,7 @@ a.entaille,
   }
 }
 
-/* --- CHIFFRE : un grand nombre et sa micro-légende (35 pizzas, 8 flamms, +27 %, 4,8/5) --- */
+/* --- CHIFFRE : un grand nombre et sa micro-légende (35 pizzas, 8 flamms, +27 %) --- */
 .chiffre {
   display: grid;
   gap: var(--s3);
@@ -1649,7 +1649,8 @@ html.menu-ouvert {
     width: 100%;
     column-gap: var(--s2);
   }
-  .pied__col--pages .pied__liens li:nth-child(n + 5) {
+  /* sept pages : une paire courte (Accueil, La carte), puis un lien par ligne (les intitulés longs ne se coupent pas) */
+  .pied__col--pages .pied__liens li:nth-child(n + 3) {
     grid-column: 1 / -1;
   }
   .pied__liens a {
@@ -2078,7 +2079,6 @@ html.mv [data-rv][data-px].is-in {
      E. Familles       .familles   la grille de cartes à encoche
      F. Commander      .cmd .choix .zones .zone
      G. Depuis 2008    .hist .annees .adresses .adresse
-     H. Avis           .temoin
    Aucune couleur en dur hors des jetons ; le mouvement n'existe que sous html.mv (posée par fx.js).
    ========================================================================== */
 
@@ -2293,24 +2293,12 @@ html.mv [data-mots] .mot.on {
   margin-inline: auto;
   row-gap: clamp(40px, 6vh, 80px);
 }
-.epar__mot,
-.epar__avis {
+.epar__mot {
   align-self: center;
-}
-.epar__avis {
-  display: grid;
-  gap: var(--s3);
-}
-.epar__avis blockquote {
-  font-size: 1.28em;
-  line-height: 1.05;
 }
 @media (max-width: 759px) {
   .epar .eparpille {
     gap: 40px var(--marge);
-  }
-  .epar__avis {
-    margin-top: var(--s4);
   }
   .epar .eparpille > * {
     grid-row: var(--rm, auto);
@@ -2773,8 +2761,9 @@ html.mv [data-mots] .mot.on {
 /* ==========================================================================
    G. DEPUIS 2008 : la frise des années, les trois adresses, les horaires
    ========================================================================== */
+/* dernière section de l'accueil : son bas porte la respiration avant le pied */
 .hist {
-  padding-block: calc(var(--sec) * 0.8) var(--s7);
+  padding-block: calc(var(--sec) * 0.8) calc(var(--sec) * 0.75);
 }
 .hist__tete {
   margin-bottom: var(--s6);
@@ -2901,45 +2890,6 @@ html.mv .annees.is-in i {
   }
   .adresse__actes {
     justify-content: flex-end;
-  }
-}
-
-/* ==========================================================================
-   H. AVIS
-   ========================================================================== */
-.temoin {
-  padding-block: var(--s6) calc(var(--sec) * 0.75);
-}
-.temoin__grille {
-  display: grid;
-  gap: var(--s7);
-  align-items: end;
-}
-.temoin__note {
-  --pile: var(--s4);
-}
-.temoin__sur {
-  max-width: 24em;
-}
-.temoin__carte .entaille__corps {
-  gap: var(--s5);
-  padding: var(--s6) var(--s5) calc(var(--e-h) + var(--s5));
-}
-.temoin__mot {
-  max-width: 19em;
-  font-size: clamp(1.5rem, 1.1rem + 1.7vw, 2.5rem);
-  line-height: 1.08;
-}
-.temoin__liens {
-  gap: 0 var(--s6);
-}
-@media (min-width: 860px) {
-  .temoin__grille {
-    grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
-    gap: var(--s8);
-  }
-  .temoin__carte .entaille__corps {
-    padding: var(--s7) var(--s7) calc(var(--e-h) + var(--s6));
   }
 }
 
@@ -4973,12 +4923,11 @@ body.modal-open {
 }
 
 /* ==========================================================================
-   12. AVIS, CONTACT, MENTIONS LÉGALES
+   12. CONTACT, MENTIONS LÉGALES
    --------------------------------------------------------------------------
-   Ne redéfinit aucun composant du socle : cette partie met les trois pages en scène.
+   Ne redéfinit aucun composant du socle : cette partie met les deux pages en scène.
      P0. Communs       .ctx-nuit (contexte sombre posé sur une section claire), .duo, .fiche (formulaire dans
-                       une carte à encoche), .noter (note en carrés), .field--coche, .carres, .cote
-     P1. Avis          .avo (4,8/5 en objet), .compte (42 carrés), .mur (mur de cartes à encoche), .avis
+                       une carte à encoche), .field--coche, .cote__liste
      P2. Contact       .cto (les deux numéros en objet), .appel, .trouver, .lieu, .plan
      P3. Mentions      .lgo, .lecture, .sommaire, .registre
      P4. Mouvement réduit, couleurs forcées, impression
@@ -4986,7 +4935,6 @@ body.modal-open {
    ========================================================================== */
 
 /* Le pied sort de la dernière section de chaque page. */
-.page-avis .pied,
 .page-compte .pied,
 .page-livraison .pied,
 .page-legal .pied {
@@ -4999,7 +4947,6 @@ body.modal-open {
 }
 /* Téléphone : la première section dégage l'en-tête sans perdre un demi-écran. */
 @media (max-width: 759px) {
-  .page-avis .sec--tete,
   .page-contact .sec--tete,
   .page-legal .sec--tete {
     padding-top: calc(var(--entete-h) + var(--s6));
@@ -5007,7 +4954,7 @@ body.modal-open {
 }
 
 /* ==========================================================================
-   P0. COMMUNS AUX TROIS PAGES
+   P0. COMMUNS AUX DEUX PAGES
    ========================================================================== */
 /* Contexte sombre reposé à l'intérieur d'une section crème (la carte du formulaire) : mêmes valeurs que :root et
    .sec--noir. --fg-2 et --rule n'ont pas de jeton nommé dans le socle : valeurs recopiées de :root / .sec--noir. */
@@ -5161,89 +5108,7 @@ body.modal-open {
   box-shadow: inset 0 0 0 1px var(--accent);
 }
 
-/* --- NOTE EN CARRÉS (formulaire d'avis) : cinq cases ; choisir 4 allume les quatre premières. --- */
-.noter {
-  min-width: 0;
-  margin: 0;
-  padding: 0;
-  border: 0;
-}
-.noter legend {
-  padding: 0;
-  margin-bottom: 8px;
-  font: 700 var(--fs-micro) / 1.25 var(--ff-grot);
-  letter-spacing: 0.09em;
-  text-transform: uppercase;
-  color: var(--fg-2);
-}
-.noter__rang {
-  display: flex;
-  gap: 6px; /* 5 × 44 + 4 × 6 = 244 px : tient dans la fiche à 320 px */
-}
-.noter__rang label {
-  display: grid;
-  place-items: center;
-  flex: 1 1 0;
-  max-width: 56px;
-  aspect-ratio: 1;
-  min-width: 44px;
-  border: 1px solid var(--rule);
-  border-radius: 4px;
-  background: color-mix(in srgb, var(--fg) 5%, transparent);
-  font: 800 1.25rem / 1 var(--ff-titre);
-  font-stretch: 90%;
-  color: var(--fg-2);
-  cursor: pointer;
-  -webkit-tap-highlight-color: transparent;
-  transition: background-color var(--t-etat) var(--e-expo), border-color var(--t-etat) var(--e-expo), color var(--t-etat) var(--e-expo), transform var(--t-appui) ease-out;
-}
-.noter__rang label:active {
-  transform: scale(0.95);
-}
-@media (hover: hover) {
-  .noter__rang label:hover {
-    border-color: var(--fg-3);
-    color: var(--fg);
-  }
-}
-.noter__rang input:checked + label,
-.noter__rang label:has(~ input:checked) {
-  border-color: transparent;
-  background: var(--rouge-500);
-  color: #fff; /* blanc pur sur --rouge-500 */
-}
-.noter__rang input:focus-visible + label {
-  outline: 2px solid var(--focus);
-  outline-offset: 3px;
-}
-.noter[data-invalid] .noter__rang label {
-  border-color: var(--accent);
-}
-
-/* --- La note d'un avis : cinq petits carrés (pleins ou vides). --- */
-.carres {
-  display: inline-flex;
-  gap: 4px;
-}
-.carres i {
-  width: 9px;
-  height: 9px;
-  background: var(--accent);
-}
-.carres i.off {
-  background: none;
-  box-shadow: inset 0 0 0 1px var(--fg-3);
-}
-
-/* --- Aparté sous le propos d'un formulaire : les numéros, en registre. --- */
-.cote {
-  display: grid;
-  gap: var(--s4);
-  width: 100%;
-  max-width: 30em;
-  margin-top: var(--s4);
-  color: var(--fg-2);
-}
+/* --- Les deux numéros, en registre (panneau « Par téléphone pour l'instant » du formulaire de devis). --- */
 .cote__liste li {
   display: flex;
   flex-wrap: wrap;
@@ -5298,230 +5163,6 @@ body.modal-open {
 @media (max-width: 899px) {
   body:has(.fiche :is(input:not([type="checkbox"], [type="radio"]), textarea, select):focus) .barre {
     visibility: hidden;
-  }
-}
-
-/* ==========================================================================
-   P1. AVIS
-   ========================================================================== */
-/* --- Ouverture : 4,8/5 est l'objet de l'écran ; la phrase à deux voix passe dessous. --- */
-.avo {
-  --contours-o: 0.11;
-  padding-bottom: calc(var(--sec) * 0.7 + var(--r-grand));
-  overflow: hidden;
-}
-.avo__in {
-  display: grid;
-  justify-items: center;
-  gap: var(--s5);
-  width: min(var(--wrap), 100% - 2 * var(--gutter)); /* le même bord gauche que les autres ouvertures */
-  margin-inline: auto;
-}
-.avo__note {
-  display: block; /* pas de flex : la hauteur de la boîte ne dépend pas des métriques de la police chargée */
-  white-space: nowrap;
-  margin-top: var(--s2);
-  padding-bottom: 0.15em; /* la virgule descend sous la ligne : les micro-légendes passent dessous */
-  font-size: clamp(8.5rem, min(46vw, 30vh), 24rem); /* borné par la hauteur : la phrase reste dans le premier écran */
-  line-height: 0.76;
-  color: var(--fg);
-}
-.avo__note small {
-  margin-left: 0.04em;
-  font-size: 0.36em;
-  letter-spacing: -0.03em;
-}
-.avo__faits {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: var(--s2) clamp(20px, 7vw, 112px);
-}
-.avo__bas {
-  display: grid;
-  gap: var(--s6);
-  width: 100%;
-  margin-top: clamp(24px, 4vw, 64px);
-}
-.avo__h1 {
-  max-width: 9.5em;
-  font-size: var(--fs-ouvre);
-}
-/* une ligne par membre de phrase : le nombre de lignes ne change pas quand la police arrive */
-.avo__h1 > * {
-  display: block;
-}
-.avo__cote {
-  display: grid;
-  gap: var(--s5);
-  justify-items: start;
-}
-@media (min-width: 900px) {
-  .avo__bas {
-    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
-    gap: var(--marge);
-    align-items: end;
-  }
-  .avo__cote {
-    padding-left: clamp(0px, 4vw, 64px);
-  }
-}
-/* téléphone : les deux portes juste sous la phrase, au-dessus de la barre de commande ; l'objet un peu moins haut */
-@media (max-width: 759px) {
-  .avo__cote .rang {
-    order: -1;
-  }
-  .avo__note {
-    font-size: clamp(7.5rem, min(40vw, 30vh), 24rem);
-  }
-  .avo__bas {
-    gap: var(--s5);
-    margin-top: var(--s4);
-  }
-}
-/* 42 carrés : un par avis ; 35 pleins = les 35 notes maximales. */
-.compte {
-  display: grid;
-  grid-template-columns: repeat(14, minmax(0, 1fr));
-  gap: 4px;
-  width: min(100%, 21rem);
-}
-.compte i {
-  aspect-ratio: 1;
-  background: var(--accent);
-}
-.compte i.off {
-  background: none;
-  box-shadow: inset 0 0 0 1px var(--fg-3);
-}
-
-/* --- Le mur : une carte à encoche par avis, sur trois colonnes décalées (une dispersion, pas une grille). --- */
-.mur {
-  padding-top: calc(var(--sec) * 0.8);
-}
-.mur__une {
-  display: grid;
-  gap: var(--s7) var(--marge);
-  align-items: end;
-  margin-bottom: var(--marge);
-}
-.mur__salle {
-  justify-self: end;
-}
-.mur__cols {
-  display: grid;
-  gap: var(--marge);
-  align-items: start;
-}
-.mur__col {
-  display: grid;
-  gap: var(--marge);
-  min-width: 0;
-}
-.mur__photo {
-  margin-block: var(--s6);
-  margin-left: var(--s5);
-}
-.mur__photo--droite {
-  justify-self: end;
-  margin-left: 0;
-  margin-right: var(--s5);
-}
-.avis {
-  --e-l: 9rem;
-}
-.avis .entaille__corps {
-  gap: var(--s4);
-  padding: var(--s5) var(--s5) calc(var(--e-h) + var(--s5));
-}
-.avis__mot {
-  font: 400 1.1875rem / 1.3 var(--ff-serif);
-  letter-spacing: -0.005em;
-  color: var(--fg);
-}
-.avis--moyen .avis__mot {
-  font-size: clamp(1.25rem, 1.1rem + 0.5vw, 1.5rem);
-  line-height: 1.2;
-  letter-spacing: -0.012em;
-}
-.avis--court .avis__mot {
-  font-size: var(--fs-h3);
-  line-height: 1.08;
-  letter-spacing: -0.02em;
-  text-wrap: balance;
-}
-.avis--une {
-  --e-h: 40px;
-}
-.avis--une .entaille__corps {
-  gap: var(--s5);
-  padding: clamp(24px, 3.4vw, 52px);
-  padding-bottom: calc(var(--e-h) + clamp(24px, 3.4vw, 52px));
-}
-.avis--une .avis__mot {
-  font-size: clamp(1.3125rem, 0.95rem + 1.55vw, 2.375rem);
-  line-height: 1.14;
-  letter-spacing: -0.018em;
-  max-width: 27em;
-}
-.avis--une .carres i {
-  width: 12px;
-  height: 12px;
-}
-.avis cite {
-  font-style: normal;
-}
-/* Téléphone : une colonne, des cartes de largeurs inégales calées tantôt à gauche, tantôt à droite. */
-@media (max-width: 599px) {
-  .mur__col > .avis--court {
-    width: 86%;
-  }
-  .mur__col > .avis--court:nth-child(even),
-  .mur__col:nth-child(2) > .avis--court {
-    justify-self: end;
-  }
-  .mur__col:nth-child(2) > .avis--court:nth-child(even) {
-    justify-self: start;
-  }
-  .mur__salle {
-    --l: 200px !important;
-  }
-}
-@media (min-width: 600px) {
-  .mur__cols {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-  .mur__col:nth-child(2) {
-    margin-top: var(--s8);
-  }
-  .mur__col:nth-child(3) {
-    grid-column: 1 / -1;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    align-items: start;
-  }
-}
-@media (min-width: 900px) {
-  .mur__une {
-    grid-template-columns: repeat(12, minmax(0, 1fr));
-    margin-bottom: var(--s7);
-  }
-  .avis--une {
-    grid-column: 1 / span 8;
-  }
-  .mur__salle {
-    grid-column: 10 / span 3;
-    margin-bottom: var(--s8);
-  }
-  .mur__cols {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-  .mur__col:nth-child(2) {
-    margin-top: var(--s9);
-  }
-  .mur__col:nth-child(3) {
-    grid-column: auto;
-    grid-template-columns: minmax(0, 1fr);
-    margin-top: var(--s7);
   }
 }
 
@@ -5892,28 +5533,19 @@ body.v5 .lecture__texte h2 {
    P4. COULEURS FORCÉES, IMPRESSION
    ========================================================================== */
 @media (forced-colors: active) {
-  .noter__rang label,
   .field--coche input[type="checkbox"],
   .plan__cadre {
     border: 1px solid CanvasText;
   }
-  .noter__rang input:checked + label,
-  .noter__rang label:has(~ input:checked),
   .field--coche input[type="checkbox"]:checked {
     background: Highlight;
     color: HighlightText;
     forced-color-adjust: none;
   }
-  .carres i,
-  .compte i {
-    forced-color-adjust: none;
-  }
 }
 @media print {
   .plan__cadre,
-  .trouver__lieux,
-  .mur__photo,
-  .mur__salle {
+  .trouver__lieux {
     display: none;
   }
   .ctx-nuit {
