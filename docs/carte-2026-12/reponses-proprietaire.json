@@ -272,6 +272,13 @@
    "question": "Pâtes et raviolis : si le premier fromage n'est pas compris, combien coûte-t-il ? Le dépliant imprime seulement « + 1 fromage (le 2e + 0,50 €) », sans prix pour le premier.",
    "texte": "my bad lepremier gratuit",
    "note": "Texte reçu, orthographe d’origine, envoyé en réponse à la question posée. Annule la seconde partie de message-b28 : le premier fromage est gratuit, comme dit en b27."
+  },
+  {
+   "id": "message-c1",
+   "date": "2026-12-10",
+   "question": "Après la passe de finition : 1. d’où viennent la note 4,8 et les 42 avis, et le témoignage signé « Aïcha » est-il réel ? 2. à quelle adresse le site sera-t-il publié ? 3. vers quelle adresse ou quel service envoyer les formulaires de devis et d’avis ? 4. mentions légales : hébergeur, e-mail de contact, responsable des données ; 5. photos du Sucuk et de quatre autres plats, et la Pizza Nutella est-elle carrée ? 6. envoi de la commande par SMS, ou seulement l’appel ?",
+   "texte": "1 avis google a update:  https://www.google.com/search?sca_esv=f9fd9b441763e53d&biw=1016&bih=986&sxsrf=AKL5yDiVtxAdk03iqtEksVNo63P_A6SSlg:1796919528201&q=ocadre&si=AE1YtOqu-FqC0k5URYML-DLmSNmCJ-h2DaZ4dTodKoIRJsEpjOkzTfLuzGoefPjcibSEcTpwwcDO6r1hHXmFN8hhY8Y-__75fJIScLvCju-eg33s3L8-2Hs%3D&uds=AE2AFgaECnxiKw3VafZAiX3HtOP9btMMItClAR9Qprhu7_fKGLoKar-5PqQ8kc8uzd7SJSYNTPGyrysZWvl5gSLrlFKLglzB-30VwAP9fS88zLKanGM-SyA&sa=X&ved=2ahUKEwiP7qvxnsmYAxVzQvEDHZV8AtYQ3PALegQIHRAF\n\n2 ocadre.fr\n3 a voir avec le gérant \n4 a la fin\n5 donne moi le prompt pour chatgpt je vais les générer et oui la pizza nutella est carré\n6 Appel seulement c'est pour eviter les fausses commandes",
+   "note": "Texte reçu, orthographe d’origine. Les numéros 1 à 6 répondent aux six questions posées, dans l’ordre."
   }
  ],
  "decisions": {
@@ -423,13 +430,15 @@
   },
   "photos": {
    "sources": [
-    "message-a11"
+    "message-a11",
+    "message-c1"
    ],
    "photos_des_depliants_au_restaurant": true,
    "lecture": "Mots du propriétaire : « les photos sont à nous ». Lecture du site : les photos imprimées sur les dépliants appartiennent au restaurant. Réponse consignée, rien ne change sur le site : les visuels de la carte en ligne restent des visuels d’illustration, légendés comme tels.",
    "points_ouverts": [
     "Le dépliant crédite « Arobase Design, O’Cadre, 123RF » : la réponse ne dit pas, photo par photo, lesquelles viennent de la banque d’images 123RF ni sous quelle licence. Aucune photo de dépliant n’est publiée sur ce site."
-   ]
+   ],
+   "images_a_generer": "Mots du propriétaire : « donne moi le prompt pour chatgpt je vais les générer ». Les prompts des cinq visuels manquants ou à refaire (Sucuk, Flamm Carbo, salade Parisienne, Lambrusco 75 cl, Pizza Nutella carrée) sont dans docs/carte-2026-12/PROMPTS-PHOTOS.md. Ces images resteront légendées comme visuels d’illustration."
   },
   "commande_en_ligne": {
    "restaurants": [
@@ -438,7 +447,8 @@
    ],
    "sources": [
     "message-a12",
-    "choix-a12"
+    "choix-a12",
+    "message-c1"
    ],
    "service_existant_en_service": true,
    "bouton": "Commander sur ocadre.com",
@@ -446,9 +456,10 @@
    "lecture": "Mots du propriétaire : « la commande en ligne est toujours en service », puis « oui ajoute le bouton ». Lecture du site : tant que la commande n’est pas ouverte ici (tarifs_valides = false), chaque endroit qui dit que la commande est fermée ou se fait par téléphone propose un bouton « Commander sur ocadre.com ». Il ouvre, dans un nouvel onglet, la page de commande existante du restaurant choisi (adresse déjà présente dans la carte : secteurs[].espace_client) ; sans restaurant choisi, les deux boutons sont proposés. Le texte dit que ce bouton mène au site de commande actuel et que le panier préparé ici n’y est pas transféré. Rien n’ouvre la commande sur ce site.",
    "points_ouverts": [
     "Le propriétaire n’a pas dicté les deux adresses : ce sont celles que le site portait déjà (ocadre.com/pizzeria-forbach-ocadre/ et ocadre.com/pizzeria-merlebach-ocadre/). Vérifié le 10 décembre 2026 : les deux pages répondent (code 200) et s’intitulent « Votre espace client - OCadre - Forbach » et « Votre espace client - OCadre - Merlebach ». Le parcours de commande lui-même n’y a pas été essayé : à confirmer que c’est bien la page d’entrée voulue.",
-    "Les prix et la carte du service existant peuvent différer de ceux affichés ici (prix de Freyming confirmés le 10 décembre 2026) : à vérifier par le restaurant.",
-    "Un des numéros reçoit-il les SMS ? (fin de la question A12, sans réponse.)"
-   ]
+    "Les prix et la carte du service existant peuvent différer de ceux affichés ici (prix de Freyming confirmés le 10 décembre 2026) : à vérifier par le restaurant."
+   ],
+   "sms_confirme": false,
+   "sms_lecture": "Mots du propriétaire : « Appel seulement c'est pour eviter les fausses commandes ». Le site ne propose pas l’envoi de la commande par SMS : seul l’appel est proposé."
   },
   "prix": {
    "restaurants": [
@@ -713,7 +724,8 @@
     "merlebach"
    ],
    "sources": [
-    "message-b20"
+    "message-b20",
+    "message-c1"
    ],
    "produit": "dessert-pizza-nutella",
    "nombre_de_tailles": 3,
@@ -723,7 +735,9 @@
    "points_ouverts": [
     "Intitulés des tailles à Forbach : « 2-4 personnes », « 4-8 personnes », « 8-12 personnes » sont ceux du dépliant de Freyming ; le dépliant de Forbach imprimait 4 et 8 personnes pour les deux premières. À confirmer.",
     "Composition et choix des fruits toujours différents entre les deux restaurants : à Forbach, crème dessert et un à trois fruits parmi banane, poire et ananas ; à Freyming, nappage chocolat et un fruit parmi poire, banane, ananas, pomme et fraise (selon saison). Non tranché, rien n’a été modifié."
-   ]
+   ],
+   "forme": "carrée",
+   "forme_lecture": "Mots du propriétaire : « oui la pizza nutella est carré ». Le visuel actuel montre une pizza ronde : il sera remplacé par une image carrée que le propriétaire génère lui-même (prompts dans PROMPTS-PHOTOS.md)."
   },
   "paiement_livraison": {
    "restaurants": [
@@ -806,6 +820,46 @@
     "sauce_en_supplement": true,
     "confirme": true
    }
+  },
+  "adresse_du_site": {
+   "sources": [
+    "message-c1"
+   ],
+   "domaine": "ocadre.fr",
+   "lecture": "Mots du propriétaire : « ocadre.fr ». Lecture du site : chaque page déclare désormais https://ocadre.fr/ comme adresse officielle (canonical) et pour l’image de partage ; robots.txt et sitemap.xml portent la même adresse. Le service de commande existant reste sur ocadre.com (bouton « Commander sur ocadre.com »).",
+   "points_ouverts": [
+    "Le nom de domaine n’a pas été vérifié depuis cet environnement (ni son enregistrement, ni l’hébergement)."
+   ]
+  },
+  "avis": {
+   "sources": [
+    "message-c1"
+   ],
+   "origine_dite": "Google",
+   "a_mettre_a_jour": true,
+   "lecture": "Mots du propriétaire : « avis google a update », suivi d’un lien de recherche Google. Lecture du site : les avis de référence sont ceux de Google et les chiffres affichés doivent être mis à jour. Le lien n’a pas pu être ouvert depuis cet environnement (google.com bloqué par le réseau) : rien n’est changé sur le site. La note 4,8 et les 42 avis affichés viennent des avis du site d’origine (35 × 5, 4 × 4, 3 × 3), pas de Google.",
+   "points_ouverts": [
+    "Note Google et nombre d’avis de chaque restaurant, à la date du jour : à fournir par le propriétaire (ou capture d’écran).",
+    "Faut-il garder la sélection d’avis du site d’origine (dont celui signé « Aïcha ») à côté de la note Google, ou la retirer ?"
+   ]
+  },
+  "formulaires": {
+   "sources": [
+    "message-c1"
+   ],
+   "lecture": "Mots du propriétaire : « a voir avec le gérant ». Rien n’est décidé : les formulaires de devis et d’avis restent remplacés par le panneau téléphone.",
+   "points_ouverts": [
+    "Destination des formulaires de devis et d’avis : réponse du gérant attendue."
+   ]
+  },
+  "mentions_legales": {
+   "sources": [
+    "message-c1"
+   ],
+   "lecture": "Mots du propriétaire : « a la fin ». Hébergeur, e-mail de contact et responsable des données seront donnés à la fin ; rien n’est changé.",
+   "points_ouverts": [
+    "Hébergeur, e-mail de contact, responsable des données : attendus avant publication."
+   ]
   }
  },
  "non_tranche": [

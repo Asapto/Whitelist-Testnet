@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+Disallow: /compte.html
+
+Sitemap: https://ocadre.fr/sitemap.xml

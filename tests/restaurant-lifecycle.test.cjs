@@ -519,7 +519,7 @@ test('Réponses A11 à B13 : mots du propriétaire consignés tels que reçus, c
   };
   for (const [id, text] of Object.entries(received)) { assert.equal(texts[id], text, id); assert.equal(answers.messages.find(message => message.id === id).date, '2026-12-10', id); }
   assert.equal(answers.messages.find(message => message.id === 'choix-livraison').question, 'Quels sont les frais entre 25 € et 40 € de commande (par exemple 4 € de 25 à 30 €, 3 € de 30 à 35 €, 2 € de 35 à 40 €) ?');
-  const sources = { photos: ['message-a11'], commande_en_ligne: ['message-a12', 'choix-a12'], prix: ['message-b1', 'choix-b1'], saint_avold: ['message-b2'], horaires_freyming: ['message-b3'], siege: ['message-b4'],
+  const sources = { photos: ['message-a11', 'message-c1'], commande_en_ligne: ['message-a12', 'choix-a12', 'message-c1'], prix: ['message-b1', 'choix-b1'], saint_avold: ['message-b2'], horaires_freyming: ['message-b3'], siege: ['message-b4'],
     pizza_27: ['message-b5'], sicilienne: ['message-b9'], desserts: ['message-b10'], escalope_parmigiana: ['message-b11'], napolitaine: ['message-b13'], livraison: ['message-b12', 'message-b13', 'choix-livraison', 'message-b14'] };
   for (const [name, ids] of Object.entries(sources)) { assert.deepEqual(owner[name].sources, ids, name); assert.ok(owner[name].lecture.length > 40, name); }
   // Chaque message reçu est cité par une décision : aucune réponse n'est restée sans suite.
@@ -605,7 +605,7 @@ test('Réponse b20 : la Pizza Nutella est en trois tailles dans les deux restaur
   assert.equal(message.texte, 'b20 la pizza nutella est en 3 tailles dans les deux restaurants');
   assert.equal(message.date, '2026-12-10');
   const decision = owner.pizza_nutella;
-  assert.deepEqual(decision.sources, ['message-b20']);
+  assert.deepEqual(decision.sources, ['message-b20', 'message-c1']);
   assert.deepEqual([decision.produit, decision.nombre_de_tailles, decision.formats_repris_de, decision.identifiant_forbach], ['dessert-pizza-nutella', 3, 'merlebach', 'forbach--pizza-nutella']);
   assert.deepEqual(owner.prix.formats_differents_repris_de_freyming, [decision.produit]);
   // Mots du propriétaire et lecture du site séparés ; ce qu'il n'a pas dit reste listé comme ouvert.
