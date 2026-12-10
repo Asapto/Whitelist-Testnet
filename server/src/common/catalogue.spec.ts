@@ -131,6 +131,32 @@ describe('shared Whitelist catalogue', () => {
     expect([readCatalogue().commande.delai_preparation_min, readOtherCatalogue().commande.delai_preparation_min]).toEqual([30, 30]);
   });
 
+  it('sells the Pizza Nutella in the same three sizes in both restaurants (owner answer b20, 10 December 2026)', () => {
+    const KEY = 'fmt-parts-1100-2000-3000';
+    const forbach = readCatalogue();
+    const freyming = readOtherCatalogue();
+    const mine = forbach.categories.flatMap((category) => category.items).find((item) => item.id === 'forbach--pizza-nutella') as any;
+    const theirs = freyming.categories.flatMap((category) => category.items).find((item) => item.id === 'freyming--pizza-dessert') as any;
+    expect(forbach.options[KEY]).toEqual(freyming.options[KEY]);
+    expect((forbach.options as any)['fmt-1100-2000']).toBeUndefined();
+    expect(mine.options).toEqual([KEY, 'fruits-nutella']);
+    expect(theirs.options).toEqual([KEY, 'fruit-pizza-dessert']);
+    for (const item of [mine, theirs]) expect(item.prix_formats).toEqual([{ nom: '2-4 personnes', prix: 11 }, { nom: '4-8 personnes', prix: 20 }, { nom: '8-12 personnes', prix: 30 }]);
+    expect([mine.nom, mine.desc, mine.image]).toEqual(['Pizza Nutella', 'Nutella, crème dessert, banane et/ou poire et/ou ananas', 'assets/img/plats/forbach/pizza-nutella.jpg']);
+    // Priced as the server prices an order line: three sizes, one to three included fruits, old choices refused.
+    const optionGroups = mine.options.map((key: string) => ({ id: key, name: forbach.options[key].label, kind: forbach.options[key].kind, isRequired: forbach.options[key].isRequired, minChoices: forbach.options[key].minChoices, maxChoices: forbach.options[key].maxChoices,
+      choices: forbach.options[key].choix.map((choice) => ({ ...choice, id: catalogueOptionId(mine.id, key, choice.id), name: choice.nom })) }));
+    const id = (key: string, choice: string) => catalogueOptionId(mine.id, key, choice);
+    const total = (ids: string[]) => Math.round(mine.prix * 100) + priceSelectedOptions({ name: mine.nom, optionGroups }, ids).delta;
+    for (const [size, cents] of [['2-4-personnes', 1100], ['4-8-personnes', 2000], ['8-12-personnes', 3000]] as [string, number][]) {
+      expect(total([id(KEY, size), id('fruits-nutella', 'ananas')])).toBe(cents);
+      expect(total([id(KEY, size), ...['banane', 'poire', 'ananas'].map((fruit) => id('fruits-nutella', fruit))])).toBe(cents);
+      expect(() => total([id(KEY, size)])).toThrow();
+    }
+    for (const old of ['normale', 'maxi']) expect(() => total([id('fmt-1100-2000', old), id('fruits-nutella', 'banane')])).toThrow();
+    expect(forbach.tarifs_valides).toBe(false);
+  });
+
   it('keeps the shared option groups identical in both catalogues', () => {
     for (const key of ['speciale-base', 'speciale-inclus']) expect(readCatalogue().options[key]).toEqual(readOtherCatalogue().options[key]);
     const forbach = readCatalogue().options;

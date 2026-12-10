@@ -76,10 +76,17 @@ describe('persisted option pricing', () => {
     expect(() => price(groups, ['tomate', 'mozzarella-2'])).toThrow();
   });
 
-  it('supports Nutella Maxi and one to three included fruits', () => {
-    const groups = [group('Format', [choice('normale', 0, { formatKey: 'normale' }), choice('maxi', 900, { formatKey: 'maxi' })], { kind: 'format', isRequired: true, minChoices: 1, maxChoices: 1 }), group('Fruits', ['banane', 'poire', 'ananas'].map((id) => choice(id)), { isRequired: true, minChoices: 1, maxChoices: 3 })];
-    expect(price(groups, ['maxi', 'banane', 'poire', 'ananas']).delta).toBe(900);
-    expect(() => price(groups, ['normale'])).toThrow();
+  it('supports the three Nutella sizes and one to three included fruits', () => {
+    const groups = [group('Format', [choice('2-4-personnes', 0, { formatKey: '2-4' }), choice('4-8-personnes', 900, { formatKey: '4-8' }), choice('8-12-personnes', 1900, { formatKey: '8-12' })], { kind: 'format', isRequired: true, minChoices: 1, maxChoices: 1 }), group('Fruits', ['banane', 'poire', 'ananas'].map((id) => choice(id)), { isRequired: true, minChoices: 1, maxChoices: 3 })];
+    expect(price(groups, ['2-4-personnes', 'ananas']).delta).toBe(0);
+    expect(price(groups, ['4-8-personnes', 'banane', 'poire', 'ananas']).delta).toBe(900);
+    expect(price(groups, ['8-12-personnes', 'banane']).delta).toBe(1900);
+    expect(price(groups, ['8-12-personnes', 'banane', 'poire', 'ananas']).delta).toBe(1900);
+    expect(() => price(groups, ['8-12-personnes'])).toThrow();
+    expect(() => price(groups, ['2-4-personnes', '8-12-personnes', 'banane'])).toThrow();
+    // Old cart lines (owner's answer b20, 10 December 2026): the former two-size choices no longer exist.
+    expect(() => price(groups, ['maxi', 'banane'])).toThrow();
+    expect(() => price(groups, ['normale', 'banane'])).toThrow();
   });
 
   it.each([-1, 0.1, NaN, Infinity, Number.MAX_SAFE_INTEGER])('rejects invalid persisted flat prices %s', (value) => {

@@ -19,6 +19,9 @@
    barème de livraison par paliers et la mention affichée sous les prix. Les montants viennent toujours du relevé
    ou du fichier de réponses.
 
+   Réponse b20 du même jour : la Pizza Nutella est en trois tailles dans les deux restaurants ; ownerRules() dit quel
+   produit de Forbach prend les tailles imprimées à Freyming (prices.adopted).
+
    Utilisé par tools/build-freyming-catalogue.cjs (menu-autres.json) et tools/build-forbach-options.cjs (menu.json). */
 'use strict';
 const fs = require('node:fs');
@@ -239,14 +242,26 @@ function ownerRules({ catalogue, answers, speciale } = readSources()) {
      format. alignedPrices() renvoie ces prix, ou null si le plat n'est pas commun ou si ses formats diffèrent. */
   const pricing = cited(decisions.prix, 'prix');
   need(both(pricing) && pricing.grille_confirmee === REFERENCE && pricing.forbach_prend_les_prix_de === REFERENCE && pricing.portee === 'plats communs'
-    && /^\d{4}-\d{2}-\d{2}$/.test(pricing.date_confirmation) && Array.isArray(pricing.formats_differents_non_modifies), 'décision sur les prix');
+    && /^\d{4}-\d{2}-\d{2}$/.test(pricing.date_confirmation) && Array.isArray(pricing.formats_differents_non_modifies) && Array.isArray(pricing.formats_differents_repris_de_freyming), 'décision sur les prix');
   const sameFormats = (entry) => Object.keys(entry.prix_par_secteur.forbach).join('|') === Object.keys(entry.prix_par_secteur[REFERENCE]).join('|');
   const differing = catalogue.produits.filter((entry) => RESTAURANTS.every((id) => soldAt(entry, id)) && !sameFormats(entry)).map((entry) => entry.id);
-  need(JSON.stringify(differing) === JSON.stringify(pricing.formats_differents_non_modifies), `plats communs aux formats différents : ${differing.join()}`);
+  /* Un plat commun dont les formats imprimés diffèrent est soit laissé tel quel, soit, sur réponse du propriétaire,
+     vendu à Forbach dans les formats de Freyming (b20, Pizza Nutella). Le relevé garde ce que chaque dépliant imprime. */
+  need(JSON.stringify(differing) === JSON.stringify([...pricing.formats_differents_non_modifies, ...pricing.formats_differents_repris_de_freyming]), `plats communs aux formats différents : ${differing.join()}`);
+  /* b20 — « la pizza nutella est en 3 tailles dans les deux restaurants » : Forbach prend les tailles imprimées à
+     Freyming (intitulés et prix du relevé). Le nombre de tailles donné par le propriétaire doit être celui du dépliant. */
+  const sizes = cited(decisions.pizza_nutella, 'pizza_nutella');
+  const sized = product(sizes.produit);
+  need(both(sizes) && sizes.formats_repris_de === REFERENCE && JSON.stringify(pricing.formats_differents_repris_de_freyming) === JSON.stringify([sized.id])
+    && RESTAURANTS.every((id) => soldAt(sized, id)) && Number.isInteger(sizes.nombre_de_tailles)
+    && Object.keys(sized.prix_par_secteur[REFERENCE]).length === sizes.nombre_de_tailles && Object.keys(sized.prix_par_secteur.forbach).length < sizes.nombre_de_tailles
+    && /^forbach--[a-z0-9-]+$/.test(sizes.identifiant_forbach), 'décision sur les tailles de la Pizza Nutella');
   const prices = {
     reference: REFERENCE,
     date: pricing.date_confirmation,
-    differing,
+    differing: pricing.formats_differents_non_modifies,
+    /* Produit du relevé -> identifiant du produit de Forbach qui prend le groupe « Format » de Freyming. */
+    adopted: new Map([[sized.id, sizes.identifiant_forbach]]),
     aligned: (entry) => (RESTAURANTS.every((id) => soldAt(entry, id)) && sameFormats(entry) ? entry.prix_par_secteur[REFERENCE] : null),
   };
 

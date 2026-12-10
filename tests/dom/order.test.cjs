@@ -134,10 +134,40 @@ for(const online of [false,true]){
    choose(x,'forbach--pates-composer--sauce-pates--scampi');assert.match(x.$('#modal-price').textContent,/15,30/);x.$('#modal-ok').click();assert.equal(JSON.parse(x.w.localStorage.getItem('ocadre-order')).cart[0].prix,15.3);
   }finally{x.dom.window.close();}
  });
- test((online?'API':'Statique')+' : Nutella maxi à 20 €, fruits multiples inclus avec minimum un',async()=>{
-  const x=await boot({online});try{open(x,'forbach--pizza-nutella');assert.match(x.$('#modal-price').textContent,/11,00/);choose(x,'forbach--pizza-nutella--fmt-1100-2000--maxi');choose(x,'forbach--pizza-nutella--fruits-nutella--poire');choose(x,'forbach--pizza-nutella--fruits-nutella--ananas');assert.match(x.$('#modal-price').textContent,/20,00/);
-   for(const fruit of ['banane','poire','ananas'])choose(x,'forbach--pizza-nutella--fruits-nutella--'+fruit,false);x.$('#modal-ok').click();assert.match(x.$('#modal-error').textContent,/Fruits inclus/);choose(x,'forbach--pizza-nutella--fruits-nutella--ananas');x.$('#modal-ok').click();assert.equal(JSON.parse(x.w.localStorage.getItem('ocadre-order')).cart[0].prix,20);
+ test((online?'API':'Statique')+' : Pizza Nutella de Forbach en trois tailles (11, 20 et 30 €, réponse b20), un à trois fruits inclus',async()=>{
+  const id='forbach--pizza-nutella',fmt=id+'--fmt-parts-1100-2000-3000--',fruit=id+'--fruits-nutella--',cart=()=>JSON.parse(x.w.localStorage.getItem('ocadre-order')).cart;
+  const x=await boot({online});try{
+   // Les trois tailles et leurs prix viennent de la carte de Freyming : même groupe « Format » dans les deux cartes.
+   assert.deepEqual(original.options['fmt-parts-1100-2000-3000'],otherMenu.options['fmt-parts-1100-2000-3000']);assert.equal(original.options['fmt-1100-2000'],undefined);
+   open(x,id);assert.match(x.$('#modal-price').textContent,/11,00/);assert.deepEqual([...x.w.document.querySelectorAll('#modal-options input[id^="choice-'+fmt+'"]')].map(el=>el.id.slice(('choice-'+fmt).length)),['2-4-personnes','4-8-personnes','8-12-personnes']);
+   assert.doesNotMatch(x.$('#modal-options').textContent,/Normale|Maxi/);for(const label of ['2-4 personnes','4-8 personnes','8-12 personnes'])assert.match(x.$('#modal-options').textContent,new RegExp(label));
+   // Aucun fruit : refusé. Un fruit puis trois fruits : même prix, les fruits sont inclus.
+   choose(x,fmt+'4-8-personnes');for(const name of ['banane','poire','ananas'])choose(x,fruit+name,false);x.$('#modal-ok').click();assert.match(x.$('#modal-error').textContent,/Fruits inclus/);assert.equal(cart().length,0);x.$('#modal-close').click();
+   let total=0,lines=0;
+   for(const [size,price] of [['2-4-personnes',11],['4-8-personnes',20],['8-12-personnes',30]])for(const fruits of [['ananas'],['banane','poire','ananas']]){
+    open(x,id);choose(x,fmt+size);for(const name of ['banane','poire','ananas'])choose(x,fruit+name,fruits.includes(name));
+    assert.match(x.$('#modal-price').textContent,new RegExp(price+',00'),size);x.$('#modal-ok').click();total+=price;lines++;
+    const saved=cart();assert.equal(saved.length,lines,size+' '+fruits.length);const line=saved.at(-1);assert.equal(line.prix,price);assert.equal(line.qty,1);
+    assert.deepEqual(line.choiceIds.slice().sort(),[fmt+size,...fruits.map(name=>fruit+name)].sort());
+   }
+   assert.equal(total,122);assert.match(x.$('#panier-total').textContent,/122,00/);assert.equal(x.w.document.querySelectorAll('.ligne').length,6);
+   const text=x.$('#panier-lignes').textContent;for(const word of ['2-4 personnes','4-8 personnes','8-12 personnes','Banane','Poire','Ananas'])assert.match(text,new RegExp(word));assert.doesNotMatch(text,/Normale|Maxi/);
   }finally{x.dom.window.close();}
+ });
+ test((online?'API':'Statique')+' : ancien panier avec la Pizza Nutella « Normale » ou « Maxi » : lignes retirées, jamais tarifées (réponse b20)',async()=>{
+  const id='forbach--pizza-nutella',old=id+'--fmt-1100-2000--',fruit=id+'--fruits-nutella--banane';
+  const lines=()=>[{id,qty:1,prix:20,choiceIds:[old+'maxi',fruit]},{id,qty:2,prix:11,choiceIds:[old+'normale',fruit]},{id,qty:1,prix:11,choiceIds:[id+'--fmt-parts-1100-2000-3000--8-12-personnes',fruit]}];
+  // Deux formes d’enregistrement : l’ancienne (« cart » seul) et l’actuelle (« carts » par restaurant, lue en priorité).
+  // Dans la seconde, « cart » est vide : les lignes ne peuvent venir que de « carts.forbach ».
+  for(const [forme,saved] of [['cart',{secteur:'forbach',mode:'emporter',cart:lines()}],['carts',{secteur:'forbach',mode:'emporter',cartRestaurantId:'forbach',cart:[],carts:{forbach:lines()}}]]){
+   const x=await boot({online,saved});try{
+    // Seule la ligne au format actuel reste, au prix de la carte (30 €) et non au prix enregistré.
+    assert.equal(x.w.document.querySelectorAll('.ligne').length,1,forme);const stored=JSON.parse(x.w.localStorage.getItem('ocadre-order')),cart=stored.cart;assert.equal(cart.length,1,forme);assert.equal(cart[0].prix,30,forme);
+    assert.deepEqual(cart[0].choiceIds.filter(c=>c.includes('--fmt-')),[id+'--fmt-parts-1100-2000-3000--8-12-personnes'],forme);
+    assert.equal(stored.carts.forbach.length,1,forme);assert.equal(stored.carts.forbach[0].prix,30,forme);assert.doesNotMatch(JSON.stringify(stored),/fmt-1100-2000--/,forme);
+    assert.match(x.$('#panier-total').textContent,/30,00/,forme);assert.match(x.$('#toast').textContent,/2 articles ont été retirés de votre panier : la carte a changé/,forme);assert.equal(x.$('#panier-retraits').hidden,false,forme);
+   }finally{x.dom.window.close();}
+  }
  });
  test((online?'API':'Statique')+' : panier restauré avec format, extras à jour et anciens produits retirés',async()=>{
   const saved={secteur:'forbach',mode:'emporter',cart:[{id:'forbach--napolitaine',qty:1,prix:0.01,options:{},choiceIds:['forbach--napolitaine--fmt-800-1600-2300--40x60','forbach--napolitaine--extra-viande--jambon','forbach--napolitaine--extra-saumon-saint-jacques-escargots--saumon','forbach--napolitaine--extra-legume-fromage--olives']},{id:'margherita',qty:1,prix:9,choiceIds:[]},{id:'forbach--reine',qty:1,prix:1,choiceIds:['unknown-choice']} ]};

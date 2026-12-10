@@ -127,7 +127,7 @@ Le n° 27 n’est pas dans ce tableau : c’est un autre produit (voir B5). Carb
 
 **Plats vendus seulement à Forbach** : ils gardent le prix du dépliant Forbach, plus ancien — Mousse au chocolat (3 €), sodas 50 cl, San Pellegrino, Bitburger, Licorne Black. Ces prix n’ont pas été confirmés un par un.
 
-**Formats différents, non modifiés** : la Pizza Nutella a deux tailles à Forbach (Normale 11 €, Maxi 20 €) et trois à Freyming (2-4 personnes 11 €, 4-8 personnes 20 €, 8-12 personnes 30 €). Aucun format n’est ajouté ni retiré : la ligne de Forbach reste celle de son dépliant. Point ouvert.
+**Formats différents** : jusqu’à la réponse b20, la Pizza Nutella avait deux tailles à Forbach (Normale 11 €, Maxi 20 €) et trois à Freyming (2-4 personnes 11 €, 4-8 personnes 20 €, 8-12 personnes 30 €) ; la réponse B1 n’ajoutait ni ne retirait aucun format. Depuis la réponse b20 du même jour, elle a les trois tailles de Freyming dans les deux cartes : voir « b20 — Pizza Nutella en trois tailles » plus bas.
 
 La mention sous les prix (`menu.json` → `mention_prix`, reprise par `carte.html` et `commander.html`) dit : « Prix confirmés par le propriétaire le 10 décembre 2026 : ceux de la carte de Freyming pour les plats communs aux deux restaurants. Les plats vendus seulement à Forbach gardent le prix de la carte de Forbach, plus ancienne. »
 
@@ -141,6 +141,22 @@ La mention sous les prix (`menu.json` → `mention_prix`, reprise par `carte.htm
 - **B10, desserts** : « mousse au chocolat et tiramisu dans les deux restaurants ». Forbach garde sa Mousse au chocolat (3 €). Les deux lignes « Tiramisu » et « Tiramisu Nutella » (4,50 € chacune) deviennent **une seule ligne « Tiramisu » à 4 €** (prix de Freyming), parfum au choix : nature, nutella ou speculos, sans écart de prix. C’est une lecture du site, non confirmée mot pour mot : point ouvert. Forbach compte donc 3 desserts au lieu de 4.
 - **B11, Escalope parmigiana** : « à 14,50 € avec mozzarella ». 14,50 € dans les deux cartes (14,90 € avant à Forbach) ; « mozzarella » ajoutée à la composition.
 - **B13, Napolitaine (n° 1)** : « pepperoni c'est du saucisson ». La composition écrit « Pepperoni (saucisson) » ; rien d’autre ne change.
+
+### b20 — Pizza Nutella en trois tailles
+
+« b20 la pizza nutella est en 3 tailles dans les deux restaurants » (10 décembre 2026). Le dépliant de Forbach n’imprime que deux tailles ; la troisième n’est imprimée qu’à Freyming, sous l’intitulé « 8-12 personnes ». Lecture du site : la Pizza Nutella de Forbach (`forbach--pizza-nutella`) prend ensemble les trois tailles du dépliant de Freyming, avec ses intitulés et ses prix, plutôt que de mêler « Normale » et « Maxi » à un troisième intitulé que le propriétaire n’a pas donné.
+
+| Avant (dépliant Forbach) | Depuis la réponse b20 (dépliant Freyming) |
+| --- | --- |
+| Normale · 4 personnes : 11 € | 2-4 personnes : 11 € |
+| Maxi · 8 personnes : 20 € | 4-8 personnes : 20 € |
+| (aucune) | 8-12 personnes : 30 € |
+
+Les deux premières tailles gardent leur prix. Le reste ne change pas : nom, composition (« Nutella, crème dessert, banane et/ou poire et/ou ananas »), un à trois fruits inclus parmi banane, poire et ananas, photo. La Pizza Nutella de Freyming ne change pas. L’outil copie le groupe « Format » écrit pour Freyming à partir du relevé (`fmt-parts-1100-2000-3000`) : aucun prix ni intitulé n’est écrit dans les outils. Le relevé garde ce que le dépliant de Forbach imprime (deux tailles).
+
+Un panier enregistré avant ce changement avec « Normale » ou « Maxi » ne correspond plus à la carte : la ligne est retirée à l’ouverture, avec le message « la carte a changé », comme pour tout produit ou choix retiré ; elle n’est jamais tarifée. Le serveur et l’application refusent de la même façon un ancien choix.
+
+**Toujours ouvert** : la composition et le choix des fruits diffèrent entre les deux restaurants (Forbach : crème dessert, un à trois fruits parmi trois ; Freyming : nappage chocolat, un fruit parmi cinq) ; les intitulés en nombre de personnes affichés à Forbach sont ceux du dépliant de Freyming (le dépliant de Forbach imprimait 4 et 8 personnes).
 
 ### Livraison — barème par paliers
 
@@ -166,7 +182,7 @@ Consignés sans changement du site, qui disait déjà la même chose : les photo
 
 **Comment c’est écrit** : `node tools/build-forbach-options.cjs` applique ces réponses à `menu.json` (prix des plats communs, n° 27, desserts, compositions, barème de livraison, mention sous les prix) et retire les photos sans produit ; `node tools/build-freyming-catalogue.cjs` fait de même pour `menu-autres.json`. Aucun montant n’est écrit dans les outils : ils viennent du relevé et du fichier de réponses. `--check` vérifie que les fichiers sont à jour.
 
-**Toujours ouvert** : zones livrées ; prix des plats vendus seulement à Forbach ; formats de la Pizza Nutella ; tiramisu en une ligne et ses parfums ; prix de la mousse au chocolat à Freyming ; photo de la Sucuk ; page d’entrée du service ocadre.com.
+**Toujours ouvert** : zones livrées ; prix des plats vendus seulement à Forbach ; Pizza Nutella : composition et choix des fruits différents entre les deux restaurants, intitulés des tailles repris de Freyming (ses trois tailles sont tranchées par la réponse b20) ; tiramisu en une ligne et ses parfums ; prix de la mousse au chocolat à Freyming ; photo de la Sucuk ; page d’entrée du service ocadre.com.
 
 La nouvelle carte s’applique uniquement à **Forbach, 40 rue Nationale, 57600 Forbach**, au **03 87 87 54 32**. **Freyming, 34 rue Nationale, 57800 Betting**, au **03 87 00 66 62**, a sa propre carte de **75 articles** dans `menu-autres.json` (voir [CARTE-FREYMING.md](CARTE-FREYMING.md)) et garde son identifiant technique stable `merlebach`. Le projet compte donc **151 articles**. Saint-Avold est fermé et ne constitue plus un restaurant ni un secteur de commande.
 

@@ -114,4 +114,6 @@ Les mots du propriétaire sont consignés tels que reçus dans `docs/carte-2026-
 - **A12** — bouton « Commander sur ocadre.com » vers `https://ocadre.com/pizzeria-merlebach-ocadre/` (adresse que le site portait déjà dans `secteurs[].espace_client`).
 - **B3** — ouvert le midi du lundi au vendredi : le site le disait déjà (`horaires.ferme_midi` = samedi et dimanche).
 
+- **b20, Pizza Nutella** — « la pizza nutella est en 3 tailles dans les deux restaurants ». Rien ne change à Freyming, qui l’imprime déjà en trois tailles (2-4 personnes 11 €, 4-8 personnes 20 €, 8-12 personnes 30 €) ; Forbach reprend ces trois tailles, intitulés et prix (voir [CARTE-FORBACH.md](CARTE-FORBACH.md)). La composition et le choix du fruit restent ceux du dépliant de Freyming et diffèrent de Forbach : point ouvert.
+
 Le relevé `catalogue.json` n’est pas modifié : il continue de dire ce que le dépliant imprime (par exemple « Anchois, oignons, olives » pour la Sicilienne, aucun dessert « mousse » à Freyming).

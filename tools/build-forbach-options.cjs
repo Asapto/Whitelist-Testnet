@@ -12,12 +12,16 @@
    Réponses A11 à B13 du même jour (même fichier) :
    - B1 « les prix de freyming sont les bons », « Oui, plats communs » : un plat que le relevé (catalogue.json) donne
      comme vendu dans les deux restaurants (pizza par numéro, autre plat par nom) prend le prix de Freyming, format
-     par format. Un plat propre à Forbach garde son prix. Aucun format n'est ajouté ni retiré (Pizza Nutella) ;
+     par format. Un plat propre à Forbach garde son prix. Cette réponse n'ajoute ni ne retire aucun format ;
    - B5 : le n° 27 devient la Sucuk de la carte de Freyming (sans photo) et remplace la pizza Carbo ;
    - B10 : une seule ligne « Tiramisu » avec le parfum au choix imprimé à Freyming ; « Tiramisu Nutella » est retiré ;
    - B11 : escalope parmigiana au prix de Freyming, composition avec mozzarella ;
    - B13 : « Pepperoni (saucisson) » dans la composition de la n° 1 ;
    - B12, B13 : barème de livraison par paliers dans les blocs « secteurs », sans minimum de commande.
+
+   Réponse b20 du même jour : « la pizza nutella est en 3 tailles dans les deux restaurants ». La Pizza Nutella de
+   Forbach prend le groupe « Format » de celle de Freyming (trois tailles, intitulés et prix du dépliant Freyming, lus
+   dans le relevé par le générateur de Freyming). Son nom, sa composition, ses fruits et sa photo ne changent pas.
 
    Cet outil ne touche que :
    - les groupes d'options communs (remplacés par la sortie de tools/options-communes.cjs, la même que pour
@@ -134,11 +138,29 @@ function apply(current, sources = readSources()) {
     return found[0];
   };
   /* B1 — prix de Freyming pour un plat commun. « prix » : objet { format: euros } ou { unique: euros } du relevé. */
-  const pricing = { alignes: [], inchanges: [], propres: [], formatsDifferents: [] };
+  const pricing = { alignes: [], inchanges: [], propres: [], formatsDifferents: [], formatsRepris: [] };
   const euros = (value) => Math.round(value * 100);
   const alignPrices = (item, product) => {
     const number27 = product.id === owner.number27.product.id;
     const target = number27 ? product.prix_par_secteur[REFERENCE] : owner.prices.aligned(product);
+    if (owner.prices.adopted.has(product.id)) {
+      /* b20 — formats imprimés différents, tailles de Freyming reprises à Forbach : le groupe « Format » du produit de
+         Freyming remplace celui de Forbach, avec ses intitulés et ses prix. Rien d'autre ne change sur le produit. */
+      const model = freymingItem(product.id);
+      const key = model.options.find((entry) => freyming.options[entry].kind === 'format');
+      const formatKey = (item.options || []).find((entry) => (menu.options[entry] || {}).kind === 'format');
+      need(item.id === owner.prices.adopted.get(product.id) && key && formatKey && model.prix_formats.length === freyming.options[key].choix.length, `formats repris de Freyming : ${item.id}`);
+      const before = Object.fromEntries(item.prix_formats.map((format) => [format.nom, format.prix]));
+      menu.options[key] = structuredClone(freyming.options[key]);
+      item.options = item.options.map((entry) => (entry === formatKey ? key : entry));
+      item.prix_formats = structuredClone(model.prix_formats);
+      item.prix = model.prix;
+      const after = Object.fromEntries(item.prix_formats.map((format) => [format.nom, format.prix]));
+      if (JSON.stringify(before) !== JSON.stringify(after)) change('formats', item, before, after);
+      pricing.formatsRepris.push(item.id);
+      aligned.add(item);
+      return;
+    }
     if (!target) {
       if (owner.prices.differing.includes(product.id)) pricing.formatsDifferents.push({ id: item.id, nom: item.nom, forbach: product.prix_par_secteur.forbach, freyming: product.prix_par_secteur[REFERENCE] });
       else pricing.propres.push(item.id);
@@ -235,7 +257,7 @@ function apply(current, sources = readSources()) {
     const format = (item.options || []).map((key) => menu.options[key]).find((entry) => entry.kind === 'format');
     need(!format === !item.prix_formats && (!format || JSON.stringify(format.choix.map((entry) => euros(item.prix) + entry.priceDeltaCents)) === JSON.stringify(item.prix_formats.map((entry) => euros(entry.prix)))), `formats et prix incohérents : ${item.id}`);
   }
-  need(pricing.formatsDifferents.length === owner.prices.differing.length, 'plats communs aux formats différents');
+  need(pricing.formatsDifferents.length === owner.prices.differing.length && pricing.formatsRepris.length === owner.prices.adopted.size, 'plats communs aux formats différents');
   /* B12, B13 — barème de livraison par paliers, sans minimum ; A12, B3 : liens et horaires vérifiés. */
   owner.checkSectors(menu.secteurs);
   for (const sector of menu.secteurs) sector.livraison = owner.delivery.block();
@@ -275,7 +297,7 @@ if (require.main === module) {
     for (const name of orphans) fs.rmSync(path.join(photoDir, name));
   }
   const items = menu.categories.filter((category) => ['pizzas', 'flamms'].includes(category.id)).flatMap((category) => category.items);
-  console.log(JSON.stringify({ produits: items.length, calzone: items.filter((item) => item.calzone_autorisee).length, halal: items.filter((item) => item.halal_carte).length, prix: { alignes: pricing.alignes.length, communsDejaAuMemePrix: pricing.inchanges, propresAForbach: pricing.propres, formatsDifferents: pricing.formatsDifferents }, modifications: changes }, null, 1));
+  console.log(JSON.stringify({ produits: items.length, calzone: items.filter((item) => item.calzone_autorisee).length, halal: items.filter((item) => item.halal_carte).length, prix: { alignes: pricing.alignes.length, communsDejaAuMemePrix: pricing.inchanges, propresAForbach: pricing.propres, formatsDifferents: pricing.formatsDifferents, formatsReprisDeFreyming: pricing.formatsRepris }, modifications: changes }, null, 1));
 }
 
 module.exports = { apply, MENU, SUPERSEDED };

@@ -1226,30 +1226,6 @@
         }
       ]
     },
-    "fmt-1100-2000": {
-      "label": "Format",
-      "kind": "format",
-      "isRequired": true,
-      "minChoices": 1,
-      "maxChoices": 1,
-      "defaut": "normale",
-      "choix": [
-        {
-          "id": "normale",
-          "nom": "Normale · 4 personnes",
-          "priceDeltaCents": 0,
-          "formatKey": "normale",
-          "isDefault": true
-        },
-        {
-          "id": "maxi",
-          "nom": "Maxi · 8 personnes",
-          "priceDeltaCents": 900,
-          "formatKey": "maxi",
-          "isDefault": false
-        }
-      ]
-    },
     "fmt-1050-2100-3000": {
       "label": "Format",
       "kind": "format",
@@ -1584,6 +1560,37 @@
           "nom": "40 × 60 cm",
           "priceDeltaCents": 2200,
           "formatKey": "40x60",
+          "isDefault": false
+        }
+      ]
+    },
+    "fmt-parts-1100-2000-3000": {
+      "label": "Format",
+      "kind": "format",
+      "isRequired": true,
+      "minChoices": 1,
+      "maxChoices": 1,
+      "defaut": "2-4-personnes",
+      "choix": [
+        {
+          "id": "2-4-personnes",
+          "nom": "2-4 personnes",
+          "priceDeltaCents": 0,
+          "formatKey": "2-4",
+          "isDefault": true
+        },
+        {
+          "id": "4-8-personnes",
+          "nom": "4-8 personnes",
+          "priceDeltaCents": 900,
+          "formatKey": "4-8",
+          "isDefault": false
+        },
+        {
+          "id": "8-12-personnes",
+          "nom": "8-12 personnes",
+          "priceDeltaCents": 1900,
+          "formatKey": "8-12",
           "isDefault": false
         }
       ]
@@ -3393,17 +3400,21 @@
           "image_alt": "Pizza Nutella — visuel d’illustration",
           "halal_carte": false,
           "options": [
-            "fmt-1100-2000",
+            "fmt-parts-1100-2000-3000",
             "fruits-nutella"
           ],
           "prix_formats": [
             {
-              "nom": "Normale · 4 personnes",
+              "nom": "2-4 personnes",
               "prix": 11
             },
             {
-              "nom": "Maxi · 8 personnes",
+              "nom": "4-8 personnes",
               "prix": 20
+            },
+            {
+              "nom": "8-12 personnes",
+              "prix": 30
             }
           ],
           "image_exemple": "Exemple : Nutella, crème dessert et banane."

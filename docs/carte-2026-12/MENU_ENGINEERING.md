@@ -6,6 +6,8 @@ Document de travail du 3 décembre 2026. Fichiers associés : `menu-engineering.
 
 > **Mise à jour du 10 décembre 2026.** Le propriétaire a décidé que Forbach applique les options de Freyming, aux mêmes montants par taille (29 cm / 40 cm / 40x60 cm) : calzone et pâte épaisse + 1 € / + 2 € / + 2 €, double pâte fromage + 2 € / + 4 € / + 6 €, fromages en supplément à 1 / 2 / 3 €, Saint-Jacques et escargots à 3 / 6 / 9 €. Le « Calzone + 1,50 € » et le « double pâte fromage + 2 € » sans taille cités ci-dessous restent ce qu’imprime le dépliant Forbach, plus ancien, mais ne sont plus ce que le site applique. Dans le tableau du § 2.5, les lignes « Calzone » et « Double pâte fromage » sont donc des additions de prix imprimés, pas les montants en vigueur sur le site (calzone 29 cm : + 1 €). Source : `reponses-proprietaire.json` ; détail dans `CARTE-FORBACH.md`, à la racine du dépôt. L’analyse ci-dessous n’a pas été réécrite.
 
+> **Mise à jour du 10 décembre 2026, réponse b20.** Le propriétaire a écrit : « b20 la pizza nutella est en 3 tailles dans les deux restaurants ». Lecture du site : à Forbach, la Pizza Nutella prend les trois formats imprimés sur le dépliant de Freyming (« 2-4 personnes » 11 €, « 4-8 personnes » 20 €, « 8-12 personnes » 30 €). L’intitulé « Normale (4 personnes) » cité aux § 2.5 et 2.6 ci-dessous est celui du dépliant Forbach, plus ancien ; le site affiche désormais « 2-4 personnes », au même prix de 11 €. Source : `reponses-proprietaire.json` ; détail dans `CARTE-FORBACH.md`. L’analyse ci-dessous n’a pas été réécrite.
+
 **État des données**
 
 - **Connu** : les noms, les catégories, les compositions et les prix imprimés sur trois dépliants non datés. Ces prix restent « à confirmer à la commande ».

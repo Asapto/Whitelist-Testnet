@@ -210,6 +210,12 @@
    "date": "2026-12-10",
    "texte": "b19 le + 5 € vaut pour rustico et scampi",
    "note": "Texte reçu. Répond en partie à la question B19. Les deux cartes appliquaient déjà + 5 € aux deux sauces : rien ne change sur le site."
+  },
+  {
+   "id": "message-b20",
+   "date": "2026-12-10",
+   "texte": "b20 la pizza nutella est en 3 tailles dans les deux restaurants",
+   "note": "Texte reçu. Répond à la question B20 (desserts) pour la Pizza Nutella. La taille des trois formats, leurs intitulés et leurs prix ne sont pas dictés : le site reprend ceux du dépliant de Freyming (décision pizza_nutella)."
   }
  ],
  "decisions": {
@@ -401,15 +407,15 @@
    "grille_confirmee": "merlebach",
    "forbach_prend_les_prix_de": "merlebach",
    "portee": "plats communs",
-   "formats_differents_non_modifies": [
-    "dessert-pizza-nutella"
-   ],
-   "lecture": "Mots du propriétaire : « les prix de freyming sont les bons » ; à la question « Forbach doit-il prendre les prix de Freyming ? » : « Oui, plats communs ». Lecture du site : les prix imprimés sur le dépliant Freyming sont confirmés. Un plat est « commun » quand le relevé (catalogue.json) en fait un seul et même produit vendu dans les deux restaurants : pizzas appariées par numéro, autres plats par nom. Pour chacun, Forbach prend le ou les prix de Freyming, format par format. Un plat vendu seulement à Forbach garde le prix du dépliant Forbach, que le propriétaire n’a pas confirmé. Aucun format n’est ajouté ni retiré : la Pizza Nutella, vendue en deux tailles à Forbach et trois à Freyming, n’est pas modifiée (les deux tailles de Forbach sont déjà aux prix des deux premières de Freyming). Cette confirmation n’ouvre pas la commande sur ce site : tarifs_valides reste false.",
+   "formats_differents_non_modifies": [],
+   "lecture": "Mots du propriétaire : « les prix de freyming sont les bons » ; à la question « Forbach doit-il prendre les prix de Freyming ? » : « Oui, plats communs ». Lecture du site : les prix imprimés sur le dépliant Freyming sont confirmés. Un plat est « commun » quand le relevé (catalogue.json) en fait un seul et même produit vendu dans les deux restaurants : pizzas appariées par numéro, autres plats par nom. Pour chacun, Forbach prend le ou les prix de Freyming, format par format. Un plat vendu seulement à Forbach garde le prix du dépliant Forbach, que le propriétaire n’a pas confirmé. La réponse B1 n’ajoute ni ne retire aucun format ; la Pizza Nutella, imprimée en deux tailles à Forbach et trois à Freyming, a reçu ses trois tailles à Forbach par une réponse distincte (b20, décision pizza_nutella). Cette confirmation n’ouvre pas la commande sur ce site : tarifs_valides reste false.",
    "points_ouverts": [
-    "Pizza Nutella : deux tailles à Forbach (Normale 4 personnes, Maxi 8 personnes), trois à Freyming (2-4, 4-8, 8-12 personnes), compositions différentes. Faut-il la troisième taille (30 € à Freyming) et la composition de Freyming à Forbach ? Rien n’a été modifié.",
     "Plats vendus seulement à Forbach (sodas 50 cl, San Pellegrino 1 L, Bitburger, Licorne Black, mousse au chocolat) : leurs prix viennent du dépliant Forbach, plus ancien, et ne sont pas confirmés.",
     "Pâtes : le choix « Gratiné (au four) + 1 € » n’est imprimé qu’à Freyming et n’est pas proposé à Forbach (c’est une option, pas un prix de plat) ; les prix de base, sauces et farces sont identiques sur les deux dépliants.",
     "Deux prix baissent à Forbach en prenant ceux de Freyming : eaux minérales 50 cl (2,50 € vers 2 €) et escalope parmigiana (14,90 € vers 14,50 €). C’est l’application directe de la réponse ; à confirmer si ce n’était pas voulu."
+   ],
+   "formats_differents_repris_de_freyming": [
+    "dessert-pizza-nutella"
    ]
   },
   "saint_avold": {
@@ -645,6 +651,24 @@
     "Composition de Rustico plus courte à Freyming qu’à Forbach : non tranché.",
     "Lecture du prix des pâtes (9,80 € + sauce, premier fromage sans supplément, donc 10,80 € au minimum) : non confirmée."
    ]
+  },
+  "pizza_nutella": {
+   "restaurants": [
+    "forbach",
+    "merlebach"
+   ],
+   "sources": [
+    "message-b20"
+   ],
+   "produit": "dessert-pizza-nutella",
+   "nombre_de_tailles": 3,
+   "formats_repris_de": "merlebach",
+   "identifiant_forbach": "forbach--pizza-nutella",
+   "lecture": "Mots du propriétaire : « la pizza nutella est en 3 tailles dans les deux restaurants ». Lecture du site : le dépliant de Forbach n’imprime que deux tailles (« Normale (4 personnes) », « Maxi (8 personnes) ») ; la troisième n’est imprimée qu’à Freyming, sous l’intitulé « 8-12 personnes ». La Pizza Nutella de Forbach prend donc les trois tailles du dépliant de Freyming, avec ses intitulés et ses prix (grille confirmée par la réponse B1), plutôt que de mêler « Normale » et « Maxi » à un troisième intitulé que le propriétaire n’a pas donné. Les deux premières tailles gardent le prix qu’elles avaient déjà à Forbach. Le reste du produit de Forbach ne change pas : identifiant, nom, composition (Nutella, crème dessert), choix de un à trois fruits parmi banane, poire et ananas, photo. La Pizza Nutella de Freyming ne change pas. Les intitulés, les prix et le nombre de tailles sont lus dans le relevé (catalogue.json) ; nombre_de_tailles sert de contrôle. Un panier enregistré avec l’ancien choix « Normale » ou « Maxi » est retiré à l’ouverture, avec le message « la carte a changé », comme toute ligne qui ne correspond plus à la carte.",
+   "points_ouverts": [
+    "Intitulés des tailles à Forbach : « 2-4 personnes », « 4-8 personnes », « 8-12 personnes » sont ceux du dépliant de Freyming ; le dépliant de Forbach imprimait 4 et 8 personnes pour les deux premières. À confirmer.",
+    "Composition et choix des fruits toujours différents entre les deux restaurants : à Forbach, crème dessert et un à trois fruits parmi banane, poire et ananas ; à Freyming, nappage chocolat et un fruit parmi poire, banane, ananas, pomme et fraise (selon saison). Non tranché, rien n’a été modifié."
+   ]
   }
  },
  "non_tranche": [
@@ -658,7 +682,7 @@
   "Noms (réponse A10) : seuls trois noms sont unifiés ; « Penne » / « Penne Rigate » et le nom de la sauce au poulet mariné restent ceux de chaque dépliant. La composition de la salade Poulet mariné de Forbach dit encore « poulet mariné chaud ».",
   "Photos (réponse A11) : « les photos sont à nous » ; le crédit « 123RF » imprimé sur le dépliant n’est pas détaillé photo par photo.",
   "Commande en ligne (réponse A12) : le bouton renvoie aux deux pages d’ocadre.com que le site portait déjà ; adresses non dictées par le propriétaire ; les deux pages répondent (« Votre espace client »), le parcours de commande n’y a pas été essayé. Les prix du service existant peuvent différer de ceux affichés ici. SMS : sans réponse.",
-  "Pizza Nutella (réponse B1) : deux tailles à Forbach, trois à Freyming, compositions différentes ; rien n’a été modifié. Troisième taille et composition de Freyming à Forbach ?",
+  "Pizza Nutella (réponse b20) : trois tailles dans les deux restaurants, appliqué. Restent ouverts : la composition et le choix des fruits diffèrent entre les deux restaurants (Forbach : crème dessert, un à trois fruits parmi banane, poire et ananas ; Freyming : nappage chocolat, un fruit parmi cinq) ; les intitulés en nombre de personnes affichés à Forbach sont ceux du dépliant de Freyming (le dépliant de Forbach imprimait 4 et 8 personnes).",
   "Pizza n° 27 (réponse B5) : photo de la Sucuk à fournir ; la pizza Carbo n’existe plus à Forbach, la flamm Carbo n’existe qu’à Freyming.",
   "Desserts (réponse B10) : prix de la mousse au chocolat à Freyming repris du dépliant Forbach, à confirmer ; tiramisu en une ligne avec parfum au choix (nature, nutella, speculos) dans les deux restaurants : lecture proposée, non confirmée par écrit ; speculos à Forbach ?",
   "Napolitaine (réponse B13) : saucisson piquant ou non ? La pizza ne porte pas la marque « épicé ».",

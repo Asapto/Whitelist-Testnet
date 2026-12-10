@@ -229,7 +229,7 @@ test('pasta/ravioli sauces are mandatory, first cheese included and optional sam
   }
 });
 
-test('Spéciale needs one base, accepts zero to three included ingredients, charges beyond; Nutella Maxi has a 900-cent delta', () => {
+test('Spéciale needs one base, accepts zero to three included ingredients, charges beyond; Nutella comes in three sizes', () => {
   const p = product('speciale'), ids = defaults(p);
   // Défauts : le format 29 cm et la base « Sauce tomate » ; aucun ingrédient coché d'avance.
   assert.deepEqual(ids, [option(p, 'fmt-1050-2100-3000', '29'), option(p, 'speciale-base', 'sauce-tomate')]);
@@ -248,7 +248,18 @@ test('Spéciale needs one base, accepts zero to three included ingredients, char
   assert.throws(() => priceSelectedOptions(p, ids.slice(0, 1)));
   assert.throws(() => priceSelectedOptions(p, [...ids, option(p, 'speciale-base', 'creme')]));
   const nutella = product('pizza-nutella');
-  assert.equal(nutella.basePriceCents + priceSelectedOptions(nutella, [option(nutella, 'fmt-1100-2000', 'maxi'), option(nutella, 'fruits-nutella', 'banane'), option(nutella, 'fruits-nutella', 'poire'), option(nutella, 'fruits-nutella', 'ananas')]).delta, 2000);
+  // Owner's answer b20 (10 December 2026): three sizes at Forbach too, with Freyming's printed labels and prices.
+  const sizes = nutella.optionGroups.find((group) => group.kind === 'format');
+  assert.deepEqual(sizes.choices.map((choice) => [choice.name, nutella.basePriceCents + choice.priceDeltaCents]), [['2-4 personnes', 1100], ['4-8 personnes', 2000], ['8-12 personnes', 3000]]);
+  for (const [size, cents] of [['2-4-personnes', 1100], ['4-8-personnes', 2000], ['8-12-personnes', 3000]]) {
+    const chosen = option(nutella, 'fmt-parts-1100-2000-3000', size);
+    assert.equal(nutella.basePriceCents + priceSelectedOptions(nutella, [chosen, option(nutella, 'fruits-nutella', 'ananas')]).delta, cents);
+    assert.equal(nutella.basePriceCents + priceSelectedOptions(nutella, [chosen, option(nutella, 'fruits-nutella', 'banane'), option(nutella, 'fruits-nutella', 'poire'), option(nutella, 'fruits-nutella', 'ananas')]).delta, cents);
+    assert.throws(() => priceSelectedOptions(nutella, [chosen]));
+  }
+  // The former two-size choices are gone from the persisted product: an old cart line cannot be priced.
+  assert.ok(!nutella.optionGroups.some((group) => group.choices.some((choice) => /--fmt-1100-2000--/.test(choice.id))));
+  for (const old of ['normale', 'maxi']) assert.throws(() => priceSelectedOptions(nutella, [`forbach--pizza-nutella--fmt-1100-2000--${old}`, option(nutella, 'fruits-nutella', 'banane')]));
 });
 
 test('owner answers of 10 December 2026 as seeded: Freyming prices at Forbach, one tiramisu line, delivery fee by tiers in both restaurants', async () => {

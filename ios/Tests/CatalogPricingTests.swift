@@ -61,13 +61,27 @@ final class CatalogPricingTests: XCTestCase {
         XCTAssertThrowsError(try CatalogPricing.quote(product: dish, choiceIDs: ["shape-one", "simple"]))
     }
 
-    func testNutellaFormatAddsNineHundredAndAllowsOneToThreeFruits() throws {
+    /// Owner's answer b20 (10 December 2026): the Nutella pizza comes in three sizes in both restaurants.
+    func testNutellaThreeSizesAndOneToThreeIncludedFruits() throws {
         let dish = product(base: 1_100, groups: [
-            group("format", minimum: 1, kind: "format", choices: [choice("normal", format: "normale"), choice("maxi", delta: 900, format: "maxi")]),
-            group("fruits", minimum: 1, maximum: 3, choices: [choice("banana"), choice("strawberry"), choice("pineapple")])
+            group("format", minimum: 1, kind: "format", choices: [
+                choice("2-4-personnes", format: "2-4"), choice("4-8-personnes", delta: 900, format: "4-8"),
+                choice("8-12-personnes", delta: 1_900, format: "8-12")
+            ]),
+            group("fruits", minimum: 1, maximum: 3, choices: [choice("banana"), choice("pear"), choice("pineapple")])
         ])
-        XCTAssertEqual(try CatalogPricing.quote(product: dish, choiceIDs: ["maxi", "banana", "strawberry", "pineapple"]).unitPriceCents, 2_000)
-        XCTAssertThrowsError(try CatalogPricing.quote(product: dish, choiceIDs: ["normal"]))
+        for (size, cents) in [("2-4-personnes", 1_100), ("4-8-personnes", 2_000), ("8-12-personnes", 3_000)] {
+            XCTAssertEqual(try CatalogPricing.quote(product: dish, choiceIDs: [size, "pineapple"]).unitPriceCents, cents)
+            XCTAssertEqual(try CatalogPricing.quote(product: dish, choiceIDs: [size, "banana", "pear", "pineapple"]).unitPriceCents, cents)
+            XCTAssertThrowsError(try CatalogPricing.quote(product: dish, choiceIDs: [size]))
+        }
+        XCTAssertEqual(CatalogPricing.minimumQuote(product: dish)?.unitPriceCents, 1_100)
+        // A cart saved with the former two-size choices is refused, never priced.
+        for old in ["normale", "maxi"] {
+            XCTAssertThrowsError(try CatalogPricing.quote(product: dish, choiceIDs: [old, "banana"])) { error in
+                guard case CatalogPricingError.unknownChoice = error else { return XCTFail("unknownChoice expected") }
+            }
+        }
     }
 
     func testOnlyCatalogueCalzoneAndExactlyFourSpecialIngredientsAreAccepted() throws {
