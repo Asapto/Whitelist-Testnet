@@ -311,6 +311,23 @@ html.rideau-on .rideau { display: none; }
     padding: 7px 9px;
     font-size: 0.625rem;
   }
+  /* Onglets de la carte collés sous l'en-tête : le contrôle se réduit à son icône (le nom accessible reste
+     porté par aria-label) et la barre d'onglets s'arrête avant lui, pour ne recouvrir ni onglet ni recherche. */
+  .ambiance.amb-onglets-colles .amb-motion-toggle {
+    top: calc(100% + 6px);
+    gap: 0;
+    min-width: 36px;
+    padding: 7px;
+  }
+  .ambiance.amb-onglets-colles .amb-motion-toggle__label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  .ambiance.amb-onglets-colles .carte-tools.is-collee { padding-right: 46px; }
   .amb-field__glow--red { width: 140%; left: -70%; top: -5%; }
   .amb-field__glow--amber { width: 150%; right: -75%; bottom: -12%; }
   .ambiance .amb-glass.entaille::after { -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); }

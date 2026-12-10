@@ -210,7 +210,7 @@
         renderFavorites();
         message(favorite ? "Plat retiré de vos favoris." : "Plat ajouté à vos favoris.");
       }));
-      if (p.isAvailable) actions.append(link("Commander", "commander.html?secteur=" + (forbach ? "forbach" : "merlebach") + "&produit=" + encodeURIComponent(p.id)));
+      if (p.isAvailable) actions.append(link("Choisir", "commander.html?secteur=" + (forbach ? "forbach" : "merlebach") + "&produit=" + encodeURIComponent(p.id)));
       else card.append(node("p", "account-small", "Indisponible pour le moment"));
       card.append(actions); container.append(card);
     });

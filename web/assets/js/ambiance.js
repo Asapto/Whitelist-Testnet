@@ -46,6 +46,7 @@
   controlIcon.className = "amb-motion-toggle__icon";
   controlIcon.setAttribute("aria-hidden", "true");
   var controlLabel = document.createElement("span");
+  controlLabel.className = "amb-motion-toggle__label";
   control.appendChild(controlIcon);
   control.appendChild(controlLabel);
   if (header) header.appendChild(control);
@@ -104,11 +105,15 @@
     var stuckQueued = false;
     var markStuck = function () {
       stuckQueued = false;
+      var anyStuck = false;
       glassTools.forEach(function (el) {
         var limit = parseFloat(getComputedStyle(el).top);
         var stuck = el.offsetParent !== null && !isNaN(limit) && el.getBoundingClientRect().top <= limit + 1;
         el.classList.toggle("is-collee", stuck);
+        if (stuck) anyStuck = true;
       });
+      /* Téléphone : le contrôle des effets se réduit à son icône et la barre lui laisse sa place (voir ambiance.css). */
+      root.classList.toggle("amb-onglets-colles", anyStuck);
     };
     var queueStuck = function () {
       if (stuckQueued) return;
