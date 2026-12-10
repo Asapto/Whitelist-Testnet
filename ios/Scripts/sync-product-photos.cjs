@@ -14,21 +14,21 @@ const products = [...forbachProducts, ...otherProducts];
 const shouldCopy = process.argv.includes('--copy');
 const catalogueOnly = process.argv.includes('--catalogues-only');
 if (shouldCopy === catalogueOnly) throw new Error('Choose --catalogues-only or --copy.');
-// Counts are derived from the two catalogues. IDs are `forbach--<slug>` or `betting--<slug>`,
-// photos live in `assets/img/plats/<forbach|betting>/<slug>.jpg`.
+// Counts are derived from the two catalogues. IDs are `forbach--<slug>` or `freyming--<slug>`,
+// photos live in `assets/img/plats/<forbach|freyming>/<slug>.jpg`.
 if (!forbachProducts.length || !otherProducts.length || new Set(products.map(product => product.id)).size !== products.length) {
   throw new Error('Expected two non-empty catalogues with distinct product IDs.');
 }
-if (!forbachProducts.every(product => product.id.startsWith('forbach--')) || !otherProducts.every(product => product.id.startsWith('betting--'))) {
-  throw new Error('Expected forbach-- IDs in menu.json and betting-- IDs in menu-autres.json.');
+if (!forbachProducts.every(product => product.id.startsWith('forbach--')) || !otherProducts.every(product => product.id.startsWith('freyming--'))) {
+  throw new Error('Expected forbach-- IDs in menu.json and freyming-- IDs in menu-autres.json.');
 }
-// A Betting dish without a photo of its own gets no bundled image: the app shows a neutral frame.
+// A Freyming dish without a photo of its own gets no bundled image: the app shows a neutral frame.
 const withoutPhoto = otherProducts.filter(product => product.image === undefined);
 if (forbachProducts.some(product => !product.image)) throw new Error('Every Forbach product must keep its photo.');
 const resources = products.filter(product => product.image !== undefined).map(product => {
   if (!/^[a-z0-9]+(?:--?[a-z0-9]+)*$/.test(product.id)) throw new Error(`Unsafe product ID: ${product.id}`);
   const isForbach = product.id.startsWith('forbach--');
-  const folder = isForbach ? 'forbach' : 'betting';
+  const folder = isForbach ? 'forbach' : 'freyming';
   const slug = product.id.slice(folder.length + 2);
   const expectedPath = `assets/img/plats/${folder}/${slug}.jpg`;
   if (product.image !== expectedPath) throw new Error(`Unexpected photo path: ${product.id}`);
@@ -69,8 +69,8 @@ const mapping = resources.map(resource => `        ${JSON.stringify(resource.id)
 const paths = resources.map(resource => `        ${JSON.stringify(resource.imagePath)}: ${JSON.stringify(resource.asset)},`).join('\n');
 const swift = `import Foundation
 
-/// Resource mapping for ${forbachProducts.length} Forbach and ${otherProducts.length - withoutPhoto.length} Betting products with a photo; no menu prices are embedded here.
-/// Betting dishes without a photo of their own are absent on purpose (${withoutPhoto.length}): no other dish's picture is shown.
+/// Resource mapping for ${forbachProducts.length} Forbach and ${otherProducts.length - withoutPhoto.length} Freyming products with a photo; no menu prices are embedded here.
+/// Freyming dishes without a photo of their own are absent on purpose (${withoutPhoto.length}): no other dish's picture is shown.
 enum ProductPhotos {
     static let assets: [String: String] = [
 ${mapping}

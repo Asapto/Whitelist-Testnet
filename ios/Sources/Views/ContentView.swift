@@ -51,7 +51,7 @@ struct ContentView: View {
         .alert("Restaurant indisponible", isPresented: $unavailableRestaurant) {
             Button("Choisir mon restaurant", role: .cancel) { }
         } message: {
-            Text("Choisissez Forbach ou Betting. Le panier de l’ancien restaurant n’a pas été transféré.")
+            Text("Choisissez Forbach ou Freyming. Le panier de l’ancien restaurant n’a pas été transféré.")
         }
     }
 

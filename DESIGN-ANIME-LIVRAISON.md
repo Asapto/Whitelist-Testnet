@@ -85,18 +85,18 @@ Coordonnées WGS84, ordre longitude/latitude. Sources publiques obtenues le **9 
 | Restaurant | Coordonnées | Libellé de la réponse IGN | Score |
 | --- | --- | --- | --- |
 | Forbach | 6.904703, 49.188457 | 40 Rue Nationale 57600 Forbach | 0.9761163636363636 |
-| Betting | 6.797495, 49.138631 | 34 Route Nationale 57800 Betting | 0.7120260330578513 |
+| Freyming | 6.797495, 49.138631 | 34 Route Nationale 57800 Betting | 0.7120260330578513 |
 
 Sources primaires :
 
 - [Géocodage IGN / BAN, Forbach](https://data.geopf.fr/geocodage/search?q=40%20rue%20Nationale%2057600%20Forbach&limit=1). Identifiant BAN `57227_0810_00040`, numéro 40, commune Forbach, type housenumber.
-- [Géocodage IGN / BAN, Betting](https://data.geopf.fr/geocodage/search?q=34%20rue%20Nationale%2057800%20Betting&limit=1). Identifiant BAN `57073_0140_00034`, numéro 34, commune Betting, type housenumber. Le service normalise **Rue** en **Route Nationale** : cette différence est affichée dans les sources de la page, sans changer l’adresse éditoriale fournie par l’utilisateur.
-- [Centres des communes de Moselle, API officielle de découpage administratif](https://geo.api.gouv.fr/communes?codeDepartement=57&fields=nom,code,codesPostaux,centre). Réponse primaire de 725 communes ; seules les 21 communes figurant déjà dans les secteurs actifs Forbach/Betting sont embarquées.
+- [Géocodage IGN / BAN, Freyming](https://data.geopf.fr/geocodage/search?q=34%20rue%20Nationale%2057800%20Freyming&limit=1). Identifiant BAN `57073_0140_00034`, numéro 34, commune Freyming, type housenumber. Le service normalise **Rue** en **Route Nationale** : cette différence est affichée dans les sources de la page, sans changer l’adresse éditoriale fournie par l’utilisateur.
+- [Centres des communes de Moselle, API officielle de découpage administratif](https://geo.api.gouv.fr/communes?codeDepartement=57&fields=nom,code,codesPostaux,centre). Réponse primaire de 725 communes ; seules les 21 communes figurant déjà dans les secteurs actifs Forbach/Freyming sont embarquées.
 - [Documentation de l’API officielle des communes](https://geo.api.gouv.fr/decoupage-administratif/communes).
 
 Réponses brutes conservées dans `work/delivery-zones/forbach.json`, `betting.json` et `communes57.json`. La source des centres ne représente pas une adresse ni une position de client. Les codes postaux viennent de l’API officielle et sont utilisés uniquement comme index vers les communes, jamais comme distance.
 
-Communes présentes : Barst, Behren-lès-Forbach, Betting, Cappel, Cocheren, Farébersviller, Folkling, Forbach, Freyming-Merlebach, Guenviller, Henriville, Hombourg-Haut, Hoste, Morsbach, Œting, Petite-Rosselle, Rosbruck, Schœneck, Seingbouse, Spicheren, Stiring-Wendel.
+Communes présentes : Barst, Behren-lès-Forbach, Freyming, Cappel, Cocheren, Farébersviller, Folkling, Forbach, Freyming-Merlebach, Guenviller, Henriville, Hombourg-Haut, Hoste, Morsbach, Œting, Petite-Rosselle, Rosbruck, Schœneck, Seingbouse, Spicheren, Stiring-Wendel.
 
 ## Méthode et limites
 
@@ -130,7 +130,7 @@ Le module ne fait aucun `fetch`, ne demande pas la géolocalisation et ne conser
 ## Vérification
 
 - Syntaxe JavaScript : `node --check` réussi.
-- 18 assertions Node VM réussies : configuration à deux restaurants, statut indicatif, 21 communes, accents/œ, codes postaux partagés, absence de correspondance, distance connue de 1° de latitude, distance nulle, coordonnées invalides, proximité de Betting, repère extérieur, configuration gelée et saisie HTML sans correspondance.
+- 18 assertions Node VM réussies : configuration à deux restaurants, statut indicatif, 21 communes, accents/œ, codes postaux partagés, absence de correspondance, distance connue de 1° de latitude, distance nulle, coordonnées invalides, proximité de Freyming, repère extérieur, configuration gelée et saisie HTML sans correspondance.
 - Les scores et coordonnées ont été comparés aux réponses JSON primaires relues.
 - Recherche statique : aucune référence Saint-Avold, requête réseau, géolocalisation, iframe ou script distant dans les nouveaux fichiers.
 - Contrôle visuel navigateur et parcours DOM complet demandés à l’agent principal dans sa vérification d’intégration.

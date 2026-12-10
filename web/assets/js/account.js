@@ -200,7 +200,7 @@
       var card = node("article", "account-card"); productImage(p, card);
       var forbach = p.id.indexOf("forbach--") === 0;
       var fromPrice = (p.priceFormats || []).length > 1 || (p.minimumPriceCents != null && p.minimumPriceCents !== p.basePriceCents);
-      card.append(node("h4", "", p.name), node("p", "account-small", forbach ? "Forbach" : "Betting"), node("p", "", p.description), node("span", "account-price", (fromPrice ? "dès " : "") + money(p.minimumPriceCents == null ? p.basePriceCents : p.minimumPriceCents)));
+      card.append(node("h4", "", p.name), node("p", "account-small", forbach ? "Forbach" : "Freyming"), node("p", "", p.description), node("span", "account-price", (fromPrice ? "dès " : "") + money(p.minimumPriceCents == null ? p.basePriceCents : p.minimumPriceCents)));
       var actions = node("div", "account-card__actions"), favorite = state.favorites.includes(p.id);
       actions.append(button(favorite ? "Retirer des favoris" : "Ajouter aux favoris", async function () {
         var generation = state.generation;

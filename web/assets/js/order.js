@@ -17,7 +17,7 @@
   var localCatalogues = {}, restaurantCarts = {};
   var ACTIVE_RESTAURANTS = ["forbach", "merlebach"];
   var unavailableRestaurantRequested = false;
-  var unavailableRestaurantMessage = "Ce restaurant n’est plus disponible. Choisissez Forbach ou Betting. Son ancien panier n’a pas été transféré.";
+  var unavailableRestaurantMessage = "Ce restaurant n’est plus disponible. Choisissez Forbach ou Freyming. Son ancien panier n’a pas été transféré.";
   var menuScrollListener = null;
   var settings = { ordersEnabled: false, paymentsEnabled: false, tarifsValides: false };
   var favorites = [];
@@ -100,7 +100,7 @@
     if (!anchor) return;
     var note = anchor.parentNode.querySelector(".menu-photo-note") || document.createElement("p");
     note.className = "fineprint menu-photo-note";
-    note.textContent = activeRestaurant === "forbach" ? "Tarifs de la carte Forbach fournie. Visuels d’illustration ; compositions et boissons au choix peuvent varier." : "Carte de Betting : prix du dépliant publié par le restaurant (non daté), à confirmer à la commande. Visuels d’illustration ; un plat sans visuel n’a pas encore de photo.";
+    note.textContent = activeRestaurant === "forbach" ? "Tarifs de la carte Forbach fournie. Visuels d’illustration ; compositions et boissons au choix peuvent varier." : "Carte de Freyming : prix du dépliant publié par le restaurant (non daté), à confirmer à la commande. Visuels d’illustration ; un plat sans visuel n’a pas encore de photo.";
     anchor.parentNode.insertBefore(note, anchor);
   }
   function tel(s) { return esc(String(s).replace(/ /g, NBSP)); }
@@ -615,7 +615,7 @@
      aucune donnée de vente ne le fonde. */
   function badge(item) {
     var b = [];
-    /* halal_mention : libellé propre au dépliant du restaurant (Betting : l'étoile signale une disponibilité). */
+    /* halal_mention : libellé propre au dépliant du restaurant (Freyming : l'étoile signale une disponibilité). */
     if (item.halal_carte) b.push('<span class="item__tag">' + T(item.halal_mention || "Halal") + '</span>');
     if (item.veg) b.push('<span class="item__tag item__tag--veg">Végétarien</span>');
     if (item.epice) b.push('<span class="item__tag item__tag--epice">Épicé</span>');
@@ -1606,7 +1606,7 @@
   var lecture = $$("[data-carte-cats]");
   var commande = !!$("#carte-liste");
   if (!lecture.length && !commande) return;
-  function restaurantName(id) { return id === "forbach" ? "Forbach" : id === "merlebach" ? "Betting" : "Restaurant indisponible"; }
+  function restaurantName(id) { return id === "forbach" ? "Forbach" : id === "merlebach" ? "Freyming" : "Restaurant indisponible"; }
   function updateCatalogueText() {
     var pizzas = MENU.categories.find(function (c) { return c.id === "pizzas"; }), flamms = MENU.categories.find(function (c) { return c.id === "flamms"; });
     var pizzaCount = pizzas ? pizzas.items.length : 0, flammCount = flamms ? flamms.items.length : 0;

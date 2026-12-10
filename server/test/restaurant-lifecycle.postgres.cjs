@@ -52,7 +52,7 @@ test('closure migration and repeated seed preserve historical orders while rejec
     for (const mode of ['PICKUP', 'DELIVERY']) {
       await assert.rejects(service.slots('saint-avold', mode, '2026-12-09'), /Restaurant introuvable/);
       process.env.PRICES_VALIDATED = 'true'; process.env.ORDERS_ENABLED = 'true';
-      await assert.rejects(service.create({ id: 'legacy-user', name: 'Legacy fixture' }, { restaurantId: 'saint-avold', mode, slotStart: new Date().toISOString(), contactPhone: '0600000000', items: [{ productId: 'betting--escalope-panee', quantity: 1, choiceIds: [] }] }), /restaurant est fermé/);
+      await assert.rejects(service.create({ id: 'legacy-user', name: 'Legacy fixture' }, { restaurantId: 'saint-avold', mode, slotStart: new Date().toISOString(), contactPhone: '0600000000', items: [{ productId: 'freyming--escalope-panee', quantity: 1, choiceIds: [] }] }), /restaurant est fermé/);
     }
     assert.equal((await service.get('legacy-user', 'legacy-order')).items[0].productName, 'Historical pizza');
     assert.equal((await service.list('legacy-user')).length, 1);

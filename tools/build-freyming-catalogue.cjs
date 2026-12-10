@@ -1,19 +1,19 @@
 #!/usr/bin/env node
-/* Construit web/assets/data/menu-autres.json (restaurant de Betting, identifiant technique « merlebach »).
+/* Construit web/assets/data/menu-autres.json (restaurant de Freyming, identifiant technique « merlebach »).
 
    Sources, et rien d'autre :
-   - docs/carte-2026-12/catalogue.json : relevé vérifié du dépliant Betting (noms, compositions, prix,
+   - docs/carte-2026-12/catalogue.json : relevé vérifié du dépliant Freyming (noms, compositions, prix,
      formats, étoile halal, piment, triangle calzone, suppléments). C'est la seule source des faits.
    - web/assets/data/menu.json (Forbach) : gabarit de structure (forme des groupes d'options, noms des
      familles, blocs « secteurs » et « commande ») et listes d'ingrédients proposés en supplément.
      Ces listes ne sont pas imprimées sur le dépliant : c'est une hypothèse héritée du fichier Forbach.
 
    Usage :
-     node tools/build-betting-catalogue.cjs           écrit le catalogue et copie les visuels repris de Forbach
-     node tools/build-betting-catalogue.cjs --check   n'écrit rien ; code de sortie 1 si le fichier diffère
+     node tools/build-freyming-catalogue.cjs           écrit le catalogue et copie les visuels repris de Forbach
+     node tools/build-freyming-catalogue.cjs --check   n'écrit rien ; code de sortie 1 si le fichier diffère
 
    Aucun prix, ingrédient ou fait commercial n'est écrit ici en dur : tout montant vient du catalogue.
-   Voir CARTE-BETTING.md pour la liste des hypothèses. */
+   Voir CARTE-FREYMING.md pour la liste des hypothèses. */
 'use strict';
 const fs = require('node:fs');
 const path = require('node:path');
@@ -24,11 +24,11 @@ const TEMPLATE = path.join(ROOT, 'web/assets/data/menu.json');
 const OUTPUT = path.join(ROOT, 'web/assets/data/menu-autres.json');
 const WEB = path.join(ROOT, 'web');
 const SECTOR = 'merlebach';
-const PREFIX = 'betting--';
-const PHOTO_DIR = 'assets/img/plats/betting';
+const PREFIX = 'freyming--';
+const PHOTO_DIR = 'assets/img/plats/freyming';
 
-/* Plats hors pizzas : [identifiant du catalogue, slug Betting, produit Forbach dont le visuel est repris].
-   null = plat propre à Betting, sans visuel (« photo à fournir »). Les pizzas sont appariées par numéro. */
+/* Plats hors pizzas : [identifiant du catalogue, slug Freyming, produit Forbach dont le visuel est repris].
+   null = plat propre à Freyming, sans visuel (« photo à fournir »). Les pizzas sont appariées par numéro. */
 const SLUGS = [
   ['flamm-flamm', 'flamm', 'forbach--flamm-tradition'],
   ['flamm-gratinee', 'flamm-gratinee', 'forbach--flamm-gratinee'],
@@ -71,7 +71,7 @@ const SLUGS = [
 /* Familles du site (identifiants de Forbach) pour chaque catégorie du catalogue. */
 const FAMILIES = { pizza: 'pizzas', flamm: 'flamms', specialite: 'specialites', viande: 'viandes', salade: 'salades', dessert: 'desserts', boisson: 'boissons' };
 const FAMILY_ORDER = ['pizzas', 'flamms', 'pates', 'raviolis', 'specialites', 'viandes', 'salades', 'desserts', 'boissons'];
-/* Fromages de la liste Forbach « 4 ingrédients au choix », rangés à Betting dans « Légumes / fromage / sauce ». */
+/* Fromages de la liste Forbach « 4 ingrédients au choix », rangés à Freyming dans « Légumes / fromage / sauce ». */
 const CHEESES = ['mozzarella', 'chevre', 'raclette', 'mimolette', 'parmesan', 'emmental'];
 const FORMAT_LABELS = { '29': ['29 cm', '29 cm'], '40': ['40 cm', '40 cm'], '40x60': ['40 × 60 cm', '40x60 cm'] };
 
@@ -85,7 +85,7 @@ const euros = (value) => (value / 100).toFixed(2).replace('.', ',') + ' €';
 const sentence = (printed) => { const lower = printed.toLocaleLowerCase('fr'); return lower.charAt(0).toLocaleUpperCase('fr') + lower.slice(1); };
 const cap = (text) => text.charAt(0).toLocaleUpperCase('fr') + text.slice(1);
 const list = (names) => (names.length > 1 ? `${names.slice(0, -1).join(', ')} ou ${names[names.length - 1]}` : names.join(''));
-const need = (condition, message) => { if (!condition) throw new Error(`Catalogue Betting : ${message}`); };
+const need = (condition, message) => { if (!condition) throw new Error(`Catalogue Freyming : ${message}`); };
 const mapByFormat = (prices) => Object.fromEntries(Object.entries(prices).map(([key, value]) => [key, cents(value)]));
 
 function build() {
@@ -384,7 +384,7 @@ function build() {
   });
   const sector = catalogue.secteurs.find((entry) => entry.id === SECTOR);
   const menu = {
-    _commentaire: 'Carte du restaurant de Betting, générée par tools/build-betting-catalogue.cjs à partir du relevé du dépliant Betting (docs/carte-2026-12/catalogue.json). Ne pas modifier à la main. Le dépliant n’est pas daté : les prix restent à confirmer par le restaurant (tarifs_valides = false) ; commandes et paiements restent fermés tant qu’ils ne sont pas activés. Les blocs « secteurs » (dont les frais de livraison) et « commande » sont repris tels quels de menu.json et ne sont pas les barèmes imprimés. Les intitulés et identifiants de familles sont ceux de Forbach. Hypothèses et plats sans photo : CARTE-BETTING.md.',
+    _commentaire: 'Carte du restaurant de Freyming, générée par tools/build-freyming-catalogue.cjs à partir du relevé du dépliant Freyming (docs/carte-2026-12/catalogue.json). Ne pas modifier à la main. Le dépliant n’est pas daté : les prix restent à confirmer par le restaurant (tarifs_valides = false) ; commandes et paiements restent fermés tant qu’ils ne sont pas activés. Les blocs « secteurs » (dont les frais de livraison) et « commande » sont repris tels quels de menu.json et ne sont pas les barèmes imprimés. Les intitulés et identifiants de familles sont ceux de Forbach. Hypothèses et plats sans photo : CARTE-FREYMING.md.',
     tarifs_valides: false,
     devise: template.devise,
     commande: template.commande,
@@ -394,9 +394,9 @@ function build() {
     suggestions: [],
     restaurant_ids: [SECTOR],
     source_carte: {
-      restaurant: 'Betting',
+      restaurant: 'Freyming',
       fichiers: sector.depliant.map((name) => name.replace(/ \(.*\)$/, '')),
-      origine: 'Scans du dépliant Betting publiés sur ocadre.com',
+      origine: 'Scans du dépliant Freyming publiés sur ocadre.com',
       date_lecture: catalogue.meta.date_de_construction,
       depliant_date: catalogue.meta.depliants_dates,
       releve: 'docs/carte-2026-12/catalogue.json',
@@ -411,12 +411,12 @@ if (require.main === module) {
   const { text, report, menu } = build();
   const current = fs.existsSync(OUTPUT) ? fs.readFileSync(OUTPUT, 'utf8') : '';
   const stale = report.photos.filter(({ from, to }) => !fs.existsSync(path.join(WEB, to)) || !fs.readFileSync(path.join(WEB, to)).equals(fs.readFileSync(path.join(WEB, from))));
-  /* Un fichier du dossier Betting qui n'est le visuel d'aucun produit : signalé par --check, supprimé à l'écriture. */
+  /* Un fichier du dossier Freyming qui n'est le visuel d'aucun produit : signalé par --check, supprimé à l'écriture. */
   const photoDir = path.join(WEB, PHOTO_DIR);
   const expected = new Set(report.photos.map(({ to }) => path.basename(to)));
   const orphans = fs.existsSync(photoDir) ? fs.readdirSync(photoDir).filter((name) => !expected.has(name)) : [];
   if (process.argv.includes('--check')) {
-    if (current !== text || stale.length || orphans.length) { console.error('menu-autres.json ou les visuels Betting ne sont plus à jour : relancer node tools/build-betting-catalogue.cjs'); process.exit(1); }
+    if (current !== text || stale.length || orphans.length) { console.error('menu-autres.json ou les visuels Freyming ne sont plus à jour : relancer node tools/build-freyming-catalogue.cjs'); process.exit(1); }
   } else {
     fs.writeFileSync(OUTPUT, text);
     fs.mkdirSync(path.join(WEB, PHOTO_DIR), { recursive: true });

@@ -15,7 +15,7 @@ struct RestaurantPickerView: View {
                     .foregroundStyle(Theme.cream).padding(.top, 12)
                 Text("Choisissez votre adresse O'Cadre pour découvrir la carte et les créneaux.")
                     .foregroundStyle(Theme.onDarkMuted)
-                Label("Livraison : rayon indicatif de 15 km autour de Forbach et Betting. À confirmer auprès du restaurant pour votre adresse.", systemImage: "info.circle")
+                Label("Livraison : rayon indicatif de 15 km autour de Forbach et Freyming. À confirmer auprès du restaurant pour votre adresse.", systemImage: "info.circle")
                     .font(.caption).foregroundStyle(Theme.onDarkMuted)
                     .fixedSize(horizontal: false, vertical: true)
                 StateView(loading: model.loading && model.restaurants.isEmpty, error: model.restaurants.isEmpty ? model.error : nil, onDark: true) { await model.load() }

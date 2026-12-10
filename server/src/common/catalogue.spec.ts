@@ -12,7 +12,7 @@ describe('shared Whitelist catalogue', () => {
     const ids = catalogue.categories.flatMap((category) => category.items.map((item) => item.id));
     expect(new Set(ids).size).toBe(ids.length);
     expect(catalogue.secteurs.map((sector) => sector.id)).toEqual(['forbach', 'merlebach']);
-    expect(catalogue.secteurs.find((sector) => sector.id === 'merlebach')?.nom).toBe('Betting');
+    expect(catalogue.secteurs.find((sector) => sector.id === 'merlebach')?.nom).toBe('Freyming');
     expect(choiceSlug('Épaisse')).toBe('epaisse');
     expect(choiceSlug('4 fromages')).toBe('4-fromages');
   });
@@ -27,21 +27,21 @@ describe('shared Whitelist catalogue', () => {
     expect(catalogueSettings()).toEqual({ tarifsValides: true, ordersEnabled: true, paymentsEnabled: false });
   });
 
-  it('serves the Betting leaflet with betting-- IDs, distinct from every Forbach product', () => {
+  it('serves the Freyming leaflet with freyming-- IDs, distinct from every Forbach product', () => {
     const catalogue = readOtherCatalogue() as ReturnType<typeof readOtherCatalogue> & { restaurant_ids: string[] };
     const products = catalogue.categories.flatMap((category) => category.items);
     const forbach = new Set(readCatalogue().categories.flatMap((category) => category.items.map((item) => item.id)));
-    // Every leaflet line available at Betting, plus the two "à composer" articles (pâtes, raviolis).
+    // Every leaflet line available at Freyming, plus the two "à composer" articles (pâtes, raviolis).
     const leaflet = JSON.parse(readFileSync(join(__dirname, '..', '..', '..', 'docs', 'carte-2026-12', 'catalogue.json'), 'utf8'));
     expect(products.length).toBe(leaflet.produits.filter((product: any) => product.disponible.merlebach).length + 2);
     expect(products.length).toBe(74);
-    expect(products.every((product) => /^betting--[a-z0-9]+(?:-[a-z0-9]+)*$/.test(product.id) && !forbach.has(product.id))).toBe(true);
+    expect(products.every((product) => /^freyming--[a-z0-9]+(?:-[a-z0-9]+)*$/.test(product.id) && !forbach.has(product.id))).toBe(true);
     expect(catalogue.categories.map((category) => category.id)).toEqual(readCatalogue().categories.map((category) => category.id));
     expect(catalogue.restaurant_ids).toEqual(['merlebach']);
     expect(catalogue.tarifs_valides).toBe(false);
   });
 
-  it('prices Betting calzone and thick dough in 29 and 40 cm only, never in 40x60', () => {
+  it('prices Freyming calzone and thick dough in 29 and 40 cm only, never in 40x60', () => {
     const catalogue = readOtherCatalogue();
     const groups = (id: string) => {
       const product = catalogue.categories.flatMap((category) => category.items).find((item) => item.id === id)!;
@@ -49,7 +49,7 @@ describe('shared Whitelist catalogue', () => {
         minChoices: catalogue.options[key].minChoices, maxChoices: catalogue.options[key].maxChoices,
         choices: catalogue.options[key].choix.map((choice) => ({ ...choice, id: `${key}--${choice.id}`, name: choice.nom })) }));
     };
-    const napolitaine = { name: 'Napolitaine', optionGroups: groups('betting--napolitaine') };
+    const napolitaine = { name: 'Napolitaine', optionGroups: groups('freyming--napolitaine') };
     const format = napolitaine.optionGroups.find((group) => group.kind === 'format')!;
     const pick = (key: string) => format.choices.find((choice) => choice.formatKey === key)!;
     expect(priceSelectedOptions(napolitaine, [pick('29').id, 'preparation--calzone']).delta).toBe(100);
@@ -58,8 +58,8 @@ describe('shared Whitelist catalogue', () => {
     expect(() => priceSelectedOptions(napolitaine, [pick('29').id, 'preparation--calzone', 'preparation--epaisse'])).toThrow();
     expect(priceSelectedOptions(napolitaine, [pick('40x60').id, 'double-pate--double']).delta).toBe(pick('40x60').priceDeltaCents + 600);
     // No triangle on the leaflet: calzone is not a choice at all.
-    expect(groups('betting--fruits-de-mer').flatMap((group) => group.choices.map((choice) => choice.id))).not.toContain('preparation--calzone');
-    expect(groups('betting--flamm-carbo').some((group) => group.name === 'Préparation')).toBe(false);
+    expect(groups('freyming--fruits-de-mer').flatMap((group) => group.choices.map((choice) => choice.id))).not.toContain('preparation--calzone');
+    expect(groups('freyming--flamm-carbo').some((group) => group.name === 'Préparation')).toBe(false);
   });
 });
 
@@ -96,7 +96,7 @@ describe('catalogue import validation', () => {
     expect(choices.every((choice) => choice.unavailableFormats === undefined)).toBe(true);
   });
 
-  it('declares 40x60 unavailable at Betting for calzone and thick dough only', () => {
+  it('declares 40x60 unavailable at Freyming for calzone and thick dough only', () => {
     const declared = Object.entries(readOtherCatalogue().options).flatMap(([key, option]) => option.choix.filter((choice) => choice.unavailableFormats).map((choice) => `${key}/${choice.id}:${choice.unavailableFormats}`));
     expect(declared).toEqual(['preparation/calzone:40x60', 'preparation/epaisse:40x60', 'preparation-calzone/calzone:40x60', 'preparation-epaisse/epaisse:40x60']);
   });

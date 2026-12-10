@@ -1,5 +1,5 @@
 {
-  "_commentaire": "Carte du restaurant de Betting, générée par tools/build-betting-catalogue.cjs à partir du relevé du dépliant Betting (docs/carte-2026-12/catalogue.json). Ne pas modifier à la main. Le dépliant n’est pas daté : les prix restent à confirmer par le restaurant (tarifs_valides = false) ; commandes et paiements restent fermés tant qu’ils ne sont pas activés. Les blocs « secteurs » (dont les frais de livraison) et « commande » sont repris tels quels de menu.json et ne sont pas les barèmes imprimés. Les intitulés et identifiants de familles sont ceux de Forbach. Hypothèses et plats sans photo : CARTE-BETTING.md.",
+  "_commentaire": "Carte du restaurant de Freyming, générée par tools/build-freyming-catalogue.cjs à partir du relevé du dépliant Freyming (docs/carte-2026-12/catalogue.json). Ne pas modifier à la main. Le dépliant n’est pas daté : les prix restent à confirmer par le restaurant (tarifs_valides = false) ; commandes et paiements restent fermés tant qu’ils ne sont pas activés. Les blocs « secteurs » (dont les frais de livraison) et « commande » sont repris tels quels de menu.json et ne sont pas les barèmes imprimés. Les intitulés et identifiants de familles sont ceux de Forbach. Hypothèses et plats sans photo : CARTE-FREYMING.md.",
   "tarifs_valides": false,
   "devise": "€",
   "commande": {
@@ -66,8 +66,8 @@
     },
     {
       "id": "merlebach",
-      "nom": "Betting",
-      "restaurant": "O'Cadre Betting",
+      "nom": "Freyming",
+      "restaurant": "O'Cadre Freyming",
       "adresse": "34 rue Nationale, 57800 Betting",
       "telephone": "03 87 00 66 62",
       "tel_lien": "+33387006662",
@@ -1673,11 +1673,11 @@
       "id": "pizzas",
       "nom": "Pizzas",
       "sous_titre": "35 recettes · 29 cm, 40 cm ou 40 × 60 cm",
-      "image": "assets/img/plats/betting/napolitaine.jpg",
+      "image": "assets/img/plats/freyming/napolitaine.jpg",
       "image_largeur": 768,
       "items": [
         {
-          "id": "betting--napolitaine",
+          "id": "freyming--napolitaine",
           "nom": "Napolitaine",
           "desc": "Sauce tomate et fromage. Pepperoni, jambon, champignons frais, olives",
           "prix": 8,
@@ -1701,7 +1701,7 @@
               "prix": 23
             }
           ],
-          "image": "assets/img/plats/betting/napolitaine.jpg",
+          "image": "assets/img/plats/freyming/napolitaine.jpg",
           "image_alt": "Napolitaine — visuel d’illustration",
           "options": [
             "fmt-800-1600-2300",
@@ -1714,7 +1714,7 @@
           "ref_carte": "pizza-01-napolitaine"
         },
         {
-          "id": "betting--reine",
+          "id": "freyming--reine",
           "nom": "Reine",
           "desc": "Sauce tomate et fromage. Jambon, champignons frais, olives",
           "prix": 8,
@@ -1738,7 +1738,7 @@
               "prix": 23
             }
           ],
-          "image": "assets/img/plats/betting/reine.jpg",
+          "image": "assets/img/plats/freyming/reine.jpg",
           "image_alt": "Reine — visuel d’illustration",
           "options": [
             "fmt-800-1600-2300",
@@ -1751,7 +1751,7 @@
           "ref_carte": "pizza-02-reine"
         },
         {
-          "id": "betting--sicilienne",
+          "id": "freyming--sicilienne",
           "nom": "Sicilienne",
           "desc": "Sauce tomate et fromage. Anchois, oignons, olives",
           "prix": 9.5,
@@ -1775,7 +1775,7 @@
               "prix": 27
             }
           ],
-          "image": "assets/img/plats/betting/sicilienne.jpg",
+          "image": "assets/img/plats/freyming/sicilienne.jpg",
           "image_alt": "Sicilienne — visuel d’illustration",
           "options": [
             "fmt-950-1900-2700",
@@ -1788,7 +1788,7 @@
           "ref_carte": "pizza-03-sicilienne"
         },
         {
-          "id": "betting--quatre-fromages",
+          "id": "freyming--quatre-fromages",
           "nom": "Quatre fromages",
           "desc": "Sauce tomate et fromage. Mozzarella, chèvre, raclette, mimolette",
           "prix": 9.5,
@@ -1812,7 +1812,7 @@
               "prix": 27
             }
           ],
-          "image": "assets/img/plats/betting/quatre-fromages.jpg",
+          "image": "assets/img/plats/freyming/quatre-fromages.jpg",
           "image_alt": "Quatre fromages — visuel d’illustration",
           "options": [
             "fmt-950-1900-2700",
@@ -1825,7 +1825,7 @@
           "ref_carte": "pizza-04-quatre-fromages"
         },
         {
-          "id": "betting--catalane",
+          "id": "freyming--catalane",
           "nom": "Catalane",
           "desc": "Sauce tomate et fromage. Thon, champignons frais, poivrons, olives, maïs",
           "prix": 9.5,
@@ -1849,7 +1849,7 @@
               "prix": 27
             }
           ],
-          "image": "assets/img/plats/betting/catalane.jpg",
+          "image": "assets/img/plats/freyming/catalane.jpg",
           "image_alt": "Catalane — visuel d’illustration",
           "options": [
             "fmt-950-1900-2700",
@@ -1862,7 +1862,7 @@
           "ref_carte": "pizza-05-catalane"
         },
         {
-          "id": "betting--romaine",
+          "id": "freyming--romaine",
           "nom": "Romaine",
           "desc": "Sauce tomate et fromage. Anchois, jambon, champignons frais, olives",
           "prix": 9.5,
@@ -1886,7 +1886,7 @@
               "prix": 27
             }
           ],
-          "image": "assets/img/plats/betting/romaine.jpg",
+          "image": "assets/img/plats/freyming/romaine.jpg",
           "image_alt": "Romaine — visuel d’illustration",
           "options": [
             "fmt-950-1900-2700",
@@ -1899,7 +1899,7 @@
           "ref_carte": "pizza-06-romaine"
         },
         {
-          "id": "betting--salami",
+          "id": "freyming--salami",
           "nom": "Salami",
           "desc": "Sauce tomate et fromage. Salami, champignons frais, olives",
           "prix": 9.5,
@@ -1923,7 +1923,7 @@
               "prix": 27
             }
           ],
-          "image": "assets/img/plats/betting/salami.jpg",
+          "image": "assets/img/plats/freyming/salami.jpg",
           "image_alt": "Salami — visuel d’illustration",
           "options": [
             "fmt-950-1900-2700",
@@ -1936,7 +1936,7 @@
           "ref_carte": "pizza-07-salami"
         },
         {
-          "id": "betting--sophia",
+          "id": "freyming--sophia",
           "nom": "Sophia",
           "desc": "Sauce tomate et fromage. Œufs, champignons frais, jambon, olives",
           "prix": 9.5,
@@ -1960,7 +1960,7 @@
               "prix": 27
             }
           ],
-          "image": "assets/img/plats/betting/sophia.jpg",
+          "image": "assets/img/plats/freyming/sophia.jpg",
           "image_alt": "Sophia — visuel d’illustration",
           "options": [
             "fmt-950-1900-2700",
@@ -1973,7 +1973,7 @@
           "ref_carte": "pizza-08-sophia"
         },
         {
-          "id": "betting--vegetarienne",
+          "id": "freyming--vegetarienne",
           "nom": "Végétarienne",
           "desc": "Sauce tomate et fromage. Asperges, maïs, champignons frais, cœurs d’artichauts, poivrons, olives",
           "prix": 9.5,
@@ -1997,7 +1997,7 @@
               "prix": 27
             }
           ],
-          "image": "assets/img/plats/betting/vegetarienne.jpg",
+          "image": "assets/img/plats/freyming/vegetarienne.jpg",
           "image_alt": "Végétarienne — visuel d’illustration",
           "options": [
             "fmt-950-1900-2700",
@@ -2010,7 +2010,7 @@
           "ref_carte": "pizza-09-vegetarienne"
         },
         {
-          "id": "betting--chorizo",
+          "id": "freyming--chorizo",
           "nom": "Chorizo",
           "desc": "Sauce tomate et fromage. Chorizo, champignons frais, olives",
           "prix": 9.5,
@@ -2034,7 +2034,7 @@
               "prix": 27
             }
           ],
-          "image": "assets/img/plats/betting/chorizo.jpg",
+          "image": "assets/img/plats/freyming/chorizo.jpg",
           "image_alt": "Chorizo — visuel d’illustration",
           "options": [
             "fmt-950-1900-2700",
@@ -2047,7 +2047,7 @@
           "ref_carte": "pizza-10-chorizo"
         },
         {
-          "id": "betting--quatre-saisons",
+          "id": "freyming--quatre-saisons",
           "nom": "Quatre saisons",
           "desc": "Sauce tomate et fromage. Jambon, cœurs d’artichauts, champignons frais, asperges, poivrons, olives",
           "prix": 9.5,
@@ -2071,7 +2071,7 @@
               "prix": 27
             }
           ],
-          "image": "assets/img/plats/betting/quatre-saisons.jpg",
+          "image": "assets/img/plats/freyming/quatre-saisons.jpg",
           "image_alt": "Quatre saisons — visuel d’illustration",
           "options": [
             "fmt-950-1900-2700",
@@ -2084,7 +2084,7 @@
           "ref_carte": "pizza-11-quatre-saisons"
         },
         {
-          "id": "betting--dame-blanche",
+          "id": "freyming--dame-blanche",
           "nom": "Dame blanche",
           "desc": "Sauce tomate et fromage. Crème fraîche, champignons frais, jambon, olives",
           "prix": 9.5,
@@ -2108,7 +2108,7 @@
               "prix": 27
             }
           ],
-          "image": "assets/img/plats/betting/dame-blanche.jpg",
+          "image": "assets/img/plats/freyming/dame-blanche.jpg",
           "image_alt": "Dame blanche — visuel d’illustration",
           "options": [
             "fmt-950-1900-2700",
@@ -2121,7 +2121,7 @@
           "ref_carte": "pizza-12-dame-blanche"
         },
         {
-          "id": "betting--mozzarella",
+          "id": "freyming--mozzarella",
           "nom": "Mozzarella",
           "desc": "Sauce tomate et fromage. Mozzarella fraîche, jambon, olives",
           "prix": 9.5,
@@ -2145,7 +2145,7 @@
               "prix": 27
             }
           ],
-          "image": "assets/img/plats/betting/mozzarella.jpg",
+          "image": "assets/img/plats/freyming/mozzarella.jpg",
           "image_alt": "Mozzarella — visuel d’illustration",
           "options": [
             "fmt-950-1900-2700",
@@ -2158,7 +2158,7 @@
           "ref_carte": "pizza-13-mozzarella"
         },
         {
-          "id": "betting--bolognaise",
+          "id": "freyming--bolognaise",
           "nom": "Bolognaise",
           "desc": "Sauce tomate et fromage. Viande hachée pur bœuf",
           "prix": 9.8,
@@ -2183,7 +2183,7 @@
             }
           ],
           "halal_mention": "Étoile verte du dépliant : viande halal",
-          "image": "assets/img/plats/betting/bolognaise.jpg",
+          "image": "assets/img/plats/freyming/bolognaise.jpg",
           "image_alt": "Bolognaise — visuel d’illustration",
           "options": [
             "fmt-980-1950-2850",
@@ -2196,7 +2196,7 @@
           "ref_carte": "pizza-14-bolognaise"
         },
         {
-          "id": "betting--chevre-miel",
+          "id": "freyming--chevre-miel",
           "nom": "Chèvre miel",
           "desc": "Sauce tomate et fromage. Fromage de chèvre, miel, champignons frais, jambon, olives",
           "prix": 9.8,
@@ -2220,7 +2220,7 @@
               "prix": 28.5
             }
           ],
-          "image": "assets/img/plats/betting/chevre-miel.jpg",
+          "image": "assets/img/plats/freyming/chevre-miel.jpg",
           "image_alt": "Chèvre miel — visuel d’illustration",
           "options": [
             "fmt-980-1950-2850",
@@ -2233,7 +2233,7 @@
           "ref_carte": "pizza-15-chevre-miel"
         },
         {
-          "id": "betting--fruits-de-mer",
+          "id": "freyming--fruits-de-mer",
           "nom": "Fruits de mer",
           "desc": "Sauce tomate et fromage. Fruits de mer, champignons frais, olives",
           "prix": 9.8,
@@ -2257,7 +2257,7 @@
               "prix": 28.5
             }
           ],
-          "image": "assets/img/plats/betting/fruits-de-mer.jpg",
+          "image": "assets/img/plats/freyming/fruits-de-mer.jpg",
           "image_alt": "Fruits de mer — visuel d’illustration",
           "options": [
             "fmt-980-1950-2850",
@@ -2270,7 +2270,7 @@
           "ref_carte": "pizza-16-fruits-de-mer"
         },
         {
-          "id": "betting--dynamite",
+          "id": "freyming--dynamite",
           "nom": "Dynamite",
           "desc": "Sauce tomate et fromage. Salami, jambon, chorizo, merguez, champignons frais, olives",
           "prix": 9.8,
@@ -2294,7 +2294,7 @@
               "prix": 28.5
             }
           ],
-          "image": "assets/img/plats/betting/dynamite.jpg",
+          "image": "assets/img/plats/freyming/dynamite.jpg",
           "image_alt": "Dynamite — visuel d’illustration",
           "options": [
             "fmt-980-1950-2850",
@@ -2307,7 +2307,7 @@
           "ref_carte": "pizza-17-dynamite"
         },
         {
-          "id": "betting--parme",
+          "id": "freyming--parme",
           "nom": "Parme",
           "desc": "Sauce tomate et fromage. Jambon de Parme, champignons frais, olives",
           "prix": 9.8,
@@ -2331,7 +2331,7 @@
               "prix": 28.5
             }
           ],
-          "image": "assets/img/plats/betting/parme.jpg",
+          "image": "assets/img/plats/freyming/parme.jpg",
           "image_alt": "Parme — visuel d’illustration",
           "options": [
             "fmt-980-1950-2850",
@@ -2344,7 +2344,7 @@
           "ref_carte": "pizza-18-parme"
         },
         {
-          "id": "betting--capri",
+          "id": "freyming--capri",
           "nom": "Capri",
           "desc": "Sauce tomate et fromage. Câpres, anchois, champignons frais, jambon, olives",
           "prix": 9.8,
@@ -2368,7 +2368,7 @@
               "prix": 28.5
             }
           ],
-          "image": "assets/img/plats/betting/capri.jpg",
+          "image": "assets/img/plats/freyming/capri.jpg",
           "image_alt": "Capri — visuel d’illustration",
           "options": [
             "fmt-980-1950-2850",
@@ -2381,7 +2381,7 @@
           "ref_carte": "pizza-19-capri"
         },
         {
-          "id": "betting--palm-beach",
+          "id": "freyming--palm-beach",
           "nom": "Palm Beach",
           "desc": "Sauce tomate et fromage. Ananas, champignons frais, jambon, olives",
           "prix": 9.8,
@@ -2405,7 +2405,7 @@
               "prix": 28.5
             }
           ],
-          "image": "assets/img/plats/betting/palm-beach.jpg",
+          "image": "assets/img/plats/freyming/palm-beach.jpg",
           "image_alt": "Palm Beach — visuel d’illustration",
           "options": [
             "fmt-980-1950-2850",
@@ -2418,7 +2418,7 @@
           "ref_carte": "pizza-20-palm-beach"
         },
         {
-          "id": "betting--orientale",
+          "id": "freyming--orientale",
           "nom": "Orientale",
           "desc": "Sauce tomate et fromage. Merguez, poivrons, champignons frais, olives",
           "prix": 9.8,
@@ -2443,7 +2443,7 @@
             }
           ],
           "halal_mention": "Étoile verte du dépliant : viande halal",
-          "image": "assets/img/plats/betting/orientale.jpg",
+          "image": "assets/img/plats/freyming/orientale.jpg",
           "image_alt": "Orientale — visuel d’illustration",
           "options": [
             "fmt-980-1950-2850",
@@ -2456,7 +2456,7 @@
           "ref_carte": "pizza-21-orientale"
         },
         {
-          "id": "betting--saint-tropez",
+          "id": "freyming--saint-tropez",
           "nom": "Saint-Tropez",
           "desc": "Sauce tomate et fromage. Anchois, basilic, tomates fraîches, oignons, cœurs d’artichauts, olives",
           "prix": 9.8,
@@ -2480,7 +2480,7 @@
               "prix": 28.5
             }
           ],
-          "image": "assets/img/plats/betting/saint-tropez.jpg",
+          "image": "assets/img/plats/freyming/saint-tropez.jpg",
           "image_alt": "Saint-Tropez — visuel d’illustration",
           "options": [
             "fmt-980-1950-2850",
@@ -2493,7 +2493,7 @@
           "ref_carte": "pizza-22-saint-tropez"
         },
         {
-          "id": "betting--royale",
+          "id": "freyming--royale",
           "nom": "Royale",
           "desc": "Sauce tomate et fromage. Salami, jambon, champignons frais, cœurs d’artichauts, olives",
           "prix": 9.8,
@@ -2517,7 +2517,7 @@
               "prix": 28.5
             }
           ],
-          "image": "assets/img/plats/betting/royale.jpg",
+          "image": "assets/img/plats/freyming/royale.jpg",
           "image_alt": "Royale — visuel d’illustration",
           "options": [
             "fmt-980-1950-2850",
@@ -2530,7 +2530,7 @@
           "ref_carte": "pizza-23-royale"
         },
         {
-          "id": "betting--mexicaine",
+          "id": "freyming--mexicaine",
           "nom": "Mexicaine",
           "desc": "Sauce tomate et fromage. Chorizo, jambon, maïs, poivrons frais, olives",
           "prix": 9.8,
@@ -2554,7 +2554,7 @@
               "prix": 28.5
             }
           ],
-          "image": "assets/img/plats/betting/mexicaine.jpg",
+          "image": "assets/img/plats/freyming/mexicaine.jpg",
           "image_alt": "Mexicaine — visuel d’illustration",
           "options": [
             "fmt-980-1950-2850",
@@ -2567,7 +2567,7 @@
           "ref_carte": "pizza-24-mexicaine"
         },
         {
-          "id": "betting--kebab",
+          "id": "freyming--kebab",
           "nom": "Kebab",
           "desc": "Sauce tomate et fromage. Viande de kebab, crème fraîche, tomates, poivrons, oignons, olives",
           "prix": 10.5,
@@ -2592,7 +2592,7 @@
             }
           ],
           "halal_mention": "Étoile verte du dépliant : viande halal",
-          "image": "assets/img/plats/betting/kebab.jpg",
+          "image": "assets/img/plats/freyming/kebab.jpg",
           "image_alt": "Kebab — visuel d’illustration",
           "options": [
             "fmt-1050-2100-3000",
@@ -2605,7 +2605,7 @@
           "ref_carte": "pizza-25-kebab"
         },
         {
-          "id": "betting--poulet",
+          "id": "freyming--poulet",
           "nom": "Poulet",
           "desc": "Sauce tomate et fromage. Blanc de poulet mariné, champignons frais, poivrons, olives, sauce andalouse",
           "prix": 10.5,
@@ -2630,7 +2630,7 @@
             }
           ],
           "halal_mention": "Étoile verte du dépliant : viande halal",
-          "image": "assets/img/plats/betting/poulet.jpg",
+          "image": "assets/img/plats/freyming/poulet.jpg",
           "image_alt": "Poulet — visuel d’illustration",
           "options": [
             "fmt-1050-2100-3000",
@@ -2643,7 +2643,7 @@
           "ref_carte": "pizza-26-poulet"
         },
         {
-          "id": "betting--sucuk",
+          "id": "freyming--sucuk",
           "nom": "Sucuk",
           "desc": "Sauce tomate et fromage. Saucisse turque, poivrons, champignons frais, olives",
           "prix": 10.5,
@@ -2679,7 +2679,7 @@
           "ref_carte": "pizza-27-sucuk"
         },
         {
-          "id": "betting--saumon",
+          "id": "freyming--saumon",
           "nom": "Saumon",
           "desc": "Sauce tomate et fromage. Saumon, artichauts",
           "prix": 10.5,
@@ -2703,7 +2703,7 @@
               "prix": 30
             }
           ],
-          "image": "assets/img/plats/betting/saumon.jpg",
+          "image": "assets/img/plats/freyming/saumon.jpg",
           "image_alt": "Saumon — visuel d’illustration",
           "options": [
             "fmt-1050-2100-3000",
@@ -2716,7 +2716,7 @@
           "ref_carte": "pizza-28-saumon"
         },
         {
-          "id": "betting--speciale",
+          "id": "freyming--speciale",
           "nom": "Spéciale",
           "desc": "Sauce tomate et fromage. 4 ingrédients au choix",
           "prix": 10.5,
@@ -2741,7 +2741,7 @@
             }
           ],
           "image_exemple": "Exemple : jambon, champignons, poivrons et olives.",
-          "image": "assets/img/plats/betting/speciale.jpg",
+          "image": "assets/img/plats/freyming/speciale.jpg",
           "image_alt": "Spéciale — visuel d’illustration",
           "options": [
             "fmt-1050-2100-3000",
@@ -2755,7 +2755,7 @@
           "ref_carte": "pizza-29-speciale"
         },
         {
-          "id": "betting--o-cadre",
+          "id": "freyming--o-cadre",
           "nom": "O’Cadre",
           "desc": "Sauce tomate et fromage. Roquette, jambon de Parme, copeaux de parmesan, crème balsamique, tomates cerises · Pizza tiède",
           "prix": 10.5,
@@ -2779,7 +2779,7 @@
               "prix": 30
             }
           ],
-          "image": "assets/img/plats/betting/o-cadre.jpg",
+          "image": "assets/img/plats/freyming/o-cadre.jpg",
           "image_alt": "O’Cadre — visuel d’illustration",
           "options": [
             "fmt-1050-2100-3000",
@@ -2792,7 +2792,7 @@
           "ref_carte": "pizza-30-o-cadre"
         },
         {
-          "id": "betting--texane",
+          "id": "freyming--texane",
           "nom": "Texane",
           "desc": "Sauce tomate et fromage. Viande de bœuf hachée, poivrons, oignons, champignons frais, sauce barbecue, olives",
           "prix": 10.5,
@@ -2817,7 +2817,7 @@
             }
           ],
           "halal_mention": "Étoile verte du dépliant : viande halal",
-          "image": "assets/img/plats/betting/texane.jpg",
+          "image": "assets/img/plats/freyming/texane.jpg",
           "image_alt": "Texane — visuel d’illustration",
           "options": [
             "fmt-1050-2100-3000",
@@ -2830,7 +2830,7 @@
           "ref_carte": "pizza-31-texane"
         },
         {
-          "id": "betting--dijonnaise",
+          "id": "freyming--dijonnaise",
           "nom": "Dijonnaise",
           "desc": "Sauce tomate et fromage. Poulet, moutarde, oignons, tomates fraîches, basilic",
           "prix": 10.5,
@@ -2855,7 +2855,7 @@
             }
           ],
           "halal_mention": "Étoile verte du dépliant : viande halal",
-          "image": "assets/img/plats/betting/dijonnaise.jpg",
+          "image": "assets/img/plats/freyming/dijonnaise.jpg",
           "image_alt": "Dijonnaise — visuel d’illustration",
           "options": [
             "fmt-1050-2100-3000",
@@ -2868,7 +2868,7 @@
           "ref_carte": "pizza-32-dijonnaise"
         },
         {
-          "id": "betting--poivre",
+          "id": "freyming--poivre",
           "nom": "Poivre",
           "desc": "Viande hachée, base poivrée, beurre persillé, oignons",
           "prix": 10.5,
@@ -2893,7 +2893,7 @@
             }
           ],
           "halal_mention": "Étoile verte du dépliant : viande halal",
-          "image": "assets/img/plats/betting/poivre.jpg",
+          "image": "assets/img/plats/freyming/poivre.jpg",
           "image_alt": "Poivre — visuel d’illustration",
           "options": [
             "fmt-1050-2100-3000",
@@ -2906,7 +2906,7 @@
           "ref_carte": "pizza-33-poivre"
         },
         {
-          "id": "betting--bacon",
+          "id": "freyming--bacon",
           "nom": "Bacon",
           "desc": "Double pâte fromage, mi-crème, mi-tomate, bacon, oignons, tomates fraîches, emmental · Uniquement en 29 cm",
           "prix": 11,
@@ -2922,7 +2922,7 @@
               "prix": 11
             }
           ],
-          "image": "assets/img/plats/betting/bacon.jpg",
+          "image": "assets/img/plats/freyming/bacon.jpg",
           "image_alt": "Bacon — visuel d’illustration",
           "options": [
             "fmt-1100-x-x",
@@ -2933,7 +2933,7 @@
           "ref_carte": "pizza-34-bacon"
         },
         {
-          "id": "betting--kansas",
+          "id": "freyming--kansas",
           "nom": "Kansas",
           "desc": "Double pâte fromage, mi-crème, mi-tomate, viande hachée de bœuf, oignons, tomates fraîches, emmental · Uniquement en 29 cm",
           "prix": 11,
@@ -2950,7 +2950,7 @@
             }
           ],
           "halal_mention": "Étoile verte du dépliant : viande halal",
-          "image": "assets/img/plats/betting/kansas.jpg",
+          "image": "assets/img/plats/freyming/kansas.jpg",
           "image_alt": "Kansas — visuel d’illustration",
           "options": [
             "fmt-1100-x-x",
@@ -2966,11 +2966,11 @@
       "id": "flamms",
       "nom": "Flamms",
       "sous_titre": "9 recettes · 29 cm, 40 cm ou 40 × 60 cm",
-      "image": "assets/img/plats/betting/flamm.jpg",
+      "image": "assets/img/plats/freyming/flamm.jpg",
       "image_largeur": 768,
       "items": [
         {
-          "id": "betting--flamm",
+          "id": "freyming--flamm",
           "nom": "Flamm",
           "desc": "Base crème fraîche. Lardons, oignons",
           "prix": 8.5,
@@ -2992,7 +2992,7 @@
               "prix": 24.5
             }
           ],
-          "image": "assets/img/plats/betting/flamm.jpg",
+          "image": "assets/img/plats/freyming/flamm.jpg",
           "image_alt": "Flamm — visuel d’illustration",
           "options": [
             "fmt-850-1700-2450",
@@ -3005,7 +3005,7 @@
           "ref_carte": "flamm-flamm"
         },
         {
-          "id": "betting--flamm-gratinee",
+          "id": "freyming--flamm-gratinee",
           "nom": "Flamm Gratinée",
           "desc": "Base crème fraîche. Lardons, oignons, mozzarella",
           "prix": 9,
@@ -3027,7 +3027,7 @@
               "prix": 26
             }
           ],
-          "image": "assets/img/plats/betting/flamm-gratinee.jpg",
+          "image": "assets/img/plats/freyming/flamm-gratinee.jpg",
           "image_alt": "Flamm Gratinée — visuel d’illustration",
           "options": [
             "fmt-900-1800-2600",
@@ -3040,7 +3040,7 @@
           "ref_carte": "flamm-gratinee"
         },
         {
-          "id": "betting--flamm-forestiere",
+          "id": "freyming--flamm-forestiere",
           "nom": "Flamm Forestière",
           "desc": "Base crème fraîche. Lardons, champignons frais, oignons, mozzarella",
           "prix": 9.5,
@@ -3062,7 +3062,7 @@
               "prix": 27.5
             }
           ],
-          "image": "assets/img/plats/betting/flamm-forestiere.jpg",
+          "image": "assets/img/plats/freyming/flamm-forestiere.jpg",
           "image_alt": "Flamm Forestière — visuel d’illustration",
           "options": [
             "fmt-950-1900-2750",
@@ -3075,7 +3075,7 @@
           "ref_carte": "flamm-forestiere"
         },
         {
-          "id": "betting--flamm-provencale",
+          "id": "freyming--flamm-provencale",
           "nom": "Flamm Provençale",
           "desc": "Base crème fraîche. Jambon blanc, raclette, oignons, tomates, mozzarella",
           "prix": 10,
@@ -3097,7 +3097,7 @@
               "prix": 29
             }
           ],
-          "image": "assets/img/plats/betting/flamm-provencale.jpg",
+          "image": "assets/img/plats/freyming/flamm-provencale.jpg",
           "image_alt": "Flamm Provençale — visuel d’illustration",
           "options": [
             "fmt-1000-2000-2900",
@@ -3110,7 +3110,7 @@
           "ref_carte": "flamm-provencale"
         },
         {
-          "id": "betting--flamm-raclette",
+          "id": "freyming--flamm-raclette",
           "nom": "Flamm Raclette",
           "desc": "Base crème fraîche. Jambon fumé, pommes de terre, raclette, oignons, mozzarella",
           "prix": 10.5,
@@ -3132,7 +3132,7 @@
               "prix": 29.5
             }
           ],
-          "image": "assets/img/plats/betting/flamm-raclette.jpg",
+          "image": "assets/img/plats/freyming/flamm-raclette.jpg",
           "image_alt": "Flamm Raclette — visuel d’illustration",
           "options": [
             "fmt-1050-2100-2950",
@@ -3145,7 +3145,7 @@
           "ref_carte": "flamm-raclette"
         },
         {
-          "id": "betting--flamm-carbo",
+          "id": "freyming--flamm-carbo",
           "nom": "Flamm Carbo",
           "desc": "Base sauce carbonara, parmesan, œuf",
           "prix": 10.5,
@@ -3177,7 +3177,7 @@
           "ref_carte": "flamm-carbo"
         },
         {
-          "id": "betting--flamm-saumon",
+          "id": "freyming--flamm-saumon",
           "nom": "Flamm Saumon",
           "desc": "Base crème fraîche. Saumon, oignons, mozzarella",
           "prix": 11.5,
@@ -3199,7 +3199,7 @@
               "prix": 33
             }
           ],
-          "image": "assets/img/plats/betting/flamm-saumon.jpg",
+          "image": "assets/img/plats/freyming/flamm-saumon.jpg",
           "image_alt": "Flamm Saumon — visuel d’illustration",
           "options": [
             "fmt-1150-2300-3300",
@@ -3212,7 +3212,7 @@
           "ref_carte": "flamm-saumon"
         },
         {
-          "id": "betting--flamm-poulet",
+          "id": "freyming--flamm-poulet",
           "nom": "Flamm Poulet",
           "desc": "Base crème fraîche. Blanc de poulet mariné, champignons frais, poivrons, olives, mozzarella",
           "prix": 11.5,
@@ -3235,7 +3235,7 @@
             }
           ],
           "halal_mention": "Étoile verte du dépliant : viande halal",
-          "image": "assets/img/plats/betting/flamm-poulet.jpg",
+          "image": "assets/img/plats/freyming/flamm-poulet.jpg",
           "image_alt": "Flamm Poulet — visuel d’illustration",
           "options": [
             "fmt-1150-2300-3300",
@@ -3247,7 +3247,7 @@
           "ref_carte": "flamm-poulet"
         },
         {
-          "id": "betting--flamm-saint-jacques",
+          "id": "freyming--flamm-saint-jacques",
           "nom": "Flamm Saint-Jacques",
           "desc": "Base crème fraîche. Noix de Saint-Jacques, moules, persil, mozzarella",
           "prix": 12,
@@ -3269,7 +3269,7 @@
               "prix": 34
             }
           ],
-          "image": "assets/img/plats/betting/flamm-saint-jacques.jpg",
+          "image": "assets/img/plats/freyming/flamm-saint-jacques.jpg",
           "image_alt": "Flamm Saint-Jacques — visuel d’illustration",
           "options": [
             "fmt-1200-2400-3400",
@@ -3286,16 +3286,16 @@
       "id": "pates",
       "nom": "Pâtes fraîches",
       "sous_titre": "5 formes, 11 sauces maison et fromage au choix",
-      "image": "assets/img/plats/betting/pates-composer.jpg",
+      "image": "assets/img/plats/freyming/pates-composer.jpg",
       "image_largeur": 768,
       "items": [
         {
-          "id": "betting--pates-composer",
+          "id": "freyming--pates-composer",
           "nom": "Pâtes fraîches à composer",
           "desc": "Spaghettis, Penne Rigate, Fusilli, Tagliatelles ou Gnocchis. Fabriquées sur place. Base 9,80 € ; une sauce maison à choisir en supplément (dès +1,00 €). Un fromage inclus.",
           "prix": 9.8,
           "prix_min_cents": 1080,
-          "image": "assets/img/plats/betting/pates-composer.jpg",
+          "image": "assets/img/plats/freyming/pates-composer.jpg",
           "image_alt": "Pâtes fraîches à composer — visuel d’illustration",
           "options": [
             "forme-pates",
@@ -3312,16 +3312,16 @@
       "id": "raviolis",
       "nom": "Raviolis maison",
       "sous_titre": "4 farces, 11 sauces maison et fromage au choix",
-      "image": "assets/img/plats/betting/raviolis-maison.jpg",
+      "image": "assets/img/plats/freyming/raviolis-maison.jpg",
       "image_largeur": 768,
       "items": [
         {
-          "id": "betting--raviolis-maison",
+          "id": "freyming--raviolis-maison",
           "nom": "Raviolis à composer",
           "desc": "Speck (lardons), Champignons, Ricotta (+ épinards) ou Saumon (+1,70 €). Pâtes fraîches fabriquées sur place. Base 10,80 € ; une sauce maison à choisir en supplément (dès +1,00 €). Un fromage inclus.",
           "prix": 10.8,
           "prix_min_cents": 1180,
-          "image": "assets/img/plats/betting/raviolis-maison.jpg",
+          "image": "assets/img/plats/freyming/raviolis-maison.jpg",
           "image_alt": "Raviolis à composer — visuel d’illustration",
           "options": [
             "farce-raviolis",
@@ -3338,30 +3338,30 @@
       "id": "specialites",
       "nom": "Spécialités italiennes",
       "sous_titre": "Arancini à la viande et lasagnes bolognaise",
-      "image": "assets/img/plats/betting/arancini-viande.jpg",
+      "image": "assets/img/plats/freyming/arancini-viande.jpg",
       "image_largeur": 768,
       "items": [
         {
-          "id": "betting--arancini-viande",
+          "id": "freyming--arancini-viande",
           "nom": "Arancini à la viande",
           "desc": "Boules de riz, petits pois, sauce tomate, mozzarella, viande hachée · Les 2 avec salade fraîcheur",
           "prix": 13.8,
           "prix_min_cents": 1380,
           "halal_carte": true,
           "halal_mention": "Étoile verte du dépliant : viande halal",
-          "image": "assets/img/plats/betting/arancini-viande.jpg",
+          "image": "assets/img/plats/freyming/arancini-viande.jpg",
           "image_alt": "Arancini à la viande — visuel d’illustration",
           "ref_carte": "specialite-arancina-a-la-viande"
         },
         {
-          "id": "betting--lasagnes-bolognaise",
+          "id": "freyming--lasagnes-bolognaise",
           "nom": "Lasagnes bolognaise",
           "desc": "La part avec salade fraîcheur",
           "prix": 12.8,
           "prix_min_cents": 1280,
           "halal_carte": true,
           "halal_mention": "Étoile verte du dépliant : viande halal",
-          "image": "assets/img/plats/betting/lasagnes-bolognaise.jpg",
+          "image": "assets/img/plats/freyming/lasagnes-bolognaise.jpg",
           "image_alt": "Lasagnes bolognaise — visuel d’illustration",
           "ref_carte": "specialite-lasagnes-bolognaise"
         }
@@ -3371,66 +3371,66 @@
       "id": "viandes",
       "nom": "Viandes",
       "sous_titre": "5 escalopes de poulet, pâtes fraîches et salade",
-      "image": "assets/img/plats/betting/escalope-panee.jpg",
+      "image": "assets/img/plats/freyming/escalope-panee.jpg",
       "image_largeur": 768,
       "items": [
         {
-          "id": "betting--escalope-panee",
+          "id": "freyming--escalope-panee",
           "nom": "Escalope panée",
           "desc": "Escalope de poulet panée · Avec pâtes fraîches et salade",
           "prix": 12.9,
           "prix_min_cents": 1290,
           "halal_carte": true,
           "halal_mention": "Étoile verte du dépliant : viande halal",
-          "image": "assets/img/plats/betting/escalope-panee.jpg",
+          "image": "assets/img/plats/freyming/escalope-panee.jpg",
           "image_alt": "Escalope panée — visuel d’illustration",
           "ref_carte": "viande-escalope-panee"
         },
         {
-          "id": "betting--escalope-forestiere",
+          "id": "freyming--escalope-forestiere",
           "nom": "Escalope forestière",
           "desc": "Escalope de poulet panée, crème, champignons · Avec pâtes fraîches et salade",
           "prix": 14.5,
           "prix_min_cents": 1450,
           "halal_carte": true,
           "halal_mention": "Étoile verte du dépliant : viande halal",
-          "image": "assets/img/plats/betting/escalope-forestiere.jpg",
+          "image": "assets/img/plats/freyming/escalope-forestiere.jpg",
           "image_alt": "Escalope forestière — visuel d’illustration",
           "ref_carte": "viande-escalope-forestiere"
         },
         {
-          "id": "betting--escalope-parmigiana",
+          "id": "freyming--escalope-parmigiana",
           "nom": "Escalope parmigiana",
           "desc": "Escalope de poulet panée, sauce tomate, aubergine, tomates, parmesan · Avec pâtes fraîches et salade",
           "prix": 14.5,
           "prix_min_cents": 1450,
           "halal_carte": true,
           "halal_mention": "Étoile verte du dépliant : viande halal",
-          "image": "assets/img/plats/betting/escalope-parmigiana.jpg",
+          "image": "assets/img/plats/freyming/escalope-parmigiana.jpg",
           "image_alt": "Escalope parmigiana — visuel d’illustration",
           "ref_carte": "viande-escalope-parmigiana"
         },
         {
-          "id": "betting--escalope-curry",
+          "id": "freyming--escalope-curry",
           "nom": "Escalope curry",
           "desc": "Escalope de poulet panée, sauce curry, poivrons, oignons · Avec pâtes fraîches et salade",
           "prix": 14.5,
           "prix_min_cents": 1450,
           "halal_carte": true,
           "halal_mention": "Étoile verte du dépliant : viande halal",
-          "image": "assets/img/plats/betting/escalope-curry.jpg",
+          "image": "assets/img/plats/freyming/escalope-curry.jpg",
           "image_alt": "Escalope curry — visuel d’illustration",
           "ref_carte": "viande-escalope-curry"
         },
         {
-          "id": "betting--escalope-gorgonzola",
+          "id": "freyming--escalope-gorgonzola",
           "nom": "Escalope gorgonzola",
           "desc": "Escalope de poulet panée, gorgonzola, crème, mozzarella · Avec pâtes fraîches et salade",
           "prix": 14.5,
           "prix_min_cents": 1450,
           "halal_carte": true,
           "halal_mention": "Étoile verte du dépliant : viande halal",
-          "image": "assets/img/plats/betting/escalope-gorgonzola.jpg",
+          "image": "assets/img/plats/freyming/escalope-gorgonzola.jpg",
           "image_alt": "Escalope gorgonzola — visuel d’illustration",
           "ref_carte": "viande-escalope-gorgonzola"
         }
@@ -3440,112 +3440,112 @@
       "id": "salades",
       "nom": "Salades fraîches",
       "sous_titre": "10 recettes",
-      "image": "assets/img/plats/betting/salade-fraicheur.jpg",
+      "image": "assets/img/plats/freyming/salade-fraicheur.jpg",
       "image_largeur": 768,
       "items": [
         {
-          "id": "betting--salade-fraicheur",
+          "id": "freyming--salade-fraicheur",
           "nom": "Salade fraîcheur",
           "desc": "Salade verte, tomates, croûtons de pain, olives",
           "prix": 3,
           "prix_min_cents": 300,
           "halal_carte": false,
-          "image": "assets/img/plats/betting/salade-fraicheur.jpg",
+          "image": "assets/img/plats/freyming/salade-fraicheur.jpg",
           "image_alt": "Salade fraîcheur — visuel d’illustration",
           "ref_carte": "salade-fraicheur"
         },
         {
-          "id": "betting--salade-vosgienne",
+          "id": "freyming--salade-vosgienne",
           "nom": "Vosgienne",
           "desc": "Salade verte, tomates, crème fraîche, lardons, croûtons de pain, olives",
           "prix": 12,
           "prix_min_cents": 1200,
           "halal_carte": false,
-          "image": "assets/img/plats/betting/salade-vosgienne.jpg",
+          "image": "assets/img/plats/freyming/salade-vosgienne.jpg",
           "image_alt": "Vosgienne — visuel d’illustration",
           "ref_carte": "salade-vosgienne"
         },
         {
-          "id": "betting--salade-oceane",
+          "id": "freyming--salade-oceane",
           "nom": "Océane",
           "desc": "Salade verte, thon, tomates, œuf, olives",
           "prix": 11,
           "prix_min_cents": 1100,
           "halal_carte": false,
-          "image": "assets/img/plats/betting/salade-oceane.jpg",
+          "image": "assets/img/plats/freyming/salade-oceane.jpg",
           "image_alt": "Océane — visuel d’illustration",
           "ref_carte": "salade-oceane"
         },
         {
-          "id": "betting--salade-nicoise",
+          "id": "freyming--salade-nicoise",
           "nom": "Niçoise",
           "desc": "Salade verte, tomates, œufs durs, anchois, maïs, olives",
           "prix": 11,
           "prix_min_cents": 1100,
           "halal_carte": false,
-          "image": "assets/img/plats/betting/salade-nicoise.jpg",
+          "image": "assets/img/plats/freyming/salade-nicoise.jpg",
           "image_alt": "Niçoise — visuel d’illustration",
           "ref_carte": "salade-nicoise"
         },
         {
-          "id": "betting--salade-ocadre",
+          "id": "freyming--salade-ocadre",
           "nom": "O’Cadre",
           "desc": "Salade verte, roquette, copeaux de parmesan, tomates, crème balsamique, jambon de Parme, olives",
           "prix": 13,
           "prix_min_cents": 1300,
           "halal_carte": false,
-          "image": "assets/img/plats/betting/salade-ocadre.jpg",
+          "image": "assets/img/plats/freyming/salade-ocadre.jpg",
           "image_alt": "O’Cadre — visuel d’illustration",
           "ref_carte": "salade-o-cadre"
         },
         {
-          "id": "betting--salade-cesar",
+          "id": "freyming--salade-cesar",
           "nom": "César",
           "desc": "Salade verte, tomates, copeaux de parmesan, œuf dur, blancs de poulet panés, sauce césar",
           "prix": 13,
           "prix_min_cents": 1300,
           "halal_carte": true,
           "halal_mention": "Étoile verte du dépliant : viande halal",
-          "image": "assets/img/plats/betting/salade-cesar.jpg",
+          "image": "assets/img/plats/freyming/salade-cesar.jpg",
           "image_alt": "César — visuel d’illustration",
           "ref_carte": "salade-cesar"
         },
         {
-          "id": "betting--salade-kebab",
+          "id": "freyming--salade-kebab",
           "nom": "Kebab",
           "desc": "Salade verte, tomates, oignons, olives, viande kebab, sauce kebab",
           "prix": 12,
           "prix_min_cents": 1200,
           "halal_carte": true,
           "halal_mention": "Étoile verte du dépliant : viande halal",
-          "image": "assets/img/plats/betting/salade-kebab.jpg",
+          "image": "assets/img/plats/freyming/salade-kebab.jpg",
           "image_alt": "Kebab — visuel d’illustration",
           "ref_carte": "salade-kebab"
         },
         {
-          "id": "betting--salade-poulet-marine",
+          "id": "freyming--salade-poulet-marine",
           "nom": "Poulet mariné",
           "desc": "Salade verte, tomates, olives, oignons, champignons frais, poulet mariné",
           "prix": 12,
           "prix_min_cents": 1200,
           "halal_carte": false,
-          "image": "assets/img/plats/betting/salade-poulet-marine.jpg",
+          "image": "assets/img/plats/freyming/salade-poulet-marine.jpg",
           "image_alt": "Poulet mariné — visuel d’illustration",
           "ref_carte": "salade-poulet-marine"
         },
         {
-          "id": "betting--salade-saumon",
+          "id": "freyming--salade-saumon",
           "nom": "Saumon",
           "desc": "Salade verte, saumon, oignons, tomates, olives, aneth",
           "prix": 13.5,
           "prix_min_cents": 1350,
           "halal_carte": false,
-          "image": "assets/img/plats/betting/salade-saumon.jpg",
+          "image": "assets/img/plats/freyming/salade-saumon.jpg",
           "image_alt": "Saumon — visuel d’illustration",
           "ref_carte": "salade-saumon"
         },
         {
-          "id": "betting--salade-parisienne",
+          "id": "freyming--salade-parisienne",
           "nom": "Parisienne",
           "desc": "Salade verte, tomates, jambon, œuf, emmental, olives",
           "prix": 12,
@@ -3559,11 +3559,11 @@
       "id": "desserts",
       "nom": "Desserts maison",
       "sous_titre": "Pizza dessert et tiramisu",
-      "image": "assets/img/plats/betting/pizza-dessert.jpg",
+      "image": "assets/img/plats/freyming/pizza-dessert.jpg",
       "image_largeur": 768,
       "items": [
         {
-          "id": "betting--pizza-dessert",
+          "id": "freyming--pizza-dessert",
           "nom": "Pizza dessert",
           "desc": "Base : Nutella. Nappage : chocolat. Fruits : poire, banane, ananas, pomme ou fraise (selon saison)",
           "prix": 11,
@@ -3584,7 +3584,7 @@
             }
           ],
           "image_exemple": "Exemple avec banane.",
-          "image": "assets/img/plats/betting/pizza-dessert.jpg",
+          "image": "assets/img/plats/freyming/pizza-dessert.jpg",
           "image_alt": "Pizza dessert — visuel d’illustration",
           "options": [
             "fmt-parts-1100-2000-3000",
@@ -3593,13 +3593,13 @@
           "ref_carte": "dessert-pizza-nutella"
         },
         {
-          "id": "betting--tiramisu",
+          "id": "freyming--tiramisu",
           "nom": "Tiramisu",
           "desc": "Au choix : nature / nutella / speculos · La portion",
           "prix": 4,
           "prix_min_cents": 400,
           "halal_carte": false,
-          "image": "assets/img/plats/betting/tiramisu.jpg",
+          "image": "assets/img/plats/freyming/tiramisu.jpg",
           "image_alt": "Tiramisu — visuel d’illustration",
           "options": [
             "parfum-tiramisu"
@@ -3612,18 +3612,18 @@
       "id": "boissons",
       "nom": "Boissons",
       "sous_titre": "Sodas, eaux, bières et vins",
-      "image": "assets/img/plats/betting/sodas-33.jpg",
+      "image": "assets/img/plats/freyming/sodas-33.jpg",
       "image_largeur": 768,
       "items": [
         {
-          "id": "betting--sodas-33",
+          "id": "freyming--sodas-33",
           "nom": "Sodas 33 cl",
           "desc": "33 cl · Coca-Cola, Coca-Zero, Coca-Cherry, Sprite, Fanta Orange, Ice-Tea, Oasis Tropical, Oasis Fruits Rouges",
           "prix": 2,
           "prix_min_cents": 200,
           "halal_carte": false,
           "volume_ml": 330,
-          "image": "assets/img/plats/betting/sodas-33.jpg",
+          "image": "assets/img/plats/freyming/sodas-33.jpg",
           "image_alt": "Sodas 33 cl — visuel d’illustration",
           "options": [
             "choix-sodas-33"
@@ -3631,14 +3631,14 @@
           "ref_carte": "boisson-sodas-33-cl"
         },
         {
-          "id": "betting--maxi-sodas",
+          "id": "freyming--maxi-sodas",
           "nom": "Maxi sodas 1,25 L",
           "desc": "1,25 L · Coca-Cola, Coca-Zero, Coca-Cherry, Sprite, Fanta Orange, Ice-Tea",
           "prix": 4,
           "prix_min_cents": 400,
           "halal_carte": false,
           "volume_ml": 1250,
-          "image": "assets/img/plats/betting/maxi-sodas.jpg",
+          "image": "assets/img/plats/freyming/maxi-sodas.jpg",
           "image_alt": "Maxi sodas 1,25 L — visuel d’illustration",
           "options": [
             "choix-maxi-sodas"
@@ -3646,19 +3646,19 @@
           "ref_carte": "boisson-maxi-sodas-1-25-l"
         },
         {
-          "id": "betting--eaux-minerales-50",
+          "id": "freyming--eaux-minerales-50",
           "nom": "Eaux minérales 50 cl",
           "desc": "50 cl",
           "prix": 2,
           "prix_min_cents": 200,
           "halal_carte": false,
           "volume_ml": 500,
-          "image": "assets/img/plats/betting/eaux-minerales-50.jpg",
+          "image": "assets/img/plats/freyming/eaux-minerales-50.jpg",
           "image_alt": "Eaux minérales 50 cl — visuel d’illustration",
           "ref_carte": "boisson-eaux-minerales-50-cl"
         },
         {
-          "id": "betting--kronenbourg",
+          "id": "freyming--kronenbourg",
           "nom": "Kronenbourg 25 cl",
           "desc": "25 cl · 4,2°",
           "prix": 2.5,
@@ -3666,12 +3666,12 @@
           "halal_carte": false,
           "volume_ml": 250,
           "alcool_degres": 4.2,
-          "image": "assets/img/plats/betting/kronenbourg.jpg",
+          "image": "assets/img/plats/freyming/kronenbourg.jpg",
           "image_alt": "Kronenbourg 25 cl — visuel d’illustration",
           "ref_carte": "boisson-kronenbourg-25-cl"
         },
         {
-          "id": "betting--heineken",
+          "id": "freyming--heineken",
           "nom": "Heineken 33 cl",
           "desc": "33 cl · 5°",
           "prix": 3.3,
@@ -3679,12 +3679,12 @@
           "halal_carte": false,
           "volume_ml": 330,
           "alcool_degres": 5,
-          "image": "assets/img/plats/betting/heineken.jpg",
+          "image": "assets/img/plats/freyming/heineken.jpg",
           "image_alt": "Heineken 33 cl — visuel d’illustration",
           "ref_carte": "boisson-heineken-33-cl"
         },
         {
-          "id": "betting--desperados",
+          "id": "freyming--desperados",
           "nom": "Desperados 33 cl",
           "desc": "33 cl · 5,9°",
           "prix": 3.8,
@@ -3692,12 +3692,12 @@
           "halal_carte": false,
           "volume_ml": 330,
           "alcool_degres": 5.9,
-          "image": "assets/img/plats/betting/desperados.jpg",
+          "image": "assets/img/plats/freyming/desperados.jpg",
           "image_alt": "Desperados 33 cl — visuel d’illustration",
           "ref_carte": "boisson-desperados-33-cl"
         },
         {
-          "id": "betting--vin-rose",
+          "id": "freyming--vin-rose",
           "nom": "Vin rosé 75 cl",
           "desc": "75 cl · 12,5°",
           "prix": 10.8,
@@ -3705,12 +3705,12 @@
           "halal_carte": false,
           "volume_ml": 750,
           "alcool_degres": 12.5,
-          "image": "assets/img/plats/betting/vin-rose.jpg",
+          "image": "assets/img/plats/freyming/vin-rose.jpg",
           "image_alt": "Vin rosé 75 cl — visuel d’illustration",
           "ref_carte": "boisson-vin-rose-75-cl"
         },
         {
-          "id": "betting--vin-rouge",
+          "id": "freyming--vin-rouge",
           "nom": "Vin rouge 75 cl",
           "desc": "75 cl · 12,5°",
           "prix": 11.8,
@@ -3718,12 +3718,12 @@
           "halal_carte": false,
           "volume_ml": 750,
           "alcool_degres": 12.5,
-          "image": "assets/img/plats/betting/vin-rouge.jpg",
+          "image": "assets/img/plats/freyming/vin-rouge.jpg",
           "image_alt": "Vin rouge 75 cl — visuel d’illustration",
           "ref_carte": "boisson-vin-rouge-75-cl"
         },
         {
-          "id": "betting--lambrusco",
+          "id": "freyming--lambrusco",
           "nom": "Lambrusco 75 cl",
           "desc": "75 cl · 12,5°",
           "prix": 12.8,
@@ -3741,12 +3741,12 @@
     "merlebach"
   ],
   "source_carte": {
-    "restaurant": "Betting",
+    "restaurant": "Freyming",
     "fichiers": [
       "ocadre-betting-2.jpg",
       "ocadre-betting-1.jpg"
     ],
-    "origine": "Scans du dépliant Betting publiés sur ocadre.com",
+    "origine": "Scans du dépliant Freyming publiés sur ocadre.com",
     "date_lecture": "2026-12-03",
     "depliant_date": false,
     "releve": "docs/carte-2026-12/catalogue.json",

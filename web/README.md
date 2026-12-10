@@ -4,6 +4,6 @@ Le design, les photos cadrées et les effets reprennent la nouvelle archive four
 
 Lire le [guide du projet fusionné](../README.md) pour l’aperçu et le lancement complet. Le site et l’application native utilisent l’API commune de `../server/` sous `/api`.
 
-La configuration web est dans `assets/js/config.js`. Le catalogue de Forbach est `assets/data/menu.json` ; celui de Betting, `assets/data/menu-autres.json`, est généré par `node tools/build-betting-catalogue.cjs` (ne pas le modifier à la main, voir `../CARTE-BETTING.md`). Après changement, relancer le seed du serveur. Les tarifs livrés restent indicatifs et doivent être validés par le restaurant.
+La configuration web est dans `assets/js/config.js`. Le catalogue de Forbach est `assets/data/menu.json` ; celui de Freyming, `assets/data/menu-autres.json`, est généré par `node tools/build-freyming-catalogue.cjs` (ne pas le modifier à la main, voir `../CARTE-FREYMING.md`). Après changement, relancer le seed du serveur. Les tarifs livrés restent indicatifs et doivent être validés par le restaurant.
 
 Le site et l’API partagent obligatoirement la même origine. La session web utilise un cookie HttpOnly et un jeton CSRF en mémoire. Les scripts de démarrage sont externalisés pour fonctionner avec la politique CSP stricte livrée par le serveur et l’aperçu. Les styles inline restent autorisés pour les propriétés de mise en page et les animations du design.

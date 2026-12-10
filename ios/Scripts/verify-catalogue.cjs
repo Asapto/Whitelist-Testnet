@@ -13,12 +13,12 @@ const entries = [...source.matchAll(/^        "([a-z0-9-]+)": "(Dish_[a-z0-9_]+)
 const mapping = new Map(entries.map(match => [match[1], match[2]]));
 const pathEntries = [...source.matchAll(/^        "(assets\/img\/plats\/[^\"]+)": "(Dish_[a-z0-9_]+)",$/gm)];
 const imagePaths = new Map(pathEntries.map(match => [match[1], match[2]]));
-// Counts are derived from the catalogues; a Betting dish without its own photo has no bundled image.
+// Counts are derived from the catalogues; a Freyming dish without its own photo has no bundled image.
 const illustrated = products.filter(product => product.image !== undefined);
 const withoutPhoto = products.filter(product => product.image === undefined);
 assert.equal(forbachProducts.length, 77);
 assert.ok(forbachProducts.every(product => product.id.startsWith('forbach--') && product.image));
-assert.ok(otherProducts.length > 0 && otherProducts.every(product => product.id.startsWith('betting--')));
+assert.ok(otherProducts.length > 0 && otherProducts.every(product => product.id.startsWith('freyming--')));
 assert.equal(new Set(products.map(product => product.id)).size, products.length);
 assert.equal(entries.length, illustrated.length);
 assert.equal(mapping.size, illustrated.length);
@@ -65,9 +65,9 @@ for (const product of illustrated) {
     assert.ok(fs.readFileSync(target).equals(fs.readFileSync(original)), `Outdated photo: ${product.id}`);
   }
 }
-assert.ok(mapping.get('forbach--reine') && mapping.get('betting--reine'));
-assert.notEqual(mapping.get('forbach--reine'), mapping.get('betting--reine'));
-assert.notEqual(imagePaths.get('assets/img/plats/forbach/reine.jpg'), imagePaths.get('assets/img/plats/betting/reine.jpg'));
+assert.ok(mapping.get('forbach--reine') && mapping.get('freyming--reine'));
+assert.notEqual(mapping.get('forbach--reine'), mapping.get('freyming--reine'));
+assert.notEqual(imagePaths.get('assets/img/plats/forbach/reine.jpg'), imagePaths.get('assets/img/plats/freyming/reine.jpg'));
 assert.equal(imagePaths.get('assets/img/plats/reine.jpg'), undefined);
 const square = fs.readFileSync(path.join(iosRoot, 'Sources/Views/ContentView.swift'), 'utf8');
 assert.ok(square.includes('productId != nil && (url ?? "").isEmpty'), 'A product without a photo must render the neutral frame');

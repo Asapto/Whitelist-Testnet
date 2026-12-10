@@ -76,7 +76,7 @@ test('every printed pizza and flamm format matches source plus size-dependent su
   }
 });
 
-test('menus stay isolated: 77 Forbach products, the Betting leaflet products apart', async () => {
+test('menus stay isolated: 77 Forbach products, the Freyming leaflet products apart', async () => {
   const controller = new CatalogController(prisma, service);
   const expectedOtherIds = readOtherCatalogue().categories.flatMap((category) => category.items.map((p) => p.id));
   const idsFor = (menu) => menu.categories.flatMap((category) => category.products.map((p) => p.id));
@@ -87,7 +87,7 @@ test('menus stay isolated: 77 Forbach products, the Betting leaflet products apa
     const menu = await controller.menu(restaurantId), ids = idsFor(menu);
     assert.deepEqual(new Set(ids), new Set(expectedOtherIds));
     assert.equal(ids.length, expectedOtherIds.length);
-    assert.ok(ids.every((id) => id.startsWith('betting--')));
+    assert.ok(ids.every((id) => id.startsWith('freyming--')));
     assert.ok(ids.every((id) => !id.startsWith('forbach--')));
     for (const category of menu.categories) for (const p of category.products) {
       assert.deepEqual(p.restaurantIds, ['merlebach']);
@@ -111,9 +111,9 @@ test('a valid available product cannot cross restaurant boundaries when creating
   assert.equal(await prisma.order.count({ where: { userId: user.id } }), 0);
 });
 
-test('Betting orders: calzone and thick dough priced in 29 and 40 cm, refused in 40x60, with the seeded options', async () => {
+test('Freyming orders: calzone and thick dough priced in 29 and 40 cm, refused in 40x60, with the seeded options', async () => {
   process.env.PRICES_VALIDATED = 'true'; process.env.ORDERS_ENABLED = 'true';
-  const p = await prisma.product.findUnique({ where: { id: 'betting--napolitaine' }, include: { optionGroups: { include: { choices: true } } } });
+  const p = await prisma.product.findUnique({ where: { id: 'freyming--napolitaine' }, include: { optionGroups: { include: { choices: true } } } });
   const otherSlot = (await service.slots('merlebach', 'PICKUP', addDays(parisParts(new Date()).date, 1))).find((entry) => entry.available).start;
   const order = (choiceIds) => service.create(user, { restaurantId: 'merlebach', clientRequestId: randomUUID(), mode: 'PICKUP', slotStart: otherSlot, contactPhone: '0612345678', items: [{ productId: p.id, quantity: 1, choiceIds }] });
   const format = (key) => option(p, 'fmt-800-1600-2300', key);

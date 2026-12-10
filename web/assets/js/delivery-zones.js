@@ -10,7 +10,7 @@
     updated: "2026-12-09",
     restaurants: [
       { id: "forbach", name: "Forbach", address: "40 rue Nationale, 57600 Forbach", phone: "03 87 87 54 32", tel: "+33387875432", radiusKm: 15, coordinates: [6.904703, 49.188457], sourceLabel: "40 Rue Nationale 57600 Forbach", sourceScore: 0.98 },
-      { id: "merlebach", name: "Betting", address: "34 rue Nationale, 57800 Betting", phone: "03 87 00 66 62", tel: "+33387006662", radiusKm: 15, coordinates: [6.797495, 49.138631], sourceLabel: "34 Route Nationale 57800 Betting", sourceScore: 0.71 }
+      { id: "merlebach", name: "Freyming", address: "34 rue Nationale, 57800 Betting", phone: "03 87 00 66 62", tel: "+33387006662", radiusKm: 15, coordinates: [6.797495, 49.138631], sourceLabel: "34 Route Nationale 57800 Betting", sourceScore: 0.71 }
     ],
     // Centres communaux de l’API officielle geo.api.gouv.fr, ordre [longitude, latitude].
     // Les codes postaux servent à trouver une commune, jamais à mesurer une adresse.
@@ -312,7 +312,7 @@
       this.addSuggestions();
       this.bind();
       var requested = new URLSearchParams(location.search).get("secteur");
-      if (requested === "betting") requested = "merlebach";
+      if (requested === "betting" || requested === "freyming") requested = "merlebach";
       if (CONFIG.restaurants.some(function (restaurant) { return restaurant.id === requested; })) this.state.restaurant = requested;
       this.render();
     }
@@ -398,7 +398,7 @@
       var offsetX = width / 2 - (maxX + minX) * scale / 2, offsetY = height / 2 - (maxY + minY) * scale / 2;
       function xy(point) { var p = project(point); return [p[0] * scale + offsetX, p[1] * scale + offsetY]; }
       var svg = node("svg", { viewBox: "0 0 " + width + " " + height, role: "img", "aria-labelledby": "zone-svg-title zone-svg-desc", preserveAspectRatio: "xMidYMid meet" });
-      svg.appendChild(node("title", { id: "zone-svg-title" }, "Repères indicatifs de livraison autour de Forbach et Betting"));
+      svg.appendChild(node("title", { id: "zone-svg-title" }, "Repères indicatifs de livraison autour de Forbach et Freyming"));
       svg.appendChild(node("desc", { id: "zone-svg-desc" }, "Deux restaurants localisés à leur adresse, avec des rayons indicatifs de " + CONFIG.restaurants.map(function (restaurant) { return formatKm(restaurant.radiusKm) + " kilomètres pour " + restaurant.name; }).join(" et ") + ". Le nord est en haut. Ce schéma géographique ne représente ni les routes, ni une zone de livraison validée."));
       var grid = node("g", { class: "delivery-map__grid", "aria-hidden": "true" });
       for (var x = Math.ceil(minX / 5) * 5; x <= maxX; x += 5) grid.appendChild(node("line", { x1: x * scale + offsetX, y1: 25, x2: x * scale + offsetX, y2: height - 45 }));

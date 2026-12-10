@@ -138,7 +138,7 @@
 
   /* ---- Ouvert / fermé en ce moment (accueil) ------------------------------
      Heure de Paris, pas celle de l'appareil. Deux restaurants, des midis différents :
-     Forbach ferme le dimanche midi ; Betting ferme le samedi midi et le dimanche midi.
+     Forbach ferme le dimanche midi ; Freyming ferme le samedi midi et le dimanche midi.
      Jours fériés : seul « ouvert le soir » est connu, on ne dit donc rien du midi.
      (parisNow et isHoliday : les mêmes que dans order.js.) */
   function parisNow() {
@@ -192,7 +192,7 @@
       text = "Fermé pour le moment · " + (day === 6 ? "Forbach ouvre à " : "ouvre à ") + H1130;
     } else if (day === 6) {
       open = true;
-      text = "Forbach ouvert en ce moment · Betting dès " + H1730;
+      text = "Forbach ouvert en ce moment · Freyming dès " + H1730;
     } else {
       open = true;
       text = "Ouvert en ce moment";
@@ -293,7 +293,7 @@
 
       if (!endpoint || endpoint === "#") {
         // Pas encore de point de terminaison serveur : on le dit franchement, rien n'est envoyé.
-        done(false, "Ce formulaire n’est pas encore relié à un service d’envoi\u00a0: votre message n’a pas été transmis. Appelez-nous au 03\u00a087\u00a000\u00a066\u00a062 (Betting) ou au 03\u00a087\u00a087\u00a054\u00a032 (Forbach).");
+        done(false, "Ce formulaire n’est pas encore relié à un service d’envoi\u00a0: votre message n’a pas été transmis. Appelez-nous au 03\u00a087\u00a000\u00a066\u00a062 (Freyming) ou au 03\u00a087\u00a087\u00a054\u00a032 (Forbach).");
         return;
       }
 
