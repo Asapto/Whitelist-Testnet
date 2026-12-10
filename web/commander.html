@@ -4,20 +4,19 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Préparer ma commande · O’Cadre Forbach, Freyming</title>
-  <meta name="description" content="Commandez vos pizzas carrées, pâtes fraîches et desserts O’Cadre en ligne, sans créer de compte : livraison ou à emporter, créneau au choix, vous la transmettez par téléphone.">
+  <meta name="description" content="Préparez votre commande O’Cadre, sans créer de compte : pizzas carrées, pâtes fraîches et desserts, livraison ou à emporter, créneau au choix. Vous la transmettez ensuite au restaurant par téléphone.">
   <link rel="canonical" href="https://ocadre.com/commander.html">
   <meta name="theme-color" content="#241a18">
   <meta property="og:type" content="website">
   <meta property="og:title" content="Préparer ma commande · O’Cadre Forbach, Freyming">
-  <meta property="og:description" content="Commandez vos pizzas carrées, pâtes fraîches et desserts O’Cadre en ligne, sans créer de compte : livraison ou à emporter, créneau au choix, vous la transmettez par téléphone.">
+  <meta property="og:description" content="Préparez votre commande O’Cadre, sans créer de compte : pizzas carrées, pâtes fraîches et desserts, livraison ou à emporter, créneau au choix. Vous la transmettez ensuite au restaurant par téléphone.">
   <meta property="og:image" content="https://ocadre.com/assets/img/hero.jpg">
   <meta property="og:locale" content="fr_FR">
   <link rel="icon" type="image/png" sizes="32x32" href="assets/img/favicon-moderne-32.png">
   <link rel="apple-touch-icon" href="assets/img/apple-touch-icon-moderne.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Mona+Sans:wdth,wght@75..125,200..900&amp;family=Playfair+Display:wght@400..600&amp;display=swap"><!-- une seule requête (Mona Sans + Playfair Display), jamais bloquante : si Google Fonts tarde, la page s’affiche avec les polices de repli calées -->
-  <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Mona+Sans:wdth,wght@75..125,200..900&amp;family=Playfair+Display:wght@400..600&amp;display=swap"></noscript>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Mona+Sans:wdth,wght@75..125,200..900&amp;family=Playfair+Display:wght@400..600&amp;display=swap"><!-- une seule requête (Mona Sans + Playfair Display) ; display=swap : le texte s’affiche tout de suite avec les polices de repli calées, puis les polices arrivent -->
   <script src="assets/js/boot-38ab89d27e1f.js"></script><!-- html.js : le JS tourne (bouton de menu). Si main.js ne confirme pas (js-ok) en 3 s, la classe est retirée et le lien « Menu » revient. html.rideau-on : rideau de chargement, une fois par session, jamais en mouvement réduit -->
   <link rel="stylesheet" href="assets/css/ocadre.css">
   <script src="assets/js/boot-2259109d358a.js"></script><!-- secteur déjà connu (lien de l'accueil, visite précédente) : l'étape 1 est repliée AVANT le premier affichage, rien ne saute à l'arrivée de la carte. Et si order.js n'a pas confirmé en 4 s : les commandes mortes sont masquées, il reste les deux numéros (.order-failed) -->
@@ -67,24 +66,20 @@
      en une ligne de contexte (« Modifier » la rouvre). -->
 <section class="sec sec--tete sec--arc order-hero" aria-labelledby="t-commande">
   <div class="contours" data-contours aria-hidden="true"></div>
-  <div class="wrap"><p id="order-service" class="service-note" role="status">Chargement du service de commande…</p>
-    <!-- Service de commande existant (réponse du propriétaire, 10 décembre 2026). Les deux liens sont dans le HTML : ils restent
-         disponibles sans JavaScript ; order.js n'en garde qu'un quand un restaurant est choisi, et masque le bloc si la commande ouvre ici. -->
-    <div class="commande-ocadre commande-ocadre--tete" data-commande-ocadre data-bouton="btn--outline"><p class="commande-ocadre__boutons"><a class="btn btn--outline commande-ocadre__lien" href="https://ocadre.com/pizzeria-forbach-ocadre/" target="_blank" rel="noopener" data-ocadre-lien="forbach" aria-label="Commander sur ocadre.com, restaurant de Forbach (nouvel onglet)">Commander sur ocadre.com<span class="commande-ocadre__resto"> · Forbach</span></a><a class="btn btn--outline commande-ocadre__lien" href="https://ocadre.com/pizzeria-merlebach-ocadre/" target="_blank" rel="noopener" data-ocadre-lien="merlebach" aria-label="Commander sur ocadre.com, restaurant de Freyming (nouvel onglet)">Commander sur ocadre.com<span class="commande-ocadre__resto"> · Freyming</span></a></p><p class="fineprint commande-ocadre__note">La commande n’est pas encore ouverte sur ce site. Ces boutons ouvrent le site de commande actuel d’O’Cadre (ocadre.com) dans un nouvel onglet. Le panier préparé ici n’y est pas transféré.</p></div></div>
   <div class="wrap order-hero__grid">
     <div class="order-hero__say">
-      <p class="label">Commande en ligne</p>
+      <p class="label">Préparer ma commande</p>
       <h1 id="t-commande">Votre commande, <em>à votre façon.</em></h1>
-      <p class="lead">Votre secteur, votre repas, votre créneau. Retrouvez aussi vos favoris et le suivi dans votre compte.</p>
+      <p class="lead">Votre secteur, votre repas, votre créneau. Vous transmettez ensuite votre commande au restaurant par téléphone.</p>
       <ol class="stepper" aria-label="Étapes de la commande">
         <li class="is-current" aria-current="step"><b>1</b><span>Secteur</span></li>
         <li><b>2</b><span>La carte</span></li>
         <li><b>3</b><span>Coordonnées</span></li>
-        <li><b>4</b><span>Envoi</span></li>
+        <li><b>4</b><span>Appel</span></li>
       </ol>
       <p class="ctx" id="ctx"><span class="ctx__cp tnum" id="ctx-cp"></span><span class="ctx__label" id="ctx-label"></span><button type="button" class="ctx__edit" id="ctx-edit">Modifier</button></p>
       <p class="order-nojs order-fallback">La carte n’a pas pu être chargée. Commandez par téléphone&nbsp;: <a class="link" href="tel:+33387875432">03&nbsp;87&nbsp;87&nbsp;54&nbsp;32</a> (Forbach) ou <a class="link" href="tel:+33387006662">03&nbsp;87&nbsp;00&nbsp;66&nbsp;62</a> (Freyming).</p>
-      <noscript><p class="order-nojs">La commande en ligne demande JavaScript. Commandez par téléphone&nbsp;: <a class="link" href="tel:+33387875432">03&nbsp;87&nbsp;87&nbsp;54&nbsp;32</a> (Forbach) ou <a class="link" href="tel:+33387006662">03&nbsp;87&nbsp;00&nbsp;66&nbsp;62</a> (Freyming).</p></noscript>
+      <noscript><p class="order-nojs">Cette page demande JavaScript. Commandez par téléphone&nbsp;: <a class="link" href="tel:+33387875432">03&nbsp;87&nbsp;87&nbsp;54&nbsp;32</a> (Forbach) ou <a class="link" href="tel:+33387006662">03&nbsp;87&nbsp;00&nbsp;66&nbsp;62</a> (Freyming).</p></noscript>
     </div>
 
     <section class="chooser etape entaille entaille--libre entaille--pleine" id="etape-ou" aria-labelledby="t-etape1" style="--e-l: 9.25rem">
@@ -113,6 +108,11 @@
       <p class="entaille__onglet" aria-hidden="true"><span>Étape 1</span> <b>Secteur</b></p>
     </section>
   </div>
+  <!-- après le titre et l'étape 1 : le premier écran montre la préparation de la commande, pas un avis -->
+  <div class="wrap order-hero__suite"><p id="order-service" class="service-note" role="status"></p>
+    <!-- Service de commande existant (réponse du propriétaire, 10 décembre 2026). Les deux liens sont dans le HTML : ils restent
+         disponibles sans JavaScript ; order.js n'en garde qu'un quand un restaurant est choisi, et masque le bloc si la commande ouvre ici. -->
+    <div class="commande-ocadre commande-ocadre--tete" data-commande-ocadre data-bouton="btn--outline"><p class="commande-ocadre__boutons"><a class="btn btn--outline commande-ocadre__lien" href="https://ocadre.com/pizzeria-forbach-ocadre/" target="_blank" rel="noopener" data-ocadre-lien="forbach" aria-label="Commander sur ocadre.com, restaurant de Forbach (nouvel onglet)">Commander sur ocadre.com<span class="commande-ocadre__resto"> · Forbach</span></a><a class="btn btn--outline commande-ocadre__lien" href="https://ocadre.com/pizzeria-merlebach-ocadre/" target="_blank" rel="noopener" data-ocadre-lien="merlebach" aria-label="Commander sur ocadre.com, restaurant de Freyming (nouvel onglet)">Commander sur ocadre.com<span class="commande-ocadre__resto"> · Freyming</span></a></p><p class="fineprint commande-ocadre__note">La commande n’est pas encore ouverte sur ce site. Ces boutons ouvrent le site de commande actuel d’O’Cadre (ocadre.com) dans un nouvel onglet. Le panier préparé ici n’y est pas transféré.</p></div></div>
 </section>
 
 <!-- 2 · LA CARTE (section noire, sous la couture courbe) et LE PANIER (la carte à encoche qui porte le compte) -->
@@ -139,7 +139,7 @@
         </div>
         <div id="carte-liste"><p class="carte-etat">Chargement de la carte…</p></div>
         <p class="carte-vide" id="carte-vide" hidden>Aucun plat ne correspond. <button type="button" class="link" id="carte-vide-reset">Effacer la recherche</button></p>
-        <p class="fineprint tarifs-notice" id="tarifs-notice">Prix confirmés par le propriétaire le 10 décembre 2026 : ceux de la carte de Freyming pour les plats communs aux deux restaurants. Les plats vendus seulement à Forbach gardent le prix de la carte de Forbach, plus ancienne. La commande n’est pas encore ouverte sur ce site.</p>
+        <p class="fineprint tarifs-notice" id="tarifs-notice">Prix confirmés par le restaurant le 10 décembre 2026 : ceux de la carte de Freyming pour les plats communs aux deux restaurants. Les plats vendus seulement à Forbach gardent le prix de la carte de Forbach, plus ancienne. La commande n’est pas encore ouverte sur ce site.</p>
       </section>
 
       <section class="checkout etape" id="etape-coordonnees" aria-labelledby="t-etape3" hidden>
@@ -209,7 +209,7 @@
           <p class="form-msg is-err field--full" id="form-msg" role="alert"></p>
           <div class="form-foot">
             <button type="button" class="btn btn--outline btn--lg" id="retour-carte">Modifier ma commande</button>
-            <button type="submit" class="btn btn--primary btn--lg">Valider ma commande <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+            <button type="submit" class="btn btn--primary btn--lg" id="form-valider"><span>Voir mon récapitulatif</span> <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
           </div>
           <p class="fineprint field--full">* Champs obligatoires. Rien n’est envoyé à cette étape&nbsp;: vous transmettez la commande au restaurant à l’écran suivant.</p>
         </form>
@@ -233,15 +233,16 @@
           </div>
         </div>
         <div class="suggestions" id="suggestions" hidden></div>
+        <!-- dans la partie qui défile : sur un petit écran, ce bloc ne prend plus la place des articles -->
+        <div class="commande-ocadre commande-ocadre--panier" data-commande-ocadre data-bouton="btn--ghost"><p class="commande-ocadre__boutons"><a class="btn btn--ghost commande-ocadre__lien" href="https://ocadre.com/pizzeria-forbach-ocadre/" target="_blank" rel="noopener" data-ocadre-lien="forbach" aria-label="Commander sur ocadre.com, restaurant de Forbach (nouvel onglet)">Commander sur ocadre.com<span class="commande-ocadre__resto"> · Forbach</span></a><a class="btn btn--ghost commande-ocadre__lien" href="https://ocadre.com/pizzeria-merlebach-ocadre/" target="_blank" rel="noopener" data-ocadre-lien="merlebach" aria-label="Commander sur ocadre.com, restaurant de Freyming (nouvel onglet)">Commander sur ocadre.com<span class="commande-ocadre__resto"> · Freyming</span></a></p><p class="fineprint commande-ocadre__note">La commande n’est pas encore ouverte sur ce site. Ces boutons ouvrent le site de commande actuel d’O’Cadre (ocadre.com) dans un nouvel onglet. Le panier préparé ici n’y est pas transféré.</p></div>
       </div>
       <div class="panier__foot">
         <div class="row"><span>Sous-total</span><span class="tnum" id="panier-sous-total">0,00&#8239;€</span></div>
         <div class="row" id="panier-livraison-row"><span>Livraison</span><span id="panier-livraison">À confirmer</span></div>
         <div class="row row--total"><span id="panier-total-label">Total</span><span class="tnum" id="panier-total">0,00&#8239;€</span></div>
         <div class="panier__minimum" id="panier-minimum" hidden></div>
-        <button type="button" class="btn btn--primary btn--lg btn--block" id="panier-commander" disabled><span>Commander</span><b class="tnum" id="panier-cta-total"></b><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+        <button type="button" class="btn btn--primary btn--lg btn--block" id="panier-commander" disabled><span>Continuer</span><b class="tnum" id="panier-cta-total"></b><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
         <p class="panier__fine">Sans inscription. Le restaurant confirme la commande et le total.</p>
-        <div class="commande-ocadre commande-ocadre--panier" data-commande-ocadre data-bouton="btn--ghost"><p class="commande-ocadre__boutons"><a class="btn btn--ghost commande-ocadre__lien" href="https://ocadre.com/pizzeria-forbach-ocadre/" target="_blank" rel="noopener" data-ocadre-lien="forbach" aria-label="Commander sur ocadre.com, restaurant de Forbach (nouvel onglet)">Commander sur ocadre.com<span class="commande-ocadre__resto"> · Forbach</span></a><a class="btn btn--ghost commande-ocadre__lien" href="https://ocadre.com/pizzeria-merlebach-ocadre/" target="_blank" rel="noopener" data-ocadre-lien="merlebach" aria-label="Commander sur ocadre.com, restaurant de Freyming (nouvel onglet)">Commander sur ocadre.com<span class="commande-ocadre__resto"> · Freyming</span></a></p><p class="fineprint commande-ocadre__note">La commande n’est pas encore ouverte sur ce site. Ces boutons ouvrent le site de commande actuel d’O’Cadre (ocadre.com) dans un nouvel onglet. Le panier préparé ici n’y est pas transféré.</p></div>
       </div>
       <p class="entaille__onglet"><span>Articles</span> <b class="panier__n tnum" id="panier-count">0</b></p>
     </aside>

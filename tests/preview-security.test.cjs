@@ -23,7 +23,10 @@ test('Les pages publiques ne contiennent plus de JavaScript ou de gestionnaires 
  const root=path.resolve(__dirname,'../web');
  for(const name of fs.readdirSync(root).filter(x=>x.endsWith('.html'))){
   const html=fs.readFileSync(path.join(root,name),'utf8');
-  assert.doesNotMatch(html,/<script\b(?![^>]*\bsrc=)[^>]*>[\s\S]*?\S[\s\S]*?<\/script>/i,name);
+  // Seule exception : un bloc de données structurées (JSON-LD), qui n'est pas exécuté ; il doit être du JSON valide.
+  const ld=/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g;
+  for(const block of html.matchAll(ld))assert.doesNotThrow(()=>JSON.parse(block[1]),name);
+  assert.doesNotMatch(html.replace(ld,''),/<script\b(?![^>]*\bsrc=)[^>]*>[\s\S]*?\S[\s\S]*?<\/script>/i,name);
   assert.doesNotMatch(html,/<[^>]*\son(?:load|error|click|submit|focus|mouseover)\s*=/i,name);
  }
 });

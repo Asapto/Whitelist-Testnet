@@ -1,9 +1,10 @@
 /* O'Cadre — commande en ligne (vanilla JS, sans dépendance)
-   Flux : secteur & mode → carte → panier → coordonnées & créneau → envoi (SMS, appel ou copie).
+   Flux : secteur & mode → carte → panier → coordonnées & créneau → dernier écran (appel ou copie du récapitulatif).
    Les données viennent de assets/data/menu.json. Le panier est conservé dans localStorage.
    Le même fichier remplit carte.html en lecture seule (blocs [data-carte-cats]).
-   Rien n'est envoyé au restaurant tant que le client n'a pas appelé (ou envoyé le SMS, si
-   menu.json → commande.sms_commande est vrai), sauf si commande.endpoint est renseigné.
+   Rien n'est envoyé au restaurant tant que le client n'a pas appelé, sauf si commande.endpoint est renseigné.
+   Le bouton SMS n'apparaît que si menu.json → commande.sms_commande est vrai : les générateurs l'écrivent à false
+   tant que le fichier de réponses du propriétaire ne porte pas sms_confirme: true.
    Heure : toujours celle de Paris. Jours fériés : seul le soir est connu comme ouvert. */
 (function () {
   "use strict";
@@ -83,6 +84,7 @@
     return String(s == null ? "" : s)
       .replace(/'/g, "’")
       .replace(/Freyming-Merlebach/g, "Freyming\u2011Merlebach")
+      .replace(/(\d)x(\d)/g, "$1" + NBSP + "×" + NBSP + "$2")
       .replace(/(\d) (cl|L)\b/g, "$1" + NBSP + "$2")
       .replace(/ ([?!;%€])/g, NNBSP + "$1")
       .replace(/ :/g, NBSP + ":");
@@ -101,7 +103,8 @@
     var note = anchor.parentNode.querySelector(".menu-photo-note") || document.createElement("p");
     note.className = "fineprint menu-photo-note";
     /* la mention sous les prix vient de la carte (mention_prix, écrite par les outils depuis les réponses du propriétaire) */
-    note.textContent = (MENU.mention_prix ? MENU.mention_prix + " " : "") + (activeRestaurant === "forbach" ? "Visuels d’illustration ; compositions et boissons au choix peuvent varier. Un plat sans visuel n’a pas encore de photo." : "Visuels d’illustration ; un plat sans visuel n’a pas encore de photo.");
+    /* carte.html ([data-tarifs-notice]) et commander.html (#tarifs-notice) l'affichent déjà : une seule fois, pas deux */
+    note.textContent = (MENU.mention_prix && !document.querySelector("[data-tarifs-notice], #tarifs-notice") ? MENU.mention_prix + " " : "") + (activeRestaurant === "forbach" ? "Visuels d’illustration ; compositions et boissons au choix peuvent varier. Un plat sans visuel n’a pas encore de photo." : "Visuels d’illustration ; un plat sans visuel n’a pas encore de photo.");
     anchor.parentNode.insertBefore(note, anchor);
   }
   function tel(s) { return esc(String(s).replace(/ /g, NBSP)); }
@@ -548,7 +551,7 @@
         ? '<p class="secteur-info__state"><span class="dot" aria-hidden="true"></span>Jour férié<span> · ouvert ce soir dès ' + hfmt(s.horaires.soir[0]) + "</span></p>"
         : '<p class="secteur-info__state" data-open="' + (open ? "1" : "0") + '"><span class="dot" aria-hidden="true"></span>' +
           (open ? "Ouvert en ce moment" : "Fermé en ce moment" + (reopen ? "<span> · réouverture " + reopen + "</span>" : "")) + "</p>") +
-      "<p><strong>" + T(s.restaurant) + "</strong>" + (hasPlace(s) ? " · " + T(s.adresse) : " · secteur desservi") + ' · <a class="tel" href="tel:' + esc(s.tel_lien) + '">' + tel(s.telephone) + "</a></p>" +
+      "<p><strong>" + T(s.restaurant) + "</strong>" + (hasPlace(s) ? " · " + T(s.adresse) : " · secteur desservi") + NBSP + '· <a class="tel" href="tel:' + esc(s.tel_lien) + '">' + tel(s.telephone) + "</a></p>" +
       '<p class="secteur-info__fine">' +
       (connected && (!settings.ordersEnabled || s.acceptsOrders === false)
         ? "La commande en ligne est fermée. Vous pouvez préparer votre panier ou appeler le restaurant. "
@@ -691,7 +694,7 @@
             return '<button type="button" class="tnum' + (on ? " is-on" : "") + '" data-time="' + t + '" aria-pressed="' + (on ? "true" : "false") + '">' + hfmt(t) + "</button>";
           }).join("") + "</div>";
         }).join("") || '<p class="fineprint">Aucun créneau ce jour-là.</p>') +
-        (cur.ferie ? '<p class="fineprint">Jour férié' + NBSP + ": commande en ligne pour le soir seulement. Pour le midi, appelez le restaurant au " + tel(s.telephone) + ".</p>" : "");
+        (cur.ferie ? '<p class="fineprint">Jour férié' + NBSP + ": créneaux du soir seulement. Pour le midi, appelez le restaurant au " + tel(s.telephone) + ".</p>" : "");
       $$("[data-day]", box).forEach(function (b) {
         b.addEventListener("click", function () { daySel.value = b.getAttribute("data-day"); fillTimes(); chips("[data-day].is-on"); });
       });
@@ -796,8 +799,10 @@
     var hasOpts = (it.optionGroups || []).length > 0;
     var showPrice = true;
     var photo = productPhoto(it.image);
-    return '<article class="item' + (readOnly ? " item--lecture" : "") + (photo ? " item--photo" : "") + '" data-id="' + esc(it.id) + '" data-name="' + esc(norm(it.nom + " " + it.desc)) + '">' +
-      (photo ? '<div class="item__photo"><img src="' + esc(photo) + '" alt="' + T(it.image_alt || it.nom) + '" width="768" height="768" loading="lazy" decoding="async"></div>' : "") +
+    /* plat sans visuel (n° 27 Sucuk…) : la fiche garde la même forme, avec un cadre vide qui le dit, au lieu d'un trou dans la rangée */
+    var vide = photo ? "" : '<div class="item__photo item__photo--vide"><span class="micro">Pas encore de photo</span></div>';
+    return '<article class="item item--photo' + (readOnly ? " item--lecture" : "") + (photo ? "" : " item--sans-visuel") + '" data-id="' + esc(it.id) + '" data-name="' + esc(norm(it.nom + " " + it.desc)) + '">' +
+      (photo ? '<div class="item__photo"><img src="' + esc(photo) + '" alt="' + T(it.image_alt || it.nom) + '" width="768" height="768" loading="lazy" decoding="async"></div>' : vide) +
       '<div class="item__body">' +
       "<" + hx + ' class="item__name">' + (it.numero ? '<span class="item__number">' + esc(it.numero) + '.</span> ' : '') + T(it.nom) + "</" + hx + ">" +
       '<p class="item__desc">' + T(it.desc) + "</p>" +
@@ -886,6 +891,17 @@
       var el = document.getElementById("choice-" + entry.choice.id);
       if (el) { el.disabled = true; blocked[entry.choice.id] = entry.included.maxChoices; }
     });
+    /* Un groupe dont tous les choix attendent les inclus (n° 29 Spéciale, avant les trois ingrédients compris) est
+       replié en une ligne : sur téléphone, c'étaient plusieurs écrans de cases grisées. Il s'ouvre dès qu'un choix se libère. */
+    (modalItem.optionGroups || []).forEach(function (g) {
+      var first = g.choices[0] && document.getElementById("choice-" + g.choices[0].id), box = first && first.closest(".opt");
+      if (!box) return;
+      var wait = g.choices.length > 1 && g.choices.every(function (c) { return blocked[c.id]; });
+      var note = box.querySelector(".opt__attente");
+      box.classList.toggle("opt--attente", wait);
+      if (wait && !note) { note = document.createElement("p"); note.className = "fineprint opt__attente"; box.appendChild(note); }
+      if (note) { note.hidden = !wait; if (wait) note.textContent = "À choisir d’abord parmi les " + blocked[g.choices[0].id] + " ingrédients inclus ci-dessus. Les suppléments s’ouvrent ensuite, avec leurs prix."; }
+    });
     if (moved.length) $("#modal-error").textContent = (moved.length > 1 ? "Comptés parmi vos ingrédients inclus, sans supplément : " : "Compté parmi vos ingrédients inclus, sans supplément : ") + moved.join(", ") + ".";
     if (dropped.length || moved.length) selected = selectedOptions();
     var price = (Math.round(modalItem.prix * 100) + selected.deltaCents) / 100;
@@ -915,6 +931,9 @@
     modalTotal();
     lastFocus = document.activeElement;
     modal.hidden = false;
+    /* chaque fiche s'ouvre en haut : sinon elle garde le défilement de la précédente et cache les choix obligatoires */
+    var scroller = $(".modal__scroll", modal);
+    if (scroller) scroller.scrollTop = 0;
     document.body.classList.add("modal-open");
     setTimeout(function () { var f = $("input[type=radio]:checked", modal) || $("#modal-qty"); f && f.focus(); }, 30);
   }
@@ -1104,7 +1123,7 @@
   function goCheckout() {
     if (catalogueLoading || (state.secteur && state.secteur !== activeRestaurant)) return;
     if (!state.cart.length) return;
-    if (!sector()) { editLocation("Choisissez d’abord votre secteur" + NBSP + ": code postal, commune ou l’un des trois carrés."); return; }
+    if (!sector()) { editLocation("Choisissez d’abord votre secteur" + NBSP + ": code postal, commune ou l’un des deux restaurants ci-dessous."); return; }
     toggleDrawer(false);
     $("#etape-coordonnees").hidden = false;
     $$(".livraison-only").forEach(function (el) { el.hidden = state.mode !== "livraison"; });
@@ -1231,7 +1250,7 @@
             : "Appelez " + T(s.restaurant) + " et annoncez-la, ticket sous les yeux" + NBSP + ": c’est le restaurant qui vous la confirme.") + "</p>" +
           '<div class="confirm__actions">' + (callFirst ? telBtn + smsBtn : smsBtn + telBtn) + "</div>" +
           '<p class="confirm__more"><button type="button" class="link" id="copier">Copier la commande</button><span role="status" id="copier-msg"></span></p>') +
-      '<p class="confirm__alt"><a class="link" id="nouvelle-commande" href="commander.html">Passer une nouvelle commande</a>' +
+      '<p class="confirm__alt"><a class="link" id="nouvelle-commande" href="commander.html">Préparer une nouvelle commande</a>' +
       /* le lien « Espace client » reste quand le bloc ocadre.com juste dessous n'est pas affiché ; sinon le bloc mène déjà à cette adresse */
       (s.espace_client && (sent || ordersOpenHere()) ? '<span> · Déjà un compte' + NNBSP + '? <a class="link" href="' + esc(s.espace_client) + '" target="_blank" rel="noopener">Espace client ' + T(s.nom) + "</a></span>" : "") + "</p>" +
       (sent || ordersOpenHere() ? "" : '<div class="commande-ocadre commande-ocadre--confirm" data-commande-ocadre data-bouton="btn--ghost"></div>') +
@@ -1377,8 +1396,8 @@
     $("#nom").required = false;
     $$("input[name=paiement]").forEach(function (el) { el.disabled = true; });
     $("#payment-help").textContent = "La commande sera enregistrée en attente de paiement. Le paiement sécurisé sera proposé ensuite si disponible.";
-    if (!api.isAuthenticated()) { note.innerHTML = 'Connectez-vous pour commander et retrouver le suivi dans l’application. <a href="compte.html?retour=commande">Se connecter ou créer un compte</a>. Votre panier est conservé.'; return; }
-    note.innerHTML = 'Commande avec votre compte Ô Cadre. <a href="compte.html">Gérer mon profil</a>.';
+    if (!api.isAuthenticated()) { note.innerHTML = 'Connectez-vous pour commander et retrouver le suivi dans votre compte. <a href="compte.html?retour=commande">Se connecter ou créer un compte</a>. Votre panier est conservé.'; return; }
+    note.innerHTML = 'Commande avec votre compte O’Cadre. <a href="compte.html">Gérer mon profil</a>.';
     var results = await Promise.allSettled([api.request("/auth/me"), api.request("/addresses")]);
     if (generation !== authGeneration || !api.isAuthenticated()) return;
     if (results[0].status === "fulfilled") {
@@ -1518,6 +1537,23 @@
     setStep(4); window.scrollTo({ top: 0, behavior: "auto" }); $("h2", box).focus({ preventScroll: true });
   }
 
+  /* Les mots suivent l'état réel : tant que la commande n'est pas ouverte ici, la page prépare un brouillon
+     (« Continuer », « Voir mon récapitulatif », étape « Appel ») ; « Commander » et « Valider » ne reviennent
+     qu'avec le serveur et la commande ouverte. */
+  function renderOrderLabels() {
+    var open = ordersOpenHere();
+    var go = $("#panier-commander span"), ok = $("#form-valider span"), last = $$(".stepper li span")[3];
+    if (go) go.textContent = open ? "Commander" : "Continuer";
+    if (ok) ok.textContent = open ? "Valider ma commande" : "Voir mon récapitulatif";
+    if (last) last.textContent = open ? "Envoi" : "Appel";
+    $$(".panier__fine").forEach(function (el) {
+      el.textContent = open
+        ? "Connectez-vous pour commander et retrouver le suivi dans votre compte."
+        : connected ? "Commande en ligne fermée. Vous pouvez préparer votre panier et contacter le restaurant."
+        : "Brouillon uniquement : le restaurant doit confirmer votre commande, le prix et le créneau.";
+    });
+  }
+
   /* ---------- étapes ---------- */
   function setStep(n) {
     state.step = n;
@@ -1558,8 +1594,8 @@
   function init() {
     load();
     $("#order-service").innerHTML = connected
-      ? (settings.ordersEnabled ? 'Compte, favoris et commandes partagés avec l’application. <a class="link" href="compte.html?retour=commande">Mon compte</a>.' : 'La carte est consultable. Les commandes ouvriront après validation des tarifs. <a class="link" href="compte.html">Mon compte</a>.')
-      : 'La commande avec suivi est momentanément indisponible. Préparez un récapitulatif à transmettre au restaurant. <a class="link" href="compte.html">Mon compte</a>.';
+      ? (settings.ordersEnabled ? 'Compte, favoris et commandes au même endroit. <a class="link" href="compte.html?retour=commande">Mon compte</a>.' : 'La commande n’est pas encore ouverte sur ce site. <a class="link" href="compte.html">Mon compte</a>.')
+      : ""; /* sans serveur : rien à annoncer, le texte d'ouverture dit déjà comment transmettre la commande */
     var qs = param("secteur") || (param("produit") ? activeRestaurant : null);
     if (qs && MENU.secteurs.some(function (s) { return s.id === qs; })) state.secteur = qs;
     var qm = param("mode");
@@ -1574,11 +1610,7 @@
     save();
 
     $("#tarifs-notice").hidden = !!MENU.tarifs_valides;
-    $$(".panier__fine").forEach(function (el) {
-      el.textContent = connected
-        ? (settings.ordersEnabled ? "Connectez-vous pour commander et retrouver le suivi dans votre compte." : "Commande en ligne fermée. Vous pouvez préparer votre panier et contacter le restaurant.")
-        : "Brouillon uniquement : le restaurant doit confirmer votre commande, le prix et le créneau.";
-    });
+    renderOrderLabels();
 
     renderSectors();
     renderSectorInfo();
@@ -1754,7 +1786,7 @@
     var local = activeRestaurant === "forbach", name = restaurantName(activeRestaurant);
     $$("[data-menu-headline]").forEach(function (el) { el.innerHTML = pizzaCount + ' pizzas, <em>' + flammCount + '&nbsp;flamms.</em>'; });
     $$("[data-menu-overview]").forEach(function (el) { el.textContent = MENU.categories.length + " familles · " + count + " choix · " + name; });
-    $$("[data-menu-intro]").forEach(function (el) { el.textContent = local ? "La carte complète de Forbach, avec ses formats, compositions et suppléments au choix." : "La carte de " + name + ", transcrite du dépliant publié par le restaurant, avec ses formats, compositions et suppléments."; });
+    $$("[data-menu-intro]").forEach(function (el) { el.textContent = local ? "La carte complète de Forbach, avec ses formats, compositions et suppléments au choix." : "La carte complète de " + name + ", avec ses formats, compositions et suppléments au choix."; });
     $$("[data-menu-count]").forEach(function (el) { var category = MENU.categories.find(function (c) { return c.id === el.getAttribute("data-menu-count"); }); el.textContent = category ? category.items.length + " " + category.nom.toLowerCase() : ""; });
     $$("[data-tarifs-notice], #tarifs-notice").forEach(function (el) { el.textContent = MENU.mention_prix || ""; });
     renderExternalOrder();
@@ -1818,7 +1850,7 @@
         $("#carte-liste").removeAttribute("inert"); $("#recherche").value = "";
         $("#tarifs-notice").hidden = !!MENU.tarifs_valides;
         $("#order-service").textContent = "Carte de " + restaurantName(activeRestaurant) + ". Votre panier est conservé séparément pour chaque restaurant.";
-        $$(".panier__fine").forEach(function (el) { el.textContent = connected && settings.ordersEnabled ? "Connectez-vous pour commander et retrouver le suivi dans votre compte." : "Commande en ligne fermée. Préparez votre panier et contactez le restaurant pour confirmer."; });
+        renderOrderLabels();
         refreshFavorites();
       } else initLecture(lecture);
     } catch (_) {

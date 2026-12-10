@@ -4,20 +4,21 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>O’Cadre · Pizzas carrées &amp; pâtes fraîches, faites maison. Forbach, Freyming</title>
-  <meta name="description" content="O’Cadre&nbsp;: la pizza carrée, plus généreuse, et des pâtes fraîches faites maison depuis 2008. Livraison et à emporter à Forbach, Freyming. Commande en ligne et espace client.">
+  <meta name="description" content="O’Cadre&nbsp;: la pizza carrée, plus généreuse, et des pâtes fraîches faites maison depuis 2008. Livraison et à emporter à Forbach et à Freyming.">
   <link rel="canonical" href="https://ocadre.com/">
   <meta name="theme-color" content="#241a18">
   <meta property="og:type" content="website">
   <meta property="og:title" content="O’Cadre · Pizzas carrées &amp; pâtes fraîches, faites maison. Forbach, Freyming">
-  <meta property="og:description" content="O’Cadre&nbsp;: la pizza carrée, plus généreuse, et des pâtes fraîches faites maison depuis 2008. Livraison et à emporter à Forbach, Freyming. Commande en ligne et espace client.">
+  <meta property="og:description" content="O’Cadre&nbsp;: la pizza carrée, plus généreuse, et des pâtes fraîches faites maison depuis 2008. Livraison et à emporter à Forbach et à Freyming.">
   <meta property="og:image" content="https://ocadre.com/assets/img/hero.jpg">
   <meta property="og:locale" content="fr_FR">
+  <!-- Données structurées : les deux restaurants, avec les seuls faits confirmés (nom, adresse, téléphone). Ni horaires, ni note, ni adresse du site tant qu'ils ne sont pas confirmés. -->
+  <script type="application/ld+json">[{"@context":"https://schema.org","@type":"Restaurant","name":"O’Cadre Forbach","servesCuisine":["Pizza","Pâtes"],"telephone":"+33387875432","address":{"@type":"PostalAddress","streetAddress":"40 rue Nationale","postalCode":"57600","addressLocality":"Forbach","addressCountry":"FR"}},{"@context":"https://schema.org","@type":"Restaurant","name":"O’Cadre Freyming","servesCuisine":["Pizza","Pâtes"],"telephone":"+33387006662","address":{"@type":"PostalAddress","streetAddress":"34 rue Nationale","postalCode":"57800","addressLocality":"Betting","addressCountry":"FR"}}]</script>
   <link rel="icon" type="image/png" sizes="32x32" href="assets/img/favicon-moderne-32.png">
   <link rel="apple-touch-icon" href="assets/img/apple-touch-icon-moderne.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Mona+Sans:wdth,wght@75..125,200..900&amp;family=Playfair+Display:wght@400..600&amp;display=swap"><!-- une seule requête (Mona Sans + Playfair Display), jamais bloquante : si Google Fonts tarde, la page s’affiche avec les polices de repli calées -->
-  <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Mona+Sans:wdth,wght@75..125,200..900&amp;family=Playfair+Display:wght@400..600&amp;display=swap"></noscript>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Mona+Sans:wdth,wght@75..125,200..900&amp;family=Playfair+Display:wght@400..600&amp;display=swap"><!-- une seule requête (Mona Sans + Playfair Display) ; display=swap : le texte s’affiche tout de suite avec les polices de repli calées, puis les polices arrivent -->
   <link rel="preload" as="image" href="assets/img/cadres/carree-dessus.jpg" fetchpriority="high">
   <script src="assets/js/boot-38ab89d27e1f.js"></script><!-- html.js : le JS tourne (bouton de menu). Si main.js ne confirme pas (js-ok) en 3 s, la classe est retirée et le lien « Menu » revient. html.rideau-on : rideau de chargement, une fois par session, jamais en mouvement réduit -->
   <link rel="stylesheet" href="assets/css/ocadre.css">
@@ -164,44 +165,44 @@
 </section>
 
 <!-- 5 · LA CARTE. Une grille de cartes à encoche, une par famille : la vraie photo au centre, l’onglet porte le nom
-     (et le compte quand la maison le donne : 35 pizzas, 8 flamms). Chaque carte ouvre la famille dans la commande.
+     (et le compte quand il est le même dans les deux restaurants : 35 pizzas ; les flamms sont 8 à Forbach, 9 à Freyming). Chaque carte ouvre la famille dans la commande.
      La flamm gratinée illustre la famille des flamms. -->
 <section class="sec sec--noir sec--arc familles" id="carte" aria-labelledby="familles-h">
   <div class="wrap wrap--large">
     <div class="sec__tete sec__tete--duo">
       <div class="pile">
         <p class="label">La carte</p>
-        <div><h2 class="titre titre--pile" id="familles-h" data-rv="masque">35 pizzas, 8 flamms <em>pâte fine ou épaisse</em></h2></div>
+        <div><h2 class="titre titre--pile" id="familles-h" data-rv="masque">35 pizzas, des flamms <em>pâte fine ou épaisse</em></h2></div>
       </div>
       <p class="doux" data-rv>Des pâtes fraîches à composer, des raviolis maison, des arancini, des lasagnes, des salades et des desserts maison.</p>
     </div>
     <ul class="grille familles__grille">
       <li class="entaille" style="--e-l:6.4rem; --i:0" data-rv="zoom">
-        <a class="entaille__corps entaille__lien" href="commander.html#cat-pizzas" aria-label="Pizzas&nbsp;: 35 à la carte. Commander"><img src="assets/img/cadres/pizza-ardoise.jpg" alt="" width="285" height="285" loading="lazy"></a>
+        <a class="entaille__corps entaille__lien" href="commander.html#cat-pizzas" aria-label="Pizzas&nbsp;: 35 à la carte. Choisir"><img src="assets/img/cadres/pizza-ardoise.jpg" alt="" width="285" height="285" loading="lazy"></a>
         <p class="entaille__onglet" aria-hidden="true"><span>Pizzas</span> <b>35</b></p>
       </li>
       <li class="entaille" style="--e-l:6.4rem; --i:1" data-rv="zoom">
-        <a class="entaille__corps entaille__lien" href="commander.html#cat-flamms" aria-label="Flamms&nbsp;: 8 à la carte. Commander"><img src="assets/img/plats/forbach/flamm-gratinee.jpg" alt="" width="768" height="768" loading="lazy"></a>
-        <p class="entaille__onglet" aria-hidden="true"><span>Flamms</span> <b>8</b></p>
+        <a class="entaille__corps entaille__lien" href="commander.html#cat-flamms" aria-label="Flamms. Choisir"><img src="assets/img/plats/forbach/flamm-gratinee.jpg" alt="" width="768" height="768" loading="lazy"></a>
+        <p class="entaille__onglet" aria-hidden="true"><span>Les</span> <b class="familles__plus">flamms</b></p>
       </li>
       <li class="entaille" style="--e-l:8.2rem; --i:2" data-rv="zoom">
-        <a class="entaille__corps entaille__lien" href="commander.html#cat-pates" aria-label="Pâtes fraîches. Commander"><img src="assets/img/cadres/pates.jpg" alt="" width="285" height="285" loading="lazy"></a>
+        <a class="entaille__corps entaille__lien" href="commander.html#cat-pates" aria-label="Pâtes fraîches. Choisir"><img src="assets/img/cadres/pates.jpg" alt="" width="285" height="285" loading="lazy"></a>
         <p class="entaille__onglet" aria-hidden="true"><span>Pâtes</span> <b class="familles__plus">fraîches</b></p>
       </li>
       <li class="entaille" style="--e-l:8.6rem; --i:3" data-rv="zoom">
-        <a class="entaille__corps entaille__lien" href="commander.html#cat-raviolis" aria-label="Raviolis maison. Commander"><img src="assets/img/cadres/raviolis.jpg" alt="" width="400" height="400" loading="lazy"></a>
+        <a class="entaille__corps entaille__lien" href="commander.html#cat-raviolis" aria-label="Raviolis maison. Choisir"><img src="assets/img/cadres/raviolis.jpg" alt="" width="400" height="400" loading="lazy"></a>
         <p class="entaille__onglet" aria-hidden="true"><span>Raviolis</span> <b class="familles__plus">maison</b></p>
       </li>
       <li class="entaille" style="--e-l:8.6rem; --i:0" data-rv="zoom">
-        <a class="entaille__corps entaille__lien" href="commander.html#cat-specialites" aria-label="Spécialités&nbsp;: arancini et lasagnes maison. Commander"><img src="assets/img/cadres/specialites.jpg" alt="" width="400" height="400" loading="lazy"></a>
+        <a class="entaille__corps entaille__lien" href="commander.html#cat-specialites" aria-label="Spécialités&nbsp;: arancini et lasagnes maison. Choisir"><img src="assets/img/cadres/specialites.jpg" alt="" width="400" height="400" loading="lazy"></a>
         <p class="entaille__onglet" aria-hidden="true"><span>Les</span> <b class="familles__plus">spécialités</b></p>
       </li>
       <li class="entaille" style="--e-l:9.4rem; --i:1" data-rv="zoom">
-        <a class="entaille__corps entaille__lien" href="commander.html#cat-salades" aria-label="Salades composées. Commander"><img src="assets/img/cadres/salades.jpg" alt="" width="400" height="400" loading="lazy"></a>
+        <a class="entaille__corps entaille__lien" href="commander.html#cat-salades" aria-label="Salades composées. Choisir"><img src="assets/img/cadres/salades.jpg" alt="" width="400" height="400" loading="lazy"></a>
         <p class="entaille__onglet" aria-hidden="true"><span>Salades</span> <b class="familles__plus">composées</b></p>
       </li>
       <li class="entaille" style="--e-l:8.6rem; --i:2" data-rv="zoom">
-        <a class="entaille__corps entaille__lien" href="commander.html#cat-desserts" aria-label="Desserts maison. Commander"><img src="assets/img/cadres/desserts.jpg" alt="" width="552" height="552" loading="lazy"></a>
+        <a class="entaille__corps entaille__lien" href="commander.html#cat-desserts" aria-label="Desserts maison. Choisir"><img src="assets/img/cadres/desserts.jpg" alt="" width="552" height="552" loading="lazy"></a>
         <p class="entaille__onglet" aria-hidden="true"><span>Desserts</span> <b class="familles__plus">maison</b></p>
       </li>
       <li class="entaille entaille--pleine familles__tout" style="--e-l:8.4rem; --i:3" data-rv="zoom">
@@ -218,9 +219,9 @@
   <div class="contours" data-contours aria-hidden="true"></div>
   <div class="wrap cmd__grille">
     <div class="pile cmd__tete">
-      <p class="label">Commande en ligne</p>
+      <p class="label">Préparer ma commande</p>
       <div><h2 class="titre titre--pile" id="cmd-h" data-rv="masque">À votre façon. <em>Sans détour.</em></h2></div>
-      <p class="lead" data-rv>Votre secteur, votre repas, votre créneau. Préparez votre panier ou connectez-vous pour commander et retrouver le suivi.</p>
+      <p class="lead" data-rv>Votre secteur, votre repas, votre créneau. Préparez votre commande ici, puis transmettez-la au restaurant par téléphone.</p>
       <p class="fineprint"><a class="link" href="livraison.html">Voir les zones de livraison</a> · rayon indicatif de 15 km, à confirmer auprès du restaurant.</p>
       <!-- Service de commande existant (réponse du propriétaire, 10 décembre 2026) : liens statiques, à retirer quand la commande ouvrira ici. -->
       <div class="commande-ocadre" data-bouton="btn--outline"><p class="commande-ocadre__boutons"><a class="btn btn--outline commande-ocadre__lien" href="https://ocadre.com/pizzeria-forbach-ocadre/" target="_blank" rel="noopener" data-ocadre-lien="forbach" aria-label="Commander sur ocadre.com, restaurant de Forbach (nouvel onglet)">Commander sur ocadre.com<span class="commande-ocadre__resto"> · Forbach</span></a><a class="btn btn--outline commande-ocadre__lien" href="https://ocadre.com/pizzeria-merlebach-ocadre/" target="_blank" rel="noopener" data-ocadre-lien="merlebach" aria-label="Commander sur ocadre.com, restaurant de Freyming (nouvel onglet)">Commander sur ocadre.com<span class="commande-ocadre__resto"> · Freyming</span></a></p><p class="fineprint commande-ocadre__note">La commande n’est pas encore ouverte sur ce site. Ces boutons ouvrent le site de commande actuel d’O’Cadre (ocadre.com) dans un nouvel onglet. Le panier préparé ici n’y est pas transféré.</p></div>
@@ -286,7 +287,7 @@
     <figure class="entaille entaille--libre temoin__carte" style="--e-l: 9.4rem" data-rv>
       <div class="entaille__corps">
         <blockquote class="citation temoin__mot">«&nbsp;Super service, délai de livraison respecté, pizza très très très bonne, vraiment une dinguerie…&nbsp;»</blockquote>
-        <p class="rang temoin__liens"><a class="more" href="avis.html">Lire tous les avis <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a><a class="more" href="avis.html#donner-avis">Donner le vôtre <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></p>
+        <p class="rang temoin__liens"><a class="more" href="avis.html">Lire d’autres avis <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a><a class="more" href="avis.html#donner-avis">Donner le vôtre <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></p>
       </div>
       <figcaption class="entaille__onglet"><span>Aïcha</span> <b>5 sur 5</b></figcaption>
     </figure>

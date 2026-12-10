@@ -35,7 +35,7 @@ test('Une erreur de login ne déconnecte pas une session déjà valide',async()=
  const x=client(async()=>response({message:'Connexion refusée'},false,401),{restored:session});await x.api.ready;await assert.rejects(x.api.request('/auth/web/login',{method:'POST',body:{}}),/Connexion refusée/);assert.equal(x.api.isAuthenticated(),true);
 });
 test('Configuration externe refusée : aucun cookie, CSRF ou identifiant transmis',async()=>{
- const x=client(async()=>response({}),{config:{apiBase:'https://attacker.test/api'}});await x.api.ready;await assert.rejects(x.api.request('/auth/me'),/serveur/);assert.equal(x.calls.length,0);
+ const x=client(async()=>response({}),{config:{apiBase:'https://attacker.test/api'}});await x.api.ready;await assert.rejects(x.api.request('/auth/me'),/espace client est momentanément indisponible/);assert.equal(x.calls.length,0);
 });
 test('Chemins API externes, traversées, fragments et séparateurs encodés refusés',async()=>{
  const x=client(async()=>response({}));await x.api.ready;const before=x.calls.length;
@@ -57,5 +57,5 @@ test('Une réponse401 périmée ne détruit pas une nouvelle connexion',async()=
  const old=x.api.request('/orders');await Promise.resolve();x.api.login({user:{id:'next-user'},csrfToken:'next-csrf-token-32-characters-long'});finish(response({message:'Ancienne session'},false,401));await assert.rejects(old,/Ancienne session/);assert.equal(x.api.getSession().user.id,'next-user');
 });
 test('L’ouverture directe du fichier ne lance aucun appel API',async()=>{
- const x=client(async()=>response({}),{protocol:'file:'});await x.api.ready;await assert.rejects(x.api.request('/auth/me'),/serveur/);assert.equal(x.calls.length,0);
+ const x=client(async()=>response({}),{protocol:'file:'});await x.api.ready;await assert.rejects(x.api.request('/auth/me'),/espace client est momentanément indisponible/);assert.equal(x.calls.length,0);
 });

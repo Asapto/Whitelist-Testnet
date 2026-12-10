@@ -71,3 +71,18 @@
 .delivery-fees { margin: 14px 0 0; padding: 0; list-style: none; display: grid; gap: 6px; max-width: 34rem; }
 .delivery-fees li { display: flex; justify-content: space-between; gap: 16px; padding: 8px 0; border-bottom: 1px solid var(--rule); font: 400 var(--fs-small)/1.4 var(--ff-grot); }
 .delivery-fees li b { font-weight: 600; white-space: nowrap; }
+
+/* Finitions du 10 décembre 2026.
+   Rangée de deux fiches : la photo, puis le texte calé en haut (les noms d'une même rangée sont sur la même ligne),
+   le prix et les boutons au pied de la fiche. */
+.items--photos .item--photo { grid-template-rows: auto 1fr auto; align-content: start; }
+.items--photos .item--photo .item__body { align-self: start; }
+/* Plat sans visuel : le même cadre carré, vide, avec les trois carrés de la maison et la mention. */
+.item__photo--vide { display: grid; place-items: center; align-content: center; gap: 14px; border: 1px solid var(--rule); background: transparent; color: var(--fg-3); }
+.item__photo--vide::before { content: ""; width: 72px; aspect-ratio: 1; border: 1px solid var(--rule); border-radius: 3px; background: linear-gradient(var(--accent), var(--accent)) center / 14px 14px no-repeat; box-shadow: inset 0 0 0 13px transparent, inset 0 0 0 14px var(--rule); }
+/* Cibles tactiles de 44 px : « Formats et options » de la carte. */
+.item__options summary { min-height: 44px; display: flex; align-items: center; }
+.item__options summary::-webkit-details-marker { display: none; }
+.item__options summary::after { content: "+"; margin-left: .5em; text-decoration: none; display: inline-block; }
+.item__options[open] summary::after { content: "−"; }
+.order-hero__suite { margin-top: var(--s6); }

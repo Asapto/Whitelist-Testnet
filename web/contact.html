@@ -16,8 +16,7 @@
   <link rel="apple-touch-icon" href="assets/img/apple-touch-icon-moderne.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Mona+Sans:wdth,wght@75..125,200..900&amp;family=Playfair+Display:wght@400..600&amp;display=swap"><!-- une seule requête (Mona Sans + Playfair Display), jamais bloquante : si Google Fonts tarde, la page s’affiche avec les polices de repli calées -->
-  <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Mona+Sans:wdth,wght@75..125,200..900&amp;family=Playfair+Display:wght@400..600&amp;display=swap"></noscript>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Mona+Sans:wdth,wght@75..125,200..900&amp;family=Playfair+Display:wght@400..600&amp;display=swap"><!-- une seule requête (Mona Sans + Playfair Display) ; display=swap : le texte s’affiche tout de suite avec les polices de repli calées, puis les polices arrivent -->
   <script src="assets/js/boot-38ab89d27e1f.js"></script><!-- html.js : le JS tourne (bouton de menu). Si main.js ne confirme pas (js-ok) en 3 s, la classe est retirée et le lien « Menu » revient. html.rideau-on : rideau de chargement, une fois par session, jamais en mouvement réduit -->
   <link rel="stylesheet" href="assets/css/ocadre.css">
   <link rel="stylesheet" href="assets/css/fusion.css">
@@ -92,7 +91,7 @@
   </div>
 </section>
 
-<!-- DEVIS. Le formulaire dit la vérité : tant qu'il n'est relié à aucun service (action="#"), main.js l'annonce. -->
+<!-- DEVIS. Le formulaire dit la vérité : tant qu'il n'est relié à aucun service (action="#"), main.js le remplace par les deux numéros. -->
 <section class="sec sec--creme sec--feuille sec--arc" id="devis" aria-labelledby="devis-title">
   <div class="wrap duo">
     <div class="duo__tete pile" style="--pile: var(--s5)">
@@ -103,6 +102,16 @@
     </div>
     <form class="entaille entaille--libre fiche" data-form action="#" method="post" novalidate>
       <div class="entaille__corps fiche__corps ctx-nuit">
+        <!-- Tant que le formulaire n'est relié à aucun service d'envoi (action="#"), main.js affiche ce bloc À LA PLACE des champs :
+             personne ne remplit une demande qui ne partirait pas. Dès qu'une adresse d'envoi est posée dans action, les champs reviennent. -->
+        <div class="fiche__attente field--full" data-form-attente hidden>
+          <p class="label">Par téléphone pour l’instant</p>
+          <p>Le formulaire de demande de devis n’est pas encore en service. Pour votre événement, appelez le restaurant de votre choix&nbsp;: nous préparons le devis avec vous.</p>
+          <ul class="cote__liste">
+            <li><span class="micro">Forbach</span> <a class="tel" href="tel:+33387875432">03&nbsp;87&nbsp;87&nbsp;54&nbsp;32</a></li>
+            <li><span class="micro">Freyming</span> <a class="tel" href="tel:+33387006662">03&nbsp;87&nbsp;00&nbsp;66&nbsp;62</a></li>
+          </ul>
+        </div>
         <div class="field">
           <label for="c-nom">Nom *</label>
           <input id="c-nom" name="nom" type="text" autocomplete="family-name" required>

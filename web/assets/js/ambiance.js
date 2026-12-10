@@ -105,15 +105,11 @@
     var stuckQueued = false;
     var markStuck = function () {
       stuckQueued = false;
-      var anyStuck = false;
       glassTools.forEach(function (el) {
         var limit = parseFloat(getComputedStyle(el).top);
         var stuck = el.offsetParent !== null && !isNaN(limit) && el.getBoundingClientRect().top <= limit + 1;
         el.classList.toggle("is-collee", stuck);
-        if (stuck) anyStuck = true;
       });
-      /* Téléphone : le contrôle des effets se réduit à son icône et la barre lui laisse sa place (voir ambiance.css). */
-      root.classList.toggle("amb-onglets-colles", anyStuck);
     };
     var queueStuck = function () {
       if (stuckQueued) return;

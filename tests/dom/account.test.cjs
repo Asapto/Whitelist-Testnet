@@ -174,7 +174,7 @@ async function main() {
   finally { u.dom.window.close(); }
 
   const f = createBrowser(fixture(), 'file:///C:/test/compte.html');
-  try { assert.equal(f.$('auth-submit').disabled, true); assert.ok(f.$('account-message').textContent.includes('adresse locale')); results.push('Ouverture fichier : connexion désactivée avec explication'); }
+  try { assert.equal(f.$('auth-submit').disabled, true); assert.ok(f.$('account-message').textContent.includes('momentanément indisponible')); results.push('Ouverture fichier : connexion désactivée avec explication'); }
   finally { f.dom.window.close(); }
 
   const delayed=fixture();delayed.session=true;const race=createBrowser(delayed);

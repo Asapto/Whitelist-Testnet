@@ -129,7 +129,7 @@ Le n° 27 n’est pas dans ce tableau : c’est un autre produit (voir B5). Carb
 
 **Formats différents** : jusqu’à la réponse b20, la Pizza Nutella avait deux tailles à Forbach (Normale 11 €, Maxi 20 €) et trois à Freyming (2-4 personnes 11 €, 4-8 personnes 20 €, 8-12 personnes 30 €) ; la réponse B1 n’ajoutait ni ne retirait aucun format. Depuis la réponse b20 du même jour, elle a les trois tailles de Freyming dans les deux cartes : voir « b20 — Pizza Nutella en trois tailles » plus bas.
 
-La mention sous les prix (`menu.json` → `mention_prix`, reprise par `carte.html` et `commander.html`) dit : « Prix confirmés par le propriétaire le 10 décembre 2026 : ceux de la carte de Freyming pour les plats communs aux deux restaurants. Les plats vendus seulement à Forbach gardent le prix de la carte de Forbach, plus ancienne. »
+La mention sous les prix (`menu.json` → `mention_prix`, reprise par `carte.html` et `commander.html`) dit : « Prix confirmés par le restaurant le 10 décembre 2026 : ceux de la carte de Freyming pour les plats communs aux deux restaurants. Les plats vendus seulement à Forbach gardent le prix de la carte de Forbach, plus ancienne. »
 
 ### B5 — le n° 27 est la Sucuk
 

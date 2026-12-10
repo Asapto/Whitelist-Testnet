@@ -118,7 +118,7 @@
       container.replaceChildren();
       if (!response.items.length) {
         var no = node("div", "account-empty");
-        no.append(node("p", "", "Vous n'avez pas encore de commande."), link("Découvrir la carte", "commander.html"));
+        no.append(node("p", "", "Vous n’avez pas encore de commande."), link("Découvrir la carte", "commander.html"));
         container.append(no); return;
       }
       response.items.forEach(function (o) {
@@ -130,7 +130,7 @@
       });
     } catch (e) {
       if (generation !== state.generation) return;
-      if (!quiet) empty(container, "Vos commandes n'ont pas pu être chargées. Utilisez Actualiser pour réessayer.");
+      if (!quiet) empty(container, "Vos commandes n’ont pas pu être chargées. Utilisez Actualiser pour réessayer.");
       throw e;
     }
   }
@@ -189,7 +189,7 @@
       state.favorites = results[0].productIds;
       state.products = results.slice(1).flatMap(function (catalogue) { return catalogue.categories.flatMap(function (c) { return c.products; }); }).filter(function (p, index, products) { return products.findIndex(function (other) { return other.id === p.id; }) === index; });
       renderFavorites();
-    } catch (e) { if (generation !== state.generation || !state.user) return; empty($("favorites-list"), "Vos favoris n'ont pas pu être chargés. Sélectionnez à nouveau Mes favoris pour réessayer."); throw e; }
+    } catch (e) { if (generation !== state.generation || !state.user) return; empty($("favorites-list"), "Vos favoris n’ont pas pu être chargés. Sélectionnez à nouveau Mes favoris pour réessayer."); throw e; }
   }
   function renderFavorites() {
     var container = $("favorites-list"), query = $("favorite-search").value.trim().toLocaleLowerCase("fr");
@@ -231,7 +231,7 @@
         var actions = node("div", "account-card__actions");
         actions.append(button("Modifier", function () { editAddress(a); }));
         actions.append(button("Supprimer", async function () {
-          if (!window.confirm("Supprimer l'adresse « " + a.label + " » ?")) return;
+          if (!window.confirm("Supprimer l’adresse « " + a.label + " » ?")) return;
           var generation = state.generation;
           await api.request("/addresses/" + encodeURIComponent(a.id), { method: "DELETE" });
           if (generation !== state.generation || !state.user) return;
@@ -239,12 +239,12 @@
         }, "account-delete"));
         card.append(actions); container.append(card);
       });
-    } catch (e) { if (generation !== state.generation || !state.user) return; empty(container, "Vos adresses n'ont pas pu être chargées. Sélectionnez à nouveau Mes adresses pour réessayer."); throw e; }
+    } catch (e) { if (generation !== state.generation || !state.user) return; empty(container, "Vos adresses n’ont pas pu être chargées. Sélectionnez à nouveau Mes adresses pour réessayer."); throw e; }
   }
   function editAddress(a) {
     state.addressId = a ? a.id : null;
     $("address-form").reset();
-    $("address-dialog-title").textContent = a ? "Modifier l'adresse" : "Ajouter une adresse";
+    $("address-dialog-title").textContent = a ? "Modifier l’adresse" : "Ajouter une adresse";
     ["label", "street", "city", "instructions"].forEach(function (key) { $("address-" + key).value = a && a[key] || ""; });
     $("address-postal").value = a && a.postalCode || "";
     $("address-default").checked = a ? a.isDefault : !state.addresses.length;
@@ -255,7 +255,7 @@
   document.querySelectorAll("[data-close-dialog]").forEach(function (b) { b.addEventListener("click", function () { $(b.dataset.closeDialog).close(); }); });
   $("order-dialog").addEventListener("close", function () { state.orderId = null; state.orderGeneration++; });
   if (!api || !api.config.enabled) {
-    message("L'espace client est disponible avec le serveur O'Cadre. Ouvrez le site depuis son adresse locale ou votre hébergement pour vous connecter.", true);
+    message("Votre espace client est momentanément indisponible.", true);
     $("auth-submit").disabled = true; return;
   }
   document.querySelectorAll("[data-auth-mode]").forEach(function (b) { b.addEventListener("click", function () { switchMode(b.dataset.authMode); }); });

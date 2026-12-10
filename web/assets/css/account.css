@@ -11,7 +11,7 @@
 .account-message:empty { display: none; }
 .account-message.is-error { border-left-color: var(--rouge-700); color: var(--rouge-700); }
 .account-auth { display: grid; grid-template-columns: minmax(0, .95fr) minmax(0, 1.05fr); border: 1px solid var(--rule); border-radius: var(--r-carte); overflow: clip; }
-.account-auth__image { --fg: var(--creme); --fg-2: var(--creme-2); --accent: var(--rouge-400); background: var(--sol); color: var(--creme); padding: clamp(24px, 3.2vw, 48px); display: grid; justify-items: center; align-content: center; gap: var(--s6); }
+.account-auth__image { --fg: var(--creme); --fg-2: var(--creme-2); --fg-3: #a3978e; /* micro-légende sur fond sombre : la valeur de .sec--noir (≈ 5,9:1) */ --accent: var(--rouge-400); background: var(--sol); color: var(--creme); padding: clamp(24px, 3.2vw, 48px); display: grid; justify-items: center; align-content: center; gap: var(--s6); }
 .account-auth__image > .micro { justify-self: start; }
 .account-auth__photo { --o: 380px; width: min(100%, 380px); }
 .account-auth__photo img { width: 100%; height: auto; }
@@ -84,3 +84,4 @@
   .account-nav button { padding: 11px 15px; }
 }
 @media (prefers-reduced-motion: reduce) { .page-compte *, .page-compte *::before, .page-compte *::after { scroll-behavior: auto !important; } }
+.account-auth__image > .micro { position: relative; z-index: 1; padding: 4px 12px 4px 0; background: var(--sol); } /* la légende passe devant les cadres de la photo, sur son fond */

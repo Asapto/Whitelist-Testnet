@@ -1,6 +1,10 @@
-# Site Ô Cadre — design « Le Carré »
+# Site O’Cadre — design « Le Carré »
 
-Le design, les photos cadrées et les effets reprennent la nouvelle archive fournie. `assets/css/ocadre.css` porte le système visuel brun/crème/rouge et la typographie Mona Sans/Playfair. Les ajouts fonctionnels se trouvent dans `assets/js/api.js`, `order.js`, `account.js`, `assets/css/fusion.css`, `account.css` et `compte.html`.
+`assets/css/ocadre.css` porte le système visuel (sol brun presque noir, crème, rouge du logo ; Mona Sans et Playfair Display). Les autres feuilles s’y ajoutent : `fusion.css` (fiches de plats, bouton « Commander sur ocadre.com »), `ambiance.css` (matières, verre, bouton « Réduire les effets »), `account.css` (page Mon compte, chargée par `compte.html`) et `delivery-zones.css` (page Livraison).
+
+Scripts : `main.js` (menu, en-tête, statut d’ouverture, formulaires), `fx.js` et `ambiance.js` (mouvement, facultatifs : sans eux la page est entière et immobile), `order.js` (carte, brouillon de commande, lecture seule sur `carte.html`), `delivery-zones.js` (repères de livraison), `api.js` et `account.js` (espace client, avec le serveur).
+
+État au 10 décembre 2026 : la commande n’est pas ouverte sur ce site. `commander.html` prépare un brouillon que le client annonce par téléphone, et renvoie au service existant (« Commander sur ocadre.com »). Les formulaires d’avis et de devis ne sont reliés à aucun service d’envoi : tant que leur attribut `action` vaut `#`, `main.js` affiche les deux numéros à la place des champs.
 
 Lire le [guide du projet fusionné](../README.md) pour l’aperçu et le lancement complet. Le site et l’application native utilisent l’API commune de `../server/` sous `/api`.
 

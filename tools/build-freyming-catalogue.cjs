@@ -132,7 +132,7 @@ function build({ sources = readSources(), template = JSON.parse(fs.readFileSync(
     /* b24, b25 : composition commune aux deux restaurants quand le propriétaire en a donné une (Rustico). */
     const detail = owner.pasta.sauceDetail(sauce) || local.detail_imprime || sauce.detail_imprime;
     if (detail) notes.push(cap(detail));
-    if (sauce.piment) notes.push('Piment imprimé sur le dépliant');
+    if (sauce.piment) notes.push('Épicé') /* le piment imprimé à côté de la sauce sur le dépliant ; même mot que l’étiquette des plats */;
     if (owner.halal.ofSauce(sauce)) notes.push(owner.halal.label);
     return choice(sauce.id.replace(/^sauce-/, ''), owner.pasta.sauceName(sauce) || local.nom_imprime || sauce.nom, cents(sauce.supplement), { ...(notes.length ? { description: notes.join(' · ') } : {}), isDefault: index === 0 });
   });

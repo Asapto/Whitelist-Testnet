@@ -41,6 +41,7 @@
    - pâtes (réponses b22 à b25) : nom du choix « penne » du groupe « forme-pates », nom du choix
      « creme-champignons-poulet-marine » et composition du choix « rustico » du groupe « sauce-pates », nom de la forme
      dans la légende « Exemple : … » des pâtes à composer ;
+   - la casse des compositions des pizzas et flamms (minuscule après une virgule, affichage seulement) ;
    - le commentaire d'en-tête et la note de « source_carte ».
    Tout le reste de menu.json (compositions, formats, photos, prix des plats propres à Forbach) reste écrit à la main
    et n'est pas modifié.
@@ -71,6 +72,11 @@ const PHOTO_DIR = 'assets/img/plats/forbach';
 const WEB = path.resolve(__dirname, '../web');
 const need = (condition, message) => { if (!condition) throw new Error(`Options de Forbach : ${message}`); };
 const capital = (text) => text.charAt(0).toLocaleUpperCase('fr') + text.slice(1);
+/* Affichage seulement : le dépliant Forbach imprime des capitales au milieu d'une composition (« Jambon, Champignons
+   frais », « Crème fraîche, Lardons »). Après une virgule, l'initiale passe en minuscule, comme à Freyming. Aucun mot
+   n'est ajouté, retiré ni déplacé ; un nom propre placé après une virgule arrête l'outil plutôt que d'être abîmé. */
+const PROPER = /^(Parme|Saint|Nutella|Coca|Sprite|Fanta|Oasis|Ice|Orangina|O’Cadre)/;
+const midSentenceCase = (text) => text.replace(/, (\p{Lu})(?=\p{Ll})/gu, (match, letter, offset) => { need(!PROPER.test(text.slice(offset + 2)), `nom propre après une virgule : ${text}`); return `, ${letter.toLocaleLowerCase('fr')}`; });
 
 /* Fonction pure : menu.json (objet) -> menu.json avec les options communes. Idempotente. */
 function apply(current, sources = readSources()) {
@@ -234,6 +240,7 @@ function apply(current, sources = readSources()) {
       alignPrices(item, product);
       /* B13 « Pepperoni (saucisson) » ; B9 (huile piquante) est déjà imprimé à Forbach. */
       { const completed = owner.composition(product.id, item.desc); if (completed !== item.desc) { change('desc', item, item.desc, completed); item.desc = completed; } }
+      { const cased = midSentenceCase(item.desc); if (cased !== item.desc) { change('casse', item, item.desc, cased); item.desc = cased; } }
       need(!owner.spicy.has(product.id) || item.epice === true, `marque « épicé » attendue : ${item.id}`);
       if (item.halal_carte === true) item.halal_mention = owner.halal.label; else delete item.halal_mention;
       const triangle = product.disponible[REFERENCE] === true && product.calzone[REFERENCE] === true;
@@ -315,6 +322,8 @@ function apply(current, sources = readSources()) {
     if (notes.length) sauce.description = notes.join(' · '); else delete sauce.description;
   }
   /* Réponse A9 : le délai minimum confirmé est bien celui de la carte. Réponse A8 : aucun allergène publié. */
+  /* SMS sans réponse du propriétaire (fin de A12) : le dernier écran propose l'appel, pas le SMS. Freyming reprend ce bloc. */
+  menu.commande.sms_commande = owner.ordering.sms;
   need(menu.commande.delai_preparation_min === owner.delaiMinimumMin, 'délai minimum de commande différent de la réponse du propriétaire');
   need(menu.categories.every((category) => category.items.every((item) => item.allergens === undefined)), 'allergènes : aucune liste fournie par le propriétaire');
   menu._commentaire = menu._commentaire.replace(NOTE_ANSWERS_PATTERN, '').replace(NOTE_OWNER, '').replace(NOTE, '') + NOTE + NOTE_OWNER + noteAnswers(owner.delivery.minimumPhrase);

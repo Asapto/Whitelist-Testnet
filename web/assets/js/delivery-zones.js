@@ -409,28 +409,67 @@
         var path = "M" + boundary.map(function (p) { return (p[0] * scale + offsetX).toFixed(2) + "," + (p[1] * scale + offsetY).toFixed(2); }).join(" L") + " Z";
         svg.appendChild(node("path", { d: path, class: "delivery-map__radius delivery-map__radius--" + index + (active ? " is-active" : ""), "aria-hidden": "true" }));
       });
-      var labelOffsets = { "Petite-Rosselle": [-14, -14, "end"], "Spicheren": [14, -12, "start"], "Hombourg-Haut": [-14, -18, "end"], "Hoste": [0, 30, "middle"] };
+      // Boîtes estimées (largeur d'après le nombre de lettres) : elles servent à écarter les textes les uns des autres.
+      // Ordre de priorité quand une commune est cherchée : son repère, puis son nom tout près du repère, puis les noms
+      // des restaurants ; une commune de simple repérage (Spicheren, Hoste…) s'efface si l'un d'eux passe dessus.
+      var hits = function (box, boxes) { return boxes.some(function (t) { return box[0] < t[2] && box[2] > t[0] && box[1] < t[3] && box[3] > t[1]; }); };
+      var inside = function (candidate) { return candidate.box[0] > 10 && candidate.box[2] < width - 10; };
+      var position = this.state.place ? xy(this.state.place.coordinates) : null;
+      var cross = position ? [[position[0] - 17, position[1] - 17, position[0] + 17, position[1] + 17]] : [];
+      var anchors = CONFIG.restaurants.map(function (restaurant) { return xy(restaurant.coordinates); });
+      var marks = anchors.map(function (point) { return [point[0] - 10, point[1] - 10, point[0] + 10, point[1] + 10]; });
+      // Nom et trait de rappel gardent les deux adresses lisibles, proches sur la carte.
+      // Forbach en haut à droite, Freyming en bas à droite : ni l'un ni l'autre ne recouvre Spicheren (placée dessous) ou Hombourg-Haut.
+      // Si le repère de la commune cherchée tombe sur un nom (Betting, où se trouve le restaurant de Freyming), ce nom
+      // passe dessous ou dessus, puis seulement à gauche.
+      var spots = [];
+      CONFIG.restaurants.forEach(function (restaurant, index) {
+        var point = anchors[index], up = [-30, 6], down = [36, -16], length = restaurant.name.length * 16.5;
+        var options = (index === 0 ? [[14, up], [14, down], [-14, up], [-14, down]] : [[14, down], [14, up], [-14, down], [-14, up]]).map(function (option) {
+          var x = point[0] + option[0], y = point[1] + option[1][0];
+          return { x: x, y: y, lineY: y + option[1][1], anchor: option[0] > 0 ? "start" : "end", box: option[0] > 0 ? [x - 3, y - 20, x + length, y + 3] : [x - length, y - 20, x + 3, y + 3] };
+        });
+        var others = cross.concat(marks.filter(function (mark, at) { return at !== index; }), spots.map(function (spot) { return spot.box; }));
+        spots.push(options.filter(function (option) { return inside(option) && !hits(option.box, others); })[0] || options[0]);
+      });
+      var caption = null;
+      if (position) {
+        // Le nom de la commune se pose hors de la croix du repère, à la première place qui ne recouvre ni un restaurant
+        // ni son nom : dessous, dessus, à droite, à gauche (tout près du repère), puis seulement plus bas ou plus haut.
+        var text = "Centre de " + this.state.place.name, half = text.length * 7, cx = Math.min(width - 30, Math.max(30, position[0]));
+        var taken = marks.concat(spots.map(function (spot) { return spot.box; }));
+        var places = [[0, 46], [0, -26], [1, 7], [-1, 7], [0, 84], [0, -72], [0, 122], [0, -110]].map(function (place) {
+          var y = position[1] + place[1];
+          if (place[0] === 0) return { text: text, x: cx, y: y, anchor: "middle", box: [cx - half, y - 18, cx + half, y + 5] };
+          var x = position[0] + place[0] * 24;
+          return { text: text, x: x, y: y, anchor: place[0] > 0 ? "start" : "end", box: place[0] > 0 ? [x, y - 18, x + 2 * half, y + 5] : [x - 2 * half, y - 18, x, y + 5] };
+        });
+        caption = places.filter(function (place) { return inside(place) && !hits(place.box, taken); })[0] || places[0];
+      }
+      var labelOffsets = { "Petite-Rosselle": [-14, -14, "end"], "Spicheren": [14, 30, "start"], "Hombourg-Haut": [-14, -18, "end"], "Hoste": [0, 30, "middle"] };
       var namedPlaces = CONFIG.places.filter((place) => Object.hasOwn(labelOffsets, place.name) && (!this.state.place || this.state.place.code !== place.code));
+      // Sans commune cherchée, rien ne bouge : les quatre repères sont dessinés comme avant.
+      var front = position ? cross.concat([caption.box], spots.map(function (spot) { return spot.box; })) : [];
       namedPlaces.forEach(function (place) {
         var point = xy(place.coordinates); if (point[0] < 35 || point[0] > width - 100 || point[1] < 35 || point[1] > height - 50) return;
-        var labelOffset = labelOffsets[place.name];
+        var labelOffset = labelOffsets[place.name], tx = point[0] + labelOffset[0], ty = point[1] + labelOffset[1], long = place.name.length * 11.5;
+        var left = labelOffset[2] === "end" ? tx - long : labelOffset[2] === "middle" ? tx - long / 2 : tx;
+        if (hits([left, ty - 18, left + long, ty + 5], front) || hits([point[0] - 5, point[1] - 5, point[0] + 5, point[1] + 5], front)) return;
         var group = node("g", { class: "delivery-map__town", "aria-hidden": "true" });
         group.appendChild(node("circle", { cx: point[0], cy: point[1], r: 3 }));
-        group.appendChild(node("text", { x: point[0] + labelOffset[0], y: point[1] + labelOffset[1], "text-anchor": labelOffset[2] }, place.name)); svg.appendChild(group);
+        group.appendChild(node("text", { x: tx, y: ty, "text-anchor": labelOffset[2] }, place.name)); svg.appendChild(group);
       });
       CONFIG.restaurants.forEach(function (restaurant, index) {
-        var point = xy(restaurant.coordinates), group = node("g", { class: "delivery-map__restaurant delivery-map__restaurant--" + index });
+        var point = anchors[index], spot = spots[index], group = node("g", { class: "delivery-map__restaurant delivery-map__restaurant--" + index });
         group.appendChild(node("rect", { x: point[0] - 7, y: point[1] - 7, width: 14, height: 14, rx: 2 }));
-        // Nom et trait de rappel gardent les deux adresses lisibles, proches sur la carte.
-        var labelY = point[1] + (index === 0 ? -30 : 36), labelX = point[0] + (index === 0 ? 14 : -14);
-        group.appendChild(node("line", { x1: point[0], y1: point[1], x2: labelX, y2: labelY + (index === 0 ? 6 : -16) }));
-        group.appendChild(node("text", { x: labelX, y: labelY, "text-anchor": index === 0 ? "start" : "end" }, restaurant.name)); svg.appendChild(group);
+        group.appendChild(node("line", { x1: point[0], y1: point[1], x2: spot.x, y2: spot.lineY }));
+        group.appendChild(node("text", { x: spot.x, y: spot.y, "text-anchor": spot.anchor }, restaurant.name)); svg.appendChild(group);
       });
-      if (this.state.place) {
-        var position = xy(this.state.place.coordinates), selected = node("g", { class: "delivery-map__selection", "aria-hidden": "true" });
+      if (position) {
+        var selected = node("g", { class: "delivery-map__selection", "aria-hidden": "true" });
         selected.appendChild(node("circle", { cx: position[0], cy: position[1], r: 10 }));
         selected.appendChild(node("path", { d: "M" + (position[0] - 15) + " " + position[1] + "h30 M" + position[0] + " " + (position[1] - 15) + "v30" }));
-        selected.appendChild(node("text", { x: Math.min(width - 30, Math.max(30, position[0])), y: position[1] + 32, "text-anchor": "middle" }, "Centre de " + this.state.place.name)); svg.appendChild(selected);
+        selected.appendChild(node("text", { x: caption.x, y: caption.y, "text-anchor": caption.anchor }, caption.text)); svg.appendChild(selected);
       }
       var guide = node("g", { class: "delivery-map__guide", "aria-hidden": "true" });
       guide.appendChild(node("path", { d: "M" + 48 + " 70 V35 l-6 10 M48 35 l6 10" })); guide.appendChild(node("text", { x: 48, y: 25, "text-anchor": "middle" }, "N"));

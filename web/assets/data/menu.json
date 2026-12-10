@@ -2,11 +2,11 @@
   "_commentaire": "Carte complète transcrite depuis les deux photos Forbach fournies. Prix de la carte source ; validation de mise en service conservée séparément. Commandes et paiements restent fermés tant que non activés. Options des pizzas et flamms (calzone, pâte épaisse, double pâte fromage, suppléments d’ingrédients) : alignées sur celles de Freyming, aux mêmes montants, par décision du propriétaire du 10 décembre 2026 (docs/carte-2026-12/reponses-proprietaire.json) ; écrites par tools/build-forbach-options.cjs, ne pas les modifier à la main. Par décision du propriétaire du même jour (réponses A6, A7 et A10), la pizza n° 29 Spéciale (base sauce tomate ou crème, fromage, jusqu’à 3 ingrédients inclus, supplément au-delà), la marque « Viande halal » et trois noms (Pizza Nutella, Arancini, Poulet mariné) sont les mêmes qu’à Freyming ; eux aussi sont écrits par l’outil. Réponses A11 à B13 du même jour : les plats communs aux deux restaurants prennent les prix de Freyming, confirmés par le propriétaire (B1) ; le n° 27 est la Sucuk, sans photo (B5) ; une seule ligne Tiramisu avec parfum au choix (B10) ; escalope parmigiana au prix de Freyming (B11) ; le pepperoni de la n° 1 est du saucisson (B13) ; frais de livraison par paliers, sans minimum de commande (B12, B13). Écrits par le même outil. tarifs_valides reste false ; la commande en ligne existante est celle d’ocadre.com (A12, secteurs[].espace_client).",
   "tarifs_valides": false,
   "frais_livraison_valides": true,
-  "mention_prix": "Prix confirmés par le propriétaire le 10 décembre 2026 : ceux de la carte de Freyming pour les plats communs aux deux restaurants. Les plats vendus seulement à Forbach gardent le prix de la carte de Forbach, plus ancienne. La commande n’est pas encore ouverte sur ce site.",
+  "mention_prix": "Prix confirmés par le restaurant le 10 décembre 2026 : ceux de la carte de Freyming pour les plats communs aux deux restaurants. Les plats vendus seulement à Forbach gardent le prix de la carte de Forbach, plus ancienne. La commande n’est pas encore ouverte sur ce site.",
   "devise": "€",
   "commande": {
     "endpoint": "",
-    "sms_commande": true,
+    "sms_commande": false,
     "delai_preparation_min": 30,
     "pas_creneau_min": 15,
     "jours_a_l_avance": 2
@@ -1607,7 +1607,7 @@
         {
           "id": "forbach--napolitaine",
           "nom": "Napolitaine",
-          "desc": "Sauce tomate et fromage. Pepperoni (saucisson), Jambon, champignons frais, olives",
+          "desc": "Sauce tomate et fromage. Pepperoni (saucisson), jambon, champignons frais, olives",
           "prix": 8,
           "prix_min_cents": 800,
           "image": "assets/img/plats/forbach/napolitaine.jpg",
@@ -1643,7 +1643,7 @@
         {
           "id": "forbach--reine",
           "nom": "Reine",
-          "desc": "Sauce tomate et fromage. Jambon, Champignons frais, olives",
+          "desc": "Sauce tomate et fromage. Jambon, champignons frais, olives",
           "prix": 8,
           "prix_min_cents": 800,
           "image": "assets/img/plats/forbach/reine.jpg",
@@ -2866,7 +2866,7 @@
         {
           "id": "forbach--flamm-tradition",
           "nom": "Flamm tradition",
-          "desc": "Crème fraîche, Lardons, oignons",
+          "desc": "Crème fraîche, lardons, oignons",
           "prix": 8.5,
           "prix_min_cents": 850,
           "image": "assets/img/plats/forbach/flamm-tradition.jpg",
@@ -2900,7 +2900,7 @@
         {
           "id": "forbach--flamm-gratinee",
           "nom": "Flamm Gratinée",
-          "desc": "Crème fraîche, Lardons, oignons, mozzarella",
+          "desc": "Crème fraîche, lardons, oignons, mozzarella",
           "prix": 9,
           "prix_min_cents": 900,
           "image": "assets/img/plats/forbach/flamm-gratinee.jpg",
@@ -2934,7 +2934,7 @@
         {
           "id": "forbach--flamm-forestiere",
           "nom": "Flamm Forestière",
-          "desc": "Crème fraîche, Lardons, champignons frais, oignons, mozzarella",
+          "desc": "Crème fraîche, lardons, champignons frais, oignons, mozzarella",
           "prix": 9.5,
           "prix_min_cents": 950,
           "image": "assets/img/plats/forbach/flamm-forestiere.jpg",
@@ -2968,7 +2968,7 @@
         {
           "id": "forbach--flamm-provencale",
           "nom": "Flamm Provençale",
-          "desc": "Crème fraîche, Jambon blanc, raclette, oignons, tomates, mozzarella",
+          "desc": "Crème fraîche, jambon blanc, raclette, oignons, tomates, mozzarella",
           "prix": 10,
           "prix_min_cents": 1000,
           "image": "assets/img/plats/forbach/flamm-provencale.jpg",
@@ -3002,7 +3002,7 @@
         {
           "id": "forbach--flamm-raclette",
           "nom": "Flamm Raclette",
-          "desc": "Crème fraîche, Jambon fumé, pommes de terre, raclette, oignons, mozzarella",
+          "desc": "Crème fraîche, jambon fumé, pommes de terre, raclette, oignons, mozzarella",
           "prix": 10.5,
           "prix_min_cents": 1050,
           "image": "assets/img/plats/forbach/flamm-raclette.jpg",
@@ -3036,7 +3036,7 @@
         {
           "id": "forbach--flamm-saumon",
           "nom": "Flamm Saumon",
-          "desc": "Crème fraîche, Saumon, oignons, mozzarella",
+          "desc": "Crème fraîche, saumon, oignons, mozzarella",
           "prix": 11.5,
           "prix_min_cents": 1150,
           "image": "assets/img/plats/forbach/flamm-saumon.jpg",
@@ -3070,7 +3070,7 @@
         {
           "id": "forbach--flamm-poulet",
           "nom": "Flamm Poulet",
-          "desc": "Crème fraîche, Blanc de poulet mariné, champignons frais, poivrons, olives, mozzarella",
+          "desc": "Crème fraîche, blanc de poulet mariné, champignons frais, poivrons, olives, mozzarella",
           "prix": 11.5,
           "prix_min_cents": 1150,
           "image": "assets/img/plats/forbach/flamm-poulet.jpg",
@@ -3104,7 +3104,7 @@
         {
           "id": "forbach--flamm-saint-jacques",
           "nom": "Flamm Saint-jacques",
-          "desc": "Crème fraîche, Noix de Saint-Jacques, moules, persil, mozzarella",
+          "desc": "Crème fraîche, noix de Saint-Jacques, moules, persil, mozzarella",
           "prix": 12,
           "prix_min_cents": 1200,
           "image": "assets/img/plats/forbach/flamm-saint-jacques.jpg",

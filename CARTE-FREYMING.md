@@ -6,7 +6,7 @@ Le fichier n’est pas écrit à la main : il est produit par `node tools/build-
 
 Les options des pizzas et flamms (préparation, double pâte fromage, suppléments d’ingrédients) sont écrites par `tools/options-communes.cjs`, qui sert aussi à la carte de Forbach : depuis le 10 décembre 2026, ces groupes sont identiques dans les deux cartes (voir « Réponses du propriétaire » ci-dessous et [CARTE-FORBACH.md](CARTE-FORBACH.md)).
 
-**Prix confirmés le 10 décembre 2026.** Le dépliant n’est pas daté, mais le propriétaire a répondu « b1 les prix de freyming sont les bons » : le site affiche « Prix de la carte de Freyming, confirmés par le propriétaire le 10 décembre 2026. La commande n’est pas encore ouverte sur ce site. Mousse au chocolat : prix de la carte de Forbach, à confirmer. » `tarifs_valides` reste `false` : rien n’ouvre les commandes ni les paiements ici. Voir « Réponses A11 à B13 » plus bas.
+**Prix confirmés le 10 décembre 2026.** Le dépliant n’est pas daté, mais le propriétaire a répondu « b1 les prix de freyming sont les bons » : le site affiche « Prix de la carte de Freyming, confirmés par le restaurant le 10 décembre 2026. La commande n’est pas encore ouverte sur ce site. Mousse au chocolat : prix de la carte de Forbach, à confirmer. » `tarifs_valides` reste `false` : rien n’ouvre les commandes ni les paiements ici. Voir « Réponses A11 à B13 » plus bas.
 
 ## Ce qui a été transcrit
 

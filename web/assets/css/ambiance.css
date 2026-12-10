@@ -302,6 +302,35 @@ html.rideau-on .rideau { display: none; }
 .ambiance .amb-motion-toggle:hover { border-color: #f4efe6; background: #3a2c29; }
 .ambiance .amb-motion-toggle:focus-visible { outline: 2px solid #f4efe6; outline-offset: 4px; }
 .ambiance .amb-motion-toggle[aria-disabled="true"] { cursor: default; }
+/* Page défilée (html.a-defile) : le contrôle quitte le contenu et entre dans la rangée de l'en-tête, réduit à son
+   icône (44 px ; le nom accessible reste porté par aria-label). Il ne recouvre plus ni texte, ni lien, ni la
+   recherche de la carte, à aucune largeur. */
+.ambiance.a-defile .amb-motion-toggle {
+  position: relative;
+  top: auto;
+  right: auto;
+  order: 1;
+  flex: none;
+  gap: 0;
+  width: 44px;
+  min-width: 44px;
+  min-height: 44px;
+  margin-left: auto;
+  padding: 0;
+}
+.ambiance.a-defile .entete__actes { order: 2; }
+.ambiance.a-defile .amb-motion-toggle__label {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+@media (max-width: 899px) {
+  /* écrans tactiles : 44 px de hauteur aussi en haut de page */
+  .ambiance .amb-motion-toggle { min-height: 44px; }
+}
 @media (max-width: 599px) {
   /* La seconde ligne de l'en-tête dispose de sa propre place avant le titre. */
   .ambiance .ouv { padding-top: calc(var(--entete-h) + 52px); }
@@ -311,23 +340,6 @@ html.rideau-on .rideau { display: none; }
     padding: 7px 9px;
     font-size: 0.625rem;
   }
-  /* Onglets de la carte collés sous l'en-tête : le contrôle se réduit à son icône (le nom accessible reste
-     porté par aria-label) et la barre d'onglets s'arrête avant lui, pour ne recouvrir ni onglet ni recherche. */
-  .ambiance.amb-onglets-colles .amb-motion-toggle {
-    top: calc(100% + 6px);
-    gap: 0;
-    min-width: 36px;
-    padding: 7px;
-  }
-  .ambiance.amb-onglets-colles .amb-motion-toggle__label {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-    white-space: nowrap;
-  }
-  .ambiance.amb-onglets-colles .carte-tools.is-collee { padding-right: 46px; }
   .amb-field__glow--red { width: 140%; left: -70%; top: -5%; }
   .amb-field__glow--amber { width: 150%; right: -75%; bottom: -12%; }
   .ambiance .amb-glass.entaille::after { -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); }

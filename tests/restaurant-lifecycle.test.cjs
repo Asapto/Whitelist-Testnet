@@ -588,9 +588,9 @@ test('Réponse B1 : les plats communs sont au prix de Freyming dans les deux car
   for (const menu of [forbach, betting]) { const used = new Set(menu.categories.flatMap(category => category.items.flatMap(item => item.options || []))); assert.deepEqual(Object.keys(menu.options).filter(key => !used.has(key)), [], 'groupe inutilisé'); }
   assert.deepEqual(product('pizza-03-sicilienne').prix_par_secteur.forbach, { 29: 9.5, 40: 19, '40x60': 26 });
   // La mention sous les prix dit d'où ils viennent ; plus de « non daté » ni de « à confirmer » pour les prix de Freyming.
-  assert.match(forbach.mention_prix, /Prix confirmés par le propriétaire le 10 décembre 2026 : ceux de la carte de Freyming pour les plats communs/);
+  assert.match(forbach.mention_prix, /Prix confirmés par le restaurant le 10 décembre 2026 : ceux de la carte de Freyming pour les plats communs/);
   assert.match(forbach.mention_prix, /vendus seulement à Forbach gardent le prix de la carte de Forbach, plus ancienne/);
-  assert.match(betting.mention_prix, /^Prix de la carte de Freyming, confirmés par le propriétaire le 10 décembre 2026\./);
+  assert.match(betting.mention_prix, /^Prix de la carte de Freyming, confirmés par le restaurant le 10 décembre 2026\./);
   assert.match(betting.mention_prix, /Mousse au chocolat : prix de la carte de Forbach, à confirmer\.$/);
   for (const page of ['carte.html', 'commander.html']) assert.ok(plain(html(page)).includes(forbach.mention_prix), `${page} : mention des prix`);
   const script = html('assets/js/order.js');
@@ -698,7 +698,7 @@ test('Réponses B9, B10, B11 et B13 : Sicilienne, desserts, escalope parmigiana 
     assert.equal(item.desc, 'Escalope de poulet panée, sauce tomate, aubergine, tomates, parmesan, mozzarella · Avec pâtes fraîches et salade');
   }
   // B13 : seul le mot « Pepperoni » est précisé ; le reste de la n° 1 ne change pas.
-  assert.equal(pick(forbachItems, 'forbach--napolitaine').desc, 'Sauce tomate et fromage. Pepperoni (saucisson), Jambon, champignons frais, olives');
+  assert.equal(pick(forbachItems, 'forbach--napolitaine').desc, 'Sauce tomate et fromage. Pepperoni (saucisson), jambon, champignons frais, olives'); // casse d'affichage : minuscule après une virgule
   assert.equal(pick(bettingItems, 'freyming--napolitaine').desc, 'Sauce tomate et fromage. Pepperoni (saucisson), jambon, champignons frais, olives');
   for (const item of [pick(forbachItems, 'forbach--napolitaine'), pick(bettingItems, 'freyming--napolitaine')]) assert.deepEqual([item.epice, item.prix, item.calzone_autorisee], [false, 8, true]);
   assert.equal(product('pizza-01-napolitaine').composition_imprimee, 'Pepperoni, Jambon, champignons frais, olives');

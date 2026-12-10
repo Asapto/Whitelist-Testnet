@@ -79,6 +79,8 @@
       var source = surface === "light" ? logoInk : logoNormal;
       if (logoImage.getAttribute("src") !== source) logoImage.setAttribute("src", source);
       if (logoImage.getAttribute("data-surface") !== surface) logoImage.setAttribute("data-surface", surface);
+      /* le voile de l'en-tête (page défilée) prend la teinte de la section qu'il survole : sombre, crème ou rouge */
+      if (root.getAttribute("data-entete") !== surface) root.setAttribute("data-entete", surface);
     });
   }
 
@@ -247,6 +249,23 @@
   document.querySelectorAll("form[data-form]").forEach(function (form) {
     var msg = form.querySelector(".form-msg");
     /* un champ refusé est signalé (aria-invalid ; data-invalid sur le groupe de la note) jusqu'à sa correction */
+    /* Formulaire relié à aucun service d'envoi (action vide ou "#") : les champs sont retirés de l'écran AVANT toute
+       saisie et le bloc [data-form-attente] donne les deux numéros. Personne ne remplit une demande qui ne partirait pas. */
+    var attente = form.querySelector("[data-form-attente]");
+    var cible = form.getAttribute("action");
+    if (attente && (!cible || cible === "#")) {
+      Array.prototype.forEach.call(attente.parentNode.children, function (el) { if (el !== attente) el.hidden = true; });
+      var onglet = form.querySelector(".entaille__onglet");
+      if (onglet) onglet.hidden = true;
+      attente.hidden = false;
+      form.classList.add("fiche--attente");
+      /* les mêmes numéros ne sont pas donnés deux fois côte à côte, et le bouton qui mène ici ne promet plus un formulaire */
+      var section = form.closest("section") || document;
+      Array.prototype.forEach.call(section.querySelectorAll("[data-attente-doublon]"), function (el) { el.hidden = true; });
+      Array.prototype.forEach.call(document.querySelectorAll("[data-attente-texte]"), function (el) { el.textContent = el.getAttribute("data-attente-texte"); });
+      form.addEventListener("submit", function (e) { e.preventDefault(); });
+      return;
+    }
     var mark = function (el) {
       if (!el.willValidate) return;
       var bad = !el.validity.valid;

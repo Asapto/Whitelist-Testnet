@@ -83,3 +83,10 @@
 }
 @media (prefers-reduced-motion: reduce) { .page-livraison * { scroll-behavior: auto; } }
 @media print { .delivery-zone__tools { display: none; } .delivery-zone__layout { display: block; } .delivery-map__canvas { max-width: 700px; } }
+/* Finitions du 10 décembre 2026 : l'ouverture s'aligne sur la grille des sections ; frais et questions côte à côte
+   sur grand écran ; liens des restaurants à 44 px de hauteur tactile. */
+.delivery-intro { max-width: none; }
+.delivery-suite { display: grid; gap: 0 var(--s8); }
+.delivery-restaurant__links a { display: inline-flex; align-items: center; min-height: 44px; }
+.delivery-restaurant__links { gap: 0 var(--s5); margin-top: var(--s2); }
+@media (min-width: 1001px) { .delivery-suite { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; } }

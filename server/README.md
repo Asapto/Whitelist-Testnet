@@ -66,7 +66,7 @@ Le serveur recalcule les prix, vérifie les options et réserve le créneau dans
 
 Stripe demande ses clés de test et un webhook signé sur `/api/webhooks/stripe`. L’inscription automatique de webhooks est désactivée. Le web appelle `POST /api/orders/:id/checkout?client=web`, iOS utilise `client=ios`. Le montant, la devise et les identifiants de paiement sont vérifiés avant de marquer une commande payée. Un retour de navigateur ou un statut de contestation ne vaut pas confirmation. Annuler une commande déjà payée ne déclenche pas automatiquement un remboursement ; ce traitement reste à effectuer dans Stripe.
 
-Les formulaires de contact et d’avis affichent explicitement qu’aucun envoi n’est effectué tant qu’un service n’est pas configuré.
+Les formulaires de contact et d’avis ne sont reliés à aucun service d’envoi ; les pages affichent à leur place les numéros de téléphone tant qu’un service n’est pas configuré.
 
 ## Contrôles
 

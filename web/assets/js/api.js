@@ -35,7 +35,7 @@
     return result.pathname + result.search;
   }
   async function request(path, options) {
-    if (!config.enabled) throw new Error("Ouvrez le site avec son serveur pour accéder à votre compte.");
+    if (!config.enabled) throw new Error("Votre espace client est momentanément indisponible.");
     var url = endpoint(path), opts = options || {}, version = revision;
     var method = String(opts.method || "GET").toUpperCase();
     if (["GET", "POST", "PUT", "PATCH", "DELETE"].indexOf(method) < 0) throw new Error("Méthode API invalide.");

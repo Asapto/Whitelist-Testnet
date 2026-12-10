@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Mon compte · O’Cadre</title>
   <meta name="description" content="Vos favoris, adresses et commandes O’Cadre, au même endroit.">
+  <meta name="robots" content="noindex"><!-- page de connexion : rien à référencer -->
   <link rel="canonical" href="https://ocadre.com/compte.html">
   <meta name="theme-color" content="#241a18">
   <meta property="og:type" content="website">
@@ -16,8 +17,7 @@
   <link rel="apple-touch-icon" href="assets/img/apple-touch-icon-moderne.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Mona+Sans:wdth,wght@75..125,200..900&amp;family=Playfair+Display:wght@400..600&amp;display=swap"><!-- une seule requête (Mona Sans + Playfair Display), jamais bloquante : si Google Fonts tarde, la page s’affiche avec les polices de repli calées -->
-  <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Mona+Sans:wdth,wght@75..125,200..900&amp;family=Playfair+Display:wght@400..600&amp;display=swap"></noscript>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Mona+Sans:wdth,wght@75..125,200..900&amp;family=Playfair+Display:wght@400..600&amp;display=swap"><!-- une seule requête (Mona Sans + Playfair Display) ; display=swap : le texte s’affiche tout de suite avec les polices de repli calées, puis les polices arrivent -->
   <script src="assets/js/boot-38ab89d27e1f.js"></script><!-- html.js : le JS tourne (bouton de menu). Si main.js ne confirme pas (js-ok) en 3 s, la classe est retirée et le lien « Menu » revient. html.rideau-on : rideau de chargement, une fois par session, jamais en mouvement réduit -->
   <link rel="stylesheet" href="assets/css/ocadre.css">
   <link rel="stylesheet" href="assets/css/fusion.css">
@@ -64,7 +64,7 @@
     <div class="contours" data-contours aria-hidden="true"></div><div class="wrap">
     <p class="label">Mon compte</p>
     <h1>Votre espace.<br><em>Tout O’Cadre.</em></h1>
-    <p>Vos plats favoris, vos adresses et vos commandes. Ici comme dans l'application.</p>
+    <p>Vos plats favoris, vos adresses et vos commandes, au même endroit.</p>
   </div></section>
   <section class="sec sec--creme sec--sous-arc account-content"><div class="wrap account-wrap">
     <div id="account-message" class="account-message" role="status" aria-live="polite"></div>
@@ -90,7 +90,7 @@
     <div id="account-dashboard" hidden>
       <div class="account-heading"><div><h2 id="account-greeting">Mon compte</h2><p id="account-email"></p></div><button type="button" class="btn btn--outline btn--sm" id="account-logout">Se déconnecter</button></div>
       <p id="account-return" hidden><a class="btn btn--primary" href="commander.html">Reprendre ma commande</a></p>
-      <p class="account-message" id="account-prices" hidden>Carte et tarifs indicatifs, en cours de validation par le restaurant.</p>
+      <p class="account-message" id="account-prices" hidden>La commande n’est pas encore ouverte sur ce site.</p>
       <nav class="account-nav" aria-label="Votre compte">
         <button type="button" data-panel="orders" aria-pressed="true">Mes commandes</button>
         <button type="button" data-panel="favorites" aria-pressed="false">Mes favoris</button>
@@ -126,17 +126,17 @@
   <div class="account-dialog__body" id="order-detail"></div>
 </dialog>
 <dialog id="address-dialog" class="account-dialog" aria-labelledby="address-dialog-title">
-  <div class="account-dialog__head"><h2 id="address-dialog-title">Ajouter une adresse</h2><button class="account-close" type="button" data-close-dialog="address-dialog" aria-label="Fermer le formulaire d'adresse">×</button></div>
+  <div class="account-dialog__head"><h2 id="address-dialog-title">Ajouter une adresse</h2><button class="account-close" type="button" data-close-dialog="address-dialog" aria-label="Fermer le formulaire d’adresse">×</button></div>
   <div class="account-dialog__body">
     <div id="address-message" class="account-message" role="status" aria-live="polite"></div>
     <form id="address-form" class="form-grid">
-      <div class="field field--full"><label for="address-label">Nom de l'adresse</label><input id="address-label" name="label" required placeholder="Maison, travail…" maxlength="80"></div>
+      <div class="field field--full"><label for="address-label">Nom de l’adresse</label><input id="address-label" name="label" required placeholder="Maison, travail…" maxlength="80"></div>
       <div class="field field--full"><label for="address-street">Numéro et rue</label><input id="address-street" name="street" required autocomplete="street-address" maxlength="250"></div>
       <div class="field"><label for="address-postal">Code postal</label><input id="address-postal" name="postalCode" inputmode="numeric" autocomplete="postal-code" pattern="[0-9]{5}" maxlength="5" required></div>
       <div class="field"><label for="address-city">Ville</label><input id="address-city" name="city" autocomplete="address-level2" required maxlength="100"></div>
       <div class="field field--full"><label for="address-instructions">Indications de livraison (facultatif)</label><textarea id="address-instructions" name="instructions" rows="3" maxlength="300" placeholder="Bâtiment, étage, interphone…"></textarea></div>
       <div class="field field--full field--check"><input id="address-default" name="isDefault" type="checkbox"><label for="address-default">Utiliser cette adresse par défaut</label></div>
-      <div class="account-actions field--full"><button class="btn btn--primary" type="submit">Enregistrer l'adresse</button><button class="btn btn--outline" type="button" data-close-dialog="address-dialog">Annuler</button></div>
+      <div class="account-actions field--full"><button class="btn btn--primary" type="submit">Enregistrer l’adresse</button><button class="btn btn--outline" type="button" data-close-dialog="address-dialog">Annuler</button></div>
     </form>
   </div>
 </dialog>
@@ -152,8 +152,9 @@
         <li><a href="index.html#restaurants">Nos restaurants</a></li>
         <li><a href="avis.html">Les avis</a></li>
         <li><a href="contact.html">Événements &amp; contact</a></li>
-        <li><a href="compte.html" aria-current="page">Mon compte</a></li>
         <li><a class="pied__fort" href="commander.html">Préparer ma commande</a></li>
+        <li><a href="livraison.html">Zones de livraison</a></li>
+        <li><a href="compte.html" aria-current="page">Mon compte</a></li>
       </ul>
     </nav>
     <figure class="objet pied__objet"><img src="assets/img/cadres/carree-dessus.jpg" alt="Une carrée O’Cadre vue de dessus" width="380" height="380" loading="lazy"></figure>

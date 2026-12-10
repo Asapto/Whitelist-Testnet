@@ -406,6 +406,10 @@ function ownerRules({ catalogue, answers, speciale } = readSources()) {
   /* A12 — bouton vers le service de commande existant ; A11, B2, B3, B4 : réponses consignées, vérifiées par les outils. */
   const ordering = cited(decisions.commande_en_ligne, 'commande_en_ligne');
   need(both(ordering) && ordering.service_existant_en_service === true && ordering.bouton && ordering.lien === 'secteurs[].espace_client', 'décision sur la commande en ligne');
+  /* SMS : la fin de la question A12 (« Un des numéros reçoit-il les SMS ? ») est sans réponse. Tant que le fichier de
+     réponses ne porte pas « sms_confirme: true » dans cette décision, l'envoi par SMS n'est pas proposé : les deux
+     numéros du site sont des lignes fixes, et un client pourrait croire sa commande transmise. */
+  const smsConfirmed = ordering.sms_confirme === true;
   cited(decisions.photos, 'photos');
   need(cited(decisions.saint_avold, 'saint_avold').ferme_definitivement === true, 'Saint-Avold');
   const lunch = cited(decisions.horaires_freyming, 'horaires_freyming');
@@ -421,10 +425,10 @@ function ownerRules({ catalogue, answers, speciale } = readSources()) {
   /* Mention affichée sous les prix (texte du site, sans montant). */
   const frenchDate = new Date(`${pricing.date_confirmation}T12:00:00Z`).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
   const notices = {
-    forbach: `Prix confirmés par le propriétaire le ${frenchDate} : ceux de la carte de Freyming pour les plats communs aux deux restaurants. Les plats vendus seulement à Forbach gardent le prix de la carte de Forbach, plus ancienne. La commande n’est pas encore ouverte sur ce site.`,
-    [REFERENCE]: `Prix de la carte de Freyming, confirmés par le propriétaire le ${frenchDate}. La commande n’est pas encore ouverte sur ce site.`,
+    forbach: `Prix confirmés par le restaurant le ${frenchDate} : ceux de la carte de Freyming pour les plats communs aux deux restaurants. Les plats vendus seulement à Forbach gardent le prix de la carte de Forbach, plus ancienne. La commande n’est pas encore ouverte sur ce site.`,
+    [REFERENCE]: `Prix de la carte de Freyming, confirmés par le restaurant le ${frenchDate}. La commande n’est pas encore ouverte sur ce site.`,
   };
-  return { pasta, payment: { cardOnDeliverySentence: cardOnDelivery.phrase_du_site, page: paymentPage }, special, halal, names, delaiMinimumMin, prices, number27, composition, spicy, desserts, delivery, ordering: { label: ordering.bouton }, checkSectors, headOffice, notices, frenchDate };
+  return { pasta, payment: { cardOnDeliverySentence: cardOnDelivery.phrase_du_site, page: paymentPage }, special, halal, names, delaiMinimumMin, prices, number27, composition, spicy, desserts, delivery, ordering: { label: ordering.bouton, sms: smsConfirmed }, checkSectors, headOffice, notices, frenchDate };
 }
 
 module.exports = { ownerRules, formatGroup, minimumPriceCents, nameList, withIngredient, withPrecision, deliverySentence, euroText, FORMAT_LABELS, slug, RESTAURANTS, SPECIALE, sharedOptions, readSources, REFERENCE, FORMATS, PREPARATION_KEYS, CATALOGUE, ANSWERS, INGREDIENTS };

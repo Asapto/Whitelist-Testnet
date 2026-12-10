@@ -3316,9 +3316,16 @@ html.mv .annees.is-in i {
 #etape1-suivant:disabled {
   display: none;
 }
-/* order.js amène le bouton à l'écran dès que le secteur est choisi : il s'arrête au-dessus du socle du panier */
+/* order.js amène le bouton à l'écran dès que le secteur est choisi : il s'arrête au-dessus du socle du panier.
+   Le socle n'existe que sous 900 px : au-dessus, une marge courte suffit, sinon le défilement poussait le choix
+   « Livraison / À emporter » sous l'en-tête sur un écran d'ordinateur peu haut. */
 #etape1-suivant {
-  scroll-margin-bottom: calc(var(--barre-h) + var(--s4) + env(safe-area-inset-bottom));
+  scroll-margin-bottom: var(--s4);
+}
+@media (max-width: 899px) {
+  #etape1-suivant {
+    scroll-margin-bottom: calc(var(--barre-h) + var(--s4) + env(safe-area-inset-bottom));
+  }
 }
 /* secteur déjà connu au chargement (html.is-located, posée dans le <head>) : la place du bloc d'information et du
    bouton est réservée avant l'arrivée du JSON, rien ne saute */
@@ -4980,6 +4987,8 @@ body.modal-open {
 
 /* Le pied sort de la dernière section de chaque page. */
 .page-avis .pied,
+.page-compte .pied,
+.page-livraison .pied,
 .page-legal .pied {
   --pied-haut: var(--creme);
   --pied-depart: 38%;
@@ -5917,4 +5926,143 @@ body.v5 .lecture__texte h2 {
   .sommaire {
     position: static;
   }
+}
+
+/* ==========================================================================
+   13. FINITIONS (passe du 10 décembre 2026)
+   --------------------------------------------------------------------------
+   Corrections de lisibilité et de tenue, sans nouveau composant.
+   ========================================================================== */
+
+/* EN-TÊTE, page défilée (html.a-defile, posée par main.js) : un voile flou derrière le logo et les boutons, à la
+   teinte de la section survolée (html[data-entete], posée avec la déclinaison du logo). Les titres ne passent plus
+   à travers le logo. En haut de page, l'en-tête reste sans barre. */
+.entete::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 -18px;
+  z-index: -1;
+  pointer-events: none;
+  opacity: 0;
+  background: linear-gradient(180deg, rgba(15, 13, 13, 0.92), rgba(15, 13, 13, 0.8) 66%, rgba(15, 13, 13, 0));
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+  -webkit-mask-image: linear-gradient(180deg, #000 72%, transparent);
+  mask-image: linear-gradient(180deg, #000 72%, transparent);
+  transition: opacity var(--t-etat, 0.3s) linear;
+}
+html.a-defile:not(.menu-ouvert) .entete::before {
+  opacity: 1;
+}
+html[data-entete="light"] .entete::before {
+  background: linear-gradient(180deg, rgba(244, 239, 230, 0.94), rgba(244, 239, 230, 0.82) 66%, rgba(244, 239, 230, 0));
+}
+html[data-entete="red"] .entete::before {
+  background: linear-gradient(180deg, rgba(168, 18, 15, 0.94), rgba(168, 18, 15, 0.82) 66%, rgba(168, 18, 15, 0));
+}
+
+/* PANIER : la liste des articles garde toujours de la place ; le bloc « Commander sur ocadre.com » défile avec elle. */
+.panier__body {
+  min-height: 7.5rem;
+}
+.panier__body .commande-ocadre--panier {
+  margin-block: var(--s4);
+  padding-top: var(--s4);
+  border-top: 1px solid var(--rule);
+}
+
+/* FICHE PRODUIT, téléphone : la largeur suit l'écran, jamais le contenu (elle débordait d'1 px à 360 px). */
+@media (max-width: 639px) {
+  .modal {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .modal__box {
+    min-width: 0;
+  }
+}
+/* Groupe d'options en attente (n° 29 Spéciale : suppléments avant les trois inclus) : une ligne, pas des écrans de cases grisées. */
+.opt--attente .opt__choices {
+  display: none;
+}
+.opt__attente {
+  margin: 0;
+}
+
+/* ÉCRANS BAS (portables 1280 × 720) : l'ouverture, le menu et l'étape 1 tiennent au-dessus du pli. */
+@media (min-width: 900px) and (max-height: 760px) {
+  .menu__liens a {
+    font-size: clamp(1.75rem, 6.2vh, 3rem);
+  }
+  .menu__bas {
+    padding-block: var(--s3);
+  }
+  .order-hero .chooser__corps {
+    gap: var(--s3);
+  }
+  .ouv .geant {
+    font-size: min(var(--fs-geant), 29vh); /* le mot suit la hauteur : la carte du statut reste entière au-dessus du pli */
+  }
+  .ouv {
+    gap: var(--s3);
+  }
+}
+
+/* ÉPARPILLÉ, tablette (760 à 1099 px) : la phrase et la façade ne se croisent plus, « La salle » reste dans l'écran. */
+@media (min-width: 760px) and (max-width: 1099px) {
+  .epar .eparpille > .epar__mot {
+    margin-top: 0;
+    align-self: start;
+  }
+  .epar .eparpille > :nth-child(3) {
+    grid-column: 10 / span 3;
+  }
+  .epar .eparpille > :nth-child(5) {
+    margin-top: 3vh; /* la façade descend sous « La salle » au lieu de remonter dessus */
+  }
+}
+
+/* IMPRESSION de la carte : le texte et les prix, sans les visuels (22 pages et 12 Mo sinon). */
+@media print {
+  .item__photo,
+  .chap__carte,
+  .carte-ouvre__objet,
+  .cat__ph,
+  .menu-restaurant,
+  .carte-nav {
+    display: none !important;
+  }
+  .carte-ouvre,
+  .chap {
+    padding-block: 12px !important;
+    min-height: 0 !important;
+  }
+  /* un plat ne se coupe pas entre deux pages ; le lien « Formats et options » reste fermé sur papier, il est retiré */
+  .item {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+  .item__options {
+    display: none !important;
+  }
+}
+
+/* FORMULAIRE PAS ENCORE RELIÉ (.fiche--attente, posée par main.js) : les deux numéros à la place des champs. */
+.fiche__attente {
+  display: grid;
+  gap: var(--s4);
+  grid-column: 1 / -1;
+  color: var(--fg-2);
+}
+.fiche__attente > p:not(.label) {
+  font-size: var(--fs-lead);
+  line-height: 1.35;
+  color: var(--fg);
+  max-width: 26em;
+}
+.fiche__attente .tel {
+  font-size: 1.25rem;
+}
+/* L'onglet est retiré : le bas de la fiche reste au-dessus de l'encoche vide (la liste tient toute la largeur). */
+.fiche--attente .fiche__corps {
+  padding-bottom: max(calc(var(--e-h) + 14px), clamp(20px, 3.2vw, 44px));
 }
