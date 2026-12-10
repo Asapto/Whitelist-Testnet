@@ -80,6 +80,26 @@ final class CatalogPricingTests: XCTestCase {
         XCTAssertThrowsError(try CatalogPricing.quote(product: special, choiceIDs: ["a", "b", "c", "d", "e"]))
     }
 
+    /// Pizza n° 29 Spéciale (réponse du propriétaire du 10 décembre 2026) : une base obligatoire sans supplément,
+    /// zéro à trois ingrédients inclus, suppléments payants par format au-delà.
+    func testSpecialNeedsOneFreeBaseAllowsUpToThreeIncludedIngredientsAndChargesBeyond() throws {
+        let special = product(base: 1_050, groups: [
+            formats,
+            group("base", minimum: 1, choices: [choice("tomato"), choice("cream")]),
+            group("included", minimum: 0, maximum: 3, choices: [choice("a"), choice("b"), choice("c"), choice("d")]),
+            group("extras", minimum: 0, maximum: 2, choices: [
+                choice("olives", delta: 100, prices: ["29": 100, "40": 200, "40x60": 300]),
+                choice("salmon", delta: 300, prices: ["29": 300, "40": 600, "40x60": 900])
+            ])
+        ])
+        XCTAssertEqual(try CatalogPricing.quote(product: special, choiceIDs: ["small", "cream"]).unitPriceCents, 1_050)
+        XCTAssertEqual(try CatalogPricing.quote(product: special, choiceIDs: ["small", "tomato", "a", "b", "c"]).unitPriceCents, 1_050)
+        XCTAssertEqual(try CatalogPricing.quote(product: special, choiceIDs: ["rectangle", "cream", "a", "b", "c", "olives", "salmon"]).unitPriceCents, 3_250)
+        XCTAssertThrowsError(try CatalogPricing.quote(product: special, choiceIDs: ["small", "cream", "a", "b", "c", "d"]))
+        XCTAssertThrowsError(try CatalogPricing.quote(product: special, choiceIDs: ["small", "a"]))
+        XCTAssertThrowsError(try CatalogPricing.quote(product: special, choiceIDs: ["small", "tomato", "cream"]))
+    }
+
     func testInvalidPricesDuplicateAndUnknownChoicesAreRejected() throws {
         XCTAssertThrowsError(try CatalogPricing.quote(product: product(base: 10.5), choiceIDs: []))
         XCTAssertThrowsError(try CatalogPricing.quote(product: product(base: -.infinity), choiceIDs: []))

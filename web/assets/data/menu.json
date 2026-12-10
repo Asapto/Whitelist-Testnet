@@ -1,5 +1,5 @@
 {
-  "_commentaire": "Carte complète transcrite depuis les deux photos Forbach fournies. Prix de la carte source ; validation de mise en service conservée séparément. Commandes et paiements restent fermés tant que non activés. Options des pizzas et flamms (calzone, pâte épaisse, double pâte fromage, suppléments d’ingrédients) : alignées sur celles de Freyming, aux mêmes montants, par décision du propriétaire du 10 décembre 2026 (docs/carte-2026-12/reponses-proprietaire.json) ; écrites par tools/build-forbach-options.cjs, ne pas les modifier à la main.",
+  "_commentaire": "Carte complète transcrite depuis les deux photos Forbach fournies. Prix de la carte source ; validation de mise en service conservée séparément. Commandes et paiements restent fermés tant que non activés. Options des pizzas et flamms (calzone, pâte épaisse, double pâte fromage, suppléments d’ingrédients) : alignées sur celles de Freyming, aux mêmes montants, par décision du propriétaire du 10 décembre 2026 (docs/carte-2026-12/reponses-proprietaire.json) ; écrites par tools/build-forbach-options.cjs, ne pas les modifier à la main. Par décision du propriétaire du même jour (réponses A6, A7 et A10), la pizza n° 29 Spéciale (base sauce tomate ou crème, fromage, jusqu’à 3 ingrédients inclus, supplément au-delà), la marque « Viande halal » et trois noms (Pizza Nutella, Arancini, Poulet mariné) sont les mêmes qu’à Freyming ; eux aussi sont écrits par l’outil.",
   "tarifs_valides": false,
   "devise": "€",
   "commande": {
@@ -638,18 +638,35 @@
         }
       ]
     },
-    "speciale-quatre": {
-      "label": "4 ingrédients inclus au choix",
+    "speciale-base": {
+      "label": "Base",
       "kind": "standard",
       "isRequired": true,
-      "minChoices": 4,
-      "maxChoices": 4,
-      "defaut": [
-        "jambon",
-        "champignons-frais",
-        "poivrons",
-        "olives"
-      ],
+      "minChoices": 1,
+      "maxChoices": 1,
+      "defaut": "sauce-tomate",
+      "choix": [
+        {
+          "id": "sauce-tomate",
+          "nom": "Sauce tomate",
+          "priceDeltaCents": 0,
+          "isDefault": true
+        },
+        {
+          "id": "creme",
+          "nom": "Crème",
+          "priceDeltaCents": 0,
+          "isDefault": false
+        }
+      ]
+    },
+    "speciale-inclus": {
+      "label": "Jusqu’à 3 ingrédients inclus",
+      "kind": "standard",
+      "isRequired": false,
+      "minChoices": 0,
+      "maxChoices": 3,
+      "defaut": null,
       "choix": [
         {
           "id": "pepperoni",
@@ -661,7 +678,7 @@
           "id": "jambon",
           "nom": "Jambon",
           "priceDeltaCents": 0,
-          "isDefault": true
+          "isDefault": false
         },
         {
           "id": "salami",
@@ -757,7 +774,7 @@
           "id": "champignons-frais",
           "nom": "Champignons frais",
           "priceDeltaCents": 0,
-          "isDefault": true
+          "isDefault": false
         },
         {
           "id": "oignons",
@@ -769,13 +786,13 @@
           "id": "olives",
           "nom": "Olives",
           "priceDeltaCents": 0,
-          "isDefault": true
+          "isDefault": false
         },
         {
           "id": "poivrons",
           "nom": "Poivrons",
           "priceDeltaCents": 0,
-          "isDefault": true
+          "isDefault": false
         },
         {
           "id": "coeurs-d-artichauts",
@@ -826,7 +843,7 @@
           "isDefault": false
         },
         {
-          "id": "uf",
+          "id": "oeuf",
           "nom": "Œuf",
           "priceDeltaCents": 0,
           "isDefault": false
@@ -911,7 +928,8 @@
           "id": "bolognaise",
           "nom": "Bolognaise",
           "priceDeltaCents": 200,
-          "isDefault": false
+          "isDefault": false,
+          "description": "Viande halal"
         },
         {
           "id": "carbonara",
@@ -935,7 +953,8 @@
           "id": "creme-champignons-poulet-marine",
           "nom": "Crème champignons - poulet mariné",
           "priceDeltaCents": 400,
-          "isDefault": false
+          "isDefault": false,
+          "description": "Viande halal"
         },
         {
           "id": "saumon-fume",
@@ -1979,7 +1998,8 @@
               "nom": "40x60 cm",
               "prix": 28
             }
-          ]
+          ],
+          "halal_mention": "Viande halal"
         },
         {
           "id": "forbach--chevre-miel",
@@ -2231,7 +2251,8 @@
               "nom": "40x60 cm",
               "prix": 28
             }
-          ]
+          ],
+          "halal_mention": "Viande halal"
         },
         {
           "id": "forbach--saint-tropez",
@@ -2375,7 +2396,8 @@
               "nom": "40x60 cm",
               "prix": 29
             }
-          ]
+          ],
+          "halal_mention": "Viande halal"
         },
         {
           "id": "forbach--poulet",
@@ -2411,7 +2433,8 @@
               "nom": "40x60 cm",
               "prix": 29
             }
-          ]
+          ],
+          "halal_mention": "Viande halal"
         },
         {
           "id": "forbach--carbo",
@@ -2488,19 +2511,20 @@
         {
           "id": "forbach--speciale",
           "nom": "Spéciale",
-          "desc": "Sauce tomate et fromage. 4 ingrédients au choix",
+          "desc": "Base sauce tomate ou crème, fromage. Jusqu’à 3 ingrédients au choix inclus ; au-delà, en supplément",
           "prix": 10.5,
           "prix_min_cents": 1050,
           "image": "assets/img/plats/forbach/speciale.jpg",
           "image_alt": "Spéciale — visuel d’illustration",
           "numero": 29,
-          "base": "sauce tomate et fromage",
+          "base": "sauce tomate ou crème, et fromage",
           "calzone_autorisee": false,
           "halal_carte": false,
           "epice": false,
           "options": [
             "fmt-1050-1950-2900",
-            "speciale-quatre",
+            "speciale-base",
+            "speciale-inclus",
             "preparation-epaisse",
             "double-pate",
             "extra-legume-fromage",
@@ -2593,7 +2617,8 @@
               "nom": "40x60 cm",
               "prix": 29
             }
-          ]
+          ],
+          "halal_mention": "Viande halal"
         },
         {
           "id": "forbach--dijonnaise",
@@ -2629,7 +2654,8 @@
               "nom": "40x60 cm",
               "prix": 29
             }
-          ]
+          ],
+          "halal_mention": "Viande halal"
         },
         {
           "id": "forbach--poivre",
@@ -2642,7 +2668,7 @@
           "numero": 33,
           "base": "poivrée",
           "calzone_autorisee": true,
-          "halal_carte": false,
+          "halal_carte": true,
           "epice": false,
           "options": [
             "fmt-1050-1950-2900",
@@ -2665,7 +2691,8 @@
               "nom": "40x60 cm",
               "prix": 29
             }
-          ]
+          ],
+          "halal_mention": "Viande halal"
         },
         {
           "id": "forbach--bacon",
@@ -2717,7 +2744,8 @@
               "nom": "29 cm",
               "prix": 11
             }
-          ]
+          ],
+          "halal_mention": "Viande halal"
         }
       ]
     },
@@ -2963,7 +2991,8 @@
               "nom": "40x60 cm",
               "prix": 30
             }
-          ]
+          ],
+          "halal_mention": "Viande halal"
         },
         {
           "id": "forbach--flamm-saint-jacques",
@@ -3053,19 +3082,20 @@
     {
       "id": "specialites",
       "nom": "Spécialités italiennes",
-      "sous_titre": "Arancina à la viande et lasagnes bolognaise",
+      "sous_titre": "Arancini et lasagnes bolognaise",
       "image": "assets/img/plats/forbach/arancina-viande.jpg",
       "image_largeur": 768,
       "items": [
         {
           "id": "forbach--arancina-viande",
-          "nom": "Arancina à la viande",
+          "nom": "Arancini",
           "desc": "2 boules de riz, petits pois, sauce tomate, mozzarella, viande hachée, avec salade fraîcheur",
           "prix": 13.8,
           "prix_min_cents": 1380,
           "image": "assets/img/plats/forbach/arancina-viande.jpg",
-          "image_alt": "Arancina à la viande — visuel d’illustration",
-          "halal_carte": true
+          "image_alt": "Arancini — visuel d’illustration",
+          "halal_carte": true,
+          "halal_mention": "Viande halal"
         },
         {
           "id": "forbach--lasagnes-bolognaise",
@@ -3075,7 +3105,8 @@
           "prix_min_cents": 1280,
           "image": "assets/img/plats/forbach/lasagnes-bolognaise.jpg",
           "image_alt": "Lasagnes bolognaise — visuel d’illustration",
-          "halal_carte": true
+          "halal_carte": true,
+          "halal_mention": "Viande halal"
         }
       ]
     },
@@ -3094,7 +3125,8 @@
           "prix_min_cents": 1290,
           "image": "assets/img/plats/forbach/escalope-panee.jpg",
           "image_alt": "Escalope panée — visuel d’illustration",
-          "halal_carte": true
+          "halal_carte": true,
+          "halal_mention": "Viande halal"
         },
         {
           "id": "forbach--escalope-forestiere",
@@ -3104,7 +3136,8 @@
           "prix_min_cents": 1450,
           "image": "assets/img/plats/forbach/escalope-forestiere.jpg",
           "image_alt": "Escalope forestière — visuel d’illustration",
-          "halal_carte": true
+          "halal_carte": true,
+          "halal_mention": "Viande halal"
         },
         {
           "id": "forbach--escalope-parmigiana",
@@ -3114,7 +3147,8 @@
           "prix_min_cents": 1490,
           "image": "assets/img/plats/forbach/escalope-parmigiana.jpg",
           "image_alt": "Escalope parmigiana — visuel d’illustration",
-          "halal_carte": true
+          "halal_carte": true,
+          "halal_mention": "Viande halal"
         },
         {
           "id": "forbach--escalope-curry",
@@ -3124,7 +3158,8 @@
           "prix_min_cents": 1450,
           "image": "assets/img/plats/forbach/escalope-curry.jpg",
           "image_alt": "Escalope curry — visuel d’illustration",
-          "halal_carte": true
+          "halal_carte": true,
+          "halal_mention": "Viande halal"
         },
         {
           "id": "forbach--escalope-gorgonzola",
@@ -3134,7 +3169,8 @@
           "prix_min_cents": 1450,
           "image": "assets/img/plats/forbach/escalope-gorgonzola.jpg",
           "image_alt": "Escalope gorgonzola — visuel d’illustration",
-          "halal_carte": true
+          "halal_carte": true,
+          "halal_mention": "Viande halal"
         }
       ]
     },
@@ -3203,7 +3239,8 @@
           "prix_min_cents": 1100,
           "image": "assets/img/plats/forbach/salade-cesar.jpg",
           "image_alt": "César — visuel d’illustration",
-          "halal_carte": true
+          "halal_carte": true,
+          "halal_mention": "Viande halal"
         },
         {
           "id": "forbach--salade-kebab",
@@ -3213,17 +3250,19 @@
           "prix_min_cents": 1050,
           "image": "assets/img/plats/forbach/salade-kebab.jpg",
           "image_alt": "Kebab — visuel d’illustration",
-          "halal_carte": true
+          "halal_carte": true,
+          "halal_mention": "Viande halal"
         },
         {
           "id": "forbach--salade-poulet-marine-chaud",
-          "nom": "Poulet mariné chaud",
+          "nom": "Poulet mariné",
           "desc": "Salade verte, tomates, olives, oignons, champignons, poulet mariné chaud",
           "prix": 10.8,
           "prix_min_cents": 1080,
           "image": "assets/img/plats/forbach/salade-poulet-marine-chaud.jpg",
-          "image_alt": "Poulet mariné chaud — visuel d’illustration",
-          "halal_carte": true
+          "image_alt": "Poulet mariné — visuel d’illustration",
+          "halal_carte": true,
+          "halal_mention": "Viande halal"
         },
         {
           "id": "forbach--salade-saumon",

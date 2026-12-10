@@ -133,6 +133,32 @@ test('Freyming orders: calzone and thick dough priced +1 / +2 / +2 € in 29, 40
   assert.equal(await prisma.order.count({ where: { userId: user.id } }), before);
 });
 
+// Owner's answers of 10 December 2026 (A6, A7, A10), as persisted by the seed and served by the API.
+test('Freyming Spéciale orders: free base, three included ingredients, paid supplements beyond; shared halal mark and names', async () => {
+  process.env.PRICES_VALIDATED = 'true'; process.env.ORDERS_ENABLED = 'true';
+  const p = await prisma.product.findUnique({ where: { id: 'freyming--speciale' }, include: { optionGroups: { orderBy: { sortOrder: 'asc' }, include: { choices: true } } } });
+  assert.deepEqual(p.optionGroups.map((group) => [group.name, group.isRequired, group.minChoices, group.maxChoices]).slice(1, 3), [['Base', true, 1, 1], ['Jusqu’à 3 ingrédients inclus', false, 0, 3]]);
+  assert.equal(p.description, 'Base sauce tomate ou crème, fromage. Jusqu’à 3 ingrédients au choix inclus ; au-delà, en supplément');
+  const freeSlot = async () => (await service.slots('merlebach', 'PICKUP', addDays(parisParts(new Date()).date, 1))).find((entry) => entry.available).start;
+  const order = async (choiceIds) => service.create(user, { restaurantId: 'merlebach', clientRequestId: randomUUID(), mode: 'PICKUP', slotStart: await freeSlot(), contactPhone: '0612345678', items: [{ productId: p.id, quantity: 1, choiceIds }] });
+  const format = (key) => option(p, 'fmt-1050-2100-3000', key);
+  const three = ['jambon', 'champignons-frais', 'saumon'].map((id) => option(p, 'speciale-inclus', id));
+  const paid = [option(p, 'extra-legume-fromage', 'olives'), option(p, 'extra-viande', 'merguez'), option(p, 'extra-saumon-saint-jacques-escargots', 'saumon')];
+  // Printed prices 10,50 / 21 / 30 €; base only, then three included ingredients, then +1+2+3 / +2+4+6 / +3+6+9 €.
+  assert.equal((await order([format('29'), option(p, 'speciale-base', 'creme')])).totalCents, 1050);
+  assert.equal((await order([format('40'), option(p, 'speciale-base', 'sauce-tomate'), ...three])).totalCents, 2100);
+  assert.equal((await order([format('40x60'), option(p, 'speciale-base', 'creme'), ...three, ...paid])).totalCents, 4800);
+  const before = await prisma.order.count({ where: { userId: user.id } });
+  await assert.rejects(order([format('29'), option(p, 'speciale-base', 'creme'), ...three, option(p, 'speciale-inclus', 'olives')]), /incomplet ou trop nombreux/);
+  await assert.rejects(order([format('29'), ...three]), /incomplet ou trop nombreux/);
+  assert.equal(await prisma.order.count({ where: { userId: user.id } }), before);
+  const saved = Object.fromEntries((await prisma.product.findMany({ where: { id: { in: ['forbach--poivre', 'freyming--poivre', 'forbach--salade-poulet-marine-chaud', 'freyming--salade-poulet-marine', 'forbach--salade-ocadre', 'freyming--salade-ocadre', 'forbach--pizza-nutella', 'freyming--pizza-dessert', 'forbach--arancina-viande', 'freyming--arancini-viande'] } } })).map((entry) => [entry.id, entry]));
+  for (const id of ['forbach--poivre', 'freyming--poivre', 'forbach--salade-poulet-marine-chaud', 'freyming--salade-poulet-marine']) assert.equal(saved[id].halalOnMenu, true, id);
+  for (const id of ['forbach--salade-ocadre', 'freyming--salade-ocadre']) assert.equal(saved[id].halalOnMenu, false, id);
+  assert.deepEqual(['forbach--pizza-nutella', 'freyming--pizza-dessert', 'forbach--arancina-viande', 'freyming--arancini-viande', 'forbach--salade-poulet-marine-chaud', 'freyming--salade-poulet-marine'].map((id) => saved[id].name), ['Pizza Nutella', 'Pizza Nutella', 'Arancini', 'Arancini', 'Poulet mariné', 'Poulet mariné']);
+  assert.equal(await prisma.product.count({ where: { isAvailable: true, NOT: { allergens: { isEmpty: true } } } }), 0);
+});
+
 test('a shared category never serves one restaurant\u2019s subtitle to the other', async () => {
   const controller = new CatalogController(prisma, service);
   const local = { forbach: readCatalogue(), merlebach: readOtherCatalogue() };
@@ -172,8 +198,10 @@ test('orders use DB prices, a single format delta and authoritative snapshots de
   assert.equal(order.supplementsCents, 5200);
   assert.equal(order.items[0].choices.find((c) => c.choiceName === 'Saumon').priceDeltaCents, 600);
   const special = product('speciale');
-  const allSupplements = special.optionGroups.flatMap((group) => group.kind === 'format' || group.minChoices === 4 ? group.choices.filter((choice) => choice.isDefault).map((choice) => choice.id) : group.choices.map((choice) => choice.id));
-  // Format, 4 ingrédients, pâte épaisse, double pâte, 18 légumes ou fromages, 15 viandes ou poissons, saumon, Saint-Jacques, escargots.
+  // n° 29 (réponse du propriétaire du 10 décembre 2026) : une base, jusqu'à 3 ingrédients inclus, puis les suppléments payants.
+  const included = catalogueOptionId(special.id, 'speciale-inclus');
+  const allSupplements = special.optionGroups.flatMap((group) => group.kind === 'format' || group.isRequired ? group.choices.filter((choice) => choice.isDefault).map((choice) => choice.id) : group.id === included ? group.choices.slice(0, group.maxChoices).map((choice) => choice.id) : group.choices.map((choice) => choice.id));
+  // Format, base, 3 ingrédients inclus, pâte épaisse, double pâte, 18 légumes ou fromages, 15 viandes ou poissons, saumon, Saint-Jacques, escargots.
   assert.equal(allSupplements.length, 43);
   const full = await service.create(user, { restaurantId: restaurant.id, clientRequestId: randomUUID(), mode: 'PICKUP', slotStart: slot, contactPhone: '0612345678', items: [{ productId: special.id, quantity: 1, choiceIds: allSupplements }] });
   // 29 cm : 10,50 + 1 + 2 + 18 x 1 + 15 x 2 + 3 x 3 = 70,50 €.
@@ -191,10 +219,21 @@ test('pasta/ravioli sauces are mandatory, first cheese included and optional sam
   }
 });
 
-test('Spéciale needs exactly four ingredients and Nutella Maxi has a 900-cent delta', () => {
+test('Spéciale needs one base, accepts zero to three included ingredients, charges beyond; Nutella Maxi has a 900-cent delta', () => {
   const p = product('speciale'), ids = defaults(p);
-  assert.equal(ids.length, 5);
-  assert.throws(() => priceSelectedOptions(p, ids.slice(0, -1)));
+  // Défauts : le format 29 cm et la base « Sauce tomate » ; aucun ingrédient coché d'avance.
+  assert.deepEqual(ids, [option(p, 'fmt-1050-1950-2900', '29'), option(p, 'speciale-base', 'sauce-tomate')]);
+  assert.deepEqual(p.optionGroups.map((group) => [group.name, group.isRequired, group.minChoices, group.maxChoices]).slice(1, 3), [['Base', true, 1, 1], ['Jusqu’à 3 ingrédients inclus', false, 0, 3]]);
+  assert.equal(p.basePriceCents + priceSelectedOptions(p, ids).delta, 1050);
+  const three = ['jambon', 'champignons-frais', 'saumon'].map((id) => option(p, 'speciale-inclus', id));
+  const cream = [option(p, 'fmt-1050-1950-2900', '40x60'), option(p, 'speciale-base', 'creme')];
+  assert.equal(p.basePriceCents + priceSelectedOptions(p, [...ids, ...three]).delta, 1050);
+  assert.equal(p.basePriceCents + priceSelectedOptions(p, [...cream, ...three]).delta, 2900);
+  // Au-delà de trois : suppléments payants, 3 + 6 + 9 € en 40x60 cm.
+  assert.equal(p.basePriceCents + priceSelectedOptions(p, [...cream, ...three, option(p, 'extra-legume-fromage', 'olives'), option(p, 'extra-viande', 'merguez'), option(p, 'extra-saumon-saint-jacques-escargots', 'saumon')]).delta, 4700);
+  assert.throws(() => priceSelectedOptions(p, [...ids, ...three, option(p, 'speciale-inclus', 'olives')]));
+  assert.throws(() => priceSelectedOptions(p, ids.slice(0, 1)));
+  assert.throws(() => priceSelectedOptions(p, [...ids, option(p, 'speciale-base', 'creme')]));
   const nutella = product('pizza-nutella');
   assert.equal(nutella.basePriceCents + priceSelectedOptions(nutella, [option(nutella, 'fmt-1100-2000', 'maxi'), option(nutella, 'fruits-nutella', 'banane'), option(nutella, 'fruits-nutella', 'poire'), option(nutella, 'fruits-nutella', 'ananas')]).delta, 2000);
 });

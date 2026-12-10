@@ -5,11 +5,14 @@
    - docs/carte-2026-12/catalogue.json : relevé vérifié du dépliant Freyming (noms, compositions, prix,
      formats, étoile halal, piment, triangle calzone, suppléments). C'est la seule source des faits imprimés.
    - docs/carte-2026-12/reponses-proprietaire.json : réponses du propriétaire (10 décembre 2026), pour ce que
-     le dépliant n'imprime pas (calzone et pâte épaisse en 40x60 cm). Lu par tools/options-communes.cjs, qui
-     écrit les mêmes groupes d'options dans la carte de Forbach (tools/build-forbach-options.cjs).
+     le dépliant n'imprime pas (calzone et pâte épaisse en 40x60 cm) et pour ce qu'il a décidé à la place du
+     dépliant (réponses A6 à A10 : n° 29 Spéciale, marque « viande halal » commune aux deux restaurants, noms
+     uniques). Lu par tools/options-communes.cjs, qui écrit les mêmes groupes d'options dans la carte de Forbach
+     (tools/build-forbach-options.cjs).
    - docs/carte-2026-12/supplements-ingredients.json : ingrédients proposés en supplément (hypothèse, non imprimée).
+   - docs/carte-2026-12/speciale-ingredients.json : ingrédients proposés comme inclus sur la n° 29 (hypothèse).
    - web/assets/data/menu.json (Forbach) : gabarit de structure (noms des familles, blocs « secteurs » et
-     « commande », libellés des groupes des pâtes, liste des « 4 ingrédients au choix » du n° 29).
+     « commande », libellés des groupes des pâtes).
 
    Usage :
      node tools/build-freyming-catalogue.cjs           écrit le catalogue et copie les visuels repris de Forbach
@@ -21,7 +24,7 @@
 'use strict';
 const fs = require('node:fs');
 const path = require('node:path');
-const { sharedOptions, readSources } = require('./options-communes.cjs');
+const { sharedOptions, ownerRules, readSources } = require('./options-communes.cjs');
 
 const ROOT = path.resolve(__dirname, '..');
 const TEMPLATE = path.join(ROOT, 'web/assets/data/menu.json');
@@ -97,28 +100,23 @@ function build() {
   const forbachItems = new Map(template.categories.flatMap((category) => category.items.map((item) => [item.id, item])));
   const forbachIds = new Set(forbachItems.keys());
   const options = {};
-  const report = { sansPhoto: [], photos: [], haltesHalal: [] };
+  const report = { sansPhoto: [], photos: [], haltesHalal: [], halalRepris: [], renommes: [] };
 
   /* ---------- groupes d'options ---------- */
   const group = (label, extra, choix) => ({ label, kind: 'standard', isRequired: false, minChoices: 0, maxChoices: 1, defaut: null, ...extra, choix });
   const choice = (id, nom, priceDeltaCents, extra = {}) => ({ id, nom, priceDeltaCents, ...extra, isDefault: extra.isDefault === true });
-  const templateChoices = (key) => { need(template.options[key] && Array.isArray(template.options[key].choix), `gabarit Forbach sans groupe ${key}`); return template.options[key].choix; };
 
   /* Préparation (calzone, pâte épaisse), double pâte fromage et suppléments d'ingrédients : groupes communs aux deux
      restaurants, écrits par tools/options-communes.cjs (dépliant Freyming + réponses du propriétaire). */
   const shared = sharedOptions(sources);
   Object.assign(options, shared.options);
   const preparation = rules.calzone[SECTOR];
-  const included = templateChoices('speciale-quatre');
 
-  /* n° 29 : « 4 ingrédients au choix ». Aucune liste imprimée : liste et choix par défaut repris de Forbach. */
-  const specialTemplate = template.options['speciale-quatre'];
-  const specialId = (entry) => slug(entry.nom);
-  const specialDefaults = [].concat(specialTemplate.defaut || []);
-  options['speciale-quatre'] = group(specialTemplate.label, { isRequired: true, minChoices: 4, maxChoices: 4,
-    defaut: included.filter((entry) => specialDefaults.includes(entry.id)).map(specialId) },
-    included.map((entry) => choice(specialId(entry), entry.nom, 0, { isDefault: specialDefaults.includes(entry.id) })));
-  need(options['speciale-quatre'].defaut.length === 4, 'choix par défaut de la Spéciale');
+  /* Décisions du propriétaire communes aux deux restaurants (réponses A6 à A10, 10 décembre 2026).
+     n° 29 Spéciale : le dépliant imprime « 4 ingrédients au choix » ; le propriétaire a répondu « base sauce tomate
+     ou crème + fromage », jusqu'à 3 ingrédients au choix, supplément au-delà. Mêmes groupes qu'à Forbach. */
+  const owner = ownerRules(sources);
+  Object.assign(options, owner.special.options);
 
   const formatGroup = (prices) => {
     const keys = Object.keys(prices);
@@ -140,7 +138,7 @@ function build() {
     const detail = local.detail_imprime || sauce.detail_imprime;
     if (detail) notes.push(cap(detail));
     if (sauce.piment) notes.push('Piment imprimé sur le dépliant');
-    if (sauce.halal_etoile_verte[SECTOR]) notes.push('Étoile verte du dépliant : viande halal');
+    if (owner.halal.ofSauce(sauce)) notes.push(owner.halal.label);
     return choice(sauce.id.replace(/^sauce-/, ''), local.nom_imprime || sauce.nom, cents(sauce.supplement), { ...(notes.length ? { description: notes.join(' · ') } : {}), isDefault: index === 0 });
   });
   options['sauce-pates'] = group(sauceTemplate.label, { isRequired: true, minChoices: 1, defaut: sauces[0].id }, sauces);
@@ -181,10 +179,11 @@ function build() {
     usedSlugs.add(id);
     return id;
   };
-  /* Légende imprimée : « Nos plats disponibles avec ✱ Viande Halal △ Calzone ». L'étoile signale une disponibilité,
-     sans organisme de certification : le site écrit d'où vient la marque au lieu d'un « Halal » sans réserve. */
+  /* Légende imprimée : « Nos plats disponibles avec ✱ Viande Halal △ Calzone », sans organisme de certification.
+     Depuis la réponse A7 du propriétaire (« halal forbach et freyming »), la marque est commune aux deux restaurants
+     et porte le même libellé court dans les deux cartes (reponses-proprietaire.json, décision halal). */
   need(/disponibles avec ✱ Viande Halal/.test(preparation.regle_imprimee), 'légende de l’étoile halal');
-  const HALAL_MENTION = 'Étoile verte du dépliant : viande halal';
+  const HALAL_MENTION = owner.halal.label;
   const explicit = new Map(SLUGS.map(([id, productSlug, forbachId]) => [id, { productSlug, forbachId }]));
   const BASES = [[/^sauce tomate\|fromage \(base\)$/, 'sauce tomate et fromage'], [/^base poivrée$/, 'poivrée'], [/^crème \(moitié\)\|sauce tomate \(moitié\)\|fromage \(base\)$/, 'moitié crème, moitié sauce tomate'], [/^crème fraîche$/, 'crème fraîche'], [/^carbonara$/, 'carbonara']];
 
@@ -198,9 +197,12 @@ function build() {
     const composition = (local.composition_imprimee || '').trim();
     const halalPrinted = source.marques.halal_etoile_verte[SECTOR] === true;
     /* Étoile imprimée mais contredite par la composition (catalogue : halal_incoherent_avec_composition) :
-       l'étoile n'est pas relayée tant que le restaurant n'a pas confirmé. */
-    const halal = halalPrinted && source.halal_incoherent_avec_composition !== true;
+       l'étoile n'est pas relayée tant que le restaurant n'a pas confirmé. Étoile imprimée seulement sur le
+       dépliant de l'autre restaurant pour un produit vendu dans les deux : reprise ici (réponse A7). */
+    const halal = owner.halal.of(source);
+    need(halal || !halalPrinted || owner.halal.exceptions.includes(source.id), `étoile imprimée perdue : ${source.id}`);
     if (halalPrinted && !halal) report.haltesHalal.push(source.id);
+    if (halal && !halalPrinted) report.halalRepris.push(source.id);
     const item = { id: null, nom: local.nom, desc: '', prix: null, prix_min_cents: null };
     let productSlug, forbachId = null, keys = [];
 
@@ -234,7 +236,13 @@ function build() {
       item.halal_carte = halal;
       if (pizza) item.epice = source.marques.piment[SECTOR] === true;
       keys.push(formatGroup(prices));
-      if (local.au_choix) keys.push('speciale-quatre');
+      if (local.au_choix) {
+        /* La mention imprimée « 4 ingrédients au choix » est remplacée par la règle donnée par le propriétaire. */
+        need(pizza && source.numero === owner.special.numero && item.desc.endsWith(composition), 'pizza au choix inattendue');
+        item.base = owner.special.base;
+        item.desc = owner.special.desc;
+        keys.push(...owner.special.keys);
+      }
       /* « En calzone » : seulement avec le triangle. « Pâte épaisse » : pizzas sans pâte imposée (hypothèse). */
       keys.push(...shared.keysFor({ pizza, triangle, imposed }));
       item.prix_formats = formats.map((format) => ({ nom: FORMAT_LABELS[format][1], prix: prices[format] }));
@@ -271,7 +279,7 @@ function build() {
       const names = Object.keys(prices);
       if (names.length === 1) { need(names[0] === 'unique', `prix de ${source.id}`); item.prix = prices.unique; }
       else {
-        /* Pizza dessert : trois tailles imprimées en nombre de personnes. */
+        /* « Pizza dessert » du dépliant (nommée « Pizza Nutella » par le propriétaire) : trois tailles imprimées en nombre de personnes. */
         const base = cents(prices[names[0]]);
         const key = `fmt-parts-${names.map((name) => cents(prices[name])).join('-')}`;
         options[key] = group('Format', { kind: 'format', isRequired: true, minChoices: 1, defaut: slug(names[0]) },
@@ -297,6 +305,8 @@ function build() {
       need(item.desc, `description vide pour ${source.id}`);
     }
     if (item.halal_carte) item.halal_mention = HALAL_MENTION;
+    /* Nom unique décidé par le propriétaire (réponse A10) : il remplace le nom imprimé, rien d'autre ne change. */
+    if (owner.names.has(source.id) && item.nom !== owner.names.get(source.id)) { report.renommes.push({ ref: source.id, avant: item.nom, apres: owner.names.get(source.id) }); item.nom = owner.names.get(source.id); }
     item.id = identify(productSlug);
     photo(item, productSlug, forbachId);
     if (keys.length) item.options = keys;
@@ -354,7 +364,7 @@ function build() {
   });
   const sector = catalogue.secteurs.find((entry) => entry.id === SECTOR);
   const menu = {
-    _commentaire: 'Carte du restaurant de Freyming, générée par tools/build-freyming-catalogue.cjs à partir du relevé du dépliant Freyming (docs/carte-2026-12/catalogue.json). Ne pas modifier à la main. Le calzone et la pâte épaisse en 40x60 cm (+ 2 €) ne sont pas imprimés : ils viennent de la réponse du propriétaire du 10 décembre 2026 (docs/carte-2026-12/reponses-proprietaire.json). Le dépliant n’est pas daté : les prix restent à confirmer par le restaurant (tarifs_valides = false) ; commandes et paiements restent fermés tant qu’ils ne sont pas activés. Les blocs « secteurs » (dont les frais de livraison) et « commande » sont repris tels quels de menu.json et ne sont pas les barèmes imprimés. Les intitulés et identifiants de familles sont ceux de Forbach. Hypothèses et plats sans photo : CARTE-FREYMING.md.',
+    _commentaire: 'Carte du restaurant de Freyming, générée par tools/build-freyming-catalogue.cjs à partir du relevé du dépliant Freyming (docs/carte-2026-12/catalogue.json). Ne pas modifier à la main. Le calzone et la pâte épaisse en 40x60 cm (+ 2 €) ne sont pas imprimés : ils viennent de la réponse du propriétaire du 10 décembre 2026 (docs/carte-2026-12/reponses-proprietaire.json). Par décision du propriétaire du même jour (réponses A6, A7 et A10), la pizza n° 29 Spéciale (base sauce tomate ou crème, fromage, jusqu’à 3 ingrédients inclus, supplément au-delà), la marque « Viande halal » et trois noms (Pizza Nutella, Arancini, Poulet mariné) sont les mêmes qu’à Forbach et ne suivent plus le dépliant sur ces points. Le dépliant n’est pas daté : les prix restent à confirmer par le restaurant (tarifs_valides = false) ; commandes et paiements restent fermés tant qu’ils ne sont pas activés. Les blocs « secteurs » (dont les frais de livraison) et « commande » sont repris tels quels de menu.json et ne sont pas les barèmes imprimés. Les intitulés et identifiants de familles sont ceux de Forbach. Hypothèses et plats sans photo : CARTE-FREYMING.md.',
     tarifs_valides: false,
     devise: template.devise,
     commande: template.commande,
@@ -395,7 +405,8 @@ if (require.main === module) {
   }
   console.log(JSON.stringify({ produits: menu.categories.reduce((total, category) => total + category.items.length, 0),
     familles: Object.fromEntries(menu.categories.map((category) => [category.id, category.items.length])),
-    visuels: report.photos.length, sansPhoto: report.sansPhoto, etoileHalalNonRelayee: report.haltesHalal }, null, 1));
+    visuels: report.photos.length, sansPhoto: report.sansPhoto, etoileHalalNonRelayee: report.haltesHalal,
+    halalReprisDeForbach: report.halalRepris, renommes: report.renommes }, null, 1));
 }
 
 module.exports = { build, OUTPUT, PHOTO_DIR, SLUGS };

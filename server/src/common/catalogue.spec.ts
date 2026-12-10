@@ -79,7 +79,52 @@ describe('shared Whitelist catalogue', () => {
     expect(forbach('forbach--flamm-poulet').some((group) => group.name === 'Préparation')).toBe(false);
   });
 
+  // Owner's answers A6, A7 and A10 of 10 December 2026, applied to both restaurants.
+  it.each([['Forbach', 'forbach--speciale', [1050, 1950, 2900]], ['Freyming', 'freyming--speciale', [1050, 2100, 3000]]] as [string, string, number[]][])('prices %s n° 29 Spéciale: free base (tomato or cream), up to 3 included ingredients, paid supplements beyond', (restaurant, id, printed) => {
+    const catalogue = restaurant === 'Forbach' ? readCatalogue() : readOtherCatalogue();
+    const item = catalogue.categories.flatMap((category) => category.items).find((entry) => entry.id === id)!;
+    const special = { name: item.nom, optionGroups: groupsOf(catalogue)(id) };
+    expect(special.optionGroups.map((group) => group.id)).toEqual([`fmt-${printed.join('-')}`, 'speciale-base', 'speciale-inclus', 'preparation-epaisse', 'double-pate', ...SHARED.slice(4)]);
+    expect(item.desc).toBe('Base sauce tomate ou crème, fromage. Jusqu’à 3 ingrédients au choix inclus ; au-delà, en supplément');
+    const format = special.optionGroups[0];
+    const total = (index: number, ids: string[]) => Math.round(item.prix * 100) + priceSelectedOptions(special, [format.choices[index].id, ...ids]).delta;
+    const three = ['speciale-inclus--jambon', 'speciale-inclus--champignons-frais', 'speciale-inclus--saumon'];
+    for (const base of ['speciale-base--sauce-tomate', 'speciale-base--creme']) {
+      expect([0, 1, 2].map((index) => total(index, [base]))).toEqual(printed);
+      expect([0, 1, 2].map((index) => total(index, [base, ...three]))).toEqual(printed);
+    }
+    // A fourth ingredient is a paid supplement: 1 / 2 / 3 €, 2 / 4 / 6 € or 3 / 6 / 9 € by format.
+    const paid = ['extra-legume-fromage--olives', 'extra-viande--merguez', 'extra-saumon-saint-jacques-escargots--saumon'];
+    expect([0, 1, 2].map((index) => total(index, ['speciale-base--creme', ...three, paid[0]]) - printed[index])).toEqual([100, 200, 300]);
+    expect([0, 1, 2].map((index) => total(index, ['speciale-base--creme', ...three, ...paid]) - printed[index])).toEqual([600, 1200, 1800]);
+    expect(() => total(0, ['speciale-base--creme', ...three, 'speciale-inclus--olives'])).toThrow();
+    expect(() => total(0, three)).toThrow();
+    expect(() => total(0, ['speciale-base--sauce-tomate', 'speciale-base--creme'])).toThrow();
+    expect(() => total(0, ['speciale-base--creme', 'preparation--calzone'])).toThrow();
+    expect(catalogue.options['speciale-quatre']).toBeUndefined();
+    expect(item.prix_min_cents).toBe(printed[0]);
+  });
+
+  it('carries the same halal mark and the same three names in both catalogues, and no allergen', () => {
+    const forbach = readCatalogue().categories.flatMap((category) => category.items) as any[];
+    const freyming = readOtherCatalogue().categories.flatMap((category) => category.items) as any[];
+    const find = (items: any[], id: string) => items.find((item) => item.id === id);
+    for (const [forbachId, freymingId, halal] of [['forbach--poivre', 'freyming--poivre', true], ['forbach--salade-poulet-marine-chaud', 'freyming--salade-poulet-marine', true], ['forbach--salade-ocadre', 'freyming--salade-ocadre', false]] as [string, string, boolean][]) {
+      for (const item of [find(forbach, forbachId), find(freyming, freymingId)]) {
+        expect(item.halal_carte).toBe(halal);
+        expect(item.halal_mention).toBe(halal ? 'Viande halal' : undefined);
+      }
+    }
+    expect([...forbach, ...freyming].filter((item) => item.halal_carte).every((item) => item.halal_mention === 'Viande halal')).toBe(true);
+    for (const [forbachId, freymingId, name] of [['forbach--pizza-nutella', 'freyming--pizza-dessert', 'Pizza Nutella'], ['forbach--arancina-viande', 'freyming--arancini-viande', 'Arancini'], ['forbach--salade-poulet-marine-chaud', 'freyming--salade-poulet-marine', 'Poulet mariné']]) {
+      expect([find(forbach, forbachId).nom, find(freyming, freymingId).nom]).toEqual([name, name]);
+    }
+    expect([...forbach, ...freyming].every((item) => item.allergens === undefined)).toBe(true);
+    expect([readCatalogue().commande.delai_preparation_min, readOtherCatalogue().commande.delai_preparation_min]).toEqual([30, 30]);
+  });
+
   it('keeps the shared option groups identical in both catalogues', () => {
+    for (const key of ['speciale-base', 'speciale-inclus']) expect(readCatalogue().options[key]).toEqual(readOtherCatalogue().options[key]);
     const forbach = readCatalogue().options;
     const freyming = readOtherCatalogue().options;
     for (const key of SHARED) expect(forbach[key]).toEqual(freyming[key]);

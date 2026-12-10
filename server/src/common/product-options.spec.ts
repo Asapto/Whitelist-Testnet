@@ -31,6 +31,22 @@ describe('persisted option pricing', () => {
     for (const ids of [['jambon'], ['jambon', 'champignons', 'poivrons', 'olives', 'anchois']]) expect(() => price([ingredients], ids)).toThrow();
   });
 
+  it('prices the Spéciale rule: one required free base, zero to three free ingredients, paid supplements beyond', () => {
+    const base = group('Base', [choice('sauce-tomate'), choice('creme')], { isRequired: true, minChoices: 1, maxChoices: 1 });
+    const included = group('Inclus', ['jambon', 'champignons', 'poivrons', 'olives'].map((id) => choice(id)), { minChoices: 0, maxChoices: 3 });
+    const paid = group('Suppléments', [choice('olives-en-plus', 100, { priceDeltaByFormat: { '29': 100, '40': 200, '40x60': 300 } }), choice('merguez-en-plus', 200, { priceDeltaByFormat: { '29': 200, '40': 400, '40x60': 600 } })]);
+    const groups = [format(), base, included, paid];
+    // Base only, in each format: nothing but the format delta.
+    expect(['29', '40', '40x60'].map((key) => price(groups, [key, 'creme']).delta)).toEqual([0, 800, 1500]);
+    // One, two or three included ingredients stay free.
+    expect(price(groups, ['29', 'sauce-tomate', 'jambon']).delta).toBe(0);
+    expect(price(groups, ['40', 'sauce-tomate', 'jambon', 'champignons', 'poivrons']).delta).toBe(800);
+    // The fourth ingredient is a paid supplement at the format's amount.
+    expect(['29', '40', '40x60'].map((key) => price(groups, [key, 'creme', 'jambon', 'champignons', 'poivrons', 'olives-en-plus', 'merguez-en-plus']).delta)).toEqual([300, 1400, 2400]);
+    // Refused: a fourth included ingredient, no base, both bases.
+    for (const ids of [['29', 'creme', 'jambon', 'champignons', 'poivrons', 'olives'], ['29', 'jambon'], ['29', 'sauce-tomate', 'creme']]) expect(() => price(groups, ids)).toThrow();
+  });
+
   it('requires sauce and a free first cheese, then charges 50 for the optional second cheese', () => {
     const groups = [
       group('Sauce', [choice('tomate', 100), choice('scampi', 500)], { isRequired: true, minChoices: 1, maxChoices: 1 }),

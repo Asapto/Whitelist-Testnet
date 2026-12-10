@@ -218,7 +218,7 @@
     var formatGroup = groups.find(function (g) { return g.kind === "format"; });
     return '<details class="item__options"><summary>Formats et options</summary><p>Base : ' + money(item.prix) + '.</p>' + groups.map(function (g) {
       var min = Math.max(g.minChoices, g.isRequired ? 1 : 0);
-      return '<p><strong>' + T(g.name) + '</strong> · ' + (min ? (min === g.maxChoices ? min + ' choix' : min + ' à ' + g.maxChoices + ' choix') : 'facultatif') + '</p><ul>' + g.choices.map(function (c) {
+      return '<p><strong>' + T(g.name) + '</strong> · ' + (min ? (min === g.maxChoices ? min + ' choix' : min + ' à ' + g.maxChoices + ' choix') : 'facultatif' + (g.maxChoices > 1 && g.maxChoices < g.choices.length ? ', ' + g.maxChoices + ' au plus' : '')) + '</p><ul>' + g.choices.map(function (c) {
         var price = c.priceDeltaByFormat && formatGroup ? formatGroup.choices.map(function (format) { var delta = effectiveChoicePrice(c, format.formatKey); return delta == null ? '' : T(format.name) + ' : +' + money(delta / 100); }).filter(Boolean).join(' / ') : c.priceDeltaCents ? '+' + money(c.priceDeltaCents / 100) : 'inclus';
         return '<li>' + T(c.name) + ' · ' + price + (c.description ? '<small>' + T(c.description) + '</small>' : '') + '</li>';
       }).join('') + '</ul>';
@@ -623,8 +623,9 @@
      aucune donnée de vente ne le fonde. */
   function badge(item) {
     var b = [];
-    /* halal_mention : libellé propre au dépliant du restaurant (Freyming : l'étoile signale une disponibilité). */
-    if (item.halal_carte) b.push('<span class="item__tag">' + T(item.halal_mention || "Halal") + '</span>');
+    /* halal_mention : libellé écrit dans la carte, le même à Forbach et à Freyming (réponse du propriétaire du
+       10 décembre 2026) ; aucun organisme de certification n'est nommé. */
+    if (item.halal_carte) b.push('<span class="item__tag">' + T(item.halal_mention || "Viande halal") + '</span>');
     if (item.veg) b.push('<span class="item__tag item__tag--veg">Végétarien</span>');
     if (item.epice) b.push('<span class="item__tag item__tag--epice">Épicé</span>');
     return b.join("");
@@ -763,6 +764,14 @@
       if (none) none.checked = true;
       dropped.push(c.name);
     }); });
+    /* Groupe à nombre de choix limité (n° 29 Spéciale : trois ingrédients inclus) : le plafond atteint, les cases
+       encore libres sont grisées ; décocher un choix les rend. Un ingrédient de plus se prend dans les suppléments. */
+    (modalItem.optionGroups || []).forEach(function (g) {
+      if (g.maxChoices <= 1 || g.maxChoices >= g.choices.length) return;
+      var inputs = g.choices.map(function (c) { return document.getElementById("choice-" + c.id); }).filter(Boolean);
+      var full = inputs.filter(function (input) { return input.checked; }).length >= g.maxChoices;
+      inputs.forEach(function (input) { if (full && !input.checked) input.disabled = true; });
+    });
     if (dropped.length) {
       selected = selectedOptions();
       $("#modal-error").textContent = "Non proposé dans ce format, retiré de votre choix : " + dropped.join(", ") + ".";

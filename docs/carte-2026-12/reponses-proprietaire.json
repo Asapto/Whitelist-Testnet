@@ -2,6 +2,7 @@
  "_lisez_moi": [
   "Réponses du propriétaire d’O’Cadre aux questions ouvertes (QUESTIONS_PROPRIETAIRE.md). Ce ne sont pas des faits imprimés : catalogue.json continue de dire ce que les dépliants impriment, ce fichier dit ce que le propriétaire a répondu, daté et cité.",
   "Lu par tools/options-communes.cjs, qui écrit les mêmes groupes d’options dans menu.json (Forbach) et menu-autres.json (Freyming). Aucun montant n’est écrit en dur dans les outils.",
+  "Dans chaque décision, « sources » renvoie aux mots du propriétaire (messages, cités tels que reçus) ; « lecture » est l’interprétation qu’en fait le site, à corriger s’il le faut ; « points_ouverts » dit ce qu’il n’a pas tranché.",
   "Montants en euros, clés de taille comme dans catalogue.json (« 29 », « 40 », « 40x60 »).",
   "Ces réponses fixent des options ; elles ne datent ni ne valident les grilles de prix des dépliants : tarifs_valides reste false."
  ],
@@ -29,6 +30,36 @@
    "question": "Forbach reprend-il toute la carte de Freyming, ou seulement ses options ?",
    "texte": "Options seulement",
    "note": "Choix fait par le propriétaire parmi des réponses proposées, le même jour. Forbach garde ses produits et ses prix."
+  },
+  {
+   "id": "message-a6",
+   "date": "2026-12-10",
+   "texte": "a6 la pizza spéciale c'est base sauce tomate ou crême + fromage et le reste des aliments c'est au choix jusqu'à 3 et si plus c'est supplément",
+   "note": "Texte reçu, orthographe d’origine. Répond aux questions A6 et B15 (pizza n° 29 Spéciale)."
+  },
+  {
+   "id": "message-a7",
+   "date": "2026-12-10",
+   "texte": "a7 halal forbach et freyming",
+   "note": "Texte reçu. Répond en partie aux questions A7 et B8 (étoile verte « viande halal »)."
+  },
+  {
+   "id": "message-a8",
+   "date": "2026-12-10",
+   "texte": "a8 je te fournirai les allè_genes ultérierement",
+   "note": "Texte reçu, orthographe d’origine. Répond à la question A8 : la liste des allergènes sera fournie plus tard."
+  },
+  {
+   "id": "message-a9",
+   "date": "2026-12-10",
+   "texte": "a9 30min",
+   "note": "Texte reçu. Répond en partie à la question A9 (créneaux de retrait et de livraison)."
+  },
+  {
+   "id": "message-a10",
+   "date": "2026-12-10",
+   "texte": "a10 Pizza nutella , arancini, poulet mariné",
+   "note": "Texte reçu, orthographe d’origine. Répond à la question A10 et en partie à B22 (noms écrits différemment selon le dépliant)."
   }
  ],
  "decisions": {
@@ -49,12 +80,72 @@
    "reprend_les_options_de": "merlebach",
    "groupes": ["preparation", "preparation-calzone", "preparation-epaisse", "double-pate", "extra-legume-fromage", "extra-viande", "extra-saumon-saint-jacques-escargots"],
    "lecture": "Forbach garde ses produits, compositions et prix. Il reprend, aux mêmes montants, les options de Freyming : calzone et pâte épaisse, double pâte fromage par taille, trois tarifs de suppléments (fromages avec les légumes ; Saint-Jacques et escargots avec le saumon), et les mêmes produits ouverts au calzone (triangles du dépliant Freyming). Le « Calzone + 1,50 € » et la phrase d’exclusion du dépliant Forbach, plus ancien, ne sont plus appliqués."
+  },
+  "pizza_speciale": {
+   "restaurants": ["forbach", "merlebach"],
+   "sources": ["message-a6"],
+   "numero": 29,
+   "groupes": ["speciale-base", "speciale-inclus"],
+   "bases": ["Sauce tomate", "Crème"],
+   "fromage_inclus": true,
+   "ingredients_inclus": { "minimum": 0, "maximum": 3 },
+   "au_dela": "supplement",
+   "remplace": "4 ingrédients au choix",
+   "lecture": "Mots du propriétaire : base sauce tomate ou crème, fromage, le reste au choix jusqu’à 3, supplément au-delà. Lecture du site : un choix obligatoire de base, sans supplément (« Sauce tomate », la base imprimée sur les dépliants, est proposée d’abord) ; le fromage est compris ; un groupe « jusqu’à 3 ingrédients inclus », sans supplément et sans rien de coché d’avance ; à partir du quatrième ingrédient, le client passe par les suppléments ordinaires des pizzas, aux tarifs par taille des deux restaurants. La liste des ingrédients proposés (speciale-ingredients.json) reste celle que le site proposait déjà. La mention imprimée « 4 ingrédients au choix » reste dans catalogue.json comme fait imprimé ; elle n’est plus appliquée.",
+   "points_ouverts": [
+    "Peut-on commander la Spéciale avec moins de trois ingrédients, ou sans aucun ? Le site l’accepte (0 à 3).",
+    "Les ingrédients les plus chers (saumon, noix de Saint-Jacques) peuvent-ils faire partie des trois inclus ? Le site les y laisse, comme avant.",
+    "Le même ingrédient peut-il être pris deux fois parmi les trois ? Le site ne le permet pas dans le groupe inclus."
+   ]
+  },
+  "halal": {
+   "restaurants": ["forbach", "merlebach"],
+   "sources": ["message-a7"],
+   "libelle": "Viande halal",
+   "exceptions": ["salade-o-cadre"],
+   "lecture": "Mots du propriétaire : « halal forbach et freyming ». Lecture du site : la marque est la même dans les deux restaurants. Pour un produit vendu dans les deux, si l’un des deux dépliants imprime l’étoile verte, les deux cartes la portent ; un produit vendu dans un seul restaurant garde la marque de son dépliant. Les deux cartes écrivent le même libellé court. Le libellé est un choix du site, le propriétaire n’en a pas donné. Aucun organisme de certification n’est nommé (aucun n’est imprimé, aucun n’a été cité).",
+   "points_ouverts": [
+    "Salade O’Cadre : étoile imprimée à Freyming alors que la composition contient du jambon de Parme. La marque n’est affichée dans aucun des deux restaurants tant que le restaurant n’a pas tranché.",
+    "« Disponibles avec viande halal » (légende du dépliant Freyming) : toujours préparé ainsi, ou sur demande ? Le propriétaire ne l’a pas précisé.",
+    "La liste produit par produit est déduite des deux dépliants, le propriétaire ne l’a pas dictée."
+   ]
+  },
+  "allergenes": {
+   "sources": ["message-a8"],
+   "fournis": false,
+   "lecture": "Le propriétaire fournira la liste des allergènes plus tard. Rien à construire d’ici là : le site ne publie toujours aucune information sur les allergènes."
+  },
+  "creneaux": {
+   "sources": ["message-a9"],
+   "delai_minimum_min": 30,
+   "lecture": "Mots du propriétaire : « 30min ». Lecture du site : le délai minimum de 30 minutes avant un retrait ou une livraison est confirmé ; c’était déjà la valeur du site (commande.delai_preparation_min).",
+   "points_ouverts": [
+    "Le pas de 15 minutes entre deux créneaux et l’horizon de deux jours ne sont pas confirmés."
+   ]
+  },
+  "noms": {
+   "restaurants": ["forbach", "merlebach"],
+   "sources": ["message-a10"],
+   "produits": {
+    "dessert-pizza-nutella": "Pizza Nutella",
+    "specialite-arancina-a-la-viande": "Arancini",
+    "salade-poulet-marine": "Poulet mariné"
+   },
+   "lecture": "Un seul nom par produit, dans les deux restaurants : « Pizza Nutella » (et non « Pizza dessert »), « Arancini » (et non « Arancina à la viande » ou « Arancini à la viande »), « Poulet mariné » (et non « Poulet mariné chaud »). Les clés sont les identifiants de catalogue.json. Seuls les noms changent : compositions, prix, identifiants techniques et photos restent ceux de chaque carte. Les noms imprimés restent dans catalogue.json.",
+   "points_ouverts": [
+    "Les autres écarts d’orthographe de la question B22 (« Penne » / « Penne Rigate », sauce « Crème champignons - poulet mariné » / « Poulet mariné crème champignons ») ne sont pas tranchés : chaque carte garde l’intitulé de son dépliant."
+   ]
   }
  },
  "non_tranche": [
   "Pizza n° 27 Carbo de Forbach : absente du dépliant Freyming (le n° 27 y est « Sucuk »), donc sans triangle ; elle reste sans calzone, comme sur le dépliant Forbach.",
   "Pâte épaisse : le propriétaire n’a pas dit sur quels produits ; l’hypothèse de Freyming est gardée dans les deux restaurants (toutes les pizzas sans pâte imposée, aucune flamm).",
   "Liste des ingrédients vendus en supplément (supplements-ingredients.json) et supplément « sauce » : toujours à confirmer.",
-  "Date et validité des deux grilles de prix."
+  "Date et validité des deux grilles de prix.",
+  "Pizza n° 29 Spéciale (réponse A6) : moins de trois ingrédients inclus, ou aucun, est-ce permis ? Les ingrédients les plus chers (saumon, noix de Saint-Jacques) peuvent-ils compter parmi les trois inclus ? Le même ingrédient deux fois ? La liste des ingrédients proposés reste une proposition du site.",
+  "Halal (réponse A7) : la salade O’Cadre (jambon de Parme dans la composition, étoile imprimée à Freyming) reste sans marque dans les deux restaurants ; « toujours » ou « sur demande » n’est pas précisé ; aucun organisme de certification n’est connu.",
+  "Allergènes (réponse A8) : la liste viendra du propriétaire ; rien n’est publié d’ici là.",
+  "Créneaux (réponse A9) : seul le délai minimum de 30 minutes est confirmé ; le pas de 15 minutes et l’horizon de deux jours restent à confirmer.",
+  "Noms (réponse A10) : seuls trois noms sont unifiés ; « Penne » / « Penne Rigate » et le nom de la sauce au poulet mariné restent ceux de chaque dépliant."
  ]
 }

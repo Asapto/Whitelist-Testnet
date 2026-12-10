@@ -83,6 +83,34 @@ test('Panier persistant corrompu : choix invalides rejetés et prix locaux jamai
 const BETTING=otherMenu.categories.reduce((n,c)=>n+c.items.length,0);
 async function openFreyming(x,id){if(x.$('[data-secteur="merlebach"]').getAttribute('aria-pressed')!=='true'){x.$('[data-secteur="merlebach"]').click();await settle();}x.$('.item__add[data-id="'+id+'"]').click();}
 function choose(x,id,checked=true){const el=x.$('#choice-'+id);assert.ok(el,id);el.checked=checked;el.dispatchEvent(new x.w.Event('change',{bubbles:true}));}
+/* n° 29 Spéciale (réponse du propriétaire du 10 décembre 2026) : base tomate ou crème sans supplément, jusqu'à 3 ingrédients
+   inclus, le 4e grisé ; au-delà, suppléments payants. prices = prix imprimés 29 / 40 / 40x60 cm du restaurant, en euros. */
+function speciale(x,id,fmtKey,prices){
+ const p=id+'--',inc=p+'speciale-inclus--',fmt=p+fmtKey+'--',price=()=>x.$('#modal-price').textContent,euro=v=>new RegExp(v.toFixed(2).replace('.',',').replace(/\B(?=(\d{3})+(?!\d))/g,'.?'));
+ assert.match(x.$('#modal-desc').textContent,/Base sauce tomate ou crème, fromage\. Jusqu’à 3 ingrédients au choix inclus/);assert.doesNotMatch(x.$('#modal').textContent,/4 ingrédients/);
+ assert.equal(x.w.document.querySelectorAll('input[name^="'+p+'speciale-quatre"]').length,0);
+ assert.equal(x.w.document.querySelectorAll('input[name="'+p+'speciale-base"]').length,2);assert.ok(x.$('#choice-'+p+'speciale-base--sauce-tomate').checked);
+ assert.equal(x.w.document.querySelectorAll('input[name="'+inc.slice(0,-2)+'"]').length,38);assert.equal(x.w.document.querySelectorAll('input[name="'+inc.slice(0,-2)+'"]:checked').length,0);
+ assert.match(x.$('input[name="'+inc.slice(0,-2)+'"]').closest('fieldset').querySelector('legend').textContent,/Jusqu’à 3 ingrédients inclus \(facultatif\) · 0 à 3 choix/);
+ assert.equal(x.$('#choice-'+p+'preparation-epaisse--calzone'),null);assert.ok(x.$('#choice-'+p+'preparation-epaisse--epaisse'));assert.ok(x.$('#choice-'+p+'double-pate--double'));
+ const formats=['29','40','40x60'];
+ /* base seule, tomate puis crème : prix imprimé de chaque format */
+ formats.forEach((f,i)=>{choose(x,fmt+f);choose(x,p+'speciale-base--sauce-tomate');assert.match(price(),euro(prices[i]));choose(x,p+'speciale-base--creme');assert.match(price(),euro(prices[i]));});
+ /* trois ingrédients inclus (dont le saumon) : toujours le prix imprimé ; le quatrième ne peut pas être coché */
+ for(const name of ['jambon','champignons-frais','saumon'])choose(x,inc+name);
+ formats.forEach((f,i)=>{choose(x,fmt+f);assert.match(price(),euro(prices[i]));});
+ const fourth=x.$('#choice-'+inc+'olives');assert.equal(fourth.disabled,true);assert.equal(x.$('#choice-'+inc+'jambon').disabled,false);
+ assert.equal([...x.w.document.querySelectorAll('input[name="'+inc.slice(0,-2)+'"]')].filter(el=>!el.disabled).length,3);
+ /* forcé malgré tout (case réactivée à la main) : refusé à la validation */
+ fourth.disabled=false;fourth.checked=true;fourth.dispatchEvent(new x.w.Event('change',{bubbles:true}));x.$('#modal-ok').click();assert.match(x.$('#modal-error').textContent,/Jusqu’à 3 ingrédients inclus/);assert.equal(x.$('#modal').hidden,false);
+ choose(x,inc+'olives',false);choose(x,inc+'saumon',false);assert.equal(fourth.disabled,false);choose(x,inc+'olives');assert.equal(x.$('#choice-'+inc+'saumon').disabled,true);
+ /* au-delà : un supplément payant de chaque tarif, 1+2+3 / 2+4+6 / 3+6+9 € selon le format */
+ choose(x,p+'extra-legume-fromage--poivrons');choose(x,p+'extra-viande--merguez');choose(x,p+'extra-saumon-saint-jacques-escargots--saumon');
+ formats.forEach((f,i)=>{choose(x,fmt+f);assert.match(price(),euro(prices[i]+[6,12,18][i]));});
+ choose(x,p+'extra-viande--merguez',false);choose(x,p+'extra-saumon-saint-jacques-escargots--saumon',false);assert.match(price(),euro(prices[2]+3));
+ choose(x,fmt+'29');x.$('#modal-ok').click();assert.equal(x.$('#modal').hidden,true);
+ const line=x.$('#panier-lignes').textContent;for(const word of ['Crème','Jambon','Champignons frais','Olives','Poivrons'])assert.match(line,new RegExp(word));assert.match(line,euro(prices[0]+1));
+}
 function open(x,id){x.$('[data-secteur="forbach"]').click();x.$('.item__add[data-id="'+id+'"]').click();}
 for(const online of [false,true]){
  test((online?'API':'Statique')+' : ancien restaurant fermé supprimé des liens et paniers restaurés',async()=>{
@@ -115,8 +143,12 @@ for(const online of [false,true]){
   const saved={secteur:'forbach',mode:'emporter',cart:[{id:'forbach--napolitaine',qty:1,prix:0.01,options:{},choiceIds:['forbach--napolitaine--fmt-800-1600-2300--40x60','forbach--napolitaine--extra-viande--jambon','forbach--napolitaine--extra-saumon-saint-jacques-escargots--saumon','forbach--napolitaine--extra-legume-fromage--olives']},{id:'margherita',qty:1,prix:9,choiceIds:[]},{id:'forbach--reine',qty:1,prix:1,choiceIds:['unknown-choice']} ]};
   const x=await boot({online,saved});try{assert.equal(x.w.document.querySelectorAll('.ligne').length,1);assert.match(x.$('#panier-total').textContent,/41,00/);assert.equal(JSON.parse(x.w.localStorage.getItem('ocadre-order')).cart[0].prix,41);assert.equal(JSON.parse(x.w.localStorage.getItem('ocadre-order')).cart.length,1);assert.match(x.$('#toast').textContent,/2 articles ont été retirés de votre panier : la carte a changé/);assert.equal(x.$('#panier-retraits').hidden,false);assert.equal(x.$('#panier-retraits').textContent,x.$('#toast').textContent);}finally{x.dom.window.close();}
  });
- test((online?'API':'Statique')+' : Forbach, Spéciale quatre ingrédients, calzone selon les triangles de Freyming et options aux montants de Freyming',async()=>{
-  const x=await boot({online});try{open(x,'forbach--speciale');assert.equal(x.w.document.querySelectorAll('input[name="forbach--speciale--speciale-quatre"]:checked').length,4);choose(x,'forbach--speciale--speciale-quatre--jambon',false);x.$('#modal-ok').click();assert.match(x.$('#modal-error').textContent,/4 ingrédients/);choose(x,'forbach--speciale--speciale-quatre--jambon');choose(x,'forbach--speciale--speciale-quatre--pepperoni');x.$('#modal-ok').click();assert.match(x.$('#modal-error').textContent,/4 ingrédients/);x.$('#modal-close').click();
+ test((online?'API':'Statique')+' : Forbach, Spéciale base au choix et trois ingrédients inclus, halal et noms communs, calzone selon les triangles de Freyming et options aux montants de Freyming',async()=>{
+  const x=await boot({online});try{open(x,'forbach--speciale');speciale(x,'forbach--speciale','fmt-1050-1950-2900',[10.5,19.5,29]);
+   /* marque halal commune aux deux restaurants, même libellé ; noms uniques */
+   assert.equal(x.$('.item[data-id="forbach--poivre"] .item__tags').textContent,'Viande halal');assert.equal(x.$('.item[data-id="forbach--salade-poulet-marine-chaud"] .item__tags').textContent,'Viande halal');assert.equal(x.$('.item[data-id="forbach--salade-ocadre"] .item__tags'),null);
+   assert.deepEqual(['forbach--arancina-viande','forbach--salade-poulet-marine-chaud','forbach--pizza-nutella'].map(id=>x.$('.item[data-id="'+id+'"] .item__name').textContent.trim()),['Arancini','Poulet mariné','Pizza Nutella']);
+   assert.doesNotMatch(x.$('#carte').textContent,/Arancina|Poulet mariné chaud\b(?!,)|Étoile verte/);
    for(const id of ['forbach--bacon','forbach--kansas']){open(x,id);assert.equal(x.w.document.querySelectorAll('#modal-options input[name^="'+id+'--preparation"]').length,0);assert.equal(x.$('input[name="'+id+'--double-pate"]'),null);assert.equal(x.w.document.querySelectorAll('#modal-options input[name^="'+id+'--fmt-"]').length,1);x.$('#modal-close').click();}
    /* n° 1 Napolitaine, prix Forbach 8 / 16 / 23 € : calzone ou pâte épaisse +1 / +2 / +2 €, double pâte +2 / +4 / +6 € */
    const id='forbach--napolitaine',fmt=id+'--fmt-800-1600-2300--',price=()=>x.$('#modal-price').textContent;
@@ -177,7 +209,7 @@ test('Compatibilité des anciens choix statiques en string[] et priorité des op
 
 test('Les métadonnées API facultatives affichent minimum, numéro et tarifs absolus des formats',async()=>{
  const cat=structuredClone(catalogue);const p=cat.categories[0].products[0];p.minimumPriceCents=800;p.menuNumber=1;p.halalOnMenu=true;p.priceFormats=[{name:'29 cm',priceCents:800},{name:'40 cm',priceCents:1600},{name:'40 × 60 cm',priceCents:2300}];
- const x=await boot({cat,page:'carte.html'});try{const card=x.$('.item[data-id="forbach--napolitaine"]');assert.match(card.querySelector('.item__price').textContent,/dès 8,00/);assert.match(card.querySelector('.item__formats').textContent,/40 cm · 16,00/);assert.equal(card.querySelector('.item__number').textContent,'1.');assert.match(card.querySelector('.item__tags').textContent,/Halal/);}finally{x.dom.window.close();}
+ const x=await boot({cat,page:'carte.html'});try{const card=x.$('.item[data-id="forbach--napolitaine"]');assert.match(card.querySelector('.item__price').textContent,/dès 8,00/);assert.match(card.querySelector('.item__formats').textContent,/40 cm · 16,00/);assert.equal(card.querySelector('.item__number').textContent,'1.');assert.equal(card.querySelector('.item__tags').textContent,'Viande halal');}finally{x.dom.window.close();}
 });
 
 test('Un prix minimum local incohérent ferme le moteur de commande',async()=>{
@@ -244,7 +276,7 @@ for(const online of [false,true]){
    assert.match(x.$('#panier-lignes').textContent,/40 × 60 cm.*En calzone.*Double pâte fromage.*Mozzarella.*Jambon.*Noix de Saint-Jacques.*Escargots/);
   }finally{x.dom.window.close();}
  });
- test((online?'API':'Statique')+' : Freyming, calzone seulement avec le triangle, pâtes, pizza dessert et sodas du dépliant',async()=>{
+ test((online?'API':'Statique')+' : Freyming, calzone seulement avec le triangle, pâtes, Spéciale, Pizza Nutella et sodas du dépliant',async()=>{
   const x=await boot({online});try{
    await openFreyming(x,'freyming--fruits-de-mer');assert.equal(x.$('#choice-freyming--fruits-de-mer--preparation-epaisse--calzone'),null);assert.ok(x.$('#choice-freyming--fruits-de-mer--preparation-epaisse--epaisse'));x.$('#modal-close').click();
    await openFreyming(x,'freyming--flamm-carbo');assert.equal(x.w.document.querySelectorAll('#modal-options input[name^="freyming--flamm-carbo--preparation"]').length,0);choose(x,'freyming--flamm-carbo--fmt-1050-2100-2950--40x60');assert.match(x.$('#modal-price').textContent,/29,50/);x.$('#modal-close').click();
@@ -254,9 +286,12 @@ for(const online of [false,true]){
    choose(x,'freyming--pates-composer--fromage-inclus--gratine-au-four');assert.match(x.$('#modal-price').textContent,/11,80/);choose(x,'freyming--pates-composer--sauce-pates--scampi');choose(x,'freyming--pates-composer--deuxieme-fromage--parmesan');assert.match(x.$('#modal-price').textContent,/16,30/);assert.ok(x.$('#choice-freyming--pates-composer--forme-pates--penne-rigate').checked);x.$('#modal-close').click();
    await openFreyming(x,'freyming--raviolis-maison');choose(x,'freyming--raviolis-maison--farce-raviolis--saumon');assert.match(x.$('#modal-price').textContent,/13,50/);x.$('#modal-close').click();
    await openFreyming(x,'freyming--pizza-dessert');assert.match(x.$('#modal-price').textContent,/11,00/);choose(x,'freyming--pizza-dessert--fmt-parts-1100-2000-3000--8-12-personnes');choose(x,'freyming--pizza-dessert--fruit-pizza-dessert--fraise');assert.match(x.$('#modal-price').textContent,/30,00/);x.$('#modal-close').click();
+   await openFreyming(x,'freyming--speciale');speciale(x,'freyming--speciale','fmt-1050-2100-3000',[10.5,21,30]);
+   assert.equal(x.$('.item[data-id="freyming--poivre"] .item__tags').textContent,'Viande halal');assert.equal(x.$('.item[data-id="freyming--salade-poulet-marine"] .item__tags').textContent,'Viande halal');assert.equal(x.$('.item[data-id="freyming--salade-ocadre"] .item__tags'),null);
+   assert.deepEqual(['freyming--arancini-viande','freyming--salade-poulet-marine','freyming--pizza-dessert'].map(id=>x.$('.item[data-id="'+id+'"] .item__name').textContent.trim()),['Arancini','Poulet mariné','Pizza Nutella']);
    await openFreyming(x,'freyming--tiramisu');choose(x,'freyming--tiramisu--parfum-tiramisu--speculos');assert.match(x.$('#modal-price').textContent,/4,00/);x.$('#modal-ok').click();assert.match(x.$('#panier-lignes').textContent,/Speculos/);
    await openFreyming(x,'freyming--maxi-sodas');assert.equal(x.w.document.querySelectorAll('input[name="freyming--maxi-sodas--choix-maxi-sodas"]').length,6);x.$('#modal-close').click();
-   x.$('.item__add[data-id="freyming--lambrusco"]').click();assert.match(x.$('#panier-sous-total').textContent,/16,80/);
+   x.$('.item__add[data-id="freyming--lambrusco"]').click();/* 16,80 € comme avant, plus la Spéciale ajoutée plus haut (10,50 + 1,00) */assert.match(x.$('#panier-sous-total').textContent,/28,30/);
   }finally{x.dom.window.close();}
  });
  test((online?'API':'Statique')+' : Freyming en lecture, un plat sans visuel n’emprunte aucune photo et le calzone affiche ses trois montants',async()=>{
@@ -266,8 +301,8 @@ for(const online of [false,true]){
    assert.ok([...x.w.document.querySelectorAll('.item__photo img')].every(img=>img.getAttribute('src').includes('assets/img/plats/freyming/')));
    const card=x.$('.item[data-id="freyming--napolitaine"]');assert.match(card.querySelector('.item__formats').textContent,/29 cm · 8,00.*40 cm · 16,00.*40.?[x×].?60 cm · 23,00/);
    const line=[...card.querySelectorAll('.item__options li')].find(li=>li.textContent.startsWith('En calzone'));assert.match(line.textContent,/29.cm.: \+1,00.*40.cm.: \+2,00.*40.?[x×].?60.cm.: \+2,00/);
-   assert.equal(x.$('.item[data-id="freyming--sucuk"] .item__tags').textContent,'Étoile verte du dépliant\u00a0: viande halal');assert.equal(x.$('.item[data-id="freyming--salade-ocadre"] .item__tags'),null);
-   assert.equal(x.$('.item[data-id="freyming--sucuk"] .item__number').textContent,'27.');assert.match(x.$('#desserts').textContent,/Pizza dessert/);assert.doesNotMatch(x.$('#desserts .chap__list').textContent,/Mousse/);
+   assert.equal(x.$('.item[data-id="freyming--sucuk"] .item__tags').textContent,'Viande halal');assert.equal(x.$('.item[data-id="freyming--salade-poulet-marine"] .item__tags').textContent,'Viande halal');assert.doesNotMatch(x.w.document.body.textContent,/Étoile verte|Pizza dessert|Arancini à la viande/);assert.equal(x.$('.item[data-id="freyming--salade-ocadre"] .item__tags'),null);
+   assert.equal(x.$('.item[data-id="freyming--sucuk"] .item__number').textContent,'27.');assert.match(x.$('#desserts').textContent,/Pizza Nutella/);assert.doesNotMatch(x.$('#desserts .chap__list').textContent,/Mousse/);
   }finally{x.dom.window.close();}
  });
 }

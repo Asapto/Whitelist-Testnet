@@ -6,7 +6,12 @@
    - docs/carte-2026-12/catalogue.json : ce que le dépliant Freyming imprime (montants par format, triangles) ;
    - docs/carte-2026-12/reponses-proprietaire.json : ce que le propriétaire a répondu (calzone et pâte épaisse en
      40x60 cm, double pâte par taille, Forbach aligné sur les options de Freyming) ;
-   - docs/carte-2026-12/supplements-ingredients.json : liste des ingrédients proposés en supplément (hypothèse).
+   - docs/carte-2026-12/supplements-ingredients.json : liste des ingrédients proposés en supplément (hypothèse) ;
+   - docs/carte-2026-12/speciale-ingredients.json : ingrédients proposés comme « inclus » sur la n° 29 (hypothèse).
+
+   Depuis les réponses A6 à A10 du 10 décembre 2026, ownerRules() donne aussi aux deux outils ce que le propriétaire
+   a décidé pour les deux restaurants : groupes de la pizza n° 29 Spéciale (base tomate ou crème, jusqu'à 3
+   ingrédients inclus), marque « viande halal » commune, noms uniques, délai minimum de commande.
 
    Utilisé par tools/build-freyming-catalogue.cjs (menu-autres.json) et tools/build-forbach-options.cjs (menu.json). */
 'use strict';
@@ -17,6 +22,7 @@ const ROOT = path.resolve(__dirname, '..');
 const CATALOGUE = path.join(ROOT, 'docs/carte-2026-12/catalogue.json');
 const ANSWERS = path.join(ROOT, 'docs/carte-2026-12/reponses-proprietaire.json');
 const INGREDIENTS = path.join(ROOT, 'docs/carte-2026-12/supplements-ingredients.json');
+const SPECIALE = path.join(ROOT, 'docs/carte-2026-12/speciale-ingredients.json');
 /* Restaurant dont le dépliant imprime ces options ; l'autre les reprend (réponse du propriétaire). */
 const REFERENCE = 'merlebach';
 const FORMATS = ['29', '40', '40x60'];
@@ -39,8 +45,10 @@ const sameMap = (a, b) => JSON.stringify(Object.entries(a).sort()) === JSON.stri
 
 function readSources() {
   const read = (file) => JSON.parse(fs.readFileSync(file, 'utf8'));
-  return { catalogue: read(CATALOGUE), answers: read(ANSWERS), ingredients: read(INGREDIENTS) };
+  return { catalogue: read(CATALOGUE), answers: read(ANSWERS), ingredients: read(INGREDIENTS), speciale: read(SPECIALE) };
 }
+const slug = (value) => String(value).normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[œŒ]/g, 'oe').replace(/[^a-zA-Z0-9]+/g, '-').replace(/^-|-$/g, '').toLowerCase();
+const RESTAURANTS = ['forbach', REFERENCE];
 
 /* Renvoie { options, keys, keysFor } : les sept groupes, leurs clés, et la liste des clés d'un produit. */
 function sharedOptions({ catalogue, answers, ingredients } = readSources()) {
@@ -100,4 +108,70 @@ function sharedOptions({ catalogue, answers, ingredients } = readSources()) {
   return { options, keys, keysFor };
 }
 
-module.exports = { sharedOptions, readSources, REFERENCE, FORMATS, PREPARATION_KEYS, CATALOGUE, ANSWERS, INGREDIENTS };
+/* Décisions du propriétaire valables pour les deux restaurants (réponses A6 à A10, 10 décembre 2026).
+   Renvoie :
+   - special : { numero, keys, options, desc, base } pour la pizza n° 29 Spéciale ;
+   - halal : { label, of(produit du relevé), ofSauce(sauce du relevé), exceptions } ;
+   - names : Map identifiant du relevé -> nom unique ;
+   - delaiMinimumMin : délai minimum confirmé, à comparer à commande.delai_preparation_min. */
+function ownerRules({ catalogue, answers, speciale } = readSources()) {
+  const decisions = answers.decisions;
+  const quoted = new Set(answers.messages.map((message) => message.id));
+  const cited = (decision, name) => { need(decision && Array.isArray(decision.sources) && decision.sources.length && decision.sources.every((id) => quoted.has(id)) && decision.lecture, `décision ${name} sans citation ou sans lecture`); return decision; };
+  const both = (decision) => RESTAURANTS.every((id) => decision.restaurants.includes(id));
+
+  /* A6 — n° 29 Spéciale : « base sauce tomate ou crème + fromage et le reste […] au choix jusqu'à 3 et si plus c'est
+     supplément ». Une base obligatoire sans supplément, puis 0 à 3 ingrédients inclus ; le 4e passe par les groupes de
+     suppléments ordinaires (tools/options-communes.cjs, keysFor). Aucun montant ici : tout est inclus dans le prix. */
+  const rule = cited(decisions.pizza_speciale, 'pizza_speciale');
+  const printed = catalogue.produits.filter((product) => product.categorie === 'pizza' && product.numero === rule.numero);
+  need(both(rule) && printed.length === 1 && printed[0].au_choix === true && RESTAURANTS.every((id) => printed[0].disponible[id]), 'pizza Spéciale du relevé');
+  need(printed[0].composition_imprimee === rule.remplace, 'mention imprimée de la Spéciale');
+  const [baseKey, includedKey] = rule.groupes;
+  const { minimum, maximum } = rule.ingredients_inclus;
+  need(rule.groupes.length === 2 && rule.bases.length >= 2 && rule.fromage_inclus === true && rule.au_dela === 'supplement'
+    && Number.isInteger(minimum) && Number.isInteger(maximum) && minimum === 0 && maximum >= 1 && maximum < speciale.ingredients.length, 'règle de la Spéciale');
+  /* Base proposée d'abord : celle que les dépliants impriment (« Base sauce tomate et fromage »). */
+  const printedBase = rule.bases.filter((name) => slug(name) === slug(printed[0].base[0]));
+  need(printedBase.length === 1 && /fromage/.test(printed[0].base[1] || ''), 'base imprimée de la Spéciale');
+  const bases = [...printedBase, ...rule.bases.filter((name) => name !== printedBase[0])];
+  need(new Set(speciale.ingredients.map(slug)).size === speciale.ingredients.length && speciale.ingredients.every((name) => /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug(name))), 'ingrédients de la Spéciale');
+  const lower = (name) => name.toLocaleLowerCase('fr');
+  const special = {
+    numero: rule.numero,
+    keys: [baseKey, includedKey],
+    options: {
+      [baseKey]: group('Base', { isRequired: true, minChoices: 1, defaut: slug(bases[0]) }, bases.map((name, index) => choice(slug(name), name, 0, { isDefault: index === 0 }))),
+      [includedKey]: group(`Jusqu’à ${maximum} ingrédients inclus`, { minChoices: minimum, maxChoices: maximum }, speciale.ingredients.map((name) => choice(slug(name), name, 0))),
+    },
+    base: `${bases.map(lower).join(' ou ')}, et fromage`,
+    desc: `Base ${bases.map(lower).join(' ou ')}, fromage. Jusqu’à ${maximum} ingrédients au choix inclus ; au-delà, en supplément`,
+  };
+
+  /* A7 — « halal forbach et freyming » : même marque dans les deux restaurants. Produit vendu dans les deux : étoile
+     si l'un des deux dépliants l'imprime. Produit vendu dans un seul : la marque de son dépliant. Exception gardée :
+     étoile contredite par la composition (salade O'Cadre, jambon de Parme), affichée nulle part. */
+  const mark = cited(decisions.halal, 'halal');
+  const incoherent = catalogue.produits.filter((product) => product.halal_incoherent_avec_composition === true).map((product) => product.id);
+  need(both(mark) && mark.libelle && !/certifi/i.test(mark.libelle) && JSON.stringify(incoherent) === JSON.stringify(mark.exceptions), 'décision halal');
+  const union = (available, stars) => RESTAURANTS.some((id) => available[id] === true && stars[id] === true);
+  const halal = {
+    label: mark.libelle,
+    exceptions: mark.exceptions,
+    of: (product) => !mark.exceptions.includes(product.id) && union(product.disponible, product.marques.halal_etoile_verte),
+    ofSauce: (sauce) => union(sauce.disponible, sauce.halal_etoile_verte),
+  };
+
+  /* A10 — un seul nom par produit dans les deux restaurants. Clés : identifiants du relevé. */
+  const naming = cited(decisions.noms, 'noms');
+  const names = new Map(Object.entries(naming.produits));
+  need(both(naming) && names.size && [...names].every(([id, name]) => name && name.trim() === name && catalogue.produits.filter((product) => product.id === id && RESTAURANTS.every((restaurant) => product.disponible[restaurant])).length === 1), 'noms uniques');
+
+  /* A8 : rien à publier. A9 : délai minimum confirmé. */
+  need(cited(decisions.allergenes, 'allergenes').fournis === false, 'allergènes : aucune liste fournie');
+  const delaiMinimumMin = cited(decisions.creneaux, 'creneaux').delai_minimum_min;
+  need(Number.isInteger(delaiMinimumMin) && delaiMinimumMin > 0, 'délai minimum');
+  return { special, halal, names, delaiMinimumMin };
+}
+
+module.exports = { ownerRules, slug, RESTAURANTS, SPECIALE, sharedOptions, readSources, REFERENCE, FORMATS, PREPARATION_KEYS, CATALOGUE, ANSWERS, INGREDIENTS };

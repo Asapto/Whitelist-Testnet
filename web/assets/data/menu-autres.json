@@ -1,5 +1,5 @@
 {
-  "_commentaire": "Carte du restaurant de Freyming, générée par tools/build-freyming-catalogue.cjs à partir du relevé du dépliant Freyming (docs/carte-2026-12/catalogue.json). Ne pas modifier à la main. Le calzone et la pâte épaisse en 40x60 cm (+ 2 €) ne sont pas imprimés : ils viennent de la réponse du propriétaire du 10 décembre 2026 (docs/carte-2026-12/reponses-proprietaire.json). Le dépliant n’est pas daté : les prix restent à confirmer par le restaurant (tarifs_valides = false) ; commandes et paiements restent fermés tant qu’ils ne sont pas activés. Les blocs « secteurs » (dont les frais de livraison) et « commande » sont repris tels quels de menu.json et ne sont pas les barèmes imprimés. Les intitulés et identifiants de familles sont ceux de Forbach. Hypothèses et plats sans photo : CARTE-FREYMING.md.",
+  "_commentaire": "Carte du restaurant de Freyming, générée par tools/build-freyming-catalogue.cjs à partir du relevé du dépliant Freyming (docs/carte-2026-12/catalogue.json). Ne pas modifier à la main. Le calzone et la pâte épaisse en 40x60 cm (+ 2 €) ne sont pas imprimés : ils viennent de la réponse du propriétaire du 10 décembre 2026 (docs/carte-2026-12/reponses-proprietaire.json). Par décision du propriétaire du même jour (réponses A6, A7 et A10), la pizza n° 29 Spéciale (base sauce tomate ou crème, fromage, jusqu’à 3 ingrédients inclus, supplément au-delà), la marque « Viande halal » et trois noms (Pizza Nutella, Arancini, Poulet mariné) sont les mêmes qu’à Forbach et ne suivent plus le dépliant sur ces points. Le dépliant n’est pas daté : les prix restent à confirmer par le restaurant (tarifs_valides = false) ; commandes et paiements restent fermés tant qu’ils ne sont pas activés. Les blocs « secteurs » (dont les frais de livraison) et « commande » sont repris tels quels de menu.json et ne sont pas les barèmes imprimés. Les intitulés et identifiants de familles sont ceux de Forbach. Hypothèses et plats sans photo : CARTE-FREYMING.md.",
   "tarifs_valides": false,
   "devise": "€",
   "commande": {
@@ -638,18 +638,35 @@
         }
       ]
     },
-    "speciale-quatre": {
-      "label": "4 ingrédients inclus au choix",
+    "speciale-base": {
+      "label": "Base",
       "kind": "standard",
       "isRequired": true,
-      "minChoices": 4,
-      "maxChoices": 4,
-      "defaut": [
-        "jambon",
-        "champignons-frais",
-        "olives",
-        "poivrons"
-      ],
+      "minChoices": 1,
+      "maxChoices": 1,
+      "defaut": "sauce-tomate",
+      "choix": [
+        {
+          "id": "sauce-tomate",
+          "nom": "Sauce tomate",
+          "priceDeltaCents": 0,
+          "isDefault": true
+        },
+        {
+          "id": "creme",
+          "nom": "Crème",
+          "priceDeltaCents": 0,
+          "isDefault": false
+        }
+      ]
+    },
+    "speciale-inclus": {
+      "label": "Jusqu’à 3 ingrédients inclus",
+      "kind": "standard",
+      "isRequired": false,
+      "minChoices": 0,
+      "maxChoices": 3,
+      "defaut": null,
       "choix": [
         {
           "id": "pepperoni",
@@ -661,7 +678,7 @@
           "id": "jambon",
           "nom": "Jambon",
           "priceDeltaCents": 0,
-          "isDefault": true
+          "isDefault": false
         },
         {
           "id": "salami",
@@ -757,7 +774,7 @@
           "id": "champignons-frais",
           "nom": "Champignons frais",
           "priceDeltaCents": 0,
-          "isDefault": true
+          "isDefault": false
         },
         {
           "id": "oignons",
@@ -769,13 +786,13 @@
           "id": "olives",
           "nom": "Olives",
           "priceDeltaCents": 0,
-          "isDefault": true
+          "isDefault": false
         },
         {
           "id": "poivrons",
           "nom": "Poivrons",
           "priceDeltaCents": 0,
-          "isDefault": true
+          "isDefault": false
         },
         {
           "id": "coeurs-d-artichauts",
@@ -912,7 +929,7 @@
           "id": "bolognaise",
           "nom": "Bolognaise",
           "priceDeltaCents": 200,
-          "description": "Étoile verte du dépliant : viande halal",
+          "description": "Viande halal",
           "isDefault": false
         },
         {
@@ -937,7 +954,7 @@
           "id": "creme-champignons-poulet-marine",
           "nom": "Poulet mariné crème champignons",
           "priceDeltaCents": 400,
-          "description": "Étoile verte du dépliant : viande halal",
+          "description": "Viande halal",
           "isDefault": false
         },
         {
@@ -2174,7 +2191,7 @@
               "prix": 28.5
             }
           ],
-          "halal_mention": "Étoile verte du dépliant : viande halal",
+          "halal_mention": "Viande halal",
           "image": "assets/img/plats/freyming/bolognaise.jpg",
           "image_alt": "Bolognaise — visuel d’illustration",
           "options": [
@@ -2434,7 +2451,7 @@
               "prix": 28.5
             }
           ],
-          "halal_mention": "Étoile verte du dépliant : viande halal",
+          "halal_mention": "Viande halal",
           "image": "assets/img/plats/freyming/orientale.jpg",
           "image_alt": "Orientale — visuel d’illustration",
           "options": [
@@ -2583,7 +2600,7 @@
               "prix": 30
             }
           ],
-          "halal_mention": "Étoile verte du dépliant : viande halal",
+          "halal_mention": "Viande halal",
           "image": "assets/img/plats/freyming/kebab.jpg",
           "image_alt": "Kebab — visuel d’illustration",
           "options": [
@@ -2621,7 +2638,7 @@
               "prix": 30
             }
           ],
-          "halal_mention": "Étoile verte du dépliant : viande halal",
+          "halal_mention": "Viande halal",
           "image": "assets/img/plats/freyming/poulet.jpg",
           "image_alt": "Poulet — visuel d’illustration",
           "options": [
@@ -2659,7 +2676,7 @@
               "prix": 30
             }
           ],
-          "halal_mention": "Étoile verte du dépliant : viande halal",
+          "halal_mention": "Viande halal",
           "options": [
             "fmt-1050-2100-3000",
             "preparation",
@@ -2710,11 +2727,11 @@
         {
           "id": "freyming--speciale",
           "nom": "Spéciale",
-          "desc": "Sauce tomate et fromage. 4 ingrédients au choix",
+          "desc": "Base sauce tomate ou crème, fromage. Jusqu’à 3 ingrédients au choix inclus ; au-delà, en supplément",
           "prix": 10.5,
           "prix_min_cents": 1050,
           "numero": 29,
-          "base": "sauce tomate et fromage",
+          "base": "sauce tomate ou crème, et fromage",
           "calzone_autorisee": false,
           "halal_carte": false,
           "epice": false,
@@ -2737,7 +2754,8 @@
           "image_alt": "Spéciale — visuel d’illustration",
           "options": [
             "fmt-1050-2100-3000",
-            "speciale-quatre",
+            "speciale-base",
+            "speciale-inclus",
             "preparation-epaisse",
             "double-pate",
             "extra-legume-fromage",
@@ -2808,7 +2826,7 @@
               "prix": 30
             }
           ],
-          "halal_mention": "Étoile verte du dépliant : viande halal",
+          "halal_mention": "Viande halal",
           "image": "assets/img/plats/freyming/texane.jpg",
           "image_alt": "Texane — visuel d’illustration",
           "options": [
@@ -2846,7 +2864,7 @@
               "prix": 30
             }
           ],
-          "halal_mention": "Étoile verte du dépliant : viande halal",
+          "halal_mention": "Viande halal",
           "image": "assets/img/plats/freyming/dijonnaise.jpg",
           "image_alt": "Dijonnaise — visuel d’illustration",
           "options": [
@@ -2884,7 +2902,7 @@
               "prix": 30
             }
           ],
-          "halal_mention": "Étoile verte du dépliant : viande halal",
+          "halal_mention": "Viande halal",
           "image": "assets/img/plats/freyming/poivre.jpg",
           "image_alt": "Poivre — visuel d’illustration",
           "options": [
@@ -2941,7 +2959,7 @@
               "prix": 11
             }
           ],
-          "halal_mention": "Étoile verte du dépliant : viande halal",
+          "halal_mention": "Viande halal",
           "image": "assets/img/plats/freyming/kansas.jpg",
           "image_alt": "Kansas — visuel d’illustration",
           "options": [
@@ -3226,7 +3244,7 @@
               "prix": 33
             }
           ],
-          "halal_mention": "Étoile verte du dépliant : viande halal",
+          "halal_mention": "Viande halal",
           "image": "assets/img/plats/freyming/flamm-poulet.jpg",
           "image_alt": "Flamm Poulet — visuel d’illustration",
           "options": [
@@ -3329,20 +3347,20 @@
     {
       "id": "specialites",
       "nom": "Spécialités italiennes",
-      "sous_titre": "Arancini à la viande et lasagnes bolognaise",
+      "sous_titre": "Arancini et lasagnes bolognaise",
       "image": "assets/img/plats/freyming/arancini-viande.jpg",
       "image_largeur": 768,
       "items": [
         {
           "id": "freyming--arancini-viande",
-          "nom": "Arancini à la viande",
+          "nom": "Arancini",
           "desc": "Boules de riz, petits pois, sauce tomate, mozzarella, viande hachée · Les 2 avec salade fraîcheur",
           "prix": 13.8,
           "prix_min_cents": 1380,
           "halal_carte": true,
-          "halal_mention": "Étoile verte du dépliant : viande halal",
+          "halal_mention": "Viande halal",
           "image": "assets/img/plats/freyming/arancini-viande.jpg",
-          "image_alt": "Arancini à la viande — visuel d’illustration",
+          "image_alt": "Arancini — visuel d’illustration",
           "ref_carte": "specialite-arancina-a-la-viande"
         },
         {
@@ -3352,7 +3370,7 @@
           "prix": 12.8,
           "prix_min_cents": 1280,
           "halal_carte": true,
-          "halal_mention": "Étoile verte du dépliant : viande halal",
+          "halal_mention": "Viande halal",
           "image": "assets/img/plats/freyming/lasagnes-bolognaise.jpg",
           "image_alt": "Lasagnes bolognaise — visuel d’illustration",
           "ref_carte": "specialite-lasagnes-bolognaise"
@@ -3373,7 +3391,7 @@
           "prix": 12.9,
           "prix_min_cents": 1290,
           "halal_carte": true,
-          "halal_mention": "Étoile verte du dépliant : viande halal",
+          "halal_mention": "Viande halal",
           "image": "assets/img/plats/freyming/escalope-panee.jpg",
           "image_alt": "Escalope panée — visuel d’illustration",
           "ref_carte": "viande-escalope-panee"
@@ -3385,7 +3403,7 @@
           "prix": 14.5,
           "prix_min_cents": 1450,
           "halal_carte": true,
-          "halal_mention": "Étoile verte du dépliant : viande halal",
+          "halal_mention": "Viande halal",
           "image": "assets/img/plats/freyming/escalope-forestiere.jpg",
           "image_alt": "Escalope forestière — visuel d’illustration",
           "ref_carte": "viande-escalope-forestiere"
@@ -3397,7 +3415,7 @@
           "prix": 14.5,
           "prix_min_cents": 1450,
           "halal_carte": true,
-          "halal_mention": "Étoile verte du dépliant : viande halal",
+          "halal_mention": "Viande halal",
           "image": "assets/img/plats/freyming/escalope-parmigiana.jpg",
           "image_alt": "Escalope parmigiana — visuel d’illustration",
           "ref_carte": "viande-escalope-parmigiana"
@@ -3409,7 +3427,7 @@
           "prix": 14.5,
           "prix_min_cents": 1450,
           "halal_carte": true,
-          "halal_mention": "Étoile verte du dépliant : viande halal",
+          "halal_mention": "Viande halal",
           "image": "assets/img/plats/freyming/escalope-curry.jpg",
           "image_alt": "Escalope curry — visuel d’illustration",
           "ref_carte": "viande-escalope-curry"
@@ -3421,7 +3439,7 @@
           "prix": 14.5,
           "prix_min_cents": 1450,
           "halal_carte": true,
-          "halal_mention": "Étoile verte du dépliant : viande halal",
+          "halal_mention": "Viande halal",
           "image": "assets/img/plats/freyming/escalope-gorgonzola.jpg",
           "image_alt": "Escalope gorgonzola — visuel d’illustration",
           "ref_carte": "viande-escalope-gorgonzola"
@@ -3497,7 +3515,7 @@
           "prix": 13,
           "prix_min_cents": 1300,
           "halal_carte": true,
-          "halal_mention": "Étoile verte du dépliant : viande halal",
+          "halal_mention": "Viande halal",
           "image": "assets/img/plats/freyming/salade-cesar.jpg",
           "image_alt": "César — visuel d’illustration",
           "ref_carte": "salade-cesar"
@@ -3509,7 +3527,7 @@
           "prix": 12,
           "prix_min_cents": 1200,
           "halal_carte": true,
-          "halal_mention": "Étoile verte du dépliant : viande halal",
+          "halal_mention": "Viande halal",
           "image": "assets/img/plats/freyming/salade-kebab.jpg",
           "image_alt": "Kebab — visuel d’illustration",
           "ref_carte": "salade-kebab"
@@ -3520,7 +3538,8 @@
           "desc": "Salade verte, tomates, olives, oignons, champignons frais, poulet mariné",
           "prix": 12,
           "prix_min_cents": 1200,
-          "halal_carte": false,
+          "halal_carte": true,
+          "halal_mention": "Viande halal",
           "image": "assets/img/plats/freyming/salade-poulet-marine.jpg",
           "image_alt": "Poulet mariné — visuel d’illustration",
           "ref_carte": "salade-poulet-marine"
@@ -3550,13 +3569,13 @@
     {
       "id": "desserts",
       "nom": "Desserts maison",
-      "sous_titre": "Pizza dessert et tiramisu",
+      "sous_titre": "Pizza Nutella et tiramisu",
       "image": "assets/img/plats/freyming/pizza-dessert.jpg",
       "image_largeur": 768,
       "items": [
         {
           "id": "freyming--pizza-dessert",
-          "nom": "Pizza dessert",
+          "nom": "Pizza Nutella",
           "desc": "Base : Nutella. Nappage : chocolat. Fruits : poire, banane, ananas, pomme ou fraise (selon saison)",
           "prix": 11,
           "prix_min_cents": 1100,
@@ -3577,7 +3596,7 @@
           ],
           "image_exemple": "Exemple avec banane.",
           "image": "assets/img/plats/freyming/pizza-dessert.jpg",
-          "image_alt": "Pizza dessert — visuel d’illustration",
+          "image_alt": "Pizza Nutella — visuel d’illustration",
           "options": [
             "fmt-parts-1100-2000-3000",
             "fruit-pizza-dessert"
