@@ -520,7 +520,7 @@ test('Réponses A11 à B13 : mots du propriétaire consignés tels que reçus, c
   for (const [id, text] of Object.entries(received)) { assert.equal(texts[id], text, id); assert.equal(answers.messages.find(message => message.id === id).date, '2026-12-10', id); }
   assert.equal(answers.messages.find(message => message.id === 'choix-livraison').question, 'Quels sont les frais entre 25 € et 40 € de commande (par exemple 4 € de 25 à 30 €, 3 € de 30 à 35 €, 2 € de 35 à 40 €) ?');
   const sources = { photos: ['message-a11'], commande_en_ligne: ['message-a12', 'choix-a12'], prix: ['message-b1', 'choix-b1'], saint_avold: ['message-b2'], horaires_freyming: ['message-b3'], siege: ['message-b4'],
-    pizza_27: ['message-b5'], sicilienne: ['message-b9'], desserts: ['message-b10'], escalope_parmigiana: ['message-b11'], napolitaine: ['message-b13'], livraison: ['message-b12', 'message-b13', 'choix-livraison'] };
+    pizza_27: ['message-b5'], sicilienne: ['message-b9'], desserts: ['message-b10'], escalope_parmigiana: ['message-b11'], napolitaine: ['message-b13'], livraison: ['message-b12', 'message-b13', 'choix-livraison', 'message-b14'] };
   for (const [name, ids] of Object.entries(sources)) { assert.deepEqual(owner[name].sources, ids, name); assert.ok(owner[name].lecture.length > 40, name); }
   // Chaque message reçu est cité par une décision : aucune réponse n'est restée sans suite.
   const cited = new Set(Object.values(owner).flatMap(decision => decision.sources));
@@ -529,7 +529,7 @@ test('Réponses A11 à B13 : mots du propriétaire consignés tels que reçus, c
   assert.deepEqual(owner.livraison.remplace, { source: 'message-b12', par: 'message-b13', seuil_de_gratuite_abandonne: 35 });
   assert.match(answers.messages.find(message => message.id === 'message-b12').note, /remplacé/);
   const open = answers.non_tranche.join(' | ');
-  for (const pattern of [/minimum de commande \?/, /Pizza Nutella.*deux tailles à Forbach, trois à Freyming/, /mousse au chocolat à Freyming repris du dépliant Forbach/, /lecture proposée, non confirmée par écrit/, /Photo de la Sucuk|photo de la Sucuk/, /123RF/, /zones et communes livrées toujours non confirmées/, /plats vendus seulement à Forbach/]) assert.match(open, pattern);
+  for (const pattern of [/pas de minimum de commande/, /Pizza Nutella.*deux tailles à Forbach, trois à Freyming/, /mousse au chocolat à Freyming repris du dépliant Forbach/, /lecture proposée, non confirmée par écrit/, /Photo de la Sucuk|photo de la Sucuk/, /123RF/, /zones et communes livrées toujours non confirmées/, /plats vendus seulement à Forbach/]) assert.match(open, pattern);
   for (const name of ['prix', 'desserts', 'livraison', 'commande_en_ligne', 'pizza_27']) assert.ok(owner[name].points_ouverts.length, name);
   assert.equal(owner.desserts.mousse_au_chocolat.prix_confirme, false);
   // Les outils ne portent aucun de ces montants : ils les lisent dans le relevé et dans ce fichier.
@@ -662,7 +662,9 @@ test('Livraison (réponses B12, B13 et « oui ») : même barème par paliers da
   const tiers = owner.livraison.paliers.map(tier => ({ des: tier.des, frais: tier.frais }));
   assert.deepEqual(tiers, [{ des: 0, frais: 5 }, { des: 25, frais: 4 }, { des: 30, frais: 3 }, { des: 35, frais: 2 }, { des: 40, frais: 0 }]);
   assert.deepEqual(owner.livraison.paliers.map(tier => tier.origine), ['message-b13', 'choix-livraison', 'choix-livraison', 'choix-livraison', 'message-b13']);
-  assert.equal(owner.livraison.minimum_de_commande, null);
+  assert.equal(owner.livraison.minimum_de_commande, 0); /* « pas de minimum de commande » (message-b14) */
+  assert.equal(owner.livraison.minimum_source, 'message-b14');
+  assert.equal(answers.messages.find(message => message.id === 'message-b14').texte, 'b14 pas de minimum de commande');
   assert.equal(owner.livraison.borne_basse_incluse, true);
   /* ni le drapeau ni le minimum ne sont écrits en dur dans les outils : ils suivent le fichier de réponses */
   assert.equal(owner.livraison.confirme, true);

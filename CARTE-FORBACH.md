@@ -154,7 +154,7 @@ La mention sous les prix (`menu.json` → `mention_prix`, reprise par `carte.htm
 | De 35 € à moins de 40 € | 2 € |
 | À partir de 40 € | Offerte |
 
-Bornes basses incluses (25,00 € paie 4 €) : lecture du site. Le palier se lit sur le montant des plats, options et suppléments compris, avant frais ; le site (`web/assets/js/order.js`) et le serveur (`server/src/common/delivery-fee.ts`) font le même calcul, en centimes. Les paliers 4 €, 3 € et 2 € viennent du « oui » à la proposition ; 5 € sous 25 € et la gratuité dès 40 € viennent du message B13. Le minimum de commande de 15 € (valeur de travail, jamais confirmée) est retiré : **aucun minimum** tant que le propriétaire n’en donne pas (« minimum de commande ? » reste ouvert). Les zones et communes livrées ne sont toujours pas confirmées.
+Bornes basses incluses (25,00 € paie 4 €) : lecture du site. Le palier se lit sur le montant des plats, options et suppléments compris, avant frais ; le site (`web/assets/js/order.js`) et le serveur (`server/src/common/delivery-fee.ts`) font le même calcul, en centimes. Les paliers 4 €, 3 € et 2 € viennent du « oui » à la proposition ; 5 € sous 25 € et la gratuité dès 40 € viennent du message B13. Le minimum de commande de 15 € (valeur de travail, jamais confirmée) est retiré : **aucun minimum** (réponse b14 du propriétaire, 10 décembre 2026 : « pas de minimum de commande »). Les zones et communes livrées ne sont toujours pas confirmées.
 
 ### A12 — bouton « Commander sur ocadre.com »
 
@@ -166,7 +166,7 @@ Consignés sans changement du site, qui disait déjà la même chose : les photo
 
 **Comment c’est écrit** : `node tools/build-forbach-options.cjs` applique ces réponses à `menu.json` (prix des plats communs, n° 27, desserts, compositions, barème de livraison, mention sous les prix) et retire les photos sans produit ; `node tools/build-freyming-catalogue.cjs` fait de même pour `menu-autres.json`. Aucun montant n’est écrit dans les outils : ils viennent du relevé et du fichier de réponses. `--check` vérifie que les fichiers sont à jour.
 
-**Toujours ouvert** : minimum de commande ; zones livrées ; prix des plats vendus seulement à Forbach ; formats de la Pizza Nutella ; tiramisu en une ligne et ses parfums ; prix de la mousse au chocolat à Freyming ; photo de la Sucuk ; page d’entrée du service ocadre.com.
+**Toujours ouvert** : zones livrées ; prix des plats vendus seulement à Forbach ; formats de la Pizza Nutella ; tiramisu en une ligne et ses parfums ; prix de la mousse au chocolat à Freyming ; photo de la Sucuk ; page d’entrée du service ocadre.com.
 
 La nouvelle carte s’applique uniquement à **Forbach, 40 rue Nationale, 57600 Forbach**, au **03 87 87 54 32**. **Freyming, 34 rue Nationale, 57800 Betting**, au **03 87 00 66 62**, a sa propre carte de **75 articles** dans `menu-autres.json` (voir [CARTE-FREYMING.md](CARTE-FREYMING.md)) et garde son identifiant technique stable `merlebach`. Le projet compte donc **151 articles**. Saint-Avold est fermé et ne constitue plus un restaurant ni un secteur de commande.
 
