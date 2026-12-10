@@ -1,7 +1,7 @@
 import Foundation
 
-/// Resource mapping for 75 Forbach and 71 Freyming products with a photo; no menu prices are embedded here.
-/// Dishes without a photo of their own are absent on purpose (5): no other dish's picture is shown.
+/// Resource mapping for 76 Forbach and 75 Freyming products with a photo; no menu prices are embedded here.
+/// Dishes without a photo of their own are absent on purpose (0): no other dish's picture is shown.
 enum ProductPhotos {
     static let assets: [String: String] = [
         "forbach--napolitaine": "Dish_forbach__napolitaine",
@@ -30,6 +30,7 @@ enum ProductPhotos {
         "forbach--mexicaine": "Dish_forbach__mexicaine",
         "forbach--kebab": "Dish_forbach__kebab",
         "forbach--poulet": "Dish_forbach__poulet",
+        "forbach--sucuk": "Dish_forbach__sucuk",
         "forbach--saumon": "Dish_forbach__saumon",
         "forbach--speciale": "Dish_forbach__speciale",
         "forbach--ocadre": "Dish_forbach__ocadre",
@@ -105,6 +106,7 @@ enum ProductPhotos {
         "freyming--mexicaine": "Dish_freyming__mexicaine",
         "freyming--kebab": "Dish_freyming__kebab",
         "freyming--poulet": "Dish_freyming__poulet",
+        "freyming--sucuk": "Dish_freyming__sucuk",
         "freyming--saumon": "Dish_freyming__saumon",
         "freyming--speciale": "Dish_freyming__speciale",
         "freyming--o-cadre": "Dish_freyming__o_cadre",
@@ -118,6 +120,7 @@ enum ProductPhotos {
         "freyming--flamm-forestiere": "Dish_freyming__flamm_forestiere",
         "freyming--flamm-provencale": "Dish_freyming__flamm_provencale",
         "freyming--flamm-raclette": "Dish_freyming__flamm_raclette",
+        "freyming--flamm-carbo": "Dish_freyming__flamm_carbo",
         "freyming--flamm-saumon": "Dish_freyming__flamm_saumon",
         "freyming--flamm-poulet": "Dish_freyming__flamm_poulet",
         "freyming--flamm-saint-jacques": "Dish_freyming__flamm_saint_jacques",
@@ -139,6 +142,7 @@ enum ProductPhotos {
         "freyming--salade-kebab": "Dish_freyming__salade_kebab",
         "freyming--salade-poulet-marine": "Dish_freyming__salade_poulet_marine",
         "freyming--salade-saumon": "Dish_freyming__salade_saumon",
+        "freyming--salade-parisienne": "Dish_freyming__salade_parisienne",
         "freyming--pizza-dessert": "Dish_freyming__pizza_dessert",
         "freyming--tiramisu": "Dish_freyming__tiramisu",
         "freyming--mousse-chocolat": "Dish_freyming__mousse_chocolat",
@@ -150,6 +154,7 @@ enum ProductPhotos {
         "freyming--desperados": "Dish_freyming__desperados",
         "freyming--vin-rose": "Dish_freyming__vin_rose",
         "freyming--vin-rouge": "Dish_freyming__vin_rouge",
+        "freyming--lambrusco": "Dish_freyming__lambrusco",
     ]
 
     static let imagePaths: [String: String] = [
@@ -179,6 +184,7 @@ enum ProductPhotos {
         "assets/img/plats/forbach/mexicaine.jpg": "Dish_forbach__mexicaine",
         "assets/img/plats/forbach/kebab.jpg": "Dish_forbach__kebab",
         "assets/img/plats/forbach/poulet.jpg": "Dish_forbach__poulet",
+        "assets/img/plats/forbach/sucuk.jpg": "Dish_forbach__sucuk",
         "assets/img/plats/forbach/saumon.jpg": "Dish_forbach__saumon",
         "assets/img/plats/forbach/speciale.jpg": "Dish_forbach__speciale",
         "assets/img/plats/forbach/ocadre.jpg": "Dish_forbach__ocadre",
@@ -254,6 +260,7 @@ enum ProductPhotos {
         "assets/img/plats/freyming/mexicaine.jpg": "Dish_freyming__mexicaine",
         "assets/img/plats/freyming/kebab.jpg": "Dish_freyming__kebab",
         "assets/img/plats/freyming/poulet.jpg": "Dish_freyming__poulet",
+        "assets/img/plats/freyming/sucuk.jpg": "Dish_freyming__sucuk",
         "assets/img/plats/freyming/saumon.jpg": "Dish_freyming__saumon",
         "assets/img/plats/freyming/speciale.jpg": "Dish_freyming__speciale",
         "assets/img/plats/freyming/o-cadre.jpg": "Dish_freyming__o_cadre",
@@ -267,6 +274,7 @@ enum ProductPhotos {
         "assets/img/plats/freyming/flamm-forestiere.jpg": "Dish_freyming__flamm_forestiere",
         "assets/img/plats/freyming/flamm-provencale.jpg": "Dish_freyming__flamm_provencale",
         "assets/img/plats/freyming/flamm-raclette.jpg": "Dish_freyming__flamm_raclette",
+        "assets/img/plats/freyming/flamm-carbo.jpg": "Dish_freyming__flamm_carbo",
         "assets/img/plats/freyming/flamm-saumon.jpg": "Dish_freyming__flamm_saumon",
         "assets/img/plats/freyming/flamm-poulet.jpg": "Dish_freyming__flamm_poulet",
         "assets/img/plats/freyming/flamm-saint-jacques.jpg": "Dish_freyming__flamm_saint_jacques",
@@ -288,6 +296,7 @@ enum ProductPhotos {
         "assets/img/plats/freyming/salade-kebab.jpg": "Dish_freyming__salade_kebab",
         "assets/img/plats/freyming/salade-poulet-marine.jpg": "Dish_freyming__salade_poulet_marine",
         "assets/img/plats/freyming/salade-saumon.jpg": "Dish_freyming__salade_saumon",
+        "assets/img/plats/freyming/salade-parisienne.jpg": "Dish_freyming__salade_parisienne",
         "assets/img/plats/freyming/pizza-dessert.jpg": "Dish_freyming__pizza_dessert",
         "assets/img/plats/freyming/tiramisu.jpg": "Dish_freyming__tiramisu",
         "assets/img/plats/freyming/mousse-chocolat.jpg": "Dish_freyming__mousse_chocolat",
@@ -299,6 +308,7 @@ enum ProductPhotos {
         "assets/img/plats/freyming/desperados.jpg": "Dish_freyming__desperados",
         "assets/img/plats/freyming/vin-rose.jpg": "Dish_freyming__vin_rose",
         "assets/img/plats/freyming/vin-rouge.jpg": "Dish_freyming__vin_rouge",
+        "assets/img/plats/freyming/lambrusco.jpg": "Dish_freyming__lambrusco",
     ]
 
     static func asset(for productId: String?, url: String?) -> String? {

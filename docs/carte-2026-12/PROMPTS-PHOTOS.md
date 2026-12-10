@@ -1,5 +1,13 @@
 # Prompts pour les cinq visuels à générer (ChatGPT)
 
+> **Images reçues le 10 décembre 2026.** Le propriétaire a envoyé cinq images (`reponses-proprietaire.json`,
+> message-c2, un fichier sans texte) ; d'après son message précédent, il les a générées avec ces prompts
+> (lecture : l'envoi ne le dit pas). Reçues en 1254 × 1254 pixels, elles sont publiées réduites à
+> 768 × 768 pixels, sans recadrage : `sucuk.jpg` et `pizza-nutella.jpg`
+> dans `web/assets/img/plats/forbach/` (copiées à l'identique à Freyming), `flamm-carbo.jpg`,
+> `salade-parisienne.jpg` et `lambrusco.jpg` dans `web/assets/img/plats/freyming/`. Les prompts
+> ci-dessous sont conservés tels qu'ils ont été donnés.
+
 Demandés par le propriétaire le 10 décembre 2026 (« donne moi le prompt pour chatgpt je vais les
 générer »). Les compositions sont celles de la carte (`web/assets/data/menu.json` et
 `menu-autres.json`) ; rien n'est ajouté. Les images restent légendées « visuel d'illustration ».

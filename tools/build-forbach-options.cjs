@@ -13,7 +13,8 @@
    - B1 « les prix de freyming sont les bons », « Oui, plats communs » : un plat que le relevé (catalogue.json) donne
      comme vendu dans les deux restaurants (pizza par numéro, autre plat par nom) prend le prix de Freyming, format
      par format. Un plat propre à Forbach garde son prix. Cette réponse n'ajoute ni ne retire aucun format ;
-   - B5 : le n° 27 devient la Sucuk de la carte de Freyming (sans photo) et remplace la pizza Carbo ;
+   - B5 : le n° 27 devient la Sucuk de la carte de Freyming et remplace la pizza Carbo. Son visuel, fourni par le
+     propriétaire le même jour (message-c2), est le fichier sucuk.jpg du dossier Forbach ; Freyming le copie ;
    - B10 : une seule ligne « Tiramisu » avec le parfum au choix imprimé à Freyming ; « Tiramisu Nutella » est retiré ;
    - B11 : escalope parmigiana au prix de Freyming, composition avec mozzarella ;
    - B13 : « Pepperoni (saucisson) » dans la composition de la n° 1 ;
@@ -21,7 +22,10 @@
 
    Réponse b20 du même jour : « la pizza nutella est en 3 tailles dans les deux restaurants ». La Pizza Nutella de
    Forbach prend le groupe « Format » de celle de Freyming (trois tailles, intitulés et prix du dépliant Freyming, lus
-   dans le relevé par le générateur de Freyming). Son nom, sa composition, ses fruits et sa photo ne changent pas.
+   dans le relevé par le générateur de Freyming). Son nom, sa composition et ses fruits ne changent pas (son visuel a été
+   remplacé à la main le même jour par l'image carrée fournie par le propriétaire, message-c2 : même fichier).
+   Les deux visuels fournis par le propriétaire et rangés à Forbach (sucuk.jpg, pizza-nutella.jpg) sont comparés à
+   l'empreinte SHA-256 consignée dans reponses-proprietaire.json (visuels_recus) : un contenu différent arrête l'outil.
 
    Réponses b21 à b26 du même jour : la forme « Penne » s'appelle « Penne Rigate » et la sauce « Crème champignons -
    poulet mariné » s'appelle « Poulet mariné crème champignons », comme à Freyming (b22, b23) ; la sauce Rustico a la
@@ -51,13 +55,14 @@
 
    Usage :
      node tools/build-forbach-options.cjs           réécrit menu.json
-     node tools/build-forbach-options.cjs --check   n'écrit rien ; code de sortie 1 si le fichier diffère, ou si une
-                                                    photo du dossier Forbach n'est celle d'aucun produit (à l'écriture,
-                                                    ces photos de produits retirés sont supprimées) */
+     node tools/build-forbach-options.cjs --check   n'écrit rien ; code de sortie 1 si le fichier diffère, si la photo
+                                                    d'un produit manque, ou si une photo du dossier Forbach n'est
+                                                    celle d'aucun produit (à l'écriture, ces photos de produits
+                                                    retirés sont supprimées) */
 'use strict';
 const fs = require('node:fs');
 const path = require('node:path');
-const { sharedOptions, ownerRules, readSources, REFERENCE, formatGroup, minimumPriceCents, nameList, slug } = require('./options-communes.cjs');
+const { sharedOptions, ownerRules, readSources, alteredReceivedVisuals, REFERENCE, formatGroup, minimumPriceCents, nameList, slug } = require('./options-communes.cjs');
 const { SLUGS, build: buildFreyming } = require('./build-freyming-catalogue.cjs');
 
 const MENU = path.resolve(__dirname, '../web/assets/data/menu.json');
@@ -66,7 +71,7 @@ const SUPERSEDED = ['calzone', 'double-pate', 'extra-viande', 'extra-saumon', 'e
 const NOTE = ' Options des pizzas et flamms (calzone, pâte épaisse, double pâte fromage, suppléments d’ingrédients) : alignées sur celles de Freyming, aux mêmes montants, par décision du propriétaire du 10 décembre 2026 (docs/carte-2026-12/reponses-proprietaire.json) ; écrites par tools/build-forbach-options.cjs, ne pas les modifier à la main.';
 const NOTE_OWNER = ' Par décision du propriétaire du même jour (réponses A6, A7 et A10), la pizza n° 29 Spéciale (base sauce tomate ou crème, fromage, jusqu’à 3 ingrédients inclus, supplément au-delà), la marque « Viande halal » et trois noms (Pizza Nutella, Arancini, Poulet mariné) sont les mêmes qu’à Freyming ; eux aussi sont écrits par l’outil.';
 /* la mention du minimum de commande suit le fichier de réponses (owner.delivery.minimumPhrase) */
-const noteAnswers = (minimumPhrase) => ` Réponses A11 à B13 du même jour : les plats communs aux deux restaurants prennent les prix de Freyming, confirmés par le propriétaire (B1) ; le n° 27 est la Sucuk, sans photo (B5) ; une seule ligne Tiramisu avec parfum au choix (B10) ; escalope parmigiana au prix de Freyming (B11) ; le pepperoni de la n° 1 est du saucisson (B13) ; frais de livraison par paliers, ${minimumPhrase} (B12, B13). Écrits par le même outil. tarifs_valides reste false ; la commande en ligne existante est celle d’ocadre.com (A12, secteurs[].espace_client).`;
+const noteAnswers = (minimumPhrase) => ` Réponses A11 à B13 du même jour : les plats communs aux deux restaurants prennent les prix de Freyming, confirmés par le propriétaire (B1) ; le n° 27 est la Sucuk, avec le visuel fourni par le propriétaire (B5, message-c2) ; une seule ligne Tiramisu avec parfum au choix (B10) ; escalope parmigiana au prix de Freyming (B11) ; le pepperoni de la n° 1 est du saucisson (B13) ; frais de livraison par paliers, ${minimumPhrase} (B12, B13). Écrits par le même outil. tarifs_valides reste false ; la commande en ligne existante est celle d’ocadre.com (A12, secteurs[].espace_client).`;
 const NOTE_ANSWERS_PATTERN = / Réponses A11 à B13 du même jour : .*?secteurs\[\]\.espace_client\)\./;
 const PHOTO_DIR = 'assets/img/plats/forbach';
 const WEB = path.resolve(__dirname, '../web');
@@ -90,18 +95,20 @@ function apply(current, sources = readSources()) {
   const freyming = buildFreyming({ sources, template: current }).menu;
   const freymingItem = (ref) => { const found = freyming.categories.flatMap((category) => category.items).filter((item) => item.ref_carte === ref); need(found.length === 1, `produit de Freyming introuvable : ${ref}`); return found[0]; };
 
-  /* B5 — n° 27 : la Sucuk de Freyming remplace la Carbo. Pas de photo : celle de la Carbo n'est jamais reprise.
-     Ses options (format, préparation, suppléments) et sa marque halal sont écrites plus bas, comme pour toute pizza. */
+  /* B5 — n° 27 : la Sucuk de Freyming remplace la Carbo. La photo de la Carbo n'est jamais reprise : le visuel de
+     la Sucuk est celui que le propriétaire a fourni (message-c2), rangé dans le dossier Forbach sous le slug du
+     produit ; Freyming le copie, comme pour les autres plats communs. Ses options (format, préparation, suppléments) et sa marque halal sont écrites plus bas, comme pour toute pizza. */
   {
     const pizzas = menu.categories.find((category) => category.id === 'pizzas').items;
     const index = pizzas.findIndex((item) => item.numero === owner.number27.numero);
     need(index >= 0 && [owner.number27.retiredId, owner.number27.forbachId].includes(pizzas[index].id), 'n° 27 de Forbach');
     const model = freymingItem(owner.number27.product.id);
-    need(!model.image && model.numero === owner.number27.numero, 'n° 27 de Freyming');
+    need(model.numero === owner.number27.numero, 'n° 27 de Freyming');
     if (pizzas[index].id !== owner.number27.forbachId) change('produit', { id: owner.number27.forbachId, numero: model.numero, nom: model.nom }, `${pizzas[index].id} (${pizzas[index].nom})`, `${owner.number27.forbachId} (${model.nom})`);
     const formatKey = model.options.find((key) => /^fmt-/.test(key));
     if (!menu.options[formatKey]) menu.options[formatKey] = structuredClone(freyming.options[formatKey]);
-    pizzas[index] = { id: owner.number27.forbachId, nom: model.nom, desc: model.desc, prix: model.prix, prix_min_cents: model.prix_min_cents, numero: model.numero, base: model.base,
+    pizzas[index] = { id: owner.number27.forbachId, nom: model.nom, desc: model.desc, prix: model.prix, prix_min_cents: model.prix_min_cents,
+      image: `${PHOTO_DIR}/${owner.number27.forbachId.replace(/^forbach--/, '')}.jpg`, image_alt: `${model.nom} — visuel d’illustration`, numero: model.numero, base: model.base,
       calzone_autorisee: model.calzone_autorisee, halal_carte: model.halal_carte, epice: model.epice, options: [formatKey], prix_formats: structuredClone(model.prix_formats) };
   }
   /* B10 — une seule ligne « Tiramisu », avec le parfum au choix imprimé à Freyming ; la ligne « Tiramisu Nutella » est retirée. */
@@ -338,6 +345,11 @@ if (require.main === module) {
   const photoDir = path.join(WEB, PHOTO_DIR);
   const expected = new Set(menu.categories.flatMap((category) => category.items).filter((item) => item.image).map((item) => { need(item.image.startsWith(`${PHOTO_DIR}/`), `photo de ${item.id}`); return path.basename(item.image); }));
   const orphans = fs.readdirSync(photoDir).filter((name) => !expected.has(name));
+  const missing = [...expected].filter((name) => !fs.existsSync(path.join(photoDir, name)));
+  need(!missing.length, `photo introuvable dans ${PHOTO_DIR} : ${missing.join(', ')}`);
+  /* Visuels envoyés par le propriétaire (message-c2) : le contenu publié est celui dont l'empreinte est consignée. */
+  const altered = alteredReceivedVisuals(readSources().answers, WEB, 'forbach--');
+  need(!altered.length, `visuel fourni par le propriétaire modifié ou absent (empreinte de reponses-proprietaire.json) : ${altered.join(', ')}`);
   /* b21 : la phrase de paiement de la page Livraison est celle du fichier de réponses (comparée, ou écrite). */
   const payment = ownerRules().payment;
   if (process.argv.includes('--check')) {

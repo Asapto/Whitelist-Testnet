@@ -182,7 +182,8 @@ test('Forbach: calzone on 28 pizzas and 6 flamms (Freyming triangles), thick dou
   assert.deepEqual(numbers(pizzas.filter((p) => !offers(p, 'calzone'))), [16, 26, 29, 30, 32, 34, 35]);
   // Owner's answer of 10 December 2026: n° 27 is the Sucuk, exactly as at Freyming, calzone included.
   assert.equal(pizzas.find((p) => p.menuNumber === 27).id, 'forbach--sucuk');
-  assert.equal(pizzas.find((p) => p.menuNumber === 27).imageUrl, null);
+  // Its picture is the one the owner sent the same day; the retired Carbo picture is never reused.
+  assert.match(pizzas.find((p) => p.menuNumber === 27).imageUrl, /\/assets\/img\/plats\/forbach\/sucuk\.jpg$/);
   assert.equal(pizzas.filter((p) => offers(p, 'calzone')).length, 28);
   assert.deepEqual(numbers(pizzas.filter((p) => !offers(p, 'epaisse'))), [34, 35]);
   assert.deepEqual(flamms.filter((p) => !offers(p, 'calzone')).map((p) => p.id).sort(), ['forbach--flamm-poulet', 'forbach--flamm-saint-jacques']);

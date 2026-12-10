@@ -22,8 +22,8 @@ if (!forbachProducts.length || !otherProducts.length || new Set(products.map(pro
 if (!forbachProducts.every(product => product.id.startsWith('forbach--')) || !otherProducts.every(product => product.id.startsWith('freyming--'))) {
   throw new Error('Expected forbach-- IDs in menu.json and freyming-- IDs in menu-autres.json.');
 }
-// A dish without a photo of its own gets no bundled image: the app shows a neutral frame. Since the owner's answer of
-// 10 December 2026 (n° 27 is the Sucuk in both restaurants), Forbach also has one such dish.
+// A dish without a photo of its own gets no bundled image: the app shows a neutral frame. None is in that case since
+// the owner sent the five missing pictures on 10 December 2026 (Sucuk in both restaurants, three Freyming dishes).
 const withoutPhoto = products.filter(product => product.image === undefined);
 const photographed = list => list.filter(product => product.image !== undefined).length;
 const resources = products.filter(product => product.image !== undefined).map(product => {

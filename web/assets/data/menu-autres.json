@@ -1,5 +1,5 @@
 {
-  "_commentaire": "Carte du restaurant de Freyming, générée par tools/build-freyming-catalogue.cjs à partir du relevé du dépliant Freyming (docs/carte-2026-12/catalogue.json). Ne pas modifier à la main. Le calzone et la pâte épaisse en 40x60 cm (+ 2 €) ne sont pas imprimés : ils viennent de la réponse du propriétaire du 10 décembre 2026 (docs/carte-2026-12/reponses-proprietaire.json). Par décision du propriétaire du même jour (réponses A6, A7 et A10), la pizza n° 29 Spéciale (base sauce tomate ou crème, fromage, jusqu’à 3 ingrédients inclus, supplément au-delà), la marque « Viande halal » et trois noms (Pizza Nutella, Arancini, Poulet mariné) sont les mêmes qu’à Forbach et ne suivent plus le dépliant sur ces points. Réponses A11 à B13 du même jour : les prix du dépliant Freyming sont confirmés par le propriétaire (B1) ; la Sicilienne est avec huile piquante (B9) ; la mousse au chocolat est ajoutée au prix du dépliant Forbach, à confirmer (B10) ; l’escalope parmigiana mentionne la mozzarella (B11) ; le pepperoni de la n° 1 est du saucisson (B13) ; les frais de livraison suivent le barème par paliers donné par le propriétaire, sans minimum de commande (B12, B13). tarifs_valides reste false : commandes et paiements restent fermés sur ce site tant qu’ils ne sont pas activés ; la commande en ligne existante est celle d’ocadre.com (A12, secteurs[].espace_client). Le bloc « commande » est repris tel quel de menu.json. Les intitulés et identifiants de familles sont ceux de Forbach. Hypothèses et plats sans photo : CARTE-FREYMING.md.",
+  "_commentaire": "Carte du restaurant de Freyming, générée par tools/build-freyming-catalogue.cjs à partir du relevé du dépliant Freyming (docs/carte-2026-12/catalogue.json). Ne pas modifier à la main. Le calzone et la pâte épaisse en 40x60 cm (+ 2 €) ne sont pas imprimés : ils viennent de la réponse du propriétaire du 10 décembre 2026 (docs/carte-2026-12/reponses-proprietaire.json). Par décision du propriétaire du même jour (réponses A6, A7 et A10), la pizza n° 29 Spéciale (base sauce tomate ou crème, fromage, jusqu’à 3 ingrédients inclus, supplément au-delà), la marque « Viande halal » et trois noms (Pizza Nutella, Arancini, Poulet mariné) sont les mêmes qu’à Forbach et ne suivent plus le dépliant sur ces points. Réponses A11 à B13 du même jour : les prix du dépliant Freyming sont confirmés par le propriétaire (B1) ; la Sicilienne est avec huile piquante (B9) ; la mousse au chocolat est ajoutée au prix du dépliant Forbach, à confirmer (B10) ; l’escalope parmigiana mentionne la mozzarella (B11) ; le pepperoni de la n° 1 est du saucisson (B13) ; les frais de livraison suivent le barème par paliers donné par le propriétaire, sans minimum de commande (B12, B13). tarifs_valides reste false : commandes et paiements restent fermés sur ce site tant qu’ils ne sont pas activés ; la commande en ligne existante est celle d’ocadre.com (A12, secteurs[].espace_client). Le bloc « commande » est repris tel quel de menu.json. Les intitulés et identifiants de familles sont ceux de Forbach. Visuels : ceux de Forbach pour les plats communs, copiés à l’identique ; visuels propres à Freyming pour la flamm Carbo, la salade Parisienne et le Lambrusco, fournis par le propriétaire le 10 décembre 2026 (message-c2). Hypothèses : CARTE-FREYMING.md.",
   "tarifs_valides": false,
   "frais_livraison_valides": true,
   "mention_prix": "Prix de la carte de Freyming, confirmés par le restaurant le 10 décembre 2026. La commande n’est pas encore ouverte sur ce site. Mousse au chocolat : prix de la carte de Forbach, à confirmer.",
@@ -2719,6 +2719,8 @@
             }
           ],
           "halal_mention": "Viande halal",
+          "image": "assets/img/plats/freyming/sucuk.jpg",
+          "image_alt": "Sucuk — visuel d’illustration",
           "options": [
             "fmt-1050-2100-3000",
             "preparation",
@@ -3219,6 +3221,8 @@
               "prix": 29.5
             }
           ],
+          "image": "assets/img/plats/freyming/flamm-carbo.jpg",
+          "image_alt": "Flamm Carbo — visuel d’illustration",
           "options": [
             "fmt-1050-2100-2950",
             "double-pate",
@@ -3604,6 +3608,8 @@
           "prix": 12,
           "prix_min_cents": 1200,
           "halal_carte": false,
+          "image": "assets/img/plats/freyming/salade-parisienne.jpg",
+          "image_alt": "Parisienne — visuel d’illustration",
           "ref_carte": "salade-parisienne"
         }
       ]
@@ -3795,6 +3801,8 @@
           "halal_carte": false,
           "volume_ml": 750,
           "alcool_degres": 12.5,
+          "image": "assets/img/plats/freyming/lambrusco.jpg",
+          "image_alt": "Lambrusco 75 cl — visuel d’illustration",
           "ref_carte": "boisson-lambrusco-75-cl"
         }
       ]

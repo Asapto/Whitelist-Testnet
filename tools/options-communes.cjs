@@ -31,6 +31,7 @@
 'use strict';
 const fs = require('node:fs');
 const path = require('node:path');
+const crypto = require('node:crypto');
 
 const ROOT = path.resolve(__dirname, '..');
 const CATALOGUE = path.join(ROOT, 'docs/carte-2026-12/catalogue.json');
@@ -58,6 +59,18 @@ const choice = (id, nom, priceDeltaCents, extra = {}) => ({ id, nom, priceDeltaC
 const byFormat = (id, nom, prices, unavailable = []) => { const map = mapByFormat(prices); return choice(id, nom, Object.values(map)[0], { priceDeltaByFormat: map, ...(unavailable.length ? { unavailableFormats: unavailable } : {}) }); };
 const sameMap = (a, b) => JSON.stringify(Object.entries(a).sort()) === JSON.stringify(Object.entries(b).sort());
 
+/* Visuels envoyés par le propriétaire (décision « photos », visuels_recus) : l'empreinte SHA-256 de chaque fichier
+   publié est consignée dans le fichier de réponses. Renvoie les fichiers publiés (chemins relatifs à web/) qui manquent
+   ou dont le contenu n'est plus celui consigné. « prefix » limite le contrôle aux produits d'un restaurant. */
+function alteredReceivedVisuals(answers, webDir, prefix = '') {
+  const received = answers.decisions.photos.visuels_recus;
+  const hashes = received.empreintes_sha256 || {};
+  const files = Object.keys(received.fichiers);
+  need(files.length > 0 && files.every((file) => /^[0-9a-f]{64}$/.test(hashes[file])) && Object.keys(hashes).length === files.length, 'empreintes des visuels reçus absentes du fichier de réponses');
+  return files.flatMap((file) => received.fichiers[file].filter((id) => id.startsWith(prefix)).map((id) => [`assets/img/plats/${id.replace('--', '/')}.jpg`, hashes[file]]))
+    .filter(([image, hash]) => { const full = path.join(webDir, image); return !fs.existsSync(full) || crypto.createHash('sha256').update(fs.readFileSync(full)).digest('hex') !== hash; })
+    .map(([image]) => image);
+}
 function readSources() {
   const read = (file) => JSON.parse(fs.readFileSync(file, 'utf8'));
   return { catalogue: read(CATALOGUE), answers: read(ANSWERS), ingredients: read(INGREDIENTS), speciale: read(SPECIALE) };
@@ -431,4 +444,4 @@ function ownerRules({ catalogue, answers, speciale } = readSources()) {
   return { pasta, payment: { cardOnDeliverySentence: cardOnDelivery.phrase_du_site, page: paymentPage }, special, halal, names, delaiMinimumMin, prices, number27, composition, spicy, desserts, delivery, ordering: { label: ordering.bouton, sms: smsConfirmed }, checkSectors, headOffice, notices, frenchDate };
 }
 
-module.exports = { ownerRules, formatGroup, minimumPriceCents, nameList, withIngredient, withPrecision, deliverySentence, euroText, FORMAT_LABELS, slug, RESTAURANTS, SPECIALE, sharedOptions, readSources, REFERENCE, FORMATS, PREPARATION_KEYS, CATALOGUE, ANSWERS, INGREDIENTS };
+module.exports = { alteredReceivedVisuals, ownerRules, formatGroup, minimumPriceCents, nameList, withIngredient, withPrecision, deliverySentence, euroText, FORMAT_LABELS, slug, RESTAURANTS, SPECIALE, sharedOptions, readSources, REFERENCE, FORMATS, PREPARATION_KEYS, CATALOGUE, ANSWERS, INGREDIENTS };

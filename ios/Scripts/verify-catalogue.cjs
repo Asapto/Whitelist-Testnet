@@ -18,8 +18,10 @@ const illustrated = products.filter(product => product.image !== undefined);
 const withoutPhoto = products.filter(product => product.image === undefined);
 assert.equal(forbachProducts.length, 76);
 assert.ok(forbachProducts.every(product => product.id.startsWith('forbach--')));
-// Owner's answer of 10 December 2026: n° 27 is the Sucuk at Forbach too, and it has no photo yet.
-assert.deepEqual(forbachProducts.filter(product => !product.image).map(product => product.id), ['forbach--sucuk']);
+// Owner's answer of 10 December 2026: n° 27 is the Sucuk at Forbach too. Since the five pictures he sent the same day
+// (Sucuk, Flamm Carbo, Parisienne salad, Lambrusco, square Pizza Nutella), every dish of both menus has its own photo.
+assert.deepEqual(withoutPhoto.map(product => product.id), []);
+for (const id of ['forbach--sucuk', 'freyming--sucuk', 'freyming--flamm-carbo', 'freyming--salade-parisienne', 'freyming--lambrusco']) assert.ok(mapping.has(id), `Photo expected: ${id}`);
 assert.ok(otherProducts.length > 0 && otherProducts.every(product => product.id.startsWith('freyming--')));
 assert.equal(new Set(products.map(product => product.id)).size, products.length);
 assert.equal(entries.length, illustrated.length);

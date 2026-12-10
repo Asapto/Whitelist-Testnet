@@ -233,12 +233,17 @@ final class CatalogPricingTests: XCTestCase {
         XCTAssertEqual(ProductPhotos.asset(for: nil, url: "https://example.test/assets/img/plats/forbach/reine.jpg"), "Dish_forbach__reine")
         XCTAssertEqual(ProductPhotos.asset(for: nil, url: "assets/img/plats/freyming/reine.jpg"), "Dish_freyming__reine")
         XCTAssertNil(ProductPhotos.asset(for: nil, url: "assets/img/plats/reine.jpg"))
-        // Dishes without a photo of their own must not borrow one: the Sucuk (n° 27) in both restaurants.
-        XCTAssertNil(ProductPhotos.asset(for: "freyming--sucuk", url: nil))
-        XCTAssertNil(ProductPhotos.asset(for: "forbach--sucuk", url: nil))
+        // The Sucuk (n° 27) has its own picture in both restaurants since the owner sent it on 10 December 2026;
+        // the retired Carbo keeps none, and an unknown dish must not borrow one.
+        XCTAssertEqual(ProductPhotos.asset(for: "freyming--sucuk", url: nil), "Dish_freyming__sucuk")
+        XCTAssertEqual(ProductPhotos.asset(for: "forbach--sucuk", url: nil), "Dish_forbach__sucuk")
         XCTAssertNil(ProductPhotos.asset(for: "forbach--carbo", url: nil))
+        XCTAssertNil(ProductPhotos.asset(for: "freyming--plat-inconnu", url: nil))
         XCTAssertEqual(ProductPhotos.asset(for: "freyming--mousse-chocolat", url: nil), "Dish_freyming__mousse_chocolat")
-        XCTAssertNil(Theme.imageName(for: nil, productId: "freyming--lambrusco"))
+        XCTAssertEqual(Theme.imageName(for: nil, productId: "freyming--lambrusco"), "Dish_freyming__lambrusco")
+        XCTAssertEqual(Theme.imageName(for: nil, productId: "freyming--flamm-carbo"), "Dish_freyming__flamm_carbo")
+        XCTAssertEqual(Theme.imageName(for: nil, productId: "freyming--salade-parisienne"), "Dish_freyming__salade_parisienne")
+        XCTAssertNil(Theme.imageName(for: nil, productId: "freyming--plat-inconnu"))
         XCTAssertNil(ProductPhotos.asset(for: nil, url: "assets/img/plats/other/reine.jpg"))
     }
 

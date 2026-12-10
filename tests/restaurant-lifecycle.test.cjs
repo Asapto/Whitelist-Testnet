@@ -45,7 +45,10 @@ test('Freyming : le fichier publié est exactement la sortie du générateur, vi
   const built = build();
   assert.equal(fs.readFileSync(path.join(root, 'assets/data/menu-autres.json'), 'utf8'), built.text);
   for (const { from, to } of built.report.photos) assert.ok(fs.readFileSync(path.join(root, to)).equals(fs.readFileSync(path.join(root, from))), to);
-  const expected = built.report.photos.map(photo => path.posix.basename(photo.to)).sort();
+  // Visuels propres à Freyming (fournis par le propriétaire, message-c2) : présents dans le dossier, copiés de nulle part.
+  assert.deepEqual(built.report.visuelsPropres, ['flamm-carbo', 'salade-parisienne', 'lambrusco'].map(name => `${PHOTO_DIR}/${name}.jpg`));
+  assert.deepEqual(built.report.sansPhoto, []);
+  const expected = [...built.report.photos.map(photo => photo.to), ...built.report.visuelsPropres].map(to => path.posix.basename(to)).sort();
   assert.deepEqual(fs.readdirSync(path.join(root, PHOTO_DIR)).sort(), expected);
   // Les 44 visuels du catalogue provisoire retiré ne sont plus publiés.
   assert.deepEqual(fs.readdirSync(path.join(root, 'assets/img/plats')).sort(), ['forbach', 'freyming']);
@@ -224,9 +227,33 @@ test('Freyming : pâtes et raviolis à composer, desserts et boissons au choix d
   for (const key of ['parfum-tiramisu', 'choix-sodas-33', 'choix-maxi-sodas', 'fruit-pizza-dessert']) assert.ok(option(key).choix.every(choice => choice.priceDeltaCents === 0), key);
 });
 
-test('Freyming : un plat sans visuel propre n’emprunte la photo d’aucun autre plat', () => {
-  const without = bettingItems.filter(item => !item.image);
-  assert.deepEqual(without.map(item => item.ref_carte), leaflet.produits.filter(product => product.disponible.merlebach && !product.disponible.forbach).map(product => product.id));
+test('Freyming : chaque plat a son visuel ; un plat propre à Freyming n’emprunte la photo d’aucun autre plat', () => {
+  assert.deepEqual(bettingItems.filter(item => !item.image).map(item => item.id), []);
+  // Plats imprimés seulement à Freyming : la Sucuk (vendue aussi à Forbach, réponse B5) et trois plats propres à Freyming.
+  const own = bettingItems.filter(item => { const entry = leaflet.produits.find(product => product.id === item.ref_carte); return entry && entry.disponible.merlebach && !entry.disponible.forbach; });
+  assert.deepEqual(own.map(item => item.id), ['freyming--sucuk', 'freyming--flamm-carbo', 'freyming--salade-parisienne', 'freyming--lambrusco']);
+  const forbachFiles = fs.readdirSync(path.join(root, 'assets/img/plats/forbach')).map(name => [name, fs.readFileSync(path.join(root, 'assets/img/plats/forbach', name))]);
+  for (const item of own) {
+    assert.equal(item.image_alt, `${item.nom} — visuel d’illustration`, item.id);
+    const bytes = fs.readFileSync(path.join(root, item.image));
+    assert.deepEqual([bytes.readUInt16BE(0), bytes.length > 20000], [0xffd8, true], item.id);
+    // La Sucuk est la copie de celle de Forbach ; les trois autres ne sont la copie d'aucune photo de Forbach.
+    assert.deepEqual(forbachFiles.filter(([, other]) => other.equals(bytes)).map(([name]) => name), item.id === 'freyming--sucuk' ? ['sucuk.jpg'] : [], item.id);
+  }
+  // Les images sont celles que le propriétaire a envoyées (décision « photos », visuels_recus) : mêmes produits, mêmes fichiers.
+  const received = Object.entries(owner.photos.visuels_recus.fichiers).flatMap(([file, ids]) => ids.map(id => [id, file]));
+  assert.deepEqual(received.map(([id]) => id).sort(), [...own.map(item => item.id), 'forbach--sucuk', 'forbach--pizza-nutella', 'freyming--pizza-dessert'].sort());
+  for (const [id, file] of received) {
+    const item = [...forbachItems, ...bettingItems].find(entry => entry.id === id);
+    assert.equal(item.image, `assets/img/plats/${id.replace('--', '/')}.jpg`, id);
+    const first = [...forbachItems, ...bettingItems].find(entry => entry.id === owner.photos.visuels_recus.fichiers[file][0]);
+    assert.ok(fs.readFileSync(path.join(root, item.image)).equals(fs.readFileSync(path.join(root, first.image))), id);
+  }
+  // Le contenu publié est celui dont l'empreinte est consignée : un fichier échangé, même partout à la fois, est vu.
+  const sha256 = file => require('node:crypto').createHash('sha256').update(fs.readFileSync(file)).digest('hex');
+  assert.deepEqual(Object.keys(owner.photos.visuels_recus.empreintes_sha256), Object.keys(owner.photos.visuels_recus.fichiers));
+  for (const [id, file] of received) assert.equal(sha256(path.join(root, 'assets/img/plats', id.replace('--', '/') + '.jpg')), owner.photos.visuels_recus.empreintes_sha256[file], id);
+  assert.equal(new Set(Object.values(owner.photos.visuels_recus.fichiers).map(ids => fs.readFileSync(path.join(root, 'assets/img/plats', ids[0].replace('--', '/') + '.jpg')).toString('base64'))).size, 5);
   const images = bettingItems.filter(item => item.image).map(item => item.image);
   assert.equal(new Set(images).size, images.length);
   for (const item of bettingItems.filter(entry => entry.image)) {
@@ -519,8 +546,8 @@ test('Réponses A11 à B13 : mots du propriétaire consignés tels que reçus, c
   };
   for (const [id, text] of Object.entries(received)) { assert.equal(texts[id], text, id); assert.equal(answers.messages.find(message => message.id === id).date, '2026-12-10', id); }
   assert.equal(answers.messages.find(message => message.id === 'choix-livraison').question, 'Quels sont les frais entre 25 € et 40 € de commande (par exemple 4 € de 25 à 30 €, 3 € de 30 à 35 €, 2 € de 35 à 40 €) ?');
-  const sources = { photos: ['message-a11', 'message-c1'], commande_en_ligne: ['message-a12', 'choix-a12', 'message-c1'], prix: ['message-b1', 'choix-b1'], saint_avold: ['message-b2'], horaires_freyming: ['message-b3'], siege: ['message-b4'],
-    pizza_27: ['message-b5'], sicilienne: ['message-b9'], desserts: ['message-b10'], escalope_parmigiana: ['message-b11'], napolitaine: ['message-b13'], livraison: ['message-b12', 'message-b13', 'choix-livraison', 'message-b14'] };
+  const sources = { photos: ['message-a11', 'message-c1', 'message-c2'], commande_en_ligne: ['message-a12', 'choix-a12', 'message-c1'], prix: ['message-b1', 'choix-b1'], saint_avold: ['message-b2'], horaires_freyming: ['message-b3'], siege: ['message-b4'],
+    pizza_27: ['message-b5', 'message-c2'], sicilienne: ['message-b9'], desserts: ['message-b10'], escalope_parmigiana: ['message-b11'], napolitaine: ['message-b13'], livraison: ['message-b12', 'message-b13', 'choix-livraison', 'message-b14'] };
   for (const [name, ids] of Object.entries(sources)) { assert.deepEqual(owner[name].sources, ids, name); assert.ok(owner[name].lecture.length > 40, name); }
   // Chaque message reçu est cité par une décision : aucune réponse n'est restée sans suite.
   const cited = new Set(Object.values(owner).flatMap(decision => decision.sources));
@@ -529,8 +556,18 @@ test('Réponses A11 à B13 : mots du propriétaire consignés tels que reçus, c
   assert.deepEqual(owner.livraison.remplace, { source: 'message-b12', par: 'message-b13', seuil_de_gratuite_abandonne: 35 });
   assert.match(answers.messages.find(message => message.id === 'message-b12').note, /remplacé/);
   const open = answers.non_tranche.join(' | ');
-  for (const pattern of [/pas de minimum de commande/, /Pizza Nutella \(réponse b20\) : trois tailles dans les deux restaurants/, /mousse au chocolat à Freyming repris du dépliant Forbach/, /lecture proposée, non confirmée par écrit/, /Photo de la Sucuk|photo de la Sucuk/, /123RF/, /zones et communes livrées toujours non confirmées/, /plats vendus seulement à Forbach/]) assert.match(open, pattern);
+  for (const pattern of [/pas de minimum de commande/, /Pizza Nutella \(réponse b20\) : trois tailles dans les deux restaurants/, /mousse au chocolat à Freyming repris du dépliant Forbach/, /lecture proposée, non confirmée par écrit/, /la pizza Carbo n’existe plus à Forbach/, /photo de la Sucuk, d’abord à fournir, a été reçue le 10 décembre 2026 : message-c2/, /123RF/, /zones et communes livrées toujours non confirmées/, /plats vendus seulement à Forbach/]) assert.match(open, pattern);
   for (const name of ['prix', 'desserts', 'livraison', 'commande_en_ligne', 'pizza_27']) assert.ok(owner[name].points_ouverts.length, name);
+  // La photo de la Sucuk n'est plus un point ouvert : le propriétaire l'a envoyée (message-c2, un fichier sans texte).
+  assert.doesNotMatch(JSON.stringify([owner.pizza_27.points_ouverts, answers.non_tranche]), /Sucuk à fournir/);
+  const upload = answers.messages.find(message => message.id === 'message-c2');
+  assert.deepEqual([upload.date, upload.texte], ['2026-12-10', '(envoi du fichier visuels-carte-5-images.zip : sucuk.jpg, flamm-carbo.jpg, salade-parisienne.jpg, lambrusco.jpg, pizza-nutella.jpg)']);
+  // L'origine ChatGPT est une lecture tirée de message-c1, pas un fait de l'envoi ; la réduction à 768 × 768 est dite.
+  assert.match(upload.note, /sans texte.*1254 × 1254.*Lecture, non écrite par lui.*d’après message-c1.*ChatGPT.*PROMPTS-PHOTOS\.md/);
+  assert.match(owner.photos.visuels_recus.lecture, /d’après message-c1, générées par lui dans ChatGPT \(lecture/);
+  assert.match(owner.photos.visuels_recus.format_publie, /1254 × 1254.*réduites à 768 × 768.*pas octet pour octet/);
+  assert.deepEqual(Object.keys(owner.photos.visuels_recus.fichiers), ['sucuk.jpg', 'flamm-carbo.jpg', 'salade-parisienne.jpg', 'lambrusco.jpg', 'pizza-nutella.jpg']);
+  assert.equal(owner.photos.visuels_recus.source, 'message-c2');
   assert.equal(owner.desserts.mousse_au_chocolat.prix_confirme, false);
   // Les outils ne portent aucun de ces montants : ils les lisent dans le relevé et dans ce fichier.
   for (const file of ['tools/options-communes.cjs', 'tools/build-forbach-options.cjs', 'tools/build-freyming-catalogue.cjs']) {
@@ -605,7 +642,7 @@ test('Réponse b20 : la Pizza Nutella est en trois tailles dans les deux restaur
   assert.equal(message.texte, 'b20 la pizza nutella est en 3 tailles dans les deux restaurants');
   assert.equal(message.date, '2026-12-10');
   const decision = owner.pizza_nutella;
-  assert.deepEqual(decision.sources, ['message-b20', 'message-c1']);
+  assert.deepEqual(decision.sources, ['message-b20', 'message-c1', 'message-c2']);
   assert.deepEqual([decision.produit, decision.nombre_de_tailles, decision.formats_repris_de, decision.identifiant_forbach], ['dessert-pizza-nutella', 3, 'merlebach', 'forbach--pizza-nutella']);
   assert.deepEqual(owner.prix.formats_differents_repris_de_freyming, [decision.produit]);
   // Mots du propriétaire et lecture du site séparés ; ce qu'il n'a pas dit reste listé comme ouvert.
@@ -652,13 +689,16 @@ test('Réponse b20 : la Pizza Nutella est en trois tailles dans les deux restaur
   assert.equal(betting.tarifs_valides, false);
 });
 
-test('Réponse B5 : le n° 27 est la Sucuk dans les deux restaurants, sans photo ; la Carbo n’est plus à Forbach', () => {
+test('Réponse B5 : le n° 27 est la Sucuk dans les deux restaurants, avec le visuel fourni par le propriétaire ; la Carbo n’est plus à Forbach', () => {
   const [mine, theirs] = [forbachItems, bettingItems].map(items => items.find(item => item.famille === 'pizzas' && item.numero === 27));
   assert.equal(mine.id, 'forbach--sucuk'); assert.equal(theirs.id, 'freyming--sucuk');
   for (const field of ['nom', 'desc', 'prix', 'prix_min_cents', 'base', 'calzone_autorisee', 'halal_carte', 'halal_mention', 'epice', 'prix_formats', 'options']) assert.deepEqual(mine[field], theirs[field], field);
   assert.deepEqual([mine.nom, mine.desc, mine.calzone_autorisee, mine.halal_carte], ['Sucuk', 'Sauce tomate et fromage. Saucisse turque, poivrons, champignons frais, olives', true, true]);
   assert.deepEqual(offeredPrices(forbach, mine), Object.values(product('pizza-27-sucuk').prix_par_secteur.merlebach).map(cents));
-  for (const item of [mine, theirs]) { assert.equal(item.image, undefined); assert.equal(item.image_alt, undefined); }
+  // Visuel fourni par le propriétaire (message-c2) : rangé à Forbach, copié à l'identique à Freyming ; jamais celui de la Carbo.
+  assert.deepEqual([mine.image, theirs.image], ['assets/img/plats/forbach/sucuk.jpg', 'assets/img/plats/freyming/sucuk.jpg']);
+  for (const item of [mine, theirs]) assert.equal(item.image_alt, 'Sucuk — visuel d’illustration');
+  assert.ok(fs.readFileSync(path.join(root, theirs.image)).equals(fs.readFileSync(path.join(root, mine.image))));
   // La sauce « Carbonara » des pâtes reste : seule la pizza Carbo est retirée.
   assert.doesNotMatch(JSON.stringify(forbach.categories.filter(category => ['pizzas', 'flamms'].includes(category.id))), /carbo/i);
   assert.ok(!forbachItems.some(item => /carbo/i.test(item.id + item.nom)));
@@ -666,9 +706,9 @@ test('Réponse B5 : le n° 27 est la Sucuk dans les deux restaurants, sans photo
   for (const file of ['web/assets/img/plats/forbach/carbo.jpg', 'ios/Assets.xcassets/Dish_forbach__carbo.imageset']) assert.ok(!fs.existsSync(path.join(repo, file)), file);
   // Le relevé garde ce que chaque dépliant imprime.
   assert.deepEqual([product('pizza-27-carbo').disponible.forbach, product('pizza-27-sucuk').disponible.forbach], [true, false]);
-  // Aucune photo du dossier Forbach n'est sans produit, et un seul produit de Forbach est sans photo.
+  // Aucune photo du dossier Forbach n'est sans produit, et aucun produit de Forbach n'est sans photo.
   assert.deepEqual(fs.readdirSync(path.join(root, 'assets/img/plats/forbach')).sort(), forbachItems.filter(item => item.image).map(item => path.posix.basename(item.image)).sort());
-  assert.deepEqual(forbachItems.filter(item => !item.image).map(item => item.id), ['forbach--sucuk']);
+  assert.deepEqual(forbachItems.filter(item => !item.image).map(item => item.id), []);
 });
 
 test('Réponses B9, B10, B11 et B13 : Sicilienne, desserts, escalope parmigiana et Napolitaine dans les deux cartes', () => {

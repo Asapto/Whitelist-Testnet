@@ -223,8 +223,13 @@ for(const online of [false,true]){
  });
 }
 
-test('Carte statique complète : neuf familles, 76 plats dont 75 avec photo, prix et toutes les sauces consultables',async()=>{
- const x=await boot({online:false,page:'carte.html'});try{assert.equal(x.w.document.querySelectorAll('.item--lecture').length,76);assert.equal(x.w.document.querySelectorAll('.item__photo img').length,75);assert.equal(x.$('.item[data-id="forbach--sucuk"] img'),null);assert.equal(x.w.document.querySelectorAll('.chap').length,9);assert.equal(x.w.document.querySelectorAll('#carte-nav a').length,9);assert.match(x.$('#pates').textContent,/Scampi/);assert.match(x.$('#raviolis').textContent,/Ricotta et épinards/);assert.match(x.$('[data-tarifs-notice]').textContent,/Prix confirmés par le restaurant.*Forbach/);assert.match(x.$('.menu-photo-note').textContent,/Visuels d’illustration/);assert.doesNotMatch(x.$('.menu-photo-note').textContent,/Prix confirmés/);assert.equal(x.$('.item__add'),null);}finally{x.dom.window.close();}
+test('Carte statique : un plat privé de visuel garde un cadre vide qui le dit, et la note sous la carte le mentionne',async()=>{
+ const menu=structuredClone(original);const item=menu.categories[0].items[3];delete item.image;delete item.image_alt;
+ const x=await boot({online:false,page:'carte.html',menu});try{const card=x.$('.item[data-id="'+item.id+'"]');assert.ok(card.classList.contains('item--sans-visuel'));assert.equal(card.querySelector('img'),null);assert.equal(card.querySelector('.item__photo--vide').textContent,'Pas encore de photo');assert.equal(x.w.document.querySelectorAll('.item__photo--vide').length,1);assert.equal(x.w.document.querySelectorAll('.item__photo img').length,75);assert.match(x.$('.menu-photo-note').textContent,/Un plat sans visuel n’a pas encore de photo\.$/);}finally{x.dom.window.close();}
+});
+
+test('Carte statique complète : neuf familles, 76 plats tous avec photo, prix et toutes les sauces consultables',async()=>{
+ const x=await boot({online:false,page:'carte.html'});try{assert.equal(x.w.document.querySelectorAll('.item--lecture').length,76);assert.equal(x.w.document.querySelectorAll('.item__photo img').length,76);assert.deepEqual([x.$('.item[data-id="forbach--sucuk"] img').getAttribute('src'),x.$('.item[data-id="forbach--sucuk"] img').getAttribute('alt')],['http://localhost:3000/assets/img/plats/forbach/sucuk.jpg','Sucuk — visuel d’illustration']);assert.equal(x.w.document.querySelectorAll('.item__photo--vide, .item--sans-visuel').length,0);assert.equal(x.$('.menu-photo-note').textContent,'Visuels d’illustration ; compositions et boissons au choix peuvent varier.');assert.equal(x.w.document.querySelectorAll('.chap').length,9);assert.equal(x.w.document.querySelectorAll('#carte-nav a').length,9);assert.match(x.$('#pates').textContent,/Scampi/);assert.match(x.$('#raviolis').textContent,/Ricotta et épinards/);assert.match(x.$('[data-tarifs-notice]').textContent,/Prix confirmés par le restaurant.*Forbach/);assert.match(x.$('.menu-photo-note').textContent,/Visuels d’illustration/);assert.doesNotMatch(x.$('.menu-photo-note').textContent,/Prix confirmés/);assert.equal(x.$('.item__add'),null);}finally{x.dom.window.close();}
 });
 
 test('Une clé de supplément manquante pour le format choisi bloque l’ajout',async()=>{
@@ -346,10 +351,11 @@ for(const online of [false,true]){
    x.$('.item__add[data-id="freyming--lambrusco"]').click();/* 16,80 € comme avant, plus la Spéciale ajoutée plus haut (10,50 + 1,00) */assert.match(x.$('#panier-sous-total').textContent,/28,30/);
   }finally{x.dom.window.close();}
  });
- test((online?'API':'Statique')+' : Freyming en lecture, un plat sans visuel n’emprunte aucune photo et le calzone affiche ses trois montants',async()=>{
+ test((online?'API':'Statique')+' : Freyming en lecture, chaque plat a son visuel et le calzone affiche ses trois montants',async()=>{
   const x=await boot({online,page:'carte.html',query:'?restaurant=merlebach'});try{
-   assert.equal(x.w.document.querySelectorAll('.item--lecture').length,BETTING);assert.equal(x.w.document.querySelectorAll('.item__photo img').length,BETTING-4);
-   for(const id of ['freyming--sucuk','freyming--flamm-carbo','freyming--salade-parisienne','freyming--lambrusco']){const card=x.$('.item[data-id="'+id+'"]');assert.ok(card,id);assert.equal(card.querySelector('img'),null,id);}
+   assert.equal(x.w.document.querySelectorAll('.item--lecture').length,BETTING);assert.equal(x.w.document.querySelectorAll('.item__photo img').length,BETTING);
+   for(const [id,alt] of [['freyming--sucuk','Sucuk'],['freyming--flamm-carbo','Flamm Carbo'],['freyming--salade-parisienne','Parisienne'],['freyming--lambrusco','Lambrusco 75 cl']]){const img=x.$('.item[data-id="'+id+'"] .item__photo img');assert.ok(img,id);assert.ok(img.getAttribute('src').endsWith('assets/img/plats/freyming/'+id.slice('freyming--'.length)+'.jpg'),id);if(!online)assert.equal(img.getAttribute('alt').replace(/[\u00a0\u202f]/g,' '),alt+' — visuel d’illustration',id);}
+   assert.equal(x.w.document.querySelectorAll('.item__photo--vide, .item--sans-visuel').length,0);assert.equal(x.$('.menu-photo-note').textContent,'Visuels d’illustration.');
    assert.ok([...x.w.document.querySelectorAll('.item__photo img')].every(img=>img.getAttribute('src').includes('assets/img/plats/freyming/')));
    const card=x.$('.item[data-id="freyming--napolitaine"]');assert.match(card.querySelector('.item__formats').textContent,/29 cm · 8,00.*40 cm · 16,00.*40.?[x×].?60 cm · 23,00/);
    const line=[...card.querySelectorAll('.item__options li')].find(li=>li.textContent.startsWith('En calzone'));assert.match(line.textContent,/29.cm.: \+1,00.*40.cm.: \+2,00.*40.?[x×].?60.cm.: \+2,00/);

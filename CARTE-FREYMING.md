@@ -76,14 +76,16 @@ Le mécanisme `unavailableFormats` (un choix déclaré « non proposé » dans u
 
 ## Visuels
 
-Soixante et onze plats illustrés existent aussi à Forbach (les soixante-dix d’origine et la mousse au chocolat, ajoutée le 10 décembre 2026) : leur illustration Forbach est copiée à l’identique dans `web/assets/img/plats/freyming/<slug>.jpg` (le générateur supprime de ce dossier tout fichier qui n’est le visuel d’aucun produit, et `--check` le signale). Ce sont des visuels d’illustration générés. Ce sont les visuels du plat de même nom à Forbach, pas des photos des plats de Freyming : pour huit d’entre eux la composition imprimée diffère un peu de celle de Forbach (Sicilienne, Bacon, Kansas, escalopes parmigiana et curry, salades César et Saumon, pizza Nutella — « Pizza dessert » sur le dépliant — dont le visuel montre une pizza Nutella à la banane) : le texte fait foi.
+Soixante-douze plats illustrés existent aussi à Forbach (les soixante-dix d’origine, la mousse au chocolat ajoutée le 10 décembre 2026 et la Sucuk n° 27, dont le visuel fourni par le propriétaire est rangé à Forbach) : leur illustration Forbach est copiée à l’identique dans `web/assets/img/plats/freyming/<slug>.jpg` (le générateur supprime de ce dossier tout fichier qui n’est le visuel d’aucun produit, et `--check` le signale). Ce sont des visuels d’illustration générés. Ce sont les visuels du plat de même nom à Forbach, pas des photos des plats de Freyming : pour huit d’entre eux la composition imprimée diffère un peu de celle de Forbach (Sicilienne, Bacon, Kansas, escalopes parmigiana et curry, salades César et Saumon, pizza Nutella — « Pizza dessert » sur le dépliant — dont le visuel, remplacé le 10 décembre 2026 par l’image carrée fournie par le propriétaire, montre Nutella, crème dessert et banane, légendé « Exemple avec banane. ») : le texte fait foi.
 
-**Photo à fournir** — quatre plats propres à Freyming n’ont aucun visuel et n’empruntent celui d’aucun autre plat (fiche sans image sur le site, `imageUrl` nul côté serveur, cadre neutre dans l’application) :
+**Visuels fournis par le propriétaire** — jusqu’au 10 décembre 2026, quatre plats imprimés seulement à Freyming n’avaient aucun visuel (« photo à fournir ») et n’empruntaient celui d’aucun autre plat. Ce jour-là, le propriétaire a envoyé les images (`reponses-proprietaire.json`, message-c2, un fichier sans texte) ; d’après son message précédent, il les a générées lui-même à partir de `docs/carte-2026-12/PROMPTS-PHOTOS.md` (lecture). Elles sont publiées réduites de 1254 × 1254 à 768 × 768 pixels, et le contenu des fichiers publiés est comparé par `--check` à l’empreinte consignée dans le fichier de réponses. Plus aucun plat de Freyming n’est sans visuel :
 
-- n° 27 Sucuk (`freyming--sucuk`) — sans photo à Forbach aussi (`forbach--sucuk`) depuis la réponse B5
-- Flamm Carbo (`freyming--flamm-carbo`)
-- Salade Parisienne (`freyming--salade-parisienne`)
-- Lambrusco 75 cl (`freyming--lambrusco`)
+- n° 27 Sucuk (`freyming--sucuk`) — copie à l’identique du visuel de Forbach (`forbach--sucuk`), comme les autres plats communs
+- Flamm Carbo (`freyming--flamm-carbo`) — visuel propre à Freyming, `web/assets/img/plats/freyming/flamm-carbo.jpg`
+- Salade Parisienne (`freyming--salade-parisienne`) — visuel propre à Freyming, `salade-parisienne.jpg`
+- Lambrusco 75 cl (`freyming--lambrusco`) — visuel propre à Freyming, `lambrusco.jpg`
+
+Les trois visuels propres à Freyming sont déclarés dans la table `SLUGS` de `tools/build-freyming-catalogue.cjs` (marque `PROPRE`) : le générateur vérifie que le fichier existe et ne le copie de nulle part. Ce sont, comme les autres, des visuels d’illustration générés. Un plat qui se retrouverait sans visuel garderait une fiche avec un cadre vide (« Pas encore de photo ») sur le site, `imageUrl` nul côté serveur et un cadre neutre dans l’application.
 
 Les 44 visuels du catalogue provisoire (`web/assets/img/plats/*.jpg` et leurs `Dish_*.imageset`) ont été retirés.
 

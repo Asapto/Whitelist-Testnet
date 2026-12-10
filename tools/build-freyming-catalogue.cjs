@@ -19,7 +19,16 @@
 
    Usage :
      node tools/build-freyming-catalogue.cjs           écrit le catalogue et copie les visuels repris de Forbach
-     node tools/build-freyming-catalogue.cjs --check   n'écrit rien ; code de sortie 1 si le fichier diffère
+     node tools/build-freyming-catalogue.cjs --check   n'écrit rien ; code de sortie 1 si le fichier diffère, si un
+                                                       visuel repris n'est plus la copie de celui de Forbach, ou si
+                                                       le dossier Freyming contient un fichier qui n'est le visuel
+                                                       d'aucun produit
+
+   Visuels : un plat vendu aussi à Forbach reprend le visuel de Forbach, copié à l'identique. Un plat propre à
+   Freyming (table SLUGS, marque PROPRE) a son propre fichier dans le dossier Freyming, fourni par le propriétaire
+   le 10 décembre 2026 (reponses-proprietaire.json, message-c2) ; l'outil ne le copie pas : il vérifie qu'il existe
+   et que son contenu est celui dont l'empreinte SHA-256 est consignée dans ce fichier (visuels_recus). Avec --check,
+   la même comparaison porte sur les sept fichiers publiés issus de cet envoi (code de sortie 1 sinon).
 
    Aucun prix, ingrédient ou fait commercial n'est écrit ici en dur : tout montant vient du catalogue ou,
    pour le 40x60 cm du calzone et de la pâte épaisse, de la réponse datée du propriétaire.
@@ -27,7 +36,7 @@
 'use strict';
 const fs = require('node:fs');
 const path = require('node:path');
-const { sharedOptions, ownerRules, readSources, formatGroup: sharedFormatGroup, minimumPriceCents, nameList, FORMAT_LABELS } = require('./options-communes.cjs');
+const { sharedOptions, ownerRules, readSources, alteredReceivedVisuals, formatGroup: sharedFormatGroup, minimumPriceCents, nameList, FORMAT_LABELS } = require('./options-communes.cjs');
 
 const ROOT = path.resolve(__dirname, '..');
 const TEMPLATE = path.join(ROOT, 'web/assets/data/menu.json');
@@ -37,15 +46,18 @@ const SECTOR = 'merlebach';
 const PREFIX = 'freyming--';
 const PHOTO_DIR = 'assets/img/plats/freyming';
 
+/* Visuel propre à Freyming : le fichier <slug>.jpg est déposé dans le dossier Freyming, il n'est copié de nulle part. */
+const PROPRE = Symbol('visuel propre à Freyming');
 /* Plats hors pizzas : [identifiant du catalogue, slug Freyming, produit Forbach dont le visuel est repris].
-   null = plat propre à Freyming, sans visuel (« photo à fournir »). Les pizzas sont appariées par numéro. */
+   PROPRE = plat propre à Freyming, avec son propre visuel. null = plat sans visuel (aucun aujourd'hui : jusqu'au
+   10 décembre 2026, c'était le cas des trois plats marqués PROPRE). Les pizzas sont appariées par numéro. */
 const SLUGS = [
   ['flamm-flamm', 'flamm', 'forbach--flamm-tradition'],
   ['flamm-gratinee', 'flamm-gratinee', 'forbach--flamm-gratinee'],
   ['flamm-forestiere', 'flamm-forestiere', 'forbach--flamm-forestiere'],
   ['flamm-provencale', 'flamm-provencale', 'forbach--flamm-provencale'],
   ['flamm-raclette', 'flamm-raclette', 'forbach--flamm-raclette'],
-  ['flamm-carbo', 'flamm-carbo', null],
+  ['flamm-carbo', 'flamm-carbo', PROPRE],
   ['flamm-saumon', 'flamm-saumon', 'forbach--flamm-saumon'],
   ['flamm-poulet', 'flamm-poulet', 'forbach--flamm-poulet'],
   ['flamm-saint-jacques', 'flamm-saint-jacques', 'forbach--flamm-saint-jacques'],
@@ -63,7 +75,7 @@ const SLUGS = [
   ['salade-kebab', 'salade-kebab', 'forbach--salade-kebab'],
   ['salade-poulet-marine', 'salade-poulet-marine', 'forbach--salade-poulet-marine-chaud'],
   ['salade-saumon', 'salade-saumon', 'forbach--salade-saumon'],
-  ['salade-parisienne', 'salade-parisienne', null],
+  ['salade-parisienne', 'salade-parisienne', PROPRE],
   ['specialite-arancina-a-la-viande', 'arancini-viande', 'forbach--arancina-viande'],
   ['specialite-lasagnes-bolognaise', 'lasagnes-bolognaise', 'forbach--lasagnes-bolognaise'],
   ['dessert-pizza-nutella', 'pizza-dessert', 'forbach--pizza-nutella'],
@@ -78,7 +90,7 @@ const SLUGS = [
   ['boisson-desperados-33-cl', 'desperados', 'forbach--desperados'],
   ['boisson-vin-rose-75-cl', 'vin-rose', 'forbach--vin-rose'],
   ['boisson-vin-rouge-75-cl', 'vin-rouge', 'forbach--vin-rouge'],
-  ['boisson-lambrusco-75-cl', 'lambrusco', null],
+  ['boisson-lambrusco-75-cl', 'lambrusco', PROPRE],
 ];
 /* Familles du site (identifiants de Forbach) pour chaque catégorie du catalogue. */
 const FAMILIES = { pizza: 'pizzas', flamm: 'flamms', specialite: 'specialites', viande: 'viandes', salade: 'salades', dessert: 'desserts', boisson: 'boissons' };
@@ -103,7 +115,7 @@ function build({ sources = readSources(), template = JSON.parse(fs.readFileSync(
   const forbachItems = new Map(template.categories.flatMap((category) => category.items.map((item) => [item.id, item])));
   const forbachIds = new Set(forbachItems.keys());
   const options = {};
-  const report = { sansPhoto: [], photos: [], haltesHalal: [], halalRepris: [], renommes: [], ajoutes: [], compositions: [] };
+  const report = { sansPhoto: [], photos: [], visuelsPropres: [], haltesHalal: [], halalRepris: [], renommes: [], ajoutes: [], compositions: [] };
 
   /* ---------- groupes d'options ---------- */
   const group = (label, extra, choix) => ({ label, kind: 'standard', isRequired: false, minChoices: 0, maxChoices: 1, defaut: null, ...extra, choix });
@@ -162,6 +174,13 @@ function build({ sources = readSources(), template = JSON.parse(fs.readFileSync(
   const usedSources = new Set();
   const photo = (item, productSlug, forbachId) => {
     if (!forbachId) { report.sansPhoto.push(`${item.nom} (${PREFIX}${productSlug})`); return; }
+    if (forbachId === PROPRE) {
+      item.image = `${PHOTO_DIR}/${productSlug}.jpg`;
+      item.image_alt = `${item.nom} — visuel d’illustration`;
+      need(fs.existsSync(path.join(WEB, item.image)), `visuel propre à Freyming introuvable : ${item.image}`);
+      report.visuelsPropres.push(item.image);
+      return;
+    }
     const source = forbachItems.get(forbachId);
     need(source && source.image && fs.existsSync(path.join(WEB, source.image)), `visuel Forbach introuvable pour ${forbachId}`);
     need(!usedSources.has(forbachId), `visuel ${forbachId} attribué deux fois`);
@@ -217,6 +236,9 @@ function build({ sources = readSources(), template = JSON.parse(fs.readFileSync(
         productSlug = slug(local.nom);
         const match = [...forbachItems.values()].find((entry) => entry.numero === source.numero);
         if (source.disponible.forbach) { need(match, `pizza Forbach n° ${source.numero}`); forbachId = match.id; }
+        /* n° 27 Sucuk (réponse B5) : imprimée seulement à Freyming, vendue aussi à Forbach, qui en porte le visuel
+           (fourni par le propriétaire, message-c2). Repris comme les autres ; celui de la Carbo ne l'est jamais. */
+        else if (source.id === owner.number27.product.id && match && match.id === owner.number27.forbachId && match.image) forbachId = match.id;
         item.numero = source.numero;
       } else {
         need(explicit.has(source.id), `plat sans correspondance : ${source.id}`);
@@ -296,7 +318,7 @@ function build({ sources = readSources(), template = JSON.parse(fs.readFileSync(
         need(fruits, 'fruits de la pizza dessert');
         /* « poire, banane, ananas, pomme ou fraise (selon saison) » : un fruit au choix (hypothèse sur le nombre). */
         options['fruit-pizza-dessert'] = group('Fruit au choix (selon saison)', { isRequired: true, minChoices: 1 }, fruits[1].split(/, | ou /).map((name) => choice(slug(name), cap(name), 0)));
-        /* Le visuel repris de Forbach montre une pizza Nutella à la banane. */
+        /* Le visuel repris de Forbach (pizza carrée, fournie par le propriétaire, message-c2) montre de la banane. */
         item.image_exemple = 'Exemple avec banane.';
         keys.push('fruit-pizza-dessert');
       }
@@ -365,7 +387,7 @@ function build({ sources = readSources(), template = JSON.parse(fs.readFileSync(
   const addedNames = Object.values(families).flat().filter((item) => owner.desserts.added.has(item.ref_carte)).map((item) => item.nom);
   need(addedNames.length === owner.desserts.added.size, 'produit ajouté par le propriétaire introuvable');
   const menu = {
-    _commentaire: `Carte du restaurant de Freyming, générée par tools/build-freyming-catalogue.cjs à partir du relevé du dépliant Freyming (docs/carte-2026-12/catalogue.json). Ne pas modifier à la main. Le calzone et la pâte épaisse en 40x60 cm (+ 2 €) ne sont pas imprimés : ils viennent de la réponse du propriétaire du 10 décembre 2026 (docs/carte-2026-12/reponses-proprietaire.json). Par décision du propriétaire du même jour (réponses A6, A7 et A10), la pizza n° 29 Spéciale (base sauce tomate ou crème, fromage, jusqu’à 3 ingrédients inclus, supplément au-delà), la marque « Viande halal » et trois noms (Pizza Nutella, Arancini, Poulet mariné) sont les mêmes qu’à Forbach et ne suivent plus le dépliant sur ces points. Réponses A11 à B13 du même jour : les prix du dépliant Freyming sont confirmés par le propriétaire (B1) ; la Sicilienne est avec huile piquante (B9) ; la mousse au chocolat est ajoutée au prix du dépliant Forbach, à confirmer (B10) ; l’escalope parmigiana mentionne la mozzarella (B11) ; le pepperoni de la n° 1 est du saucisson (B13) ; les frais de livraison suivent le barème par paliers donné par le propriétaire, ${owner.delivery.minimumPhrase} (B12, B13). tarifs_valides reste false : commandes et paiements restent fermés sur ce site tant qu’ils ne sont pas activés ; la commande en ligne existante est celle d’ocadre.com (A12, secteurs[].espace_client). Le bloc « commande » est repris tel quel de menu.json. Les intitulés et identifiants de familles sont ceux de Forbach. Hypothèses et plats sans photo : CARTE-FREYMING.md.`,
+    _commentaire: `Carte du restaurant de Freyming, générée par tools/build-freyming-catalogue.cjs à partir du relevé du dépliant Freyming (docs/carte-2026-12/catalogue.json). Ne pas modifier à la main. Le calzone et la pâte épaisse en 40x60 cm (+ 2 €) ne sont pas imprimés : ils viennent de la réponse du propriétaire du 10 décembre 2026 (docs/carte-2026-12/reponses-proprietaire.json). Par décision du propriétaire du même jour (réponses A6, A7 et A10), la pizza n° 29 Spéciale (base sauce tomate ou crème, fromage, jusqu’à 3 ingrédients inclus, supplément au-delà), la marque « Viande halal » et trois noms (Pizza Nutella, Arancini, Poulet mariné) sont les mêmes qu’à Forbach et ne suivent plus le dépliant sur ces points. Réponses A11 à B13 du même jour : les prix du dépliant Freyming sont confirmés par le propriétaire (B1) ; la Sicilienne est avec huile piquante (B9) ; la mousse au chocolat est ajoutée au prix du dépliant Forbach, à confirmer (B10) ; l’escalope parmigiana mentionne la mozzarella (B11) ; le pepperoni de la n° 1 est du saucisson (B13) ; les frais de livraison suivent le barème par paliers donné par le propriétaire, ${owner.delivery.minimumPhrase} (B12, B13). tarifs_valides reste false : commandes et paiements restent fermés sur ce site tant qu’ils ne sont pas activés ; la commande en ligne existante est celle d’ocadre.com (A12, secteurs[].espace_client). Le bloc « commande » est repris tel quel de menu.json. Les intitulés et identifiants de familles sont ceux de Forbach. Visuels : ceux de Forbach pour les plats communs, copiés à l’identique ; visuels propres à Freyming pour la flamm Carbo, la salade Parisienne et le Lambrusco, fournis par le propriétaire le 10 décembre 2026 (message-c2). Hypothèses : CARTE-FREYMING.md.`,
     tarifs_valides: false,
     frais_livraison_valides: owner.delivery.confirmed,
     mention_prix: owner.notices[SECTOR] + addedNames.map((name) => ` ${name} : prix de la carte de Forbach, à confirmer.`).join(''),
@@ -397,23 +419,26 @@ if (require.main === module) {
   const stale = report.photos.filter(({ from, to }) => !fs.existsSync(path.join(WEB, to)) || !fs.readFileSync(path.join(WEB, to)).equals(fs.readFileSync(path.join(WEB, from))));
   /* Un fichier du dossier Freyming qui n'est le visuel d'aucun produit : signalé par --check, supprimé à l'écriture. */
   const photoDir = path.join(WEB, PHOTO_DIR);
-  const expected = new Set(report.photos.map(({ to }) => path.basename(to)));
+  const expected = new Set([...report.photos.map(({ to }) => to), ...report.visuelsPropres].map((to) => path.basename(to)));
   const orphans = fs.existsSync(photoDir) ? fs.readdirSync(photoDir).filter((name) => !expected.has(name)) : [];
   /* b21 : la phrase de paiement de la page Livraison est celle du fichier de réponses (comparée, ou écrite). */
   const payment = ownerRules().payment;
+  /* Visuels envoyés par le propriétaire (message-c2) : contenu comparé à l'empreinte consignée dans le fichier de réponses. */
+  const altered = () => alteredReceivedVisuals(readSources().answers, WEB);
   if (process.argv.includes('--check')) {
-    if (current !== text || stale.length || orphans.length || !payment.page()) { console.error('menu-autres.json, les visuels Freyming ou la phrase de paiement de livraison.html ne sont plus à jour : relancer node tools/build-freyming-catalogue.cjs'); process.exit(1); }
+    if (current !== text || stale.length || orphans.length || altered().length || !payment.page()) { console.error('menu-autres.json, les visuels Freyming ou la phrase de paiement de livraison.html ne sont plus à jour : relancer node tools/build-freyming-catalogue.cjs'); process.exit(1); }
   } else {
     fs.writeFileSync(OUTPUT, text);
     payment.page({ write: true });
     fs.mkdirSync(path.join(WEB, PHOTO_DIR), { recursive: true });
     for (const { from, to } of report.photos) fs.copyFileSync(path.join(WEB, from), path.join(WEB, to));
     for (const name of orphans) fs.rmSync(path.join(photoDir, name));
+    need(!altered().length, `visuel fourni par le propriétaire modifié ou absent (empreinte de reponses-proprietaire.json) : ${altered().join(', ')}`);
   }
   console.log(JSON.stringify({ produits: menu.categories.reduce((total, category) => total + category.items.length, 0),
     familles: Object.fromEntries(menu.categories.map((category) => [category.id, category.items.length])),
-    visuels: report.photos.length, sansPhoto: report.sansPhoto, etoileHalalNonRelayee: report.haltesHalal,
+    visuels: report.photos.length + report.visuelsPropres.length, visuelsPropres: report.visuelsPropres, sansPhoto: report.sansPhoto, etoileHalalNonRelayee: report.haltesHalal,
     halalReprisDeForbach: report.halalRepris, renommes: report.renommes, ajoutes: report.ajoutes, compositions: report.compositions }, null, 1));
 }
 
-module.exports = { build, OUTPUT, PHOTO_DIR, SLUGS };
+module.exports = { build, OUTPUT, PHOTO_DIR, SLUGS, PROPRE };

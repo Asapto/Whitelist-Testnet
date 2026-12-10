@@ -104,7 +104,9 @@
     note.className = "fineprint menu-photo-note";
     /* la mention sous les prix vient de la carte (mention_prix, écrite par les outils depuis les réponses du propriétaire) */
     /* carte.html ([data-tarifs-notice]) et commander.html (#tarifs-notice) l'affichent déjà : une seule fois, pas deux */
-    note.textContent = (MENU.mention_prix && !document.querySelector("[data-tarifs-notice], #tarifs-notice") ? MENU.mention_prix + " " : "") + (activeRestaurant === "forbach" ? "Visuels d’illustration ; compositions et boissons au choix peuvent varier. Un plat sans visuel n’a pas encore de photo." : "Visuels d’illustration ; un plat sans visuel n’a pas encore de photo.");
+    /* « pas encore de photo » n'est dit que si la carte affichée a vraiment un plat sans visuel (aucun depuis le 10 décembre 2026) */
+    var sansVisuel = MENU.categories.some(function (c) { return c.items.some(function (it) { return !productPhoto(it.image); }); });
+    note.textContent = (MENU.mention_prix && !document.querySelector("[data-tarifs-notice], #tarifs-notice") ? MENU.mention_prix + " " : "") + (activeRestaurant === "forbach" ? "Visuels d’illustration ; compositions et boissons au choix peuvent varier." + (sansVisuel ? " Un plat sans visuel n’a pas encore de photo." : "") : "Visuels d’illustration" + (sansVisuel ? " ; un plat sans visuel n’a pas encore de photo." : "."));
     anchor.parentNode.insertBefore(note, anchor);
   }
   function tel(s) { return esc(String(s).replace(/ /g, NBSP)); }
@@ -799,7 +801,7 @@
     var hasOpts = (it.optionGroups || []).length > 0;
     var showPrice = true;
     var photo = productPhoto(it.image);
-    /* plat sans visuel (n° 27 Sucuk…) : la fiche garde la même forme, avec un cadre vide qui le dit, au lieu d'un trou dans la rangée */
+    /* plat sans visuel (aucun aujourd'hui ; ce fut le cas du n° 27 Sucuk jusqu'au 10 décembre 2026) : la fiche garde la même forme, avec un cadre vide qui le dit, au lieu d'un trou dans la rangée */
     var vide = photo ? "" : '<div class="item__photo item__photo--vide"><span class="micro">Pas encore de photo</span></div>';
     return '<article class="item item--photo' + (readOnly ? " item--lecture" : "") + (photo ? "" : " item--sans-visuel") + '" data-id="' + esc(it.id) + '" data-name="' + esc(norm(it.nom + " " + it.desc)) + '">' +
       (photo ? '<div class="item__photo"><img src="' + esc(photo) + '" alt="' + T(it.image_alt || it.nom) + '" width="768" height="768" loading="lazy" decoding="async"></div>' : vide) +
