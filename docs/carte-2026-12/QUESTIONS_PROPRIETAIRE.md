@@ -37,7 +37,7 @@ Les dépliants impriment trois tarifs (« légumes », « viande / poisson », �
 
 > **Réponse du 10 décembre 2026 (partielle, appliquée).** Forbach reprend les options de Freyming (« Options seulement ») : ses suppléments suivent donc les trois tarifs imprimés à Freyming, fromages avec les légumes (1 / 2 / 3 €), noix de Saint-Jacques et escargots avec le saumon (3 / 6 / 9 €). **Toujours ouvert** : la liste des ingrédients vendus en supplément (`supplements-ingredients.json`, proposée par le site), le supplément « sauce », l’œuf.
 >
-> **Réponses du 10 décembre 2026 (consignées).** « b15 les suppléments sont les mêmes dans les deux restaurants » : c’était déjà le cas sur le site, rien ne change. « b16 le supplément sauce est à 1 € », précisé « 1 € toutes tailles » ; pour la liste des sauces : « Je donne la liste ». Le prix est consigné ; aucun supplément sauce n’est proposé en ligne tant que la liste n’est pas fournie. **Toujours ouvert** : la liste des sauces (attendue), la liste des ingrédients, l’œuf. « b17 (je dois voir avec le gérant » : en attente, sujet exact non établi (la numérotation b14 à b17 du propriétaire ne suit pas celle de ce fichier).
+> **Réponses du 10 décembre 2026 (consignées).** « b15 les suppléments sont les mêmes dans les deux restaurants » : c’était déjà le cas sur le site, rien ne change. « b16 le supplément sauce est à 1 € », précisé « 1 € toutes tailles » ; pour la liste des sauces : « Je donne la liste ». Le prix est consigné ; aucun supplément sauce n’est proposé en ligne tant que la liste n’est pas fournie. **Toujours ouvert** : la liste des sauces (attendue), la liste des ingrédients, l’œuf. « b17 (je dois voir avec le gérant » : porte sur les photos des dépliants, voir B17.
 
 ### A6. Pizza n° 29 « Spéciale » : quels ingrédients ?
 Le dépliant dit seulement « 4 ingrédients au choix ». Le site propose les garnitures imprimées sur les autres pizzas de la carte du secteur, sans le saumon ni les sauces, au prix imprimé quel que soit le choix, et écrit « Le restaurant confirme vos quatre ingrédients au téléphone ». À confirmer : la liste admise, les ingrédients exclus ou avec supplément, le même ingrédient en double ou non.
@@ -166,6 +166,8 @@ Les dépliants impriment « 29 cm », « 40 cm » et « 40x60 cm » sans le mot 
 Mention imprimée : « Photographies non contractuelles. Crédits photos : Arobase Design, O’Cadre, 123RF. » 123RF est une banque d’images. Quelles photos sont celles des plats de la maison (les pizzas et flamms légendées par numéro ou par nom le semblent), lesquelles viennent de la banque d’images ? Sans réponse, un recadrage ne peut pas être présenté comme la photo du plat servi.
 
 > **Réponse du 10 décembre 2026, voir A11.** « a11 les photos sont à nous ». **Toujours ouvert** : la mention « 123RF ».
+>
+> **10 décembre 2026, en attente.** « b17 (je dois voir avec le gérant », précisé ensuite : « b17 c'est les photos des dépliants ». Le propriétaire voit avec le gérant ; rien n’est conclu d’ici là.
 
 ### B18. Flamm Forestière 40x60 à Forbach
 24 € imprimé, soit le même prix que la Gratinée (24 €) alors que la Forestière est plus chère dans les deux autres tailles. Lu identique par les deux lecteurs et relu sur le scan : coquille du dépliant ou prix réel ?

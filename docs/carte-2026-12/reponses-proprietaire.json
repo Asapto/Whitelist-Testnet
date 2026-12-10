@@ -190,7 +190,14 @@
    "id": "message-b17",
    "date": "2026-12-10",
    "texte": "b17 (je dois voir avec le gérant",
-   "note": "Texte reçu tel quel. En attente : le propriétaire doit voir avec le gérant. Sa numérotation b14 à b16 ne suit pas celle du fichier de questions ; le sujet exact de « b17 » n’est donc pas établi (dans le fichier, B17 porte sur les photos des dépliants). Aucune conclusion n’en est tirée."
+   "note": "Texte reçu tel quel. En attente : le propriétaire doit voir avec le gérant. Sujet précisé par lui le même jour (message-b17-precision) : les photos des dépliants, soit la question B17 du fichier de questions."
+  },
+  {
+   "id": "message-b17-precision",
+   "date": "2026-12-10",
+   "question": "Sur quelle question porte votre b17 ?",
+   "texte": "b17 c'est les photos des dépliants",
+   "note": "Texte reçu. Précise le sujet de message-b17 ; la réponse de fond reste en attente du gérant."
   }
  ],
  "decisions": {
@@ -617,6 +624,6 @@
   "Napolitaine (réponse B13) : saucisson piquant ou non ? La pizza ne porte pas la marque « épicé ».",
   "Livraison (réponses B12, B13, « oui » et b14 : pas de minimum de commande) : bornes 25, 30, 35 et 40 € incluses dans le palier supérieur (lecture du site) ; montants intermédiaires issus de l’exemple de la question ; zones et communes livrées toujours non confirmées, « sur secteur » / « hors secteur » du dépliant Freyming non repris.",
   "Horaires (réponse B3) : heures des services non précisées. Siège (réponse B4) : « 18 rue François, 57800 Freyming-Merlebach » non mentionné.",
-  "« b17 (je dois voir avec le gérant » : en attente du propriétaire ; sujet exact non établi (sa numérotation ne suit pas celle du fichier de questions)."
+  "Photos des dépliants (B17) : « b17 (je dois voir avec le gérant », précisé « b17 c'est les photos des dépliants ». En attente du gérant : quelles photos sont celles de la maison, lesquelles viennent de la banque d’images 123RF. Le site n’utilise aucune photo des dépliants."
  ]
 }
