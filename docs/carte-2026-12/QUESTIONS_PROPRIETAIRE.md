@@ -172,6 +172,8 @@ Mention imprimée : « Photographies non contractuelles. Crédits photos : Aroba
 ### B18. Flamm Forestière 40x60 à Forbach
 24 € imprimé, soit le même prix que la Gratinée (24 €) alors que la Forestière est plus chère dans les deux autres tailles. Lu identique par les deux lecteurs et relu sur le scan : coquille du dépliant ou prix réel ?
 
+> **Réponse du 10 décembre 2026 (déjà appliquée).** « b18 la flamm forestière 40x60 est à 27,50 € ». C’est le prix imprimé à Freyming, que Forbach affiche depuis la réponse B1 ; le 24 € du dépliant de Forbach n’est plus appliqué. Rien ne change sur le site.
+
 ### B19. Sauces Rustico et Scampi
 « pignons de pain » est imprimé (Forbach, Saint-Avold) : probablement « pignons de pin ». À Betting, la composition de Rustico est plus courte (« pesto tomate séchée, jambon de Parme ») et un seul « + 5 € » est imprimé entre les lignes Rustico et Scampi : vaut-il pour les deux ? Les neuf autres sauces n’ont aucune composition imprimée. Prix des pâtes : « PÂTES 9,80 € + 1 SAUCE (+ 1 € à + 5 €) + 1 FROMAGE » est lu comme 9,80 € plus le montant de la sauce, premier fromage sans supplément (donc 10,80 € au minimum) : est-ce bien ainsi que le restaurant facture ?
 

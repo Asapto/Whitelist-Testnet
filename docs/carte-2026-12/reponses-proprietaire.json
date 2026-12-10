@@ -198,6 +198,12 @@
    "question": "Sur quelle question porte votre b17 ?",
    "texte": "b17 c'est les photos des dépliants",
    "note": "Texte reçu. Précise le sujet de message-b17 ; la réponse de fond reste en attente du gérant."
+  },
+  {
+   "id": "message-b18",
+   "date": "2026-12-10",
+   "texte": "b18 la flamm forestière 40x60 est à 27,50 €",
+   "note": "Texte reçu. Répond à la question B18. 27,50 € est le prix imprimé à Freyming, déjà appliqué à Forbach depuis la réponse B1 (plats communs) : rien ne change sur le site."
   }
  ],
  "decisions": {
@@ -605,6 +611,18 @@
     "Liste des sauces vendues en supplément : attendue du propriétaire.",
     "Liste des ingrédients vendus en supplément (supplements-ingredients.json) : toujours une proposition du site."
    ]
+  },
+  "flamm_forestiere": {
+   "restaurants": [
+    "forbach",
+    "merlebach"
+   ],
+   "sources": [
+    "message-b18"
+   ],
+   "format": "40x60 cm",
+   "prix_euros": 27.5,
+   "lecture": "Mots du propriétaire : « la flamm forestière 40x60 est à 27,50 € ». Le dépliant de Forbach imprime 24 € (même prix que la Gratinée) ; celui de Freyming imprime 27,50 €. Les deux cartes affichaient déjà 27,50 € depuis la réponse B1 : la réponse confirme ce prix, aucun fichier de carte ne change."
   }
  },
  "non_tranche": [
