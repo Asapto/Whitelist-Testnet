@@ -22,6 +22,11 @@
    Réponse b20 du même jour : la Pizza Nutella est en trois tailles dans les deux restaurants ; ownerRules() dit quel
    produit de Forbach prend les tailles imprimées à Freyming (prices.adopted).
 
+   Réponses b21 à b26 du même jour : ownerRules().pasta donne le nom unique d'une forme (« Penne Rigate ») et d'une
+   sauce (« Poulet mariné crème champignons »), la composition commune de la sauce Rustico (« pignons de pin ») et
+   vérifie le prix des pâtes (9,80 € + la sauce) ; ownerRules().payment porte la phrase de la page Livraison,
+   que les deux outils comparent (--check) ou écrivent dans web/livraison.html (payment.page).
+
    Utilisé par tools/build-freyming-catalogue.cjs (menu-autres.json) et tools/build-forbach-options.cjs (menu.json). */
 'use strict';
 const fs = require('node:fs');
@@ -32,6 +37,7 @@ const CATALOGUE = path.join(ROOT, 'docs/carte-2026-12/catalogue.json');
 const ANSWERS = path.join(ROOT, 'docs/carte-2026-12/reponses-proprietaire.json');
 const INGREDIENTS = path.join(ROOT, 'docs/carte-2026-12/supplements-ingredients.json');
 const SPECIALE = path.join(ROOT, 'docs/carte-2026-12/speciale-ingredients.json');
+const DELIVERY_PAGE = path.join(ROOT, 'web/livraison.html');
 /* Restaurant dont le dépliant imprime ces options ; l'autre les reprend (réponse du propriétaire). */
 const REFERENCE = 'merlebach';
 const FORMATS = ['29', '40', '40x60'];
@@ -330,6 +336,73 @@ function ownerRules({ catalogue, answers, speciale } = readSources()) {
     && shipping.remplace.seuil_de_gratuite_abandonne !== tiers.at(-1).des, 'décision sur la livraison');
   const delivery = { block: () => ({ minimum: minimumOrder, paliers: tiers.map((tier) => ({ ...tier })) }), confirmed: shipping.confirme, minimum: minimumOrder, minimumPhrase: minimumOrder ? `minimum de commande de ${euroText(minimumOrder)}` : 'sans minimum de commande', tiers, sentence: deliverySentence(tiers), basis: shipping.montant_de_reference };
 
+  /* b22 à b26 — pâtes fraîches. Tout vient du relevé et du fichier de réponses :
+     - b22, b23 : un seul nom dans les deux restaurants pour une forme et une sauce, celui que Freyming imprime ;
+     - b24, b25 : sauce Rustico, même composition dans les deux restaurants = le texte imprimé d'un dépliant
+       (composition_reprise_de), avec la correction d'orthographe du propriétaire ; l'autre texte doit en être un
+       sous-ensemble ; le champ « composition » du fichier de réponses sert de contrôle ;
+     - b26 : « 9,80 € + la sauce » confirme le prix affiché ; rien n'est modifié, on vérifie.
+     Les identifiants des choix ne changent pas : un panier enregistré reste valable. */
+  const printedPasta = catalogue.pates_fraiches;
+  const pastaSauce = (id) => { const found = printedPasta.sauces.filter((entry) => entry.id === id && RESTAURANTS.every((restaurant) => soldAt(entry, restaurant))); need(found.length === 1, `sauce du relevé : ${id}`); return found[0]; };
+  const pastaNaming = cited(decisions.noms_pates, 'noms_pates');
+  const pastaPricing = cited(decisions.prix_pates, 'prix_pates');
+  const pastaBase = printedPasta.bases.find((entry) => entry.id === pastaPricing.base);
+  need(pastaBase && Array.isArray(pastaBase.formes), 'base des pâtes du relevé');
+  const referenceShapes = ((pastaBase.par_secteur || {})[pastaNaming.noms_repris_de] || {}).formes || pastaBase.formes;
+  const shapeNames = new Map(Object.entries(pastaNaming.formes));
+  const sauceNames = new Map(Object.entries(pastaNaming.sauces));
+  need(both(pastaNaming) && pastaNaming.noms_repris_de === REFERENCE && shapeNames.size && sauceNames.size
+    && [...shapeNames].every(([printed, name]) => pastaBase.formes.includes(printed) && referenceShapes[pastaBase.formes.indexOf(printed)] === name)
+    && [...sauceNames].every(([id, name]) => (pastaSauce(id).par_secteur[REFERENCE] || {}).nom_imprime === name), 'noms des pâtes : chaque nom doit être celui que Freyming imprime');
+  const rustico = cited(decisions.sauce_rustico, 'sauce_rustico');
+  const rusticoSauce = pastaSauce(rustico.sauce);
+  const printedDetail = (sauce, restaurant) => (sauce.par_secteur[restaurant] || {}).detail_imprime || sauce.detail_imprime;
+  const taken = printedDetail(rusticoSauce, rustico.composition_reprise_de);
+  const { imprime: misprint, corrige: corrected } = rustico.correction || {};
+  const printedParts = (id) => (printedDetail(rusticoSauce, id) || '').split(', ');
+  /* La correction porte sur un ingrédient imprimé par un des deux dépliants ; elle ne s'applique que si le texte
+     repris porte la faute (le texte court de Freyming ne la porte pas : il est alors repris tel quel). */
+  need(both(rustico) && RESTAURANTS.includes(rustico.composition_reprise_de) && taken && misprint && corrected && misprint !== corrected
+    && RESTAURANTS.some((id) => printedParts(id).includes(misprint)) && taken.split(', ').filter((part) => part === misprint).length <= 1, 'sauce Rustico : correction introuvable dans les textes imprimés');
+  const rusticoDetail = taken.split(', ').map((part) => (part === misprint ? corrected : part)).join(', ');
+  need(rusticoDetail === rustico.composition, 'sauce Rustico : le champ « composition » n’est pas le texte imprimé repris, corrigé');
+  /* Tant que le choix du texte est une lecture du site (texte_choisi_par : « site »), il doit se justifier : l'autre
+     texte imprimé est un sous-ensemble du texte repris, et le point reste listé comme ouvert. Quand le propriétaire
+     a choisi (« proprietaire »), son choix vaut tel quel. */
+  need(['site', 'proprietaire'].includes(rustico.texte_choisi_par), 'sauce Rustico : texte_choisi_par (« site » ou « proprietaire »)');
+  if (rustico.texte_choisi_par === 'site') need((rustico.points_ouverts || []).length > 0 && RESTAURANTS.every((id) => printedParts(id).every((part) => part === misprint || rusticoDetail.split(', ').includes(part))), 'sauce Rustico : la lecture du site doit reprendre le texte le plus complet et rester listée comme point ouvert');
+  const cheapestSauce = Math.min(...printedPasta.sauces.filter((entry) => RESTAURANTS.some((id) => soldAt(entry, id))).map((entry) => cents(entry.supplement)));
+  need(both(pastaPricing) && pastaPricing.confirme === true && pastaPricing.sauce_en_supplement === true && cents(pastaPricing.base_euros) === cents(pastaBase.prix)
+    && !RESTAURANTS.some((id) => ((pastaBase.par_secteur || {})[id] || {}).prix !== undefined) && cheapestSauce > 0
+    && cents(pastaPricing.minimum_euros) === cents(pastaBase.prix) + cheapestSauce, 'prix des pâtes : la réponse du propriétaire et le relevé diffèrent');
+  const pasta = {
+    baseId: pastaBase.id,
+    minimumCents: cents(pastaBase.prix) + cheapestSauce,
+    /* Nom affiché d'une forme imprimée, d'une sauce du relevé (null : le nom imprimé reste). */
+    shape: (printed) => shapeNames.get(printed) || printed,
+    sauceName: (sauce) => sauceNames.get(sauce.id) || null,
+    /* Composition affichée d'une sauce (null : celle que le dépliant du restaurant imprime, s'il y en a une). */
+    sauceDetail: (sauce) => (sauce.id === rusticoSauce.id ? rusticoDetail : null),
+    printedDetails: (sauce) => RESTAURANTS.map((id) => printedDetail(sauce, id)).filter(Boolean),
+    /* Légende « Exemple : penne, sauce… » : même nom de forme que dans le groupe d'options. Idempotent. */
+    example: (text) => [...shapeNames].reduce((result, [printed, name]) => result.split(lower(name)).map((part) => part.split(lower(printed)).join(lower(name))).join(lower(name)), text),
+  };
+  /* b21 — carte bancaire acceptée en livraison dans les deux restaurants : consigné ; la phrase de la page Livraison
+     (paragraphe « data-paiement-livraison ») est celle du fichier de réponses : payment.page() la compare (--check)
+     ou l'écrit. */
+  const cardOnDelivery = cited(decisions.paiement_livraison, 'paiement_livraison');
+  need(both(cardOnDelivery) && cardOnDelivery.carte_bancaire_en_livraison === true && typeof cardOnDelivery.phrase_du_site === 'string' && cardOnDelivery.phrase_du_site.trim() === cardOnDelivery.phrase_du_site && cardOnDelivery.phrase_du_site.length > 0, 'décision sur le paiement en livraison');
+  const paymentPage = ({ write = false, file = DELIVERY_PAGE } = {}) => {
+    const html = fs.readFileSync(file, 'utf8');
+    const pattern = /(<p data-paiement-livraison>)([\s\S]*?)(<\/p>)/g;
+    need([...html.matchAll(pattern)].length === 1, 'page Livraison : un seul paragraphe « data-paiement-livraison » attendu');
+    const sentence = cardOnDelivery.phrase_du_site.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    const text = html.replace(pattern, (_all, open, _old, close) => open + sentence + close);
+    if (write && text !== html) fs.writeFileSync(file, text);
+    return text === html;
+  };
+
   /* A12 — bouton vers le service de commande existant ; A11, B2, B3, B4 : réponses consignées, vérifiées par les outils. */
   const ordering = cited(decisions.commande_en_ligne, 'commande_en_ligne');
   need(both(ordering) && ordering.service_existant_en_service === true && ordering.bouton && ordering.lien === 'secteurs[].espace_client', 'décision sur la commande en ligne');
@@ -351,7 +424,7 @@ function ownerRules({ catalogue, answers, speciale } = readSources()) {
     forbach: `Prix confirmés par le propriétaire le ${frenchDate} : ceux de la carte de Freyming pour les plats communs aux deux restaurants. Les plats vendus seulement à Forbach gardent le prix de la carte de Forbach, plus ancienne. La commande n’est pas encore ouverte sur ce site.`,
     [REFERENCE]: `Prix de la carte de Freyming, confirmés par le propriétaire le ${frenchDate}. La commande n’est pas encore ouverte sur ce site.`,
   };
-  return { special, halal, names, delaiMinimumMin, prices, number27, composition, spicy, desserts, delivery, ordering: { label: ordering.bouton }, checkSectors, headOffice, notices, frenchDate };
+  return { pasta, payment: { cardOnDeliverySentence: cardOnDelivery.phrase_du_site, page: paymentPage }, special, halal, names, delaiMinimumMin, prices, number27, composition, spicy, desserts, delivery, ordering: { label: ordering.bouton }, checkSectors, headOffice, notices, frenchDate };
 }
 
 module.exports = { ownerRules, formatGroup, minimumPriceCents, nameList, withIngredient, withPrecision, deliverySentence, euroText, FORMAT_LABELS, slug, RESTAURANTS, SPECIALE, sharedOptions, readSources, REFERENCE, FORMATS, PREPARATION_KEYS, CATALOGUE, ANSWERS, INGREDIENTS };

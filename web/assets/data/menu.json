@@ -993,7 +993,7 @@
         },
         {
           "id": "creme-champignons-poulet-marine",
-          "nom": "Crème champignons - poulet mariné",
+          "nom": "Poulet mariné crème champignons",
           "priceDeltaCents": 400,
           "isDefault": false,
           "description": "Viande halal"
@@ -1015,7 +1015,7 @@
           "id": "rustico",
           "nom": "Rustico",
           "priceDeltaCents": 500,
-          "description": "Pesto tomate séchée, tomate cerise, copeaux parmesan, jambon de Parme, pignons de pain",
+          "description": "Pesto tomate séchée, tomate cerise, copeaux parmesan, jambon de Parme, pignons de pin",
           "isDefault": false
         }
       ]
@@ -1092,7 +1092,7 @@
         },
         {
           "id": "penne",
-          "nom": "Penne",
+          "nom": "Penne Rigate",
           "priceDeltaCents": 0,
           "isDefault": true
         },
@@ -3157,7 +3157,7 @@
             "fromage-inclus",
             "deuxieme-fromage"
           ],
-          "image_exemple": "Exemple : penne, sauce tomates-basilic et mozzarella."
+          "image_exemple": "Exemple : penne rigate, sauce tomates-basilic et mozzarella."
         }
       ]
     },

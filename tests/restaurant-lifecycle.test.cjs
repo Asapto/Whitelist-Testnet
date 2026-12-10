@@ -795,3 +795,155 @@ test('Réponses A11, B2, B3 et B4 : consignées, et le site dit déjà la même 
   assert.match(html('mentions-legales.html'), /<dt>Siège social<\/dt><dd>35 rue Nationale, 57800 Betting<\/dd>/);
   for (const page of fs.readdirSync(root).filter(name => name.endsWith('.html'))) assert.match(plain(html(page)), /fermé le dimanche midi, et le samedi midi à Freyming/, page);
 });
+
+test('Réponses b21 à b26 : carte bancaire en livraison, « Penne Rigate », sauce « Poulet mariné crème champignons », Rustico commune, pâtes à 9,80 € + la sauce', () => {
+  const received = {
+    'message-b21': 'b21 la carte bancaire est acceptée en livraison dans les deux restaurants',
+    'message-b22': 'b22 penne rigate dans les deux restaurants',
+    'message-b23': "b23 la sauce s'appelle poulet mariné crème champignons",
+    'message-b24': 'b24 pignons de pin',
+    'message-b25': 'b25 la rustico a la même composition dans les deux restaurants',
+    'message-b26': 'b26 le prix des pâtes est 9,80 € + la sauce',
+  };
+  for (const [id, text] of Object.entries(received)) { const message = answers.messages.find(entry => entry.id === id); assert.equal(message.texte, text, id); assert.equal(message.date, '2026-12-10', id); }
+  const sources = { paiement_livraison: ['message-b21'], noms_pates: ['message-b22', 'message-b23'], sauce_rustico: ['message-b24', 'message-b25'], prix_pates: ['message-b26'] };
+  for (const [name, ids] of Object.entries(sources)) {
+    assert.deepEqual(owner[name].sources, ids, name); assert.deepEqual(owner[name].restaurants, BOTH, name);
+    // Mots du propriétaire d'abord, lecture du site ensuite.
+    assert.match(owner[name].lecture, /^Mots du propriétaire : « /, name);
+    for (const id of ids) assert.ok(owner[name].lecture.includes(received[id].replace(/^b\d+ /, '')), `${name} cite ${id}`);
+  }
+  const pasta = leaflet.pates_fraiches;
+  const sauce = id => pasta.sauces.find(entry => entry.id === id);
+  const choiceOf = (menu, key, id) => { const found = menu.options[key].choix.filter(entry => entry.id === id); assert.equal(found.length, 1, `${key}/${id}`); return found[0]; };
+
+  // b22 — même nom de forme, celui que Freyming imprime ; les identifiants des choix ne changent pas (paniers enregistrés).
+  assert.deepEqual(owner.noms_pates.formes, { Penne: 'Penne Rigate' });
+  assert.equal(pasta.bases[0].formes[1], 'Penne'); assert.equal(pasta.bases[0].par_secteur.merlebach.formes[1], 'Penne Rigate');
+  for (const menu of [forbach, betting]) assert.deepEqual(menu.options['forme-pates'].choix.map(entry => entry.nom), ['Spaghettis', 'Penne Rigate', 'Fusilli', 'Tagliatelles', 'Gnocchis']);
+  assert.deepEqual(forbach.options['forme-pates'].choix.map(entry => entry.id), ['spaghettis', 'penne', 'fusilli', 'tagliatelles', 'gnocchis']);
+  assert.deepEqual(betting.options['forme-pates'].choix.map(entry => entry.id), ['spaghettis', 'penne-rigate', 'fusilli', 'tagliatelles', 'gnocchis']);
+  assert.deepEqual([forbach.options['forme-pates'].defaut, betting.options['forme-pates'].defaut], ['penne', 'penne-rigate']);
+  for (const items of [forbachItems, bettingItems]) assert.equal(items.find(item => /--pates-composer$/.test(item.id)).image_exemple, 'Exemple : penne rigate, sauce tomates-basilic et mozzarella.');
+
+  // b23 — même nom de sauce, celui que Freyming imprime ; identifiant, supplément et marque halal inchangés.
+  assert.deepEqual(owner.noms_pates.sauces, { 'sauce-creme-champignons-poulet-marine': 'Poulet mariné crème champignons' });
+  assert.equal(sauce('sauce-creme-champignons-poulet-marine').nom, 'Crème champignons - poulet mariné');
+  assert.equal(sauce('sauce-creme-champignons-poulet-marine').par_secteur.merlebach.nom_imprime, 'Poulet mariné crème champignons');
+  for (const menu of [forbach, betting]) {
+    const { isDefault, ...chicken } = choiceOf(menu, 'sauce-pates', 'creme-champignons-poulet-marine');
+    assert.deepEqual(chicken, { id: 'creme-champignons-poulet-marine', nom: 'Poulet mariné crème champignons', priceDeltaCents: 400, description: HALAL_LABEL });
+    assert.deepEqual(menu.options['sauce-pates'].choix.map(entry => [entry.id, entry.priceDeltaCents]), pasta.sauces.filter(entry => entry.disponible.merlebach).map(entry => [entry.id.replace(/^sauce-/, ''), cents(entry.supplement)]));
+  }
+  assert.deepEqual(forbach.options['sauce-pates'].choix.map(entry => entry.nom), betting.options['sauce-pates'].choix.map(entry => entry.nom));
+
+  // b24, b25 — Rustico : même composition, la plus complète (Forbach), avec « pignons de pin » ; + 5 € inchangé (b19).
+  const rustico = owner.sauce_rustico;
+  assert.deepEqual([rustico.sauce, rustico.composition_reprise_de, rustico.correction], ['sauce-rustico', 'forbach', { imprime: 'pignons de pain', corrige: 'pignons de pin' }]);
+  const printed = sauce('sauce-rustico');
+  assert.equal(printed.detail_imprime, 'pesto tomate séchée, tomate cerise, copeaux parmesan, jambon de Parme, pignons de pain');
+  assert.equal(printed.par_secteur.merlebach.detail_imprime, 'pesto tomate séchée, jambon de Parme');
+  assert.equal(rustico.composition, printed.detail_imprime.replace('pignons de pain', 'pignons de pin'));
+  for (const part of printed.par_secteur.merlebach.detail_imprime.split(', ')) assert.ok(rustico.composition.split(', ').includes(part), part);
+  for (const menu of [forbach, betting]) {
+    const { isDefault, ...line } = choiceOf(menu, 'sauce-pates', 'rustico');
+    assert.deepEqual(line, { id: 'rustico', nom: 'Rustico', priceDeltaCents: cents(owner.sauces_pates_rustico_scampi.supplement_euros), description: 'Pesto tomate séchée, tomate cerise, copeaux parmesan, jambon de Parme, pignons de pin' });
+  }
+  // Le propriétaire n'a pas dit lequel des deux textes vaut : c'est dit comme une lecture, et listé comme point ouvert.
+  assert.match(rustico.lecture, /Lecture du site : il n’a pas dit lequel des deux textes vaut/);
+  assert.match(rustico.points_ouverts.join(' | '), /Laquelle des deux compositions imprimées vaut/);
+  assert.equal(rustico.texte_choisi_par, 'site');
+  // « pignons de pain » : plus rien de ce qu'un client lit ; le relevé garde le texte imprimé.
+  for (const menu of [forbach, betting]) assert.doesNotMatch(JSON.stringify(menu), /pignons de pain|Crème champignons - poulet mariné|"nom":"Penne"/);
+  for (const filename of fs.readdirSync(root).filter(name => name.endsWith('.html'))) assert.doesNotMatch(html(filename), /pignons de pain/, filename);
+  for (const filename of fs.readdirSync(path.join(root, 'assets/js'))) assert.doesNotMatch(html(`assets/js/${filename}`), /pignons de pain/, filename);
+
+  // b26 — 9,80 € + la sauce : confirmé, aucun prix modifié ; le minimum affiché est la base plus la sauce la moins chère.
+  const price = owner.prix_pates;
+  assert.deepEqual([price.base, price.base_euros, price.sauce_en_supplement, price.minimum_euros, price.confirme], ['pates', 9.8, true, 10.8, true]);
+  assert.equal(pasta.bases[0].prix, price.base_euros);
+  const cheapest = Math.min(...pasta.sauces.map(entry => cents(entry.supplement)));
+  for (const items of [forbachItems, bettingItems]) {
+    const item = items.find(entry => /--pates-composer$/.test(entry.id));
+    assert.deepEqual([item.prix, item.prix_min_cents], [price.base_euros, cents(price.base_euros) + cheapest]);
+    assert.equal(item.prix_min_cents, cents(price.minimum_euros));
+    assert.match(item.desc, /Base 9,80 € ; .*sauce maison à choisir en supplément/);
+    // Raviolis : non mentionnés par la réponse, inchangés.
+    const raviolis = items.find(entry => /--raviolis-maison$/.test(entry.id));
+    assert.deepEqual([raviolis.prix, raviolis.prix_min_cents], [pasta.bases[1].prix, cents(pasta.bases[1].prix) + cheapest]);
+  }
+  assert.equal(price.points_ouverts.length, 2);
+  assert.match(price.points_ouverts.join(' | '), /Premier fromage.*sans supplément.*Raviolis : la réponse ne les mentionne pas/);
+  for (const menu of [forbach, betting]) assert.equal(menu.tarifs_valides, false);
+
+  // b21 — une phrase sur la page Livraison, pour les deux restaurants ; le formulaire propose la carte bancaire ; aucun paiement en ligne.
+  const card = owner.paiement_livraison;
+  assert.equal(card.carte_bancaire_en_livraison, true);
+  assert.equal(card.phrase_du_site, 'Carte bancaire acceptée en livraison, à Forbach comme à Freyming.');
+  const page = html('livraison.html');
+  assert.deepEqual([...page.matchAll(/<p data-paiement-livraison>([\s\S]*?)<\/p>/g)].map(match => plain(match[1])), [card.phrase_du_site]);
+  assert.doesNotMatch(plain(page), /paiement en ligne|payer en ligne|espèces uniquement|pas de carte/i);
+  assert.match(html('commander.html'), /<input type="radio" name="paiement" id="pay-cb" value="Carte bancaire" checked><label for="pay-cb">Carte bancaire<\/label>/);
+  assert.match(plain(html('commander.html')), /Aucun paiement en ligne : vous indiquez seulement le moyen prévu\./);
+  assert.deepEqual(leaflet.regles.paiement.mention_carte_en_livraison, { forbach: 'CARTE BANCAIRE ACCEPTÉE EN LIVRAISON', 'saint-avold': 'CARTE BANCAIRE ACCEPTÉE EN LIVRAISON', merlebach: null });
+  assert.match(card.points_ouverts.join(' | '), /Espèces.*Tickets restaurant.*la réponse ne parle que de la carte bancaire/);
+
+  // Points encore ouverts : listés ; ceux que les réponses tranchent ne le sont plus.
+  const open = answers.non_tranche.join(' | ');
+  for (const pattern of [/Laquelle|laquelle des deux compositions imprimées de Rustico vaut/, /premier fromage compté sans supplément/, /raviolis \(10,80 € \+ la sauce\), que la réponse ne mentionne pas/, /neuf autres sauces n’ont aucune composition imprimée/, /Paiement en livraison \(réponse b21\)/, /poulet mariné chaud/]) assert.match(open, pattern);
+  assert.doesNotMatch(open, /« pignons de pain » \/ « pignons de pin »|restent ceux de chaque dépliant/);
+  assert.doesNotMatch(JSON.stringify([owner.noms.points_ouverts, owner.sauces_pates_rustico_scampi.points_ouverts]), /non tranché|ne sont pas tranchés|non confirmée/);
+  // Chaque message reçu est cité par une décision.
+  const cited = new Set(Object.values(owner).flatMap(decision => decision.sources));
+  for (const message of answers.messages) assert.ok(cited.has(message.id) || /^message-b17/.test(message.id), message.id);
+  // Les outils ne portent ni ces libellés ni ce prix : ils les lisent dans le relevé et le fichier de réponses.
+  for (const file of ['tools/options-communes.cjs', 'tools/build-forbach-options.cjs', 'tools/build-freyming-catalogue.cjs']) {
+    assert.doesNotMatch(fs.readFileSync(path.join(repo, file), 'utf8').replace(/\/\*[\s\S]*?\*\//g, ''), /Penne|pignons|Poulet mariné crème|[Cc]arte bancaire|à Forbach comme à Freyming|\b9\.8\b|\b980\b/, file);
+  }
+});
+
+test('Rustico et paiement en livraison : le fichier de réponses suffit à trancher, les outils suivent et --check voit un écart', () => {
+  const os = require('node:os');
+  const { readSources, ownerRules } = require('../tools/options-communes.cjs');
+  const { apply } = require('../tools/build-forbach-options.cjs');
+  const { build } = require('../tools/build-freyming-catalogue.cjs');
+  const current = JSON.parse(fs.readFileSync(path.join(root, 'assets/data/menu.json'), 'utf8'));
+  const withRustico = change => { const sources = readSources(); change(sources.answers.decisions.sauce_rustico); return sources; };
+  const descriptions = sources => [apply(structuredClone(current), sources).menu, build({ sources }).menu].map(menu => menu.options['sauce-pates'].choix.find(entry => entry.id === 'rustico').description);
+  const short = readSources().catalogue.pates_fraiches.sauces.find(entry => entry.id === 'sauce-rustico').par_secteur.merlebach.detail_imprime;
+  const capital = text => text.charAt(0).toUpperCase() + text.slice(1);
+
+  // Le propriétaire choisit le texte court de Freyming : la correction, sans objet dans ce texte, ne bloque rien.
+  const chosen = withRustico(rustico => Object.assign(rustico, { texte_choisi_par: 'proprietaire', composition_reprise_de: 'merlebach', composition: short, points_ouverts: [] }));
+  assert.deepEqual(descriptions(chosen), [capital(short), capital(short)]);
+  // Tant que c'est une lecture du site, le texte court n'est pas accepté : il n'est pas le plus complet.
+  assert.throws(() => ownerRules(withRustico(rustico => Object.assign(rustico, { composition_reprise_de: 'merlebach', composition: short }))), /la lecture du site doit reprendre le texte le plus complet/);
+  assert.throws(() => ownerRules(withRustico(rustico => { rustico.points_ouverts = []; })), /rester listée comme point ouvert/);
+  assert.throws(() => ownerRules(withRustico(rustico => { delete rustico.texte_choisi_par; })), /texte_choisi_par/);
+
+  // Le propriétaire précise la correction : la composition déjà corrigée de menu.json est remplacée, la marque halal éventuelle reste à part.
+  const precise = withRustico(rustico => { rustico.correction.corrige += ' grillés'; rustico.composition += ' grillés'; });
+  const [atForbach, atFreyming] = descriptions(precise);
+  assert.equal(atForbach, atFreyming); assert.match(atForbach, /, pignons de pin grillés$/);
+  const applied = apply(structuredClone(current), precise);
+  assert.equal(applied.changes.length, 1);
+  assert.equal(apply(structuredClone(applied.menu), precise).changes.length, 0, 'idempotent');
+  // Garde-fous conservés : le champ de contrôle doit suivre, la faute doit exister dans un texte imprimé.
+  assert.throws(() => ownerRules(withRustico(rustico => { rustico.composition += ' grillés'; })), /le champ « composition » n’est pas le texte imprimé repris, corrigé/);
+  assert.throws(() => ownerRules(withRustico(rustico => { rustico.correction.imprime = 'pignon'; })), /correction introuvable dans les textes imprimés/);
+
+  // b21 — la phrase de livraison.html est comparée (--check) ou écrite à partir du fichier de réponses.
+  const { payment } = ownerRules();
+  assert.equal(payment.page(), true, 'web/livraison.html porte la phrase du fichier de réponses');
+  const copy = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'ocadre-livraison-')), 'livraison.html');
+  try {
+    const page = html('livraison.html');
+    fs.writeFileSync(copy, page.replace(/(<p data-paiement-livraison>)[\s\S]*?(<\/p>)/, '$1Autre phrase.$2'));
+    assert.equal(payment.page({ file: copy }), false);
+    assert.equal(fs.readFileSync(copy, 'utf8').includes('Autre phrase.'), true, 'la comparaison n’écrit rien');
+    assert.equal(payment.page({ file: copy, write: true }), false);
+    assert.equal(fs.readFileSync(copy, 'utf8'), page);
+    fs.writeFileSync(copy, page.replace(/<p data-paiement-livraison>[\s\S]*?<\/p>/, ''));
+    assert.throws(() => payment.page({ file: copy }), /un seul paragraphe « data-paiement-livraison » attendu/);
+  } finally { fs.rmSync(path.dirname(copy), { recursive: true, force: true }); }
+});

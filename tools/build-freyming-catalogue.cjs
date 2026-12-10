@@ -129,11 +129,12 @@ function build({ sources = readSources(), template = JSON.parse(fs.readFileSync(
   const sauces = pasta.sauces.filter((sauce) => sauce.disponible[SECTOR]).map((sauce, index) => {
     const local = sauce.par_secteur[SECTOR] || {};
     const notes = [];
-    const detail = local.detail_imprime || sauce.detail_imprime;
+    /* b24, b25 : composition commune aux deux restaurants quand le propriétaire en a donné une (Rustico). */
+    const detail = owner.pasta.sauceDetail(sauce) || local.detail_imprime || sauce.detail_imprime;
     if (detail) notes.push(cap(detail));
     if (sauce.piment) notes.push('Piment imprimé sur le dépliant');
     if (owner.halal.ofSauce(sauce)) notes.push(owner.halal.label);
-    return choice(sauce.id.replace(/^sauce-/, ''), local.nom_imprime || sauce.nom, cents(sauce.supplement), { ...(notes.length ? { description: notes.join(' · ') } : {}), isDefault: index === 0 });
+    return choice(sauce.id.replace(/^sauce-/, ''), owner.pasta.sauceName(sauce) || local.nom_imprime || sauce.nom, cents(sauce.supplement), { ...(notes.length ? { description: notes.join(' · ') } : {}), isDefault: index === 0 });
   });
   options['sauce-pates'] = group(sauceTemplate.label, { isRequired: true, minChoices: 1, defaut: sauces[0].id }, sauces);
   const cheeseChoices = [...pasta.fromages.choix, ...((pasta.fromages.par_secteur[SECTOR] || {}).choix_supplementaires || [])];
@@ -146,10 +147,12 @@ function build({ sources = readSources(), template = JSON.parse(fs.readFileSync(
   const second = cents(pasta.fromages.deuxieme_fromage_supplement);
   options['deuxieme-fromage'] = group(`Deuxième fromage (+${euros(second)})`, {}, pasta.fromages.choix.map((entry) => choice(slug(entry.nom), entry.nom, second)));
   const [pates, raviolis] = ['pates', 'raviolis'].map((id) => { const base = pasta.bases.find((entry) => entry.id === id); need(base, `base ${id}`); return base; });
-  const shapes = ((pates.par_secteur || {})[SECTOR] || {}).formes || pates.formes;
-  const defaultShape = shapes.find((name) => slug(name).startsWith(template.options['forme-pates'].defaut)) || shapes[0];
+  /* Identifiant d'un choix : le nom imprimé à Freyming. Nom affiché : celui du propriétaire s'il en a donné un (b22). */
+  const printedShapes = ((pates.par_secteur || {})[SECTOR] || {}).formes || pates.formes;
+  const defaultShape = printedShapes.find((name) => slug(name).startsWith(template.options['forme-pates'].defaut)) || printedShapes[0];
+  const shapes = printedShapes.map((name) => owner.pasta.shape(name));
   options['forme-pates'] = group(template.options['forme-pates'].label, { isRequired: true, minChoices: 1, defaut: slug(defaultShape) },
-    shapes.map((name) => choice(slug(name), name, 0, { isDefault: name === defaultShape })));
+    printedShapes.map((name, index) => choice(slug(name), shapes[index], 0, { isDefault: name === defaultShape })));
   options['farce-raviolis'] = group(template.options['farce-raviolis'].label, { isRequired: true, minChoices: 1, defaut: slug(raviolis.farces[0].nom) },
     raviolis.farces.map((entry, index) => choice(slug(entry.nom), entry.nom, cents(entry.supplement), { isDefault: index === 0 })));
 
@@ -322,7 +325,7 @@ function build({ sources = readSources(), template = JSON.parse(fs.readFileSync(
     const item = { id: identify(productSlug), nom, desc, prix: base.prix, prix_min_cents: null };
     photo(item, productSlug, forbachId);
     item.options = keys;
-    if (forbachItems.get(forbachId).image_exemple) item.image_exemple = forbachItems.get(forbachId).image_exemple;
+    if (forbachItems.get(forbachId).image_exemple) item.image_exemple = owner.pasta.example(forbachItems.get(forbachId).image_exemple);
     item.ref_carte = `${pasta.id}/${base.id}`;
     return item;
   };
@@ -396,10 +399,13 @@ if (require.main === module) {
   const photoDir = path.join(WEB, PHOTO_DIR);
   const expected = new Set(report.photos.map(({ to }) => path.basename(to)));
   const orphans = fs.existsSync(photoDir) ? fs.readdirSync(photoDir).filter((name) => !expected.has(name)) : [];
+  /* b21 : la phrase de paiement de la page Livraison est celle du fichier de réponses (comparée, ou écrite). */
+  const payment = ownerRules().payment;
   if (process.argv.includes('--check')) {
-    if (current !== text || stale.length || orphans.length) { console.error('menu-autres.json ou les visuels Freyming ne sont plus à jour : relancer node tools/build-freyming-catalogue.cjs'); process.exit(1); }
+    if (current !== text || stale.length || orphans.length || !payment.page()) { console.error('menu-autres.json, les visuels Freyming ou la phrase de paiement de livraison.html ne sont plus à jour : relancer node tools/build-freyming-catalogue.cjs'); process.exit(1); }
   } else {
     fs.writeFileSync(OUTPUT, text);
+    payment.page({ write: true });
     fs.mkdirSync(path.join(WEB, PHOTO_DIR), { recursive: true });
     for (const { from, to } of report.photos) fs.copyFileSync(path.join(WEB, from), path.join(WEB, to));
     for (const name of orphans) fs.rmSync(path.join(photoDir, name));

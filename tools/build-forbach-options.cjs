@@ -23,6 +23,11 @@
    Forbach prend le groupe « Format » de celle de Freyming (trois tailles, intitulés et prix du dépliant Freyming, lus
    dans le relevé par le générateur de Freyming). Son nom, sa composition, ses fruits et sa photo ne changent pas.
 
+   Réponses b21 à b26 du même jour : la forme « Penne » s'appelle « Penne Rigate » et la sauce « Crème champignons -
+   poulet mariné » s'appelle « Poulet mariné crème champignons », comme à Freyming (b22, b23) ; la sauce Rustico a la
+   même composition dans les deux restaurants, avec « pignons de pin » (b24, b25) ; le prix des pâtes, 9,80 € + la
+   sauce, est confirmé et seulement vérifié (b26). Les identifiants des choix ne changent pas.
+
    Cet outil ne touche que :
    - les groupes d'options communs (remplacés par la sortie de tools/options-communes.cjs, la même que pour
      menu-autres.json), la liste « options » et le champ « calzone_autorisee » des pizzas et flamms ;
@@ -33,6 +38,9 @@
    - les noms uniques (réponse A10) : « nom », « image_alt » et sous-titre de famille des produits renommés ;
    - les prix des plats communs (« prix », « prix_formats », « prix_min_cents », groupe « Format »), le n° 27, la ligne
      « Tiramisu », la composition de la n° 1, « secteurs[].livraison », « frais_livraison_valides », « mention_prix » ;
+   - pâtes (réponses b22 à b25) : nom du choix « penne » du groupe « forme-pates », nom du choix
+     « creme-champignons-poulet-marine » et composition du choix « rustico » du groupe « sauce-pates », nom de la forme
+     dans la légende « Exemple : … » des pâtes à composer ;
    - le commentaire d'en-tête et la note de « source_carte ».
    Tout le reste de menu.json (compositions, formats, photos, prix des plats propres à Forbach) reste écrit à la main
    et n'est pas modifié.
@@ -48,7 +56,7 @@
 'use strict';
 const fs = require('node:fs');
 const path = require('node:path');
-const { sharedOptions, ownerRules, readSources, REFERENCE, formatGroup, minimumPriceCents, nameList } = require('./options-communes.cjs');
+const { sharedOptions, ownerRules, readSources, REFERENCE, formatGroup, minimumPriceCents, nameList, slug } = require('./options-communes.cjs');
 const { SLUGS, build: buildFreyming } = require('./build-freyming-catalogue.cjs');
 
 const MENU = path.resolve(__dirname, '../web/assets/data/menu.json');
@@ -62,6 +70,7 @@ const NOTE_ANSWERS_PATTERN = / Réponses A11 à B13 du même jour : .*?secteurs\
 const PHOTO_DIR = 'assets/img/plats/forbach';
 const WEB = path.resolve(__dirname, '../web');
 const need = (condition, message) => { if (!condition) throw new Error(`Options de Forbach : ${message}`); };
+const capital = (text) => text.charAt(0).toLocaleUpperCase('fr') + text.slice(1);
 
 /* Fonction pure : menu.json (objet) -> menu.json avec les options communes. Idempotente. */
 function apply(current, sources = readSources()) {
@@ -248,6 +257,24 @@ function apply(current, sources = readSources()) {
     need(items.length === 1 && base && items[0].prix === base.prix && !(base.par_secteur || {})[REFERENCE]?.prix, `prix des ${categoryId}`);
     pricing.inchanges.push(items[0].id);
   }
+  /* b22 à b26 — pâtes : nom unique d'une forme (« Penne Rigate ») et d'une sauce, composition commune de Rustico
+     (plus bas, avec les sauces), prix « 9,80 € + la sauce » vérifié. Les identifiants des choix ne changent pas. */
+  {
+    const base = catalogue.pates_fraiches.bases.find((entry) => entry.id === owner.pasta.baseId);
+    const item = menu.categories.find((category) => category.id === base.id).items[0];
+    need(item.options.includes('forme-pates') && item.prix_min_cents === owner.pasta.minimumCents, 'prix des pâtes : 9,80 € + la sauce');
+    for (const shape of menu.options['forme-pates'].choix) {
+      const printed = base.formes.filter((name) => slug(name) === shape.id);
+      need(printed.length === 1, `forme de pâtes du relevé introuvable : ${shape.id}`);
+      const name = owner.pasta.shape(printed[0]);
+      if (shape.nom !== name) { change('nom', { id: `forme-pates/${shape.id}`, nom: shape.nom }, shape.nom, name); shape.nom = name; }
+    }
+    for (const entry of menu.categories.flatMap((category) => category.items)) {
+      if (!entry.image_exemple || !(entry.options || []).includes('forme-pates')) continue;
+      const example = owner.pasta.example(entry.image_exemple);
+      if (example !== entry.image_exemple) { change('image_exemple', entry, entry.image_exemple, example); entry.image_exemple = example; }
+    }
+  }
   /* Groupes « Format » qui ne servent plus à aucun produit : retirés. Prix minimum des produits modifiés : recalculé. */
   const used = new Set(menu.categories.flatMap((category) => category.items.flatMap((item) => item.options || [])));
   for (const key of Object.keys(menu.options)) if (/^fmt-/.test(key) && !used.has(key)) delete menu.options[key];
@@ -271,7 +298,19 @@ function apply(current, sources = readSources()) {
   for (const sauce of menu.options['sauce-pates'].choix) {
     const found = catalogue.pates_fraiches.sauces.filter((entry) => entry.id === `sauce-${sauce.id}` && entry.disponible.forbach);
     need(found.length === 1, `sauce du relevé introuvable : ${sauce.id}`);
-    const notes = (sauce.description || '').split(' · ').filter((note) => note && note !== owner.halal.label);
+    const name = owner.pasta.sauceName(found[0]);
+    if (name && sauce.nom !== name) { change('nom', { id: `sauce-pates/${sauce.id}`, nom: sauce.nom }, sauce.nom, name); sauce.nom = name; }
+    let notes = (sauce.description || '').split(' · ').filter((note) => note && note !== owner.halal.label);
+    /* b24, b25 : la composition affichée (imprimée, ou une composition commune précédente) laisse la place à la
+       composition commune du fichier de réponses. La seule autre note d'une sauce de Forbach est la marque halal,
+       déjà écartée : au plus une note reste, et c'est la composition. */
+    const detail = owner.pasta.sauceDetail(found[0]);
+    if (detail) {
+      need(notes.length <= 1, `composition de la sauce ${sauce.id} : une seule note attendue`);
+      const before = notes.join(' · ');
+      notes = [capital(detail)];
+      if (before !== notes[0]) change('description', { id: `sauce-pates/${sauce.id}`, nom: sauce.nom }, sauce.description, notes[0]);
+    }
     if (owner.halal.ofSauce(found[0])) notes.push(owner.halal.label);
     if (notes.length) sauce.description = notes.join(' · '); else delete sauce.description;
   }
@@ -290,10 +329,13 @@ if (require.main === module) {
   const photoDir = path.join(WEB, PHOTO_DIR);
   const expected = new Set(menu.categories.flatMap((category) => category.items).filter((item) => item.image).map((item) => { need(item.image.startsWith(`${PHOTO_DIR}/`), `photo de ${item.id}`); return path.basename(item.image); }));
   const orphans = fs.readdirSync(photoDir).filter((name) => !expected.has(name));
+  /* b21 : la phrase de paiement de la page Livraison est celle du fichier de réponses (comparée, ou écrite). */
+  const payment = ownerRules().payment;
   if (process.argv.includes('--check')) {
-    if (current !== text || orphans.length) { console.error('menu.json ou les photos de Forbach ne sont plus à jour, relancer node tools/build-forbach-options.cjs'); process.exit(1); }
+    if (current !== text || orphans.length || !payment.page()) { console.error('menu.json, les photos de Forbach ou la phrase de paiement de livraison.html ne sont plus à jour, relancer node tools/build-forbach-options.cjs'); process.exit(1); }
   } else {
     fs.writeFileSync(MENU, text);
+    payment.page({ write: true });
     for (const name of orphans) fs.rmSync(path.join(photoDir, name));
   }
   const items = menu.categories.filter((category) => ['pizzas', 'flamms'].includes(category.id)).flatMap((category) => category.items);

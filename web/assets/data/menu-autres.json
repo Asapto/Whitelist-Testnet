@@ -1016,7 +1016,7 @@
           "id": "rustico",
           "nom": "Rustico",
           "priceDeltaCents": 500,
-          "description": "Pesto tomate séchée, jambon de Parme",
+          "description": "Pesto tomate séchée, tomate cerise, copeaux parmesan, jambon de Parme, pignons de pin",
           "isDefault": false
         }
       ]
@@ -3355,7 +3355,7 @@
             "fromage-inclus",
             "deuxieme-fromage"
           ],
-          "image_exemple": "Exemple : penne, sauce tomates-basilic et mozzarella.",
+          "image_exemple": "Exemple : penne rigate, sauce tomates-basilic et mozzarella.",
           "ref_carte": "pates-fraiches/pates"
         }
       ]

@@ -134,6 +134,28 @@ for(const online of [false,true]){
    choose(x,'forbach--pates-composer--sauce-pates--scampi');assert.match(x.$('#modal-price').textContent,/15,30/);x.$('#modal-ok').click();assert.equal(JSON.parse(x.w.localStorage.getItem('ocadre-order')).cart[0].prix,15.3);
   }finally{x.dom.window.close();}
  });
+ test((online?'API':'Statique')+' : pâtes des deux restaurants, « Penne Rigate », sauce « Poulet mariné crème champignons », Rustico commune, 9,80 € + la sauce (réponses b22 à b26)',async()=>{
+  const x=await boot({online});try{
+   const text=s=>s.replace(/[  ]/g,' ');
+   for(const [prefix,shape,opener] of [['forbach','penne',async id=>open(x,id)],['freyming','penne-rigate',id=>openFreyming(x,id)]]){
+    const id=prefix+'--pates-composer',label=choice=>text(x.$('label[for="choice-'+id+'--'+choice+'"]').textContent);
+    await opener(id);const options=text(x.$('#modal-options').textContent);
+    assert.match(text(x.$('.item[data-id="'+id+'"] .item__example').textContent),/^Exemple : penne rigate, sauce tomates-basilic et mozzarella\.$/);
+    assert.ok(x.$('#choice-'+id+'--forme-pates--'+shape).checked);assert.match(label('forme-pates--'+shape),/Penne Rigate/);
+    assert.match(label('sauce-pates--creme-champignons-poulet-marine'),/Poulet mariné crème champignons/);assert.match(label('sauce-pates--creme-champignons-poulet-marine'),/Viande halal/);
+    assert.match(label('sauce-pates--rustico'),/Pesto tomate séchée, tomate cerise, copeaux parmesan, jambon de Parme, pignons de pin/);
+    assert.doesNotMatch(options,/pignons de pain|Crème champignons - poulet mariné|Penne(?! Rigate)/);
+    assert.match(text(x.$('#modal-base-price').textContent),/9,80/);
+    for(const [sauce,total] of [['tomates-basilic',/10,80/],['creme-champignons-poulet-marine',/13,80/],['rustico',/14,80/]]){choose(x,id+'--sauce-pates--'+sauce);assert.match(text(x.$('#modal-price').textContent),total,sauce);}
+    choose(x,id+'--sauce-pates--creme-champignons-poulet-marine');x.$('#modal-ok').click();
+    const cart=JSON.parse(x.w.localStorage.getItem('ocadre-order')).cart;assert.equal(cart.length,1);assert.equal(cart[0].prix,13.8);
+    assert.equal(cart[0].label,'Penne Rigate · Poulet mariné crème champignons · Mozzarella');
+    assert.match(text(x.$('#panier-lignes').textContent),/Penne Rigate · Poulet mariné crème champignons · Mozzarella/);
+    assert.deepEqual(cart[0].choiceIds,[id+'--forme-pates--'+shape,id+'--sauce-pates--creme-champignons-poulet-marine',id+'--fromage-inclus--mozzarella']);
+    x.$('#panier-lignes .ligne__qty button[data-d="-1"]').click();await settle();assert.equal(JSON.parse(x.w.localStorage.getItem('ocadre-order')).cart.length,0);
+   }
+  }finally{x.dom.window.close();}
+ });
  test((online?'API':'Statique')+' : Pizza Nutella de Forbach en trois tailles (11, 20 et 30 €, réponse b20), un à trois fruits inclus',async()=>{
   const id='forbach--pizza-nutella',fmt=id+'--fmt-parts-1100-2000-3000--',fruit=id+'--fruits-nutella--',cart=()=>JSON.parse(x.w.localStorage.getItem('ocadre-order')).cart;
   const x=await boot({online});try{

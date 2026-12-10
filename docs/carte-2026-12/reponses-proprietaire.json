@@ -4,7 +4,8 @@
   "Lu par tools/options-communes.cjs, qui écrit les mêmes groupes d’options dans menu.json (Forbach) et menu-autres.json (Freyming) et, depuis les réponses A11 à B13, les prix des plats communs, le n° 27, les desserts, deux compositions et le barème de livraison. Aucun montant n’est écrit en dur dans les outils.",
   "Dans chaque décision, « sources » renvoie aux mots du propriétaire (messages, cités tels que reçus) ; « lecture » est l’interprétation qu’en fait le site, à corriger s’il le faut ; « points_ouverts » dit ce qu’il n’a pas tranché.",
   "Montants en euros, clés de taille comme dans catalogue.json (« 29 », « 40 », « 40x60 »).",
-  "Les premières réponses (messages 1 et 2, A6 à A10) fixent des options. La réponse B1 confirme les prix de Freyming et les donne à Forbach pour les plats communs. Aucune n’ouvre la commande sur ce site : tarifs_valides reste false, la commande en ligne reste celle d’ocadre.com (réponse A12)."
+  "Les premières réponses (messages 1 et 2, A6 à A10) fixent des options. La réponse B1 confirme les prix de Freyming et les donne à Forbach pour les plats communs. Aucune n’ouvre la commande sur ce site : tarifs_valides reste false, la commande en ligne reste celle d’ocadre.com (réponse A12).",
+  "Réponses b21 à b26 (10 décembre 2026) : carte bancaire en livraison, « Penne Rigate », sauce « Poulet mariné crème champignons », composition de la sauce Rustico et prix des pâtes. Les outils y lisent les deux noms, la correction « pignons de pin » et la composition commune ; le prix des pâtes est seulement vérifié, aucun prix ne change. La phrase « phrase_du_site » du paiement en livraison est comparée (--check) ou écrite par les deux outils dans web/livraison.html (paragraphe « data-paiement-livraison »)."
  ],
  "date": "2026-12-10",
  "auteur": "propriétaire d’O’Cadre",
@@ -216,6 +217,42 @@
    "date": "2026-12-10",
    "texte": "b20 la pizza nutella est en 3 tailles dans les deux restaurants",
    "note": "Texte reçu. Répond à la question B20 (desserts) pour la Pizza Nutella. La taille des trois formats, leurs intitulés et leurs prix ne sont pas dictés : le site reprend ceux du dépliant de Freyming (décision pizza_nutella)."
+  },
+  {
+   "id": "message-b21",
+   "date": "2026-12-10",
+   "texte": "b21 la carte bancaire est acceptée en livraison dans les deux restaurants",
+   "note": "Texte reçu. Répond à la question B21 pour la mention « Carte bancaire acceptée en livraison » (imprimée à Forbach, absente du dépliant de Freyming)."
+  },
+  {
+   "id": "message-b22",
+   "date": "2026-12-10",
+   "texte": "b22 penne rigate dans les deux restaurants",
+   "note": "Texte reçu. Répond à la question B22 pour « Penne » / « Penne Rigate »."
+  },
+  {
+   "id": "message-b23",
+   "date": "2026-12-10",
+   "texte": "b23 la sauce s'appelle poulet mariné crème champignons",
+   "note": "Texte reçu. Répond à la question B22 pour le nom de la sauce au poulet mariné. Numérotation du propriétaire : le sujet est celui de la question B22 du fichier, pas de sa question B23."
+  },
+  {
+   "id": "message-b24",
+   "date": "2026-12-10",
+   "texte": "b24 pignons de pin",
+   "note": "Texte reçu. Répond à la question B19 (« pignons de pain » imprimé à Forbach). Numérotation du propriétaire : le sujet est celui de la question B19 du fichier."
+  },
+  {
+   "id": "message-b25",
+   "date": "2026-12-10",
+   "texte": "b25 la rustico a la même composition dans les deux restaurants",
+   "note": "Texte reçu. Répond à la question B19 (composition de la sauce Rustico, plus courte sur le dépliant de Freyming). Le propriétaire ne dit pas lequel des deux textes imprimés vaut : voir la décision sauce_rustico. Numérotation du propriétaire."
+  },
+  {
+   "id": "message-b26",
+   "date": "2026-12-10",
+   "texte": "b26 le prix des pâtes est 9,80 € + la sauce",
+   "note": "Texte reçu. Répond à la question B19 (lecture du prix des pâtes). Le site appliquait déjà 9,80 € plus le supplément de la sauce : aucun prix ne change. Numérotation du propriétaire."
   }
  ],
  "decisions": {
@@ -361,9 +398,9 @@
    },
    "lecture": "Un seul nom par produit, dans les deux restaurants : « Pizza Nutella » (et non « Pizza dessert »), « Arancini » (et non « Arancina à la viande » ou « Arancini à la viande »), « Poulet mariné » (et non « Poulet mariné chaud »). Les clés sont les identifiants de catalogue.json. Seuls les noms changent : compositions, prix, identifiants techniques et photos restent ceux de chaque carte. Les noms imprimés restent dans catalogue.json.",
    "points_ouverts": [
-    "Les autres écarts d’orthographe de la question B22 (« Penne » / « Penne Rigate », sauce « Crème champignons - poulet mariné » / « Poulet mariné crème champignons ») ne sont pas tranchés : chaque carte garde l’intitulé de son dépliant.",
     "La composition de la salade « Poulet mariné » de Forbach dit toujours « poulet mariné chaud » (texte de la carte de Forbach) ; celle de Freyming ne dit pas « chaud ». Seuls les noms ont été unifiés : les compositions ne sont pas modifiées sans validation."
-   ]
+   ],
+   "suite": "Les deux autres écarts de la question B22 (« Penne » / « Penne Rigate », nom de la sauce au poulet mariné) sont tranchés par les réponses b22 et b23 : voir la décision noms_pates."
   },
   "photos": {
    "sources": [
@@ -647,10 +684,9 @@
    "supplement_euros": 5,
    "lecture": "Mots du propriétaire : « le + 5 € vaut pour rustico et scampi ». Le dépliant de Freyming n’imprime qu’un seul « + 5 € » entre les deux lignes ; le site l’appliquait déjà aux deux sauces dans les deux restaurants. La réponse confirme cette lecture, aucun fichier de carte ne change.",
    "points_ouverts": [
-    "« pignons de pain » imprimé à Forbach (probablement « pignons de pin ») : non tranché.",
-    "Composition de Rustico plus courte à Freyming qu’à Forbach : non tranché.",
-    "Lecture du prix des pâtes (9,80 € + sauce, premier fromage sans supplément, donc 10,80 € au minimum) : non confirmée."
-   ]
+    "Les neuf autres sauces n’ont aucune composition imprimée (fin de la question B19) : la réponse n’en parle pas."
+   ],
+   "suite": "« pignons de pin », composition de Rustico et lecture du prix des pâtes : réponses b24, b25 et b26, voir les décisions sauce_rustico et prix_pates."
   },
   "pizza_nutella": {
    "restaurants": [
@@ -669,6 +705,80 @@
     "Intitulés des tailles à Forbach : « 2-4 personnes », « 4-8 personnes », « 8-12 personnes » sont ceux du dépliant de Freyming ; le dépliant de Forbach imprimait 4 et 8 personnes pour les deux premières. À confirmer.",
     "Composition et choix des fruits toujours différents entre les deux restaurants : à Forbach, crème dessert et un à trois fruits parmi banane, poire et ananas ; à Freyming, nappage chocolat et un fruit parmi poire, banane, ananas, pomme et fraise (selon saison). Non tranché, rien n’a été modifié."
    ]
+  },
+  "paiement_livraison": {
+   "restaurants": [
+    "forbach",
+    "merlebach"
+   ],
+   "sources": [
+    "message-b21"
+   ],
+   "carte_bancaire_en_livraison": true,
+   "phrase_du_site": "Carte bancaire acceptée en livraison, à Forbach comme à Freyming.",
+   "lecture": "Mots du propriétaire : « la carte bancaire est acceptée en livraison dans les deux restaurants ». Les dépliants de Forbach et de Saint-Avold impriment « CARTE BANCAIRE ACCEPTÉE EN LIVRAISON » ; celui de Freyming ne l’imprime pas (le relevé garde cet écart). Lecture du site : la page Livraison le dit en une phrase (phrase_du_site), pour les deux restaurants ; le formulaire de commande proposait déjà « Carte bancaire » comme moyen de paiement prévu, il ne change pas. La réponse parle du paiement au livreur : elle n’ouvre ni la commande ni le paiement en ligne sur ce site (tarifs_valides reste false).",
+   "points_ouverts": [
+    "Le formulaire de commande propose aussi « Espèces » et « Tickets restaurant » comme moyen prévu, en retrait comme en livraison. Les dépliants impriment ces moyens de paiement (avec le Chèque-Vacances ANCV, que le site ne propose pas) sans dire s’ils valent en livraison ; la réponse ne parle que de la carte bancaire. Non modifié, à confirmer."
+   ]
+  },
+  "noms_pates": {
+   "restaurants": [
+    "forbach",
+    "merlebach"
+   ],
+   "sources": [
+    "message-b22",
+    "message-b23"
+   ],
+   "noms_repris_de": "merlebach",
+   "formes": {
+    "Penne": "Penne Rigate"
+   },
+   "sauces": {
+    "sauce-creme-champignons-poulet-marine": "Poulet mariné crème champignons"
+   },
+   "lecture": "Mots du propriétaire : « penne rigate dans les deux restaurants » et « la sauce s'appelle poulet mariné crème champignons ». Ce sont les deux intitulés imprimés sur le dépliant de Freyming ; le dépliant de Forbach imprime « Penne » et « Crème champignons - poulet mariné ». Lecture du site : la carte de Forbach prend ces deux intitulés, écrits comme sur le dépliant de Freyming (« Penne Rigate », « Poulet mariné crème champignons ») ; celle de Freyming les portait déjà. Les clés sont celles du relevé (forme imprimée à Forbach, identifiant de la sauce). Seuls les noms affichés changent : les identifiants techniques des choix restent ceux de chaque carte (« penne » à Forbach, « penne-rigate » à Freyming, « creme-champignons-poulet-marine » dans les deux), donc un panier enregistré reste valable ; prix, suppléments et marque « Viande halal » de la sauce ne changent pas. L’exemple sous la photo des pâtes dit « penne rigate ». Les noms imprimés restent dans catalogue.json. Avec la réponse A10, la question B22 est entièrement tranchée."
+  },
+  "sauce_rustico": {
+   "restaurants": [
+    "forbach",
+    "merlebach"
+   ],
+   "sources": [
+    "message-b24",
+    "message-b25"
+   ],
+   "sauce": "sauce-rustico",
+   "correction": {
+    "imprime": "pignons de pain",
+    "corrige": "pignons de pin"
+   },
+   "composition_reprise_de": "forbach",
+   "texte_choisi_par": "site",
+   "composition": "pesto tomate séchée, tomate cerise, copeaux parmesan, jambon de Parme, pignons de pin",
+   "lecture": "Mots du propriétaire : « pignons de pin » et « la rustico a la même composition dans les deux restaurants ». Le dépliant de Forbach imprime « pesto tomate séchée, tomate cerise, copeaux parmesan, jambon de Parme, pignons de pain » ; celui de Freyming, plus court, « pesto tomate séchée, jambon de Parme ». Vient de ses mots : l’orthographe « pignons de pin », et une seule composition pour les deux restaurants. Lecture du site : il n’a pas dit lequel des deux textes vaut ; le site prend le plus complet, celui de Forbach, dont le texte de Freyming est un sous-ensemble (ses deux ingrédients y figurent), avec l’orthographe corrigée. Les deux cartes affichent donc la même composition (champ « composition », recalculé par l’outil à partir du relevé et de la correction, et comparé). « pignons de pain » n’est plus affiché nulle part ; catalogue.json garde les deux textes imprimés. « texte_choisi_par » vaut « site » tant que ce choix est une lecture : l’outil exige alors que l’autre texte soit un sous-ensemble du texte repris et que le point reste ouvert ; quand le propriétaire aura choisi, il suffira de mettre « proprietaire », le restaurant dans « composition_reprise_de » et le texte dans « composition » (la correction ne s’applique que si le texte repris porte la faute), puis de relancer les deux outils. Le supplément de + 5 € (réponse b19) ne change pas.",
+   "points_ouverts": [
+    "Laquelle des deux compositions imprimées vaut pour les deux restaurants ? Le site a pris la plus complète (dépliant de Forbach : tomate cerise, copeaux parmesan et pignons de pin en plus du pesto tomate séchée et du jambon de Parme). Lecture dite au propriétaire, à confirmer."
+   ]
+  },
+  "prix_pates": {
+   "restaurants": [
+    "forbach",
+    "merlebach"
+   ],
+   "sources": [
+    "message-b26"
+   ],
+   "base": "pates",
+   "base_euros": 9.8,
+   "sauce_en_supplement": true,
+   "minimum_euros": 10.8,
+   "confirme": true,
+   "lecture": "Mots du propriétaire : « le prix des pâtes est 9,80 € + la sauce ». C’est la lecture que les deux cartes appliquaient déjà à « PÂTES 9,80 € + 1 SAUCE + 1 FROMAGE » : base de 9,80 €, plus le supplément imprimé de la sauce choisie (+ 1 € à + 5 €). La réponse la confirme ; aucun prix ne change. « minimum_euros » n’est pas un mot du propriétaire : c’est la base plus la sauce la moins chère du relevé (+ 1 €), soit le « dès 10,80 € » affiché ; l’outil le recalcule et le compare.",
+   "points_ouverts": [
+    "Premier fromage : le site le compte sans supplément (« + 1 FROMAGE », sauf « Gratiné (au four) » à + 1 € imprimé à Freyming). La réponse ne parle pas du fromage : lecture du site, à confirmer.",
+    "Raviolis : la réponse ne les mentionne pas. Le site applique la même lecture à la base imprimée de 10,80 € (10,80 € + la sauce, donc 11,80 € au minimum) : à confirmer."
+   ]
   }
  },
  "non_tranche": [
@@ -679,7 +789,7 @@
   "Halal (réponse A7) : la salade O’Cadre (jambon de Parme dans la composition, étoile imprimée à Freyming) reste sans marque dans les deux restaurants ; « toujours » ou « sur demande » n’est pas précisé ; aucun organisme de certification n’est connu. Portée de la réponse à confirmer : mêmes plats marqués dans les deux restaurants (lecture retenue), ou toute la viande halal dans les deux restaurants.",
   "Allergènes (réponse A8) : la liste viendra du propriétaire ; rien n’est publié d’ici là.",
   "Créneaux (réponse A9) : seul le délai minimum de 30 minutes est confirmé ; le pas de 15 minutes et l’horizon de deux jours restent à confirmer.",
-  "Noms (réponse A10) : seuls trois noms sont unifiés ; « Penne » / « Penne Rigate » et le nom de la sauce au poulet mariné restent ceux de chaque dépliant. La composition de la salade Poulet mariné de Forbach dit encore « poulet mariné chaud ».",
+  "Noms (réponses A10, b22 et b23) : cinq intitulés unifiés (les trois produits de la réponse A10, la forme « Penne Rigate », la sauce « Poulet mariné crème champignons ») ; la question B22 est tranchée. Reste : la composition de la salade Poulet mariné de Forbach dit encore « poulet mariné chaud ».",
   "Photos (réponse A11) : « les photos sont à nous » ; le crédit « 123RF » imprimé sur le dépliant n’est pas détaillé photo par photo.",
   "Commande en ligne (réponse A12) : le bouton renvoie aux deux pages d’ocadre.com que le site portait déjà ; adresses non dictées par le propriétaire ; les deux pages répondent (« Votre espace client »), le parcours de commande n’y a pas été essayé. Les prix du service existant peuvent différer de ceux affichés ici. SMS : sans réponse.",
   "Pizza Nutella (réponse b20) : trois tailles dans les deux restaurants, appliqué. Restent ouverts : la composition et le choix des fruits diffèrent entre les deux restaurants (Forbach : crème dessert, un à trois fruits parmi banane, poire et ananas ; Freyming : nappage chocolat, un fruit parmi cinq) ; les intitulés en nombre de personnes affichés à Forbach sont ceux du dépliant de Freyming (le dépliant de Forbach imprimait 4 et 8 personnes).",
@@ -689,6 +799,7 @@
   "Livraison (réponses B12, B13, « oui » et b14 : pas de minimum de commande) : bornes 25, 30, 35 et 40 € incluses dans le palier supérieur (lecture du site) ; montants intermédiaires issus de l’exemple de la question ; zones et communes livrées toujours non confirmées, « sur secteur » / « hors secteur » du dépliant Freyming non repris.",
   "Horaires (réponse B3) : heures des services non précisées. Siège (réponse B4) : « 18 rue François, 57800 Freyming-Merlebach » non mentionné.",
   "Photos des dépliants (B17) : « b17 (je dois voir avec le gérant », précisé « b17 c'est les photos des dépliants ». En attente du gérant : quelles photos sont celles de la maison, lesquelles viennent de la banque d’images 123RF. Le site n’utilise aucune photo des dépliants.",
-  "Pâtes (réponse b19) : + 5 € confirmé pour Rustico et Scampi. Restent ouverts : « pignons de pain » / « pignons de pin », la composition de Rustico (différente entre les deux dépliants), et la lecture du prix des pâtes (9,80 € + sauce, soit 10,80 € au minimum)."
+  "Pâtes (réponses b19, b24, b25 et b26) : + 5 € pour Rustico et Scampi, « pignons de pin », même composition de Rustico dans les deux restaurants et prix des pâtes à 9,80 € + la sauce : confirmés. Restent ouverts : laquelle des deux compositions imprimées de Rustico vaut (le site a pris la plus complète, celle de Forbach) ; le premier fromage compté sans supplément (lecture du site) ; les raviolis (10,80 € + la sauce), que la réponse ne mentionne pas ; les neuf autres sauces n’ont aucune composition imprimée.",
+  "Paiement en livraison (réponse b21) : carte bancaire acceptée en livraison dans les deux restaurants, confirmé. Le formulaire propose aussi « Espèces » et « Tickets restaurant » comme moyen prévu : la réponse n’en parle pas, rien n’a été modifié. Aucun paiement en ligne n’est ouvert sur ce site."
  ]
 }
