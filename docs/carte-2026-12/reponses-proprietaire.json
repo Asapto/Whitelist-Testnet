@@ -253,6 +253,12 @@
    "date": "2026-12-10",
    "texte": "b26 le prix des pâtes est 9,80 € + la sauce",
    "note": "Texte reçu. Répond à la question B19 (lecture du prix des pâtes). Le site appliquait déjà 9,80 € plus le supplément de la sauce : aucun prix ne change. Numérotation du propriétaire."
+  },
+  {
+   "id": "message-b27",
+   "date": "2026-12-10",
+   "texte": "b27 le premier fromage est compris dans le prix",
+   "note": "Texte reçu. Répond à un point ouvert de la question B19 (prix des pâtes). C’était déjà la lecture du site : rien ne change."
   }
  ],
  "decisions": {
@@ -767,18 +773,20 @@
     "merlebach"
    ],
    "sources": [
-    "message-b26"
+    "message-b26",
+    "message-b27"
    ],
    "base": "pates",
    "base_euros": 9.8,
    "sauce_en_supplement": true,
    "minimum_euros": 10.8,
    "confirme": true,
-   "lecture": "Mots du propriétaire : « le prix des pâtes est 9,80 € + la sauce ». C’est la lecture que les deux cartes appliquaient déjà à « PÂTES 9,80 € + 1 SAUCE + 1 FROMAGE » : base de 9,80 €, plus le supplément imprimé de la sauce choisie (+ 1 € à + 5 €). La réponse la confirme ; aucun prix ne change. « minimum_euros » n’est pas un mot du propriétaire : c’est la base plus la sauce la moins chère du relevé (+ 1 €), soit le « dès 10,80 € » affiché ; l’outil le recalcule et le compare.",
+   "lecture": "Mots du propriétaire : « le prix des pâtes est 9,80 € + la sauce ». C’est la lecture que les deux cartes appliquaient déjà à « PÂTES 9,80 € + 1 SAUCE + 1 FROMAGE » : base de 9,80 €, plus le supplément imprimé de la sauce choisie (+ 1 € à + 5 €). La réponse la confirme ; aucun prix ne change. « minimum_euros » n’est pas un mot du propriétaire : c’est la base plus la sauce la moins chère du relevé (+ 1 €), soit le « dès 10,80 € » affiché ; l’outil le recalcule et le compare. Premier fromage : « le premier fromage est compris dans le prix » (message-b27) ; le site le comptait déjà sans supplément, la réponse le confirme.",
    "points_ouverts": [
-    "Premier fromage : le site le compte sans supplément (« + 1 FROMAGE », sauf « Gratiné (au four) » à + 1 € imprimé à Freyming). La réponse ne parle pas du fromage : lecture du site, à confirmer.",
-    "Raviolis : la réponse ne les mentionne pas. Le site applique la même lecture à la base imprimée de 10,80 € (10,80 € + la sauce, donc 11,80 € au minimum) : à confirmer."
-   ]
+    "Fromage « Gratiné (au four) » : + 1 € imprimé à Freyming ; la réponse b27 ne dit pas si ce supplément demeure (le site le garde).",
+    "Raviolis : les réponses ne les mentionnent pas. Le site applique la même lecture à la base imprimée de 10,80 € (10,80 € + la sauce, donc 11,80 € au minimum, premier fromage compris) : à confirmer."
+   ],
+   "premier_fromage_compris": true
   }
  },
  "non_tranche": [
@@ -799,7 +807,7 @@
   "Livraison (réponses B12, B13, « oui » et b14 : pas de minimum de commande) : bornes 25, 30, 35 et 40 € incluses dans le palier supérieur (lecture du site) ; montants intermédiaires issus de l’exemple de la question ; zones et communes livrées toujours non confirmées, « sur secteur » / « hors secteur » du dépliant Freyming non repris.",
   "Horaires (réponse B3) : heures des services non précisées. Siège (réponse B4) : « 18 rue François, 57800 Freyming-Merlebach » non mentionné.",
   "Photos des dépliants (B17) : « b17 (je dois voir avec le gérant », précisé « b17 c'est les photos des dépliants ». En attente du gérant : quelles photos sont celles de la maison, lesquelles viennent de la banque d’images 123RF. Le site n’utilise aucune photo des dépliants.",
-  "Pâtes (réponses b19, b24, b25 et b26) : + 5 € pour Rustico et Scampi, « pignons de pin », même composition de Rustico dans les deux restaurants et prix des pâtes à 9,80 € + la sauce : confirmés. Restent ouverts : laquelle des deux compositions imprimées de Rustico vaut (le site a pris la plus complète, celle de Forbach) ; le premier fromage compté sans supplément (lecture du site) ; les raviolis (10,80 € + la sauce), que la réponse ne mentionne pas ; les neuf autres sauces n’ont aucune composition imprimée.",
+  "Pâtes (réponses b19, b24, b25, b26 et b27) : + 5 € pour Rustico et Scampi, « pignons de pin », même composition de Rustico dans les deux restaurants et prix des pâtes à 9,80 € + la sauce, premier fromage compris : confirmés. Restent ouverts : laquelle des deux compositions imprimées de Rustico vaut (le site a pris la plus complète, celle de Forbach) ; le « Gratiné (au four) » à + 1 € imprimé à Freyming (gardé) ; les raviolis (10,80 € + la sauce), que la réponse ne mentionne pas ; les neuf autres sauces n’ont aucune composition imprimée.",
   "Paiement en livraison (réponse b21) : carte bancaire acceptée en livraison dans les deux restaurants, confirmé. Le formulaire propose aussi « Espèces » et « Tickets restaurant » comme moyen prévu : la réponse n’en parle pas, rien n’a été modifié. Aucun paiement en ligne n’est ouvert sur ce site."
  ]
 }

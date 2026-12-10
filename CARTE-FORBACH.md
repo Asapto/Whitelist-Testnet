@@ -177,7 +177,7 @@ Six réponses du 10 décembre 2026, citées telles que reçues dans `docs/carte-
 
 **Comment c’est écrit** : `tools/options-communes.cjs` lit les deux noms, la correction et la composition commune dans le fichier de réponses et les compare au relevé (le nom doit être celui que Freyming imprime ; la composition est recalculée à partir du texte imprimé à Forbach et de la correction) ; `tools/build-forbach-options.cjs` les écrit dans `menu.json`. Quatre champs de `menu.json` changent : le nom du choix `penne`, le nom du choix `creme-champignons-poulet-marine`, la description du choix `rustico`, la légende `image_exemple` des pâtes à composer.
 
-**Toujours ouvert** : laquelle des deux compositions imprimées de Rustico vaut (le site a pris la plus complète) ; le premier fromage compté sans supplément (lecture du site, la réponse b26 ne parle pas du fromage) ; les raviolis (10,80 € + la sauce), que la réponse ne mentionne pas ; les neuf autres sauces n’ont aucune composition imprimée ; « Espèces » et « Tickets restaurant », proposés par le formulaire comme moyen prévu, ne sont pas mentionnés par la réponse b21 et n’ont pas été modifiés.
+**Toujours ouvert** : laquelle des deux compositions imprimées de Rustico vaut (le site a pris la plus complète) ; (le premier fromage compris dans le prix est confirmé par la réponse b27) ; les raviolis (10,80 € + la sauce), que la réponse ne mentionne pas ; les neuf autres sauces n’ont aucune composition imprimée ; « Espèces » et « Tickets restaurant », proposés par le formulaire comme moyen prévu, ne sont pas mentionnés par la réponse b21 et n’ont pas été modifiés.
 
 ### Livraison — barème par paliers
 
