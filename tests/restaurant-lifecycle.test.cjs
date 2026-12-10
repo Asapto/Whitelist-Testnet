@@ -19,10 +19,14 @@ test('public pages expose only Forbach and Freyming restaurant choices', () => {
 });
 
 /* Freyming : chaque produit, prix et montant d'option de menu-autres.json est comparé au relevé du dépliant
-   (docs/carte-2026-12/catalogue.json), sans passer par le générateur. */
+   (docs/carte-2026-12/catalogue.json) et, pour ce que le dépliant n'imprime pas, aux réponses datées du propriétaire
+   (docs/carte-2026-12/reponses-proprietaire.json), sans passer par le générateur. */
 const repo = path.resolve(__dirname, '..');
 const leaflet = JSON.parse(fs.readFileSync(path.join(repo, 'docs/carte-2026-12/catalogue.json'), 'utf8'));
+const answers = JSON.parse(fs.readFileSync(path.join(repo, 'docs/carte-2026-12/reponses-proprietaire.json'), 'utf8'));
 const betting = read('menu-autres.json');
+const forbach = read('menu.json');
+const SHARED = ['preparation', 'preparation-calzone', 'preparation-epaisse', 'double-pate', 'extra-legume-fromage', 'extra-viande', 'extra-saumon-saint-jacques-escargots'];
 const bettingItems = betting.categories.flatMap(category => category.items.map(item => ({ ...item, famille: category.id })));
 const cents = euros => Math.round(euros * 100);
 const groupsOf = item => (item.options || []).map(key => ({ key, ...betting.options[key] }));
@@ -99,14 +103,25 @@ test('Freyming : tous les produits du dépliant, et seulement eux, avec nom, com
   assert.deepEqual(bettingItems.filter(item => item.halal_carte).length, printed.filter(product => product.marques.halal_etoile_verte.merlebach).length - 1);
 });
 
-test('Freyming : suppléments du dépliant, format par format ; pâte épaisse et calzone sans prix en 40x60', () => {
+test('Freyming : suppléments du dépliant, format par format ; pâte épaisse et calzone en 40x60 au montant donné par le propriétaire', () => {
   const rules = leaflet.regles;
   const map = prices => Object.fromEntries(Object.entries(prices).map(([key, value]) => [key, cents(value)]));
+  // Le relevé du dépliant dit toujours ce qui est imprimé : rien en 40x60. Ce montant vient de la réponse du propriétaire.
   assert.deepEqual(Object.keys(rules.calzone.merlebach.supplement), ['29', '40']);
+  assert.match(rules.calzone.merlebach.note, /Aucun prix imprimé en 40x60/);
+  const owner = answers.decisions.calzone_et_pate_epaisse;
+  assert.equal(answers.date, '2026-12-10');
+  assert.deepEqual(owner.supplement_hors_depliant, { '40x60': 2 });
+  assert.deepEqual(owner.restaurants, ['forbach', 'merlebach']);
+  assert.ok(owner.sources.every(id => answers.messages.some(message => message.id === id && message.texte)));
+  assert.match(answers.messages.map(message => message.texte).join(' | '), /Le calzone existe en 40x60 cm.*\| \+2 €/);
+  const preparation = map({ ...rules.calzone.merlebach.supplement, ...owner.supplement_hors_depliant });
+  assert.deepEqual(preparation, { '29': 100, '40': 200, '40x60': 200 });
+  assert.deepEqual(answers.decisions.double_pate_fromage.prix, rules.double_pate_fromage.merlebach.prix);
   const tiers = Object.fromEntries(rules.supplements_ingredients.merlebach.map(entry => [entry.libelle_imprime, map(entry.prix)]));
   assert.deepEqual(Object.keys(tiers), ['LÉGUMES / FROMAGE / SAUCE', 'VIANDE / POISSON', 'SAUMON / SAINT-JACQUES / ESCARGOTS']);
   const expected = {
-    'preparation': map(rules.calzone.merlebach.supplement), 'preparation-calzone': map(rules.calzone.merlebach.supplement), 'preparation-epaisse': map(rules.calzone.merlebach.supplement),
+    'preparation': preparation, 'preparation-calzone': preparation, 'preparation-epaisse': preparation,
     'double-pate': map(rules.double_pate_fromage.merlebach.prix),
     'extra-legume-fromage': tiers['LÉGUMES / FROMAGE / SAUCE'], 'extra-viande': tiers['VIANDE / POISSON'], 'extra-saumon-saint-jacques-escargots': tiers['SAUMON / SAINT-JACQUES / ESCARGOTS'],
   };
@@ -119,13 +134,12 @@ test('Freyming : suppléments du dépliant, format par format ; pâte épaisse e
         assert.deepEqual(choice.priceDeltaByFormat, expected[group.key], `${item.id}/${group.key}/${choice.id}`);
         assert.equal(choice.priceDeltaCents, expected[group.key]['29']);
         assert.ok(formats.some(key => key in choice.priceDeltaByFormat));
-        // Un format sans montant imprimé est déclaré, jamais simplement oublié : seul le 40x60 de la préparation l'est.
-        assert.deepEqual(choice.unavailableFormats, /^preparation/.test(group.key) ? ['40x60'] : undefined, `${item.id}/${group.key}/${choice.id}`);
-        assert.deepEqual(formats.filter(key => !(key in choice.priceDeltaByFormat)), (choice.unavailableFormats || []).filter(key => formats.includes(key)));
+        // Chaque supplément a un montant dans chaque format du produit : plus aucun format « non proposé ».
+        assert.equal(choice.unavailableFormats, undefined, `${item.id}/${group.key}/${choice.id}`);
+        assert.deepEqual(formats.filter(key => !(key in choice.priceDeltaByFormat)), []);
         checked++;
       }
     }
-    assert.ok(!amounts(item, /^preparation/).some(choice => '40x60' in choice.priceDeltaByFormat), `${item.id} : aucun prix 40x60 inventé`);
     assert.ok(groupsOf(item).filter(group => /^preparation/.test(group.key)).every(group => group.maxChoices === 1 && !group.isRequired));
     const imposed = /^Double pâte fromage/.test(item.desc);
     assert.equal(groupsOf(item).some(group => group.key === 'double-pate'), !imposed, item.id);
@@ -179,4 +193,79 @@ test('Freyming : un plat sans visuel propre n’emprunte la photo d’aucun autr
   }
   for (const category of betting.categories) assert.ok(category.items.some(item => item.image === category.image), category.id);
   for (const file of ['server/prisma/seed.ts']) assert.doesNotMatch(fs.readFileSync(path.join(repo, file), 'utf8'), /product\.image \|\| category\.image/);
+});
+
+/* Forbach : par décision du propriétaire (10 décembre 2026, « Options seulement »), les options des pizzas et flamms
+   sont celles de Freyming, aux mêmes montants. Produits, compositions et prix de Forbach ne sont pas concernés. */
+const forbachItems = forbach.categories.flatMap(category => category.items.map(item => ({ ...item, famille: category.id })));
+
+test('Deux restaurants : les groupes d’options communs sont strictement identiques (« montant identique pour les 2 restos »)', () => {
+  assert.deepEqual(answers.decisions.options_forbach.groupes, SHARED);
+  for (const key of SHARED) {
+    assert.ok(forbach.options[key] && betting.options[key], key);
+    assert.deepEqual(forbach.options[key], betting.options[key], key);
+  }
+  // Aucun autre groupe de préparation, de double pâte ou de supplément d'ingrédient ne traîne dans l'une des deux cartes.
+  for (const menu of [forbach, betting]) {
+    assert.deepEqual(Object.keys(menu.options).filter(key => /^(preparation|double-pate|extra-|calzone)/.test(key)), SHARED);
+    assert.ok(Object.values(menu.options).every(group => group.choix.every(choice => choice.unavailableFormats === undefined)));
+    assert.ok(!JSON.stringify(menu.options).includes('"fermee"'));
+  }
+  // Les montants eux-mêmes, écrits ici en clair : calzone et pâte épaisse 1 / 2 / 2 €, double pâte 2 / 4 / 6 €, suppléments 1-2-3, 2-4-6, 3-6-9 €.
+  const amounts = key => forbach.options[key].choix.map(choice => choice.priceDeltaByFormat);
+  for (const key of SHARED.slice(0, 3)) for (const map of amounts(key)) assert.deepEqual(map, { '29': 100, '40': 200, '40x60': 200 }, key);
+  assert.deepEqual(amounts('double-pate'), [{ '29': 200, '40': 400, '40x60': 600 }]);
+  const tier = (key, id) => forbach.options[key].choix.find(choice => choice.id === id).priceDeltaByFormat;
+  for (const id of ['mozzarella', 'chevre', 'raclette', 'mimolette', 'parmesan', 'emmental', 'olives']) assert.deepEqual(tier('extra-legume-fromage', id), { '29': 100, '40': 200, '40x60': 300 }, id);
+  assert.deepEqual(tier('extra-viande', 'jambon'), { '29': 200, '40': 400, '40x60': 600 });
+  for (const id of ['saumon', 'noix-de-saint-jacques', 'escargots']) assert.deepEqual(tier('extra-saumon-saint-jacques-escargots', id), { '29': 300, '40': 600, '40x60': 900 }, id);
+});
+
+test('Forbach : menu.json porte exactement les options communes écrites par l’outil ; produits et prix inchangés par lui', () => {
+  const { apply } = require('../tools/build-forbach-options.cjs');
+  const text = fs.readFileSync(path.join(root, 'assets/data/menu.json'), 'utf8');
+  const applied = apply(JSON.parse(text));
+  assert.equal(applied.text, text);
+  assert.deepEqual(applied.changes, []);
+  assert.equal(forbach.tarifs_valides, false);
+  assert.match(forbach._commentaire, /décision du propriétaire du 10 décembre 2026/);
+  // L'outil ne touche qu'aux options : appliqué à une carte Forbach portant les anciens groupes, il rend la même carte.
+  const older = JSON.parse(text);
+  for (const key of SHARED) delete older.options[key];
+  older.options = { calzone: { label: 'Préparation', kind: 'standard', isRequired: false, minChoices: 0, maxChoices: 1, defaut: null, choix: [] }, ...older.options };
+  for (const item of older.categories.flatMap(category => category.items)) if (item.options) item.options = item.options.map(key => (SHARED.includes(key) ? 'calzone' : key)).filter((key, index, keys) => keys.indexOf(key) === index);
+  const rebuilt = apply(older).menu;
+  assert.deepEqual(rebuilt.categories, forbach.categories);
+  assert.deepEqual(Object.fromEntries(Object.entries(rebuilt.options).filter(([key]) => key !== 'calzone')), Object.fromEntries(Object.entries(forbach.options)));
+});
+
+test('Forbach : calzone selon les triangles du dépliant Freyming, pâte épaisse sur les pizzas sans pâte imposée, double pâte par taille', () => {
+  const rules = leaflet.regles.calzone.merlebach;
+  const keysOf = item => (item.options || []).filter(key => SHARED.includes(key));
+  const pizzas = forbachItems.filter(item => item.famille === 'pizzas'), flamms = forbachItems.filter(item => item.famille === 'flamms');
+  assert.equal(pizzas.length, 35); assert.equal(flamms.length, 8);
+  for (const item of pizzas) {
+    const product = leaflet.produits.find(entry => entry.categorie === 'pizza' && entry.numero === item.numero && entry.disponible.forbach);
+    // Pizza de Forbach absente du dépliant Freyming (n° 27 Carbo) : pas de triangle, donc pas de calzone.
+    const triangle = product.disponible.merlebach ? !rules.pizzas_sans_triangle.includes(item.numero) : false;
+    if (product.disponible.merlebach) assert.equal(product.calzone.merlebach, triangle, item.id);
+    const imposed = product.format_impose.length > 0;
+    assert.equal(item.calzone_autorisee, triangle, `${item.id} : calzone`);
+    assert.deepEqual(keysOf(item), [...(imposed ? [] : [triangle ? 'preparation' : 'preparation-epaisse', 'double-pate']), ...SHARED.slice(4)], item.id);
+  }
+  assert.deepEqual(pizzas.filter(item => !item.calzone_autorisee).map(item => item.numero), [16, 26, 27, 29, 30, 32, 34, 35]);
+  assert.deepEqual(pizzas.filter(item => !keysOf(item).some(key => key === 'preparation' || key === 'preparation-epaisse')).map(item => item.numero), [34, 35]);
+  assert.equal(pizzas.find(item => item.numero === 27).nom, 'Carbo');
+  for (const item of flamms) {
+    const without = rules.flamms_sans_triangle.some(name => item.nom.toLocaleUpperCase('fr').endsWith(name));
+    assert.equal(item.calzone_autorisee, !without, `${item.id} : calzone`);
+    assert.deepEqual(keysOf(item), [...(without ? [] : ['preparation-calzone']), 'double-pate', ...SHARED.slice(4)], item.id);
+  }
+  assert.deepEqual(flamms.filter(item => !item.calzone_autorisee).map(item => item.id), ['forbach--flamm-poulet', 'forbach--flamm-saint-jacques']);
+  // Aucun produit hors pizzas et flamms ne reçoit ces options ; même règle d'éligibilité qu'à Freyming, produit par produit.
+  assert.ok(forbachItems.filter(item => !['pizzas', 'flamms'].includes(item.famille)).every(item => keysOf(item).length === 0));
+  for (const item of pizzas.filter(entry => entry.numero !== 27)) {
+    const other = bettingItems.find(entry => entry.famille === 'pizzas' && entry.numero === item.numero);
+    assert.deepEqual(keysOf(item), other.options.filter(key => SHARED.includes(key)), `n° ${item.numero}`);
+  }
 });

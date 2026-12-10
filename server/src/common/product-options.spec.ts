@@ -26,8 +26,8 @@ describe('persisted option pricing', () => {
 
   it('requires exactly four ingredients and sums optional fixed supplements once', () => {
     const ingredients = group('Quatre ingrédients', ['jambon', 'champignons', 'poivrons', 'olives', 'anchois'].map((id) => choice(id)), { isRequired: true, minChoices: 4, maxChoices: 4 });
-    const extras = group('Extra', [choice('calzone', 150), choice('double', 200)]);
-    expect(price([ingredients, extras], ['jambon', 'champignons', 'poivrons', 'olives', 'calzone', 'double']).delta).toBe(350);
+    const extras = group('Extra', [choice('calzone', 100), choice('double', 200)]);
+    expect(price([ingredients, extras], ['jambon', 'champignons', 'poivrons', 'olives', 'calzone', 'double']).delta).toBe(300);
     for (const ids of [['jambon'], ['jambon', 'champignons', 'poivrons', 'olives', 'anchois']]) expect(() => price([ingredients], ids)).toThrow();
   });
 

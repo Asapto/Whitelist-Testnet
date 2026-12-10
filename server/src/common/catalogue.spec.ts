@@ -41,25 +41,49 @@ describe('shared Whitelist catalogue', () => {
     expect(catalogue.tarifs_valides).toBe(false);
   });
 
-  it('prices Freyming calzone and thick dough in 29 and 40 cm only, never in 40x60', () => {
-    const catalogue = readOtherCatalogue();
-    const groups = (id: string) => {
-      const product = catalogue.categories.flatMap((category) => category.items).find((item) => item.id === id)!;
-      return (product.options ?? []).map((key) => ({ id: key, name: catalogue.options[key].label, kind: catalogue.options[key].kind, isRequired: catalogue.options[key].isRequired,
-        minChoices: catalogue.options[key].minChoices, maxChoices: catalogue.options[key].maxChoices,
-        choices: catalogue.options[key].choix.map((choice) => ({ ...choice, id: `${key}--${choice.id}`, name: choice.nom })) }));
-    };
-    const napolitaine = { name: 'Napolitaine', optionGroups: groups('freyming--napolitaine') };
+  // Owner's answer of 10 December 2026: same option amounts in both restaurants, calzone and thick dough also in 40x60 (+2 €).
+  const SHARED = ['preparation', 'preparation-calzone', 'preparation-epaisse', 'double-pate', 'extra-legume-fromage', 'extra-viande', 'extra-saumon-saint-jacques-escargots'];
+  const groupsOf = (catalogue: ReturnType<typeof readCatalogue>) => (id: string) => {
+    const product = catalogue.categories.flatMap((category) => category.items).find((item) => item.id === id)!;
+    return (product.options ?? []).map((key) => ({ id: key, name: catalogue.options[key].label, kind: catalogue.options[key].kind, isRequired: catalogue.options[key].isRequired,
+      minChoices: catalogue.options[key].minChoices, maxChoices: catalogue.options[key].maxChoices,
+      choices: catalogue.options[key].choix.map((choice) => ({ ...choice, id: `${key}--${choice.id}`, name: choice.nom })) }));
+  };
+
+  it.each([['Freyming', 'freyming--napolitaine'], ['Forbach', 'forbach--napolitaine']])('prices %s calzone and thick dough at +1 / +2 / +2 € and double dough at +2 / +4 / +6 €', (restaurant, id) => {
+    const groups = groupsOf(restaurant === 'Forbach' ? readCatalogue() : readOtherCatalogue());
+    const napolitaine = { name: 'Napolitaine', optionGroups: groups(id) };
     const format = napolitaine.optionGroups.find((group) => group.kind === 'format')!;
     const pick = (key: string) => format.choices.find((choice) => choice.formatKey === key)!;
-    expect(priceSelectedOptions(napolitaine, [pick('29').id, 'preparation--calzone']).delta).toBe(100);
-    expect(priceSelectedOptions(napolitaine, [pick('40').id, 'preparation--epaisse']).delta).toBe(pick('40').priceDeltaCents + 200);
-    for (const choice of ['preparation--calzone', 'preparation--epaisse']) expect(() => priceSelectedOptions(napolitaine, [pick('40x60').id, choice])).toThrow();
+    const extra = (key: string, ids: string[]) => priceSelectedOptions(napolitaine, [pick(key).id, ...ids]).delta - pick(key).priceDeltaCents;
+    for (const choice of ['preparation--calzone', 'preparation--epaisse']) expect(['29', '40', '40x60'].map((key) => extra(key, [choice]))).toEqual([100, 200, 200]);
+    expect(['29', '40', '40x60'].map((key) => extra(key, ['double-pate--double']))).toEqual([200, 400, 600]);
+    expect(['29', '40', '40x60'].map((key) => extra(key, ['extra-legume-fromage--mozzarella']))).toEqual([100, 200, 300]);
+    expect(['29', '40', '40x60'].map((key) => extra(key, ['extra-saumon-saint-jacques-escargots--noix-de-saint-jacques']))).toEqual([300, 600, 900]);
     expect(() => priceSelectedOptions(napolitaine, [pick('29').id, 'preparation--calzone', 'preparation--epaisse'])).toThrow();
-    expect(priceSelectedOptions(napolitaine, [pick('40x60').id, 'double-pate--double']).delta).toBe(pick('40x60').priceDeltaCents + 600);
-    // No triangle on the leaflet: calzone is not a choice at all.
-    expect(groups('freyming--fruits-de-mer').flatMap((group) => group.choices.map((choice) => choice.id))).not.toContain('preparation--calzone');
-    expect(groups('freyming--flamm-carbo').some((group) => group.name === 'Préparation')).toBe(false);
+  });
+
+  it('offers calzone only where the Freyming leaflet prints a triangle, in both restaurants', () => {
+    const freyming = groupsOf(readOtherCatalogue());
+    const forbach = groupsOf(readCatalogue());
+    const choices = (groups: ReturnType<typeof freyming>) => groups.flatMap((group) => group.choices.map((choice) => choice.id));
+    expect(choices(freyming('freyming--fruits-de-mer'))).not.toContain('preparation--calzone');
+    expect(freyming('freyming--flamm-carbo').some((group) => group.name === 'Préparation')).toBe(false);
+    // Forbach follows the same triangles; its n° 27 Carbo is not on the Freyming leaflet and keeps no calzone.
+    for (const id of ['forbach--bolognaise', 'forbach--orientale', 'forbach--texane', 'forbach--poivre']) expect(choices(forbach(id))).toContain('preparation--calzone');
+    for (const id of ['forbach--fruits-de-mer', 'forbach--carbo', 'forbach--speciale']) {
+      expect(choices(forbach(id)).filter((choice) => choice.startsWith('preparation'))).toEqual(['preparation-epaisse--epaisse']);
+    }
+    for (const id of ['forbach--bacon', 'forbach--kansas']) expect(forbach(id).some((group) => group.name === 'Préparation' || group.id === 'double-pate')).toBe(false);
+    expect(choices(forbach('forbach--flamm-tradition')).filter((choice) => choice.startsWith('preparation'))).toEqual(['preparation-calzone--calzone']);
+    expect(forbach('forbach--flamm-poulet').some((group) => group.name === 'Préparation')).toBe(false);
+  });
+
+  it('keeps the shared option groups identical in both catalogues', () => {
+    const forbach = readCatalogue().options;
+    const freyming = readOtherCatalogue().options;
+    for (const key of SHARED) expect(forbach[key]).toEqual(freyming[key]);
+    for (const options of [forbach, freyming]) expect(Object.keys(options).filter((key) => /^(preparation|double-pate|extra-|calzone)/.test(key))).toEqual(SHARED);
   });
 });
 
@@ -90,15 +114,23 @@ describe('catalogue import validation', () => {
     expect(parseCatalogue(data).options.extra.choix[0].priceDeltaByFormat).toEqual({ '29': 200 });
   });
 
-  it('keeps Forbach price tables complete: no format is declared unavailable there', () => {
-    const choices = Object.values(readCatalogue().options).flatMap((option) => option.choix);
-    expect(choices.some((choice) => choice.priceDeltaByFormat)).toBe(true);
-    expect(choices.every((choice) => choice.unavailableFormats === undefined)).toBe(true);
+  it('keeps both published price tables complete: neither catalogue declares a format unavailable any more', () => {
+    for (const catalogue of [readCatalogue(), readOtherCatalogue()]) {
+      const choices = Object.values(catalogue.options).flatMap((option) => option.choix);
+      expect(choices.some((choice) => choice.priceDeltaByFormat)).toBe(true);
+      expect(choices.every((choice) => choice.unavailableFormats === undefined)).toBe(true);
+    }
   });
 
-  it('declares 40x60 unavailable at Freyming for calzone and thick dough only', () => {
-    const declared = Object.entries(readOtherCatalogue().options).flatMap(([key, option]) => option.choix.filter((choice) => choice.unavailableFormats).map((choice) => `${key}/${choice.id}:${choice.unavailableFormats}`));
-    expect(declared).toEqual(['preparation/calzone:40x60', 'preparation/epaisse:40x60', 'preparation-calzone/calzone:40x60', 'preparation-epaisse/epaisse:40x60']);
+  it('still refuses, at order time, a choice the catalogue declares unavailable in the chosen format', () => {
+    const data: any = fixture();
+    delete data.options.extra.choix[0].priceDeltaByFormat['40'];
+    data.options.extra.choix[0].unavailableFormats = ['40'];
+    const parsed = parseCatalogue(data).options;
+    const optionGroups = ['format', 'extra'].map((key) => ({ id: key, name: parsed[key].label, kind: parsed[key].kind, isRequired: parsed[key].isRequired, minChoices: parsed[key].minChoices, maxChoices: parsed[key].maxChoices,
+      choices: parsed[key].choix.map((choice) => ({ ...choice, id: `${key}--${choice.id}`, name: choice.nom })) }));
+    expect(priceSelectedOptions({ name: 'Test', optionGroups }, ['format--f29', 'extra--viande']).delta).toBe(200);
+    expect(() => priceSelectedOptions({ name: 'Test', optionGroups }, ['format--f40', 'extra--viande'])).toThrow();
   });
 
   it.each(['unknown-reference', 'missing-map-key', 'mistyped-map-key', 'unavailable-format-also-priced', 'unavailable-format-without-map', 'unavailable-format-unknown', 'map-without-product-format', 'required-choice-missing-in-a-format', 'duplicate-id', 'format-limits', 'bad-price', 'bad-default', 'unsafe-id', 'unknown-product-format'])('fails closed before seed for %s', (scenario) => {

@@ -7665,13 +7665,13 @@
    "id": "calzone",
    "sujet": "Calzone : pizzas concernées et supplément",
    "question": "Forbach : phrase d’exclusion (n° 14, 16, 21, 26, 27, 29 à 35, flamms poulet et Saint-Jacques) et « +1,50 € » sans taille. Betting et Saint-Avold : triangle par produit, et les n° 14, 21, 31, 33 y sont marqués calzone alors qu’ils sont exclus à Forbach ; supplément « pâte épaisse / calzone » +1 € / +2 € (Betting) ou +1,50 € / +3 € (Saint-Avold) en 29 / 40 cm, rien d’imprimé en 40x60 cm. Quelle règle par secteur ? Le calzone existe-t-il en 40x60 ? À Forbach, +1,50 € vaut-il pour toutes les tailles ? La « pâte épaisse » existe-t-elle à Forbach ?",
-   "statut": "ouverte, non appliquée au site"
+   "statut": "répondue par le propriétaire le 2026-12-10 et appliquée au site (reponses-proprietaire.json) : calzone et pâte épaisse dans les deux restaurants, + 2 € en 40x60 cm ; Forbach suit les triangles du dépliant Betting"
   },
   {
    "id": "double-pate",
    "sujet": "Supplément double pâte fromage",
    "question": "« + 2 € » sans taille à Forbach ; + 2 / + 4 / + 6 € selon la taille à Betting et Saint-Avold. Quel montant par taille à Forbach ?",
-   "statut": "ouverte, non appliquée au site"
+   "statut": "répondue par le propriétaire le 2026-12-10 et appliquée au site (reponses-proprietaire.json) : 2 / 4 / 6 € par taille dans les deux restaurants"
   },
   {
    "id": "halal",

@@ -1,5 +1,5 @@
 {
-  "_commentaire": "Carte du restaurant de Freyming, générée par tools/build-freyming-catalogue.cjs à partir du relevé du dépliant Freyming (docs/carte-2026-12/catalogue.json). Ne pas modifier à la main. Le dépliant n’est pas daté : les prix restent à confirmer par le restaurant (tarifs_valides = false) ; commandes et paiements restent fermés tant qu’ils ne sont pas activés. Les blocs « secteurs » (dont les frais de livraison) et « commande » sont repris tels quels de menu.json et ne sont pas les barèmes imprimés. Les intitulés et identifiants de familles sont ceux de Forbach. Hypothèses et plats sans photo : CARTE-FREYMING.md.",
+  "_commentaire": "Carte du restaurant de Freyming, générée par tools/build-freyming-catalogue.cjs à partir du relevé du dépliant Freyming (docs/carte-2026-12/catalogue.json). Ne pas modifier à la main. Le calzone et la pâte épaisse en 40x60 cm (+ 2 €) ne sont pas imprimés : ils viennent de la réponse du propriétaire du 10 décembre 2026 (docs/carte-2026-12/reponses-proprietaire.json). Le dépliant n’est pas daté : les prix restent à confirmer par le restaurant (tarifs_valides = false) ; commandes et paiements restent fermés tant qu’ils ne sont pas activés. Les blocs « secteurs » (dont les frais de livraison) et « commande » sont repris tels quels de menu.json et ne sont pas les barèmes imprimés. Les intitulés et identifiants de familles sont ceux de Forbach. Hypothèses et plats sans photo : CARTE-FREYMING.md.",
   "tarifs_valides": false,
   "devise": "€",
   "commande": {
@@ -131,11 +131,9 @@
           "priceDeltaCents": 100,
           "priceDeltaByFormat": {
             "29": 100,
-            "40": 200
+            "40": 200,
+            "40x60": 200
           },
-          "unavailableFormats": [
-            "40x60"
-          ],
           "isDefault": false
         },
         {
@@ -144,11 +142,9 @@
           "priceDeltaCents": 100,
           "priceDeltaByFormat": {
             "29": 100,
-            "40": 200
+            "40": 200,
+            "40x60": 200
           },
-          "unavailableFormats": [
-            "40x60"
-          ],
           "isDefault": false
         }
       ]
@@ -167,11 +163,9 @@
           "priceDeltaCents": 100,
           "priceDeltaByFormat": {
             "29": 100,
-            "40": 200
+            "40": 200,
+            "40x60": 200
           },
-          "unavailableFormats": [
-            "40x60"
-          ],
           "isDefault": false
         }
       ]
@@ -190,11 +184,9 @@
           "priceDeltaCents": 100,
           "priceDeltaByFormat": {
             "29": 100,
-            "40": 200
+            "40": 200,
+            "40x60": 200
           },
-          "unavailableFormats": [
-            "40x60"
-          ],
           "isDefault": false
         }
       ]

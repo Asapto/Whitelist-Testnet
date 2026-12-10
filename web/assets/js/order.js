@@ -100,7 +100,7 @@
     if (!anchor) return;
     var note = anchor.parentNode.querySelector(".menu-photo-note") || document.createElement("p");
     note.className = "fineprint menu-photo-note";
-    note.textContent = activeRestaurant === "forbach" ? "Tarifs de la carte Forbach fournie. Visuels d’illustration ; compositions et boissons au choix peuvent varier." : "Carte de Freyming : prix du dépliant publié par le restaurant (non daté), à confirmer à la commande. Visuels d’illustration ; un plat sans visuel n’a pas encore de photo.";
+    note.textContent = activeRestaurant === "forbach" ? "Tarifs de la carte Forbach fournie ; options et suppléments identiques à ceux de Freyming. Visuels d’illustration ; compositions et boissons au choix peuvent varier." : "Carte de Freyming : prix du dépliant publié par le restaurant (non daté), à confirmer à la commande. Visuels d’illustration ; un plat sans visuel n’a pas encore de photo.";
     anchor.parentNode.insertBefore(note, anchor);
   }
   function tel(s) { return esc(String(s).replace(/ /g, NBSP)); }
@@ -231,7 +231,14 @@
       localStorage.setItem(STORE_KEY, JSON.stringify({ secteur: state.secteur, mode: state.mode, cart: state.cart, cartRestaurantId: activeRestaurant, carts: restaurantCarts }));
     } catch (e) { /* stockage indisponible */ }
   }
+  /* une ligne enregistrée qui ne correspond plus à la carte (produit ou option retirés) est ôtée : on le dit, à l'écran et aux lecteurs d'écran */
+  function noteDropped(count) {
+    var el = $("#panier-retraits"), text = count > 1 ? count + " articles ont été retirés de votre panier : la carte a changé." : "Un article a été retiré de votre panier : la carte a changé.";
+    if (el) { el.textContent = count ? text : ""; el.hidden = !count; }
+    if (count && $("#toast")) toast(text);
+  }
   function load(keepLocation) {
+    noteDropped(0);
     try {
       var raw = localStorage.getItem(STORE_KEY);
       if (!raw) return;
@@ -244,11 +251,11 @@
       var owner = saved.cartRestaurantId || saved.secteur || "forbach";
       if (!restaurantCarts[owner] && ACTIVE_RESTAURANTS.indexOf(owner) >= 0 && Array.isArray(saved.cart)) restaurantCarts[owner] = saved.cart.slice(0, 50);
       var source = restaurantCarts[activeRestaurant] || ((saved.cartRestaurantId || saved.secteur || "forbach") === activeRestaurant ? saved.cart : []);
-      var clean = [];
+      var clean = [], dropped = 0;
       (Array.isArray(source) ? source.slice(0, 50) : []).forEach(function (stored) {
         if (!stored || typeof stored.id !== "string" || !Number.isInteger(stored.qty) || stored.qty < 1 || stored.qty > 20) return;
         var found = findItem(stored.id);
-        if (!found || found.item.available === false) return;
+        if (!found || found.item.available === false) { dropped++; return; }
         var item = found.item, input = stored.options && typeof stored.options === "object" ? stored.options : {};
         var line = { id: item.id, nom: item.nom, prix: item.prix, qty: stored.qty, options: {}, note: String(stored.note || "").slice(0, 100), choiceIds: [] };
         var groups = item.optionGroups || [], ids;
@@ -262,7 +269,7 @@
           }); });
         }
         var selected = selection(item, ids);
-        if (selected.invalid) return;
+        if (selected.invalid) { dropped++; return; }
         line.choiceIds = selected.ids;
         line.options = selected.labels;
         line.prix = (Math.round(item.prix * 100) + selected.deltaCents) / 100;
@@ -272,6 +279,7 @@
       });
       state.cart = clean;
       save();
+      noteDropped(dropped);
     } catch (e) { /* ignoré */ }
   }
   /* la commande préparée : gardée pour l'onglet, tant qu'elle n'est pas remplacée (rechargement, retour arrière) */
@@ -1616,7 +1624,7 @@
     $$("[data-menu-overview]").forEach(function (el) { el.textContent = MENU.categories.length + " familles · " + count + " choix · " + name; });
     $$("[data-menu-intro]").forEach(function (el) { el.textContent = local ? "La carte complète de Forbach, avec ses formats, compositions et suppléments au choix." : "La carte de " + name + ", transcrite du dépliant publié par le restaurant, avec ses formats, compositions et suppléments."; });
     $$("[data-menu-count]").forEach(function (el) { var category = MENU.categories.find(function (c) { return c.id === el.getAttribute("data-menu-count"); }); el.textContent = category ? category.items.length + " " + category.nom.toLowerCase() : ""; });
-    $$("[data-tarifs-notice], #tarifs-notice").forEach(function (el) { el.textContent = local ? "Tarifs de la carte Forbach fournie, à confirmer auprès du restaurant avant commande." : "Prix du dépliant de " + name + " (non daté), à confirmer auprès du restaurant avant commande."; });
+    $$("[data-tarifs-notice], #tarifs-notice").forEach(function (el) { el.textContent = local ? "Tarifs de la carte Forbach fournie ; options et suppléments identiques à ceux de Freyming. À confirmer auprès du restaurant avant commande." : "Prix du dépliant de " + name + " (non daté), à confirmer auprès du restaurant avant commande."; });
     $$("#carte-nav a").forEach(function (a) { if (!commande) a.hidden = !MENU.categories.some(function (c) { return a.hash === "#" + c.id; }); });
     $$(".chap .lead[data-source-copy]").forEach(function (el) { el.hidden = !local; });
     $$(".chap .more").forEach(function (a) { var u = new URL(a.href); u.searchParams.set("secteur", activeRestaurant); a.href = u.href; });

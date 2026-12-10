@@ -4,6 +4,8 @@ Document du 4 décembre 2026. Il rassemble tout ce que la refonte de la carte n�
 
 **Comment lire.** Partie A : les choix que le site a dû faire pour fonctionner, et qui sont visibles par les clients ; une réponse suffit pour les corriger. Partie B : les 22 questions nées de la lecture des trois dépliants (texte du catalogue, `../donnees/catalogue.json`). Partie C : les décisions de fond, sans urgence. « Betting » désigne le dépliant du restaurant de Betting, qui sert la carte « Freyming-Merlebach » du site.
 
+**Réponses reçues.** Le 10 décembre 2026, le propriétaire a répondu aux questions A3, B6 et B7, et en partie à A4 et A5. Chaque réponse est notée sous sa question (« Réponse du 10 décembre 2026 ») ; ses mots sont consignés dans `reponses-proprietaire.json` (les citations de ce document ont l’orthographe rectifiée ; le texte d’origine est dans ce fichier). Les questions restent dans ce document, répondues ou non. Depuis ce document, Saint-Avold a fermé et le site ne présente plus que Forbach et Freyming.
+
 **Ce qui débloque quoi.** Tant que les prix ne sont pas confirmés, le drapeau `tarifs_valides` reste à `false` et chaque page écrit « Prix de la carte publiée par le restaurant, confirmés à la commande ». Tant que les frais de livraison ne sont pas confirmés (`livraison_validee = false`), aucun frais n’est ajouté au total : le ticket écrit « frais à confirmer avec le restaurant » et cite le barème imprimé.
 
 ---
@@ -19,11 +21,17 @@ Les dépliants de Forbach et de Saint-Avold impriment un restaurant à Saint-Avo
 ### A3. Forbach : supplément calzone et double pâte en grand format
 Le dépliant de Forbach imprime « + 1,50 € » pour le calzone et « supplément double pâte fromage : + 2 € » une seule fois, sans taille. Le site applique ce montant en 29 cm et l’affiche aussi en 40 cm et en 40x60 cm, avec la mention « à confirmer » sur la fiche et sur le ticket. À Betting et Saint-Avold le supplément est imprimé par taille (double pâte : 2 / 4 / 6 €). **Quel montant par taille à Forbach ? Le calzone existe-t-il en 40x60 cm ?** (Betting et Saint-Avold n’impriment un prix de calzone qu’en 29 et 40 cm : le site ne le propose pas en 40x60 cm sur ces deux cartes.)
 
+> **Réponse du 10 décembre 2026 (appliquée).** « Montant identique pour les 2 restos, par taille (double pâte : 2 / 4 / 6 €). Le calzone existe en 40x60 cm qui est la dimension de la pâte avant d’être pliée pour former la calzone. » Puis, à la question du supplément calzone et pâte épaisse en 40x60 cm : « +2 € ». Le site applique donc, à Forbach comme à Freyming : calzone et pâte épaisse + 1 € / + 2 € / + 2 € (29 cm / 40 cm / 40x60 cm), double pâte fromage + 2 € / + 4 € / + 6 €. Le « + 1,50 € » et le « + 2 € » sans taille du dépliant Forbach ne sont plus appliqués.
+
 ### A4. Une seule option de pâte par pizza
 Le site laisse choisir une seule option parmi classique, calzone, pâte épaisse, double pâte fromage : aucun dépliant ne donne le prix d’une combinaison. Est-ce la règle ? Et quelles pizzas peuvent être faites en pâte épaisse (Betting, Saint-Avold) ou en double pâte ? Le site suppose : toutes, sauf les n° 34 et 35 qui ont déjà leur double pâte. La pâte épaisse n’est pas imprimée à Forbach : le site ne l’y propose pas.
 
+> **Réponse du 10 décembre 2026 (partielle, appliquée).** « Ce que Betting propose, Forbach le propose aussi, le flyer de Forbach est plus ancien. » ; portée choisie : « Options seulement ». La pâte épaisse est donc proposée à Forbach, au même montant qu’à Freyming. **Toujours ouvert** : la règle « une seule option de pâte », et la liste des pizzas qui peuvent être faites en pâte épaisse ou en double pâte (le site suppose toujours : toutes, sauf les n° 34 et 35 ; aucune flamm en pâte épaisse).
+
 ### A5. Suppléments d’ingrédients : quel ingrédient dans quelle catégorie ?
 Les dépliants impriment trois tarifs (« légumes », « viande / poisson », « saumon » ; à Betting et Saint-Avold « légumes / fromage / sauce » et « saumon / Saint-Jacques / escargots ») mais pas la liste des ingrédients. Le site a rangé lui-même chaque ingrédient dans une catégorie et l’écrit (« Classement proposé par le site ; le restaurant confirme le supplément »). À confirmer : la liste des ingrédients vendus en supplément et leur catégorie ; à Forbach, où ranger un fromage, une sauce, un œuf (aucun tarif imprimé) ? Les Saint-Jacques et les escargots ne sont pas proposés en supplément sur le site, faute de savoir s’ils se vendent ainsi sur une pizza. Le site limite à 4 suppléments par pizza : limite choisie par le site, à confirmer.
+
+> **Réponse du 10 décembre 2026 (partielle, appliquée).** Forbach reprend les options de Freyming (« Options seulement ») : ses suppléments suivent donc les trois tarifs imprimés à Freyming, fromages avec les légumes (1 / 2 / 3 €), noix de Saint-Jacques et escargots avec le saumon (3 / 6 / 9 €). **Toujours ouvert** : la liste des ingrédients vendus en supplément (`supplements-ingredients.json`, proposée par le site), le supplément « sauce », l’œuf.
 
 ### A6. Pizza n° 29 « Spéciale » : quels ingrédients ?
 Le dépliant dit seulement « 4 ingrédients au choix ». Le site propose les garnitures imprimées sur les autres pizzas de la carte du secteur, sans le saumon ni les sauces, au prix imprimé quel que soit le choix, et écrit « Le restaurant confirme vos quatre ingrédients au téléphone ». À confirmer : la liste admise, les ingrédients exclus ou avec supplément, le même ingrédient en double ou non.
@@ -65,11 +73,17 @@ Les dépliants impriment « 34 Rue Nationale BETTING » (identique au site) et �
 ### B5. Pizza n° 27 : Carbo ou Sucuk
 Le n° 27 est « Carbo » (base carbonara, parmesan, œuf) sur le dépliant Forbach et « Sucuk » (saucisse turque, poivrons, champignons frais, olives, étoile halal) sur les dépliants Betting et Saint-Avold, où « Carbo » devient une flamm. Est-ce bien la carte actuelle de chaque secteur ?
 
+> **Note du 10 décembre 2026.** Question toujours ouverte. Forbach ne reprend que les options de Freyming (« Options seulement »), pas ses produits : le n° 27 reste « Carbo » à Forbach. Absente du dépliant Freyming, elle n’y a pas de triangle et reste sans calzone.
+
 ### B6. Calzone : pizzas concernées et supplément
 Forbach : phrase d’exclusion (n° 14, 16, 21, 26, 27, 29 à 35, flamms poulet et Saint-Jacques) et « +1,50 € » sans taille. Betting et Saint-Avold : triangle par produit, et les n° 14, 21, 31, 33 y sont marqués calzone alors qu’ils sont exclus à Forbach ; supplément « pâte épaisse / calzone » +1 € / +2 € (Betting) ou +1,50 € / +3 € (Saint-Avold) en 29 / 40 cm, rien d’imprimé en 40x60 cm. Quelle règle par secteur ? Le calzone existe-t-il en 40x60 ? À Forbach, +1,50 € vaut-il pour toutes les tailles ? La « pâte épaisse » existe-t-elle à Forbach ?
 
+> **Réponse du 10 décembre 2026 (appliquée).** Le calzone existe en 40x60 cm (« la dimension de la pâte avant d’être pliée ») ; supplément calzone et pâte épaisse en 40x60 cm : « +2 € » ; « Montant identique pour les 2 restos, par taille » ; « Ce que Betting propose, Forbach le propose aussi, le flyer de Forbach est plus ancien », portée « Options seulement ». Forbach suit donc les triangles du dépliant Freyming : les n° 14, 21, 31 et 33 y ont maintenant le calzone ; restent sans calzone les n° 16, 26, 27 (Carbo, absente du dépliant Freyming), 29, 30, 32, 34, 35 et les flamms Poulet et Saint-Jacques. La pâte épaisse est proposée à Forbach. Saint-Avold est fermé.
+
 ### B7. Supplément double pâte fromage
 « + 2 € » sans taille à Forbach ; + 2 / + 4 / + 6 € selon la taille à Betting et Saint-Avold. Quel montant par taille à Forbach ?
+
+> **Réponse du 10 décembre 2026 (appliquée).** « Montant identique pour les 2 restos, par taille (double pâte : 2 / 4 / 6 €). »
 
 ### B8. Marques halal qui diffèrent ou se contredisent
 La salade O’Cadre porte l’étoile halal à Betting et Saint-Avold alors que sa composition contient du jambon de Parme (pas d’étoile à Forbach) : erreur d’impression ? La pizza n° 33 Poivre a l’étoile à Betting et Saint-Avold, pas à Forbach. La salade Poulet mariné a l’étoile à Forbach, pas ailleurs. Aucun organisme de certification n’est imprimé. Quelles mentions halal le site peut-il afficher, produit par produit ? D’ici là : étoile reprise seulement là où elle est imprimée, et jamais sur la salade O’Cadre.

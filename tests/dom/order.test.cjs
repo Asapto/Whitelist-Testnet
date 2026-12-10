@@ -57,7 +57,7 @@ async function checkout(x){x.$('#panier-commander').click();await settle();x.$('
 function submit(x){x.$('#form-commande').dispatchEvent(new x.w.Event('submit',{bubbles:true,cancelable:true}));}
 test('Catalogue API, options et suppléments dans le panier Whitelist',async()=>{const x=await boot();try{assert.equal(x.w.document.querySelectorAll('.item').length,77);assert.equal(x.$('[data-favorite="forbach--reine"]').getAttribute('aria-pressed'),'true');await add(x);assert.match(x.$('#panier-total').textContent,/22,50/);assert.match(x.$('#panier-lignes').textContent,/Double pâte fromage/);assert.equal(x.$('#panier-commander').disabled,false);}finally{x.dom.window.close();}});
 test('Livraison gratuite et quantité limitée à 20',async()=>{const x=await boot();try{await add(x,4);assert.match(x.$('#panier-total').textContent,/40,00/);assert.equal(x.$('#panier-livraison').textContent,'Offerte');for(let i=0;i<30;i++)x.$('.ligne__qty button[data-d="1"]').click();assert.match(x.$('.ligne__qty').textContent,/20/);}finally{x.dom.window.close();}});
-test('Connexion requise, panier conservé',async()=>{const x=await boot({auth:false});try{await add(x);await checkout(x);assert.ok(x.$('#checkout-account a[href="compte.html?retour=commande"]'));submit(x);await settle();assert.match(x.$('#checkout-message').textContent,/Connectez-vous/);assert.equal(x.calls.filter(c=>c.url==='/api/orders').length,0);assert.equal(JSON.parse(x.w.localStorage.getItem('ocadre-order')).cart.length,1);}finally{x.dom.window.close();}});
+test('Connexion requise, panier conservé',async()=>{const x=await boot({auth:false});try{await add(x);assert.equal(x.$('#panier-retraits').hidden,true);await checkout(x);assert.ok(x.$('#checkout-account a[href="compte.html?retour=commande"]'));submit(x);await settle();assert.match(x.$('#checkout-message').textContent,/Connectez-vous/);assert.equal(x.calls.filter(c=>c.url==='/api/orders').length,0);assert.equal(JSON.parse(x.w.localStorage.getItem('ocadre-order')).cart.length,1);}finally{x.dom.window.close();}});
 test('Création de commande : IDs options envoyés, total serveur, état paiement en attente',async()=>{const x=await boot();try{await add(x);await checkout(x);submit(x);await until(()=>!x.$('#confirmation').hidden);const call=x.calls.find(c=>c.url==='/api/orders');assert.ok(call);const dto=JSON.parse(call.options.body);assert.deepEqual(dto.items,[{productId:'forbach--napolitaine',quantity:2,choiceIds:['forbach--napolitaine--fmt-800-1600-2300--29','forbach--napolitaine--double-pate--double']}]);assert.equal(dto.addressId,'new-address');assert.equal(dto.restaurantId,'forbach');assert.equal(dto.slotStart,'2026-12-09T18:00:00.000Z');assert.match(x.$('#confirmation').textContent,/Paiement en attente/);assert.match(x.$('#confirmation').textContent,/21,50/);assert.equal(JSON.parse(x.w.localStorage.getItem('ocadre-order')).cart.length,0);}finally{x.dom.window.close();}});
 test('Créneau refusé : erreur visible, panier conservé',async()=>{const x=await boot({failOrder:true});try{await add(x);await checkout(x);submit(x);await until(()=>x.$('#checkout-message').textContent.includes('Ce créneau est complet'));assert.match(x.$('#checkout-message').textContent,/Ce créneau est complet/);assert.equal(x.$('#confirmation').hidden,true);assert.equal(JSON.parse(x.w.localStorage.getItem('ocadre-order')).cart.length,1);assert.equal(x.$('#form-commande button[type=submit]').disabled,false);}finally{x.dom.window.close();}});
 test('Commandes fermées : aucune commande envoyée',async()=>{const x=await boot({enabled:false});try{await add(x);assert.match(x.$('#secteur-info').textContent,/commande en ligne est fermée/);assert.doesNotMatch(x.$('#secteur-info').textContent,/commander dès maintenant/);assert.match(x.$('.panier__fine').textContent,/fermée/);await checkout(x);submit(x);await settle();assert.match(x.$('#checkout-message').textContent,/fermée/);assert.equal(x.calls.filter(c=>c.url==='/api/orders').length,0);}finally{x.dom.window.close();}});
@@ -95,8 +95,8 @@ for(const online of [false,true]){
   }finally{x.dom.window.close();}
  });
  test((online?'API':'Statique')+' : format et trois familles de suppléments recalculés sans double base',async()=>{
-  const x=await boot({online});try{open(x,'forbach--napolitaine');choose(x,'forbach--napolitaine--extra-viande--jambon');choose(x,'forbach--napolitaine--extra-saumon--saumon');choose(x,'forbach--napolitaine--extra-legume--olives');assert.match(x.$('#modal-price').textContent,/14,00/);
-   choose(x,'forbach--napolitaine--fmt-800-1600-2300--40');assert.match(x.$('#modal-price').textContent,/28,00/);assert.match(x.$('[data-choice-price="forbach--napolitaine--extra-saumon--saumon"]').textContent,/6,00/);
+  const x=await boot({online});try{open(x,'forbach--napolitaine');choose(x,'forbach--napolitaine--extra-viande--jambon');choose(x,'forbach--napolitaine--extra-saumon-saint-jacques-escargots--saumon');choose(x,'forbach--napolitaine--extra-legume-fromage--olives');assert.match(x.$('#modal-price').textContent,/14,00/);
+   choose(x,'forbach--napolitaine--fmt-800-1600-2300--40');assert.match(x.$('#modal-price').textContent,/28,00/);assert.match(x.$('[data-choice-price="forbach--napolitaine--extra-saumon-saint-jacques-escargots--saumon"]').textContent,/6,00/);
    choose(x,'forbach--napolitaine--fmt-800-1600-2300--40x60');assert.match(x.$('#modal-price').textContent,/41,00/);choose(x,'forbach--napolitaine--fmt-800-1600-2300--29');assert.match(x.$('#modal-price').textContent,/14,00/);x.$('#modal-ok').click();assert.equal(JSON.parse(x.w.localStorage.getItem('ocadre-order')).cart[0].prix,14);
   }finally{x.dom.window.close();}
  });
@@ -112,13 +112,29 @@ for(const online of [false,true]){
   }finally{x.dom.window.close();}
  });
  test((online?'API':'Statique')+' : panier restauré avec format, extras à jour et anciens produits retirés',async()=>{
-  const saved={secteur:'forbach',mode:'emporter',cart:[{id:'forbach--napolitaine',qty:1,prix:0.01,options:{},choiceIds:['forbach--napolitaine--fmt-800-1600-2300--40x60','forbach--napolitaine--extra-viande--jambon','forbach--napolitaine--extra-saumon--saumon','forbach--napolitaine--extra-legume--olives']},{id:'margherita',qty:1,prix:9,choiceIds:[]},{id:'forbach--reine',qty:1,prix:1,choiceIds:['unknown-choice']} ]};
-  const x=await boot({online,saved});try{assert.equal(x.w.document.querySelectorAll('.ligne').length,1);assert.match(x.$('#panier-total').textContent,/41,00/);assert.equal(JSON.parse(x.w.localStorage.getItem('ocadre-order')).cart[0].prix,41);assert.equal(JSON.parse(x.w.localStorage.getItem('ocadre-order')).cart.length,1);}finally{x.dom.window.close();}
+  const saved={secteur:'forbach',mode:'emporter',cart:[{id:'forbach--napolitaine',qty:1,prix:0.01,options:{},choiceIds:['forbach--napolitaine--fmt-800-1600-2300--40x60','forbach--napolitaine--extra-viande--jambon','forbach--napolitaine--extra-saumon-saint-jacques-escargots--saumon','forbach--napolitaine--extra-legume-fromage--olives']},{id:'margherita',qty:1,prix:9,choiceIds:[]},{id:'forbach--reine',qty:1,prix:1,choiceIds:['unknown-choice']} ]};
+  const x=await boot({online,saved});try{assert.equal(x.w.document.querySelectorAll('.ligne').length,1);assert.match(x.$('#panier-total').textContent,/41,00/);assert.equal(JSON.parse(x.w.localStorage.getItem('ocadre-order')).cart[0].prix,41);assert.equal(JSON.parse(x.w.localStorage.getItem('ocadre-order')).cart.length,1);assert.match(x.$('#toast').textContent,/2 articles ont été retirés de votre panier : la carte a changé/);assert.equal(x.$('#panier-retraits').hidden,false);assert.equal(x.$('#panier-retraits').textContent,x.$('#toast').textContent);}finally{x.dom.window.close();}
  });
- test((online?'API':'Statique')+' : Spéciale quatre ingrédients et Calzone uniquement éligible',async()=>{
+ test((online?'API':'Statique')+' : Forbach, Spéciale quatre ingrédients, calzone selon les triangles de Freyming et options aux montants de Freyming',async()=>{
   const x=await boot({online});try{open(x,'forbach--speciale');assert.equal(x.w.document.querySelectorAll('input[name="forbach--speciale--speciale-quatre"]:checked').length,4);choose(x,'forbach--speciale--speciale-quatre--jambon',false);x.$('#modal-ok').click();assert.match(x.$('#modal-error').textContent,/4 ingrédients/);choose(x,'forbach--speciale--speciale-quatre--jambon');choose(x,'forbach--speciale--speciale-quatre--pepperoni');x.$('#modal-ok').click();assert.match(x.$('#modal-error').textContent,/4 ingrédients/);x.$('#modal-close').click();
-   for(const id of ['forbach--bacon','forbach--kansas']){open(x,id);assert.equal(x.$('input[name="'+id+'--calzone"]'),null);assert.equal(x.$('input[name="'+id+'--double-pate"]'),null);assert.equal(x.w.document.querySelectorAll('#modal-options input[name^="'+id+'--fmt-"]').length,1);x.$('#modal-close').click();}
-   open(x,'forbach--napolitaine');choose(x,'forbach--napolitaine--calzone--fermee');assert.match(x.$('#modal-price').textContent,/9,50/);
+   for(const id of ['forbach--bacon','forbach--kansas']){open(x,id);assert.equal(x.w.document.querySelectorAll('#modal-options input[name^="'+id+'--preparation"]').length,0);assert.equal(x.$('input[name="'+id+'--double-pate"]'),null);assert.equal(x.w.document.querySelectorAll('#modal-options input[name^="'+id+'--fmt-"]').length,1);x.$('#modal-close').click();}
+   /* n° 1 Napolitaine, prix Forbach 8 / 16 / 23 € : calzone ou pâte épaisse +1 / +2 / +2 €, double pâte +2 / +4 / +6 € */
+   const id='forbach--napolitaine',fmt=id+'--fmt-800-1600-2300--',price=()=>x.$('#modal-price').textContent;
+   open(x,id);assert.equal(x.$('#choice-'+id+'--calzone--fermee'),null);assert.equal(x.w.document.querySelectorAll('input[name="'+id+'--preparation"]').length,3);
+   choose(x,id+'--preparation--calzone');assert.match(price(),/9,00/);choose(x,fmt+'40');assert.match(price(),/18,00/);choose(x,fmt+'40x60');assert.match(price(),/25,00/);
+   assert.equal(x.$('#choice-'+id+'--preparation--calzone').checked,true);assert.equal(x.$('#choice-'+id+'--preparation--calzone').disabled,false);assert.equal(x.$('#modal-error').textContent,'');
+   choose(x,id+'--preparation--epaisse');assert.match(price(),/25,00/);assert.equal(x.$('#choice-'+id+'--preparation--calzone').checked,false);choose(x,fmt+'40');assert.match(price(),/18,00/);choose(x,fmt+'29');assert.match(price(),/9,00/);
+   x.$('#none-'+id+'--preparation').checked=true;x.$('#none-'+id+'--preparation').dispatchEvent(new x.w.Event('change',{bubbles:true}));assert.match(price(),/8,00/);
+   choose(x,id+'--double-pate--double');assert.match(price(),/10,00/);choose(x,fmt+'40');assert.match(price(),/20,00/);choose(x,fmt+'40x60');assert.match(price(),/29,00/);choose(x,id+'--double-pate--double',false);
+   /* en 40 cm (16 €) : fromage +2 €, noix de Saint-Jacques +6 €, escargots +6 € */
+   choose(x,fmt+'40');choose(x,id+'--extra-legume-fromage--mozzarella');assert.match(price(),/18,00/);choose(x,id+'--extra-saumon-saint-jacques-escargots--noix-de-saint-jacques');assert.match(price(),/24,00/);
+   assert.equal(x.$('#choice-'+id+'--extra-viande--noix-de-saint-jacques'),null);choose(x,id+'--extra-saumon-saint-jacques-escargots--escargots');assert.match(price(),/30,00/);x.$('#modal-close').click();
+   /* triangles de Freyming : n° 14, 21, 31, 33 gagnent le calzone ; n° 16 et n° 27 Carbo (absente de Freyming) n’ont que la pâte épaisse */
+   for(const p of ['forbach--bolognaise','forbach--orientale','forbach--texane','forbach--poivre']){open(x,p);assert.ok(x.$('#choice-'+p+'--preparation--calzone'),p);assert.ok(x.$('#choice-'+p+'--preparation--epaisse'),p);x.$('#modal-close').click();}
+   for(const p of ['forbach--fruits-de-mer','forbach--carbo','forbach--speciale']){open(x,p);assert.equal(x.$('#choice-'+p+'--preparation-epaisse--calzone'),null,p);assert.equal(x.$('#choice-'+p+'--preparation--calzone'),null,p);assert.ok(x.$('#choice-'+p+'--preparation-epaisse--epaisse'),p);x.$('#modal-close').click();}
+   /* flamms : calzone avec le triangle (Tradition 8 / 16 / 23 €), jamais de pâte épaisse ; Poulet et Saint-Jacques sans calzone */
+   open(x,'forbach--flamm-tradition');assert.equal(x.$('#choice-forbach--flamm-tradition--preparation-calzone--epaisse'),null);choose(x,'forbach--flamm-tradition--preparation-calzone--calzone');assert.match(price(),/9,00/);choose(x,'forbach--flamm-tradition--fmt-800-1600-2300--40x60');assert.match(price(),/25,00/);x.$('#modal-close').click();
+   for(const p of ['forbach--flamm-poulet','forbach--flamm-saint-jacques']){open(x,p);assert.equal(x.w.document.querySelectorAll('#modal-options input[name^="'+p+'--preparation"]').length,0,p);assert.ok(x.$('#choice-'+p+'--double-pate--double'),p);x.$('#modal-close').click();}
   }finally{x.dom.window.close();}
  });
 }
@@ -128,10 +144,26 @@ test('Carte statique complète : neuf familles, 77 photos, prix et toutes les sa
 });
 
 test('Une clé de supplément manquante pour le format choisi bloque l’ajout',async()=>{
- const cat=structuredClone(catalogue);delete cat.categories[0].products[0].optionGroups.find(g=>g.id.endsWith('--extra-saumon')).choices[0].priceDeltaByFormat['40'];
- const x=await boot({cat});try{open(x,'forbach--napolitaine');choose(x,'forbach--napolitaine--extra-saumon--saumon');choose(x,'forbach--napolitaine--fmt-800-1600-2300--40');const saumon=x.$('#choice-forbach--napolitaine--extra-saumon--saumon');assert.equal(saumon.checked,false);assert.equal(saumon.disabled,true);assert.match(x.$('#modal-error').textContent,/Non proposé dans ce format.*Saumon/);assert.match(x.$('#modal-price').textContent,/16,00/);assert.match(x.$('[data-choice-price="forbach--napolitaine--extra-saumon--saumon"]').textContent,/non proposé dans ce format/);
+ const cat=structuredClone(catalogue);delete cat.categories[0].products[0].optionGroups.find(g=>g.id.endsWith('--extra-saumon-saint-jacques-escargots')).choices[0].priceDeltaByFormat['40'];
+ const x=await boot({cat});try{open(x,'forbach--napolitaine');choose(x,'forbach--napolitaine--extra-saumon-saint-jacques-escargots--saumon');choose(x,'forbach--napolitaine--fmt-800-1600-2300--40');const saumon=x.$('#choice-forbach--napolitaine--extra-saumon-saint-jacques-escargots--saumon');assert.equal(saumon.checked,false);assert.equal(saumon.disabled,true);assert.match(x.$('#modal-error').textContent,/Non proposé dans ce format.*Saumon/);assert.match(x.$('#modal-price').textContent,/16,00/);assert.match(x.$('[data-choice-price="forbach--napolitaine--extra-saumon-saint-jacques-escargots--saumon"]').textContent,/non proposé dans ce format/);
   choose(x,'forbach--napolitaine--fmt-800-1600-2300--29');assert.equal(saumon.disabled,false);assert.equal(saumon.checked,false);}finally{x.dom.window.close();}
 });
+
+for(const online of [false,true]){
+ test((online?'API':'Statique')+' : donnée d’essai, un choix déclaré sans montant dans un format y est grisé, retiré et dit',async()=>{
+  /* Aucune des deux cartes ne déclare plus de format « non proposé » ; le mécanisme reste, vérifié ici sur une copie modifiée. */
+  for(const source of [original,otherMenu])assert.ok(Object.values(source.options).every(g=>g.choix.every(c=>c.unavailableFormats===undefined)));
+  const menu=structuredClone(original);for(const key of ['preparation','preparation-calzone','preparation-epaisse'])for(const c of menu.options[key].choix){delete c.priceDeltaByFormat['40x60'];c.unavailableFormats=['40x60'];}
+  const x=await boot({online,menu,cat:toApi(menu)});try{const id='forbach--napolitaine',fmt=id+'--fmt-800-1600-2300--';
+   open(x,id);choose(x,id+'--preparation--epaisse');choose(x,fmt+'40');assert.match(x.$('#modal-price').textContent,/18,00/);
+   choose(x,fmt+'40x60');assert.match(x.$('#modal-price').textContent,/23,00/);assert.match(x.$('[data-choice-price="'+id+'--preparation--calzone"]').textContent,/non proposé dans ce format/);
+   assert.match(x.$('#modal-error').textContent,/Non proposé dans ce format.*Pâte épaisse/);assert.equal(x.$('#none-'+id+'--preparation').checked,true);
+   for(const c of ['calzone','epaisse']){const input=x.$('#choice-'+id+'--preparation--'+c);assert.equal(input.checked,false);assert.equal(input.disabled,true);}
+   choose(x,fmt+'29');assert.equal(x.$('#choice-'+id+'--preparation--calzone').disabled,false);assert.equal(x.$('#modal-error').textContent,'');assert.match(x.$('#modal-price').textContent,/8,00/);
+   choose(x,id+'--preparation--calzone');choose(x,fmt+'40x60');assert.match(x.$('#modal-error').textContent,/En calzone/);assert.match(x.$('#modal-price').textContent,/23,00/);
+  }finally{x.dom.window.close();}
+ });
+}
 
 test('Compatibilité des groupes API sans kind, formatKey ou priceDeltaByFormat',async()=>{
  const cat=structuredClone(catalogue);cat.categories[0].products[0].optionGroups=[{id:'legacy',name:'Pâte',isRequired:true,minChoices:1,maxChoices:1,choices:[{id:'classic',name:'Fine',priceDeltaCents:0,isDefault:true},{id:'thick',name:'Épaisse',priceDeltaCents:100}]}];
@@ -187,35 +219,36 @@ for(const online of [false,true]){
  });
 }
 
-/* Freyming : montants du dépliant (docs/carte-2026-12/catalogue.json), vérifiés à la main dans ces parcours. */
+/* Freyming : montants du dépliant (docs/carte-2026-12/catalogue.json) et, pour le calzone et la pâte épaisse en 40 × 60 cm,
+   réponse du propriétaire du 10 décembre 2026 (+2 €) ; vérifiés à la main dans ces parcours. */
 for(const online of [false,true]){
- test((online?'API':'Statique')+' : Freyming, pâte épaisse et calzone à +1 € / +2 €, non proposés en 40 × 60 cm',async()=>{
+ test((online?'API':'Statique')+' : Freyming, pâte épaisse et calzone à +1 € / +2 € / +2 €, proposés aussi en 40 × 60 cm',async()=>{
   const x=await boot({online});try{const id='freyming--napolitaine',fmt=id+'--fmt-800-1600-2300--';
    await openFreyming(x,id);assert.match(x.$('#modal-price').textContent,/8,00/);
    assert.equal(x.w.document.querySelectorAll('input[name="'+id+'--preparation"]').length,3);
    choose(x,id+'--preparation--calzone');assert.match(x.$('#modal-price').textContent,/9,00/);
    choose(x,id+'--preparation--epaisse');assert.match(x.$('#modal-price').textContent,/9,00/);assert.equal(x.$('#choice-'+id+'--preparation--calzone').checked,false);
    choose(x,fmt+'40');assert.match(x.$('#modal-price').textContent,/18,00/);assert.match(x.$('[data-choice-price="'+id+'--preparation--epaisse"]').textContent,/2,00/);
-   choose(x,fmt+'40x60');assert.match(x.$('#modal-price').textContent,/23,00/);assert.match(x.$('[data-choice-price="'+id+'--preparation--calzone"]').textContent,/non proposé dans ce format/);
-   /* le choix fait en 40 cm est retiré et dit, les deux préparations sont grisées, « Aucun » est coché */
-   assert.match(x.$('#modal-error').textContent,/Non proposé dans ce format.*Pâte épaisse/);assert.equal(x.$('#none-'+id+'--preparation').checked,true);
-   for(const c of ['calzone','epaisse']){const input=x.$('#choice-'+id+'--preparation--'+c);assert.equal(input.checked,false);assert.equal(input.disabled,true);}
-   choose(x,fmt+'29');assert.equal(x.$('#choice-'+id+'--preparation--calzone').disabled,false);assert.equal(x.$('#modal-error').textContent,'');assert.match(x.$('#modal-price').textContent,/8,00/);
-   choose(x,id+'--preparation--calzone');choose(x,fmt+'40x60');assert.match(x.$('#modal-error').textContent,/En calzone/);assert.match(x.$('#modal-price').textContent,/23,00/);
+   /* 40 × 60 cm : 23 € + 2 € ; le choix fait en 40 cm est gardé, rien n’est grisé ni retiré */
+   choose(x,fmt+'40x60');assert.match(x.$('#modal-price').textContent,/25,00/);assert.equal(x.$('#modal-error').textContent,'');assert.equal(x.$('#choice-'+id+'--preparation--epaisse').checked,true);
+   for(const c of ['calzone','epaisse']){const input=x.$('#choice-'+id+'--preparation--'+c);assert.equal(input.disabled,false);assert.match(x.$('[data-choice-price="'+id+'--preparation--'+c+'"]').textContent,/\+2,00/);assert.doesNotMatch(x.$('[data-choice-price="'+id+'--preparation--'+c+'"]').textContent,/non proposé/);}
+   choose(x,fmt+'29');assert.match(x.$('#modal-price').textContent,/9,00/);
+   choose(x,id+'--preparation--calzone');assert.match(x.$('#modal-price').textContent,/9,00/);choose(x,fmt+'40');assert.match(x.$('#modal-price').textContent,/18,00/);choose(x,fmt+'40x60');assert.match(x.$('#modal-price').textContent,/25,00/);assert.equal(x.$('#choice-'+id+'--preparation--calzone').checked,true);
    const ok=x.$('#modal-ok'),label=ok.querySelector('span'),amount=ok.querySelector('b');x.$('#modal-qty').value='2';x.$('#modal-qty').dispatchEvent(new x.w.Event('change',{bubbles:true}));
    /* le bouton n’est pas réécrit quand le total change : un clic en cours n’est jamais perdu */
-   assert.equal(ok.querySelector('span'),label);assert.equal(ok.querySelector('b'),amount);assert.match(amount.textContent,/46,00/);x.$('#modal-qty').value='1';x.$('#modal-qty').dispatchEvent(new x.w.Event('change',{bubbles:true}));
-   choose(x,id+'--double-pate--double');assert.match(x.$('#modal-price').textContent,/29,00/);
+   assert.equal(ok.querySelector('span'),label);assert.equal(ok.querySelector('b'),amount);assert.match(amount.textContent,/50,00/);x.$('#modal-qty').value='1';x.$('#modal-qty').dispatchEvent(new x.w.Event('change',{bubbles:true}));
+   /* 40 × 60 cm en calzone : 25 € ; double pâte +6 € ; mozzarella +3 €, jambon +6 €, Saint-Jacques +9 €, escargots +9 € */
+   choose(x,id+'--double-pate--double');assert.match(x.$('#modal-price').textContent,/31,00/);
    choose(x,id+'--extra-legume-fromage--mozzarella');choose(x,id+'--extra-viande--jambon');choose(x,id+'--extra-saumon-saint-jacques-escargots--noix-de-saint-jacques');choose(x,id+'--extra-saumon-saint-jacques-escargots--escargots');
-   assert.match(x.$('#modal-price').textContent,/56,00/);x.$('#modal-ok').click();assert.equal(JSON.parse(x.w.localStorage.getItem('ocadre-order')).cart[0].prix,56);
-   assert.match(x.$('#panier-lignes').textContent,/40 × 60 cm.*Double pâte fromage.*Mozzarella.*Jambon.*Noix de Saint-Jacques.*Escargots/);
+   assert.match(x.$('#modal-price').textContent,/58,00/);x.$('#modal-ok').click();assert.equal(JSON.parse(x.w.localStorage.getItem('ocadre-order')).cart[0].prix,58);
+   assert.match(x.$('#panier-lignes').textContent,/40 × 60 cm.*En calzone.*Double pâte fromage.*Mozzarella.*Jambon.*Noix de Saint-Jacques.*Escargots/);
   }finally{x.dom.window.close();}
  });
  test((online?'API':'Statique')+' : Freyming, calzone seulement avec le triangle, pâtes, pizza dessert et sodas du dépliant',async()=>{
   const x=await boot({online});try{
    await openFreyming(x,'freyming--fruits-de-mer');assert.equal(x.$('#choice-freyming--fruits-de-mer--preparation-epaisse--calzone'),null);assert.ok(x.$('#choice-freyming--fruits-de-mer--preparation-epaisse--epaisse'));x.$('#modal-close').click();
    await openFreyming(x,'freyming--flamm-carbo');assert.equal(x.w.document.querySelectorAll('#modal-options input[name^="freyming--flamm-carbo--preparation"]').length,0);choose(x,'freyming--flamm-carbo--fmt-1050-2100-2950--40x60');assert.match(x.$('#modal-price').textContent,/29,50/);x.$('#modal-close').click();
-   await openFreyming(x,'freyming--flamm');choose(x,'freyming--flamm--preparation-calzone--calzone');choose(x,'freyming--flamm--fmt-850-1700-2450--40');assert.match(x.$('#modal-price').textContent,/19,00/);assert.equal(x.$('#choice-freyming--flamm--preparation-calzone--epaisse'),null);x.$('#modal-close').click();
+   await openFreyming(x,'freyming--flamm');choose(x,'freyming--flamm--preparation-calzone--calzone');choose(x,'freyming--flamm--fmt-850-1700-2450--40');assert.match(x.$('#modal-price').textContent,/19,00/);choose(x,'freyming--flamm--fmt-850-1700-2450--40x60');assert.match(x.$('#modal-price').textContent,/26,50/);assert.equal(x.$('#choice-freyming--flamm--preparation-calzone--epaisse'),null);x.$('#modal-close').click();
    for(const id of ['freyming--bacon','freyming--kansas']){await openFreyming(x,id);assert.equal(x.w.document.querySelectorAll('#modal-options input[name^="'+id+'--preparation"]').length,0);assert.equal(x.$('input[name="'+id+'--double-pate"]'),null);assert.equal(x.w.document.querySelectorAll('#modal-options input[name^="'+id+'--fmt-"]').length,1);assert.match(x.$('#modal-price').textContent,/11,00/);x.$('#modal-close').click();}
    assert.match(x.$('.item[data-id="freyming--pates-composer"] .item__price').textContent,/dès 10,80/);await openFreyming(x,'freyming--pates-composer');assert.match(x.$('#modal-price').textContent,/10,80/);
    choose(x,'freyming--pates-composer--fromage-inclus--gratine-au-four');assert.match(x.$('#modal-price').textContent,/11,80/);choose(x,'freyming--pates-composer--sauce-pates--scampi');choose(x,'freyming--pates-composer--deuxieme-fromage--parmesan');assert.match(x.$('#modal-price').textContent,/16,30/);assert.ok(x.$('#choice-freyming--pates-composer--forme-pates--penne-rigate').checked);x.$('#modal-close').click();
@@ -226,13 +259,13 @@ for(const online of [false,true]){
    x.$('.item__add[data-id="freyming--lambrusco"]').click();assert.match(x.$('#panier-sous-total').textContent,/16,80/);
   }finally{x.dom.window.close();}
  });
- test((online?'API':'Statique')+' : Freyming en lecture, un plat sans visuel n’emprunte aucune photo et le 40 × 60 n’a pas de prix de calzone',async()=>{
+ test((online?'API':'Statique')+' : Freyming en lecture, un plat sans visuel n’emprunte aucune photo et le calzone affiche ses trois montants',async()=>{
   const x=await boot({online,page:'carte.html',query:'?restaurant=merlebach'});try{
    assert.equal(x.w.document.querySelectorAll('.item--lecture').length,BETTING);assert.equal(x.w.document.querySelectorAll('.item__photo img').length,BETTING-4);
    for(const id of ['freyming--sucuk','freyming--flamm-carbo','freyming--salade-parisienne','freyming--lambrusco']){const card=x.$('.item[data-id="'+id+'"]');assert.ok(card,id);assert.equal(card.querySelector('img'),null,id);}
    assert.ok([...x.w.document.querySelectorAll('.item__photo img')].every(img=>img.getAttribute('src').includes('assets/img/plats/freyming/')));
    const card=x.$('.item[data-id="freyming--napolitaine"]');assert.match(card.querySelector('.item__formats').textContent,/29 cm · 8,00.*40 cm · 16,00.*40.?[x×].?60 cm · 23,00/);
-   const line=[...card.querySelectorAll('.item__options li')].find(li=>li.textContent.startsWith('En calzone'));assert.match(line.textContent,/29.cm.: \+1,00.*40.cm.: \+2,00/);assert.doesNotMatch(line.textContent,/60/);
+   const line=[...card.querySelectorAll('.item__options li')].find(li=>li.textContent.startsWith('En calzone'));assert.match(line.textContent,/29.cm.: \+1,00.*40.cm.: \+2,00.*40.?[x×].?60.cm.: \+2,00/);
    assert.equal(x.$('.item[data-id="freyming--sucuk"] .item__tags').textContent,'Étoile verte du dépliant\u00a0: viande halal');assert.equal(x.$('.item[data-id="freyming--salade-ocadre"] .item__tags'),null);
    assert.equal(x.$('.item[data-id="freyming--sucuk"] .item__number').textContent,'27.');assert.match(x.$('#desserts').textContent,/Pizza dessert/);assert.doesNotMatch(x.$('#desserts .chap__list').textContent,/Mousse/);
   }finally{x.dom.window.close();}

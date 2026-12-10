@@ -3,23 +3,27 @@
 
    Sources, et rien d'autre :
    - docs/carte-2026-12/catalogue.json : relevé vérifié du dépliant Freyming (noms, compositions, prix,
-     formats, étoile halal, piment, triangle calzone, suppléments). C'est la seule source des faits.
-   - web/assets/data/menu.json (Forbach) : gabarit de structure (forme des groupes d'options, noms des
-     familles, blocs « secteurs » et « commande ») et listes d'ingrédients proposés en supplément.
-     Ces listes ne sont pas imprimées sur le dépliant : c'est une hypothèse héritée du fichier Forbach.
+     formats, étoile halal, piment, triangle calzone, suppléments). C'est la seule source des faits imprimés.
+   - docs/carte-2026-12/reponses-proprietaire.json : réponses du propriétaire (10 décembre 2026), pour ce que
+     le dépliant n'imprime pas (calzone et pâte épaisse en 40x60 cm). Lu par tools/options-communes.cjs, qui
+     écrit les mêmes groupes d'options dans la carte de Forbach (tools/build-forbach-options.cjs).
+   - docs/carte-2026-12/supplements-ingredients.json : ingrédients proposés en supplément (hypothèse, non imprimée).
+   - web/assets/data/menu.json (Forbach) : gabarit de structure (noms des familles, blocs « secteurs » et
+     « commande », libellés des groupes des pâtes, liste des « 4 ingrédients au choix » du n° 29).
 
    Usage :
      node tools/build-freyming-catalogue.cjs           écrit le catalogue et copie les visuels repris de Forbach
      node tools/build-freyming-catalogue.cjs --check   n'écrit rien ; code de sortie 1 si le fichier diffère
 
-   Aucun prix, ingrédient ou fait commercial n'est écrit ici en dur : tout montant vient du catalogue.
+   Aucun prix, ingrédient ou fait commercial n'est écrit ici en dur : tout montant vient du catalogue ou,
+   pour le 40x60 cm du calzone et de la pâte épaisse, de la réponse datée du propriétaire.
    Voir CARTE-FREYMING.md pour la liste des hypothèses. */
 'use strict';
 const fs = require('node:fs');
 const path = require('node:path');
+const { sharedOptions, readSources } = require('./options-communes.cjs');
 
 const ROOT = path.resolve(__dirname, '..');
-const CATALOGUE = path.join(ROOT, 'docs/carte-2026-12/catalogue.json');
 const TEMPLATE = path.join(ROOT, 'web/assets/data/menu.json');
 const OUTPUT = path.join(ROOT, 'web/assets/data/menu-autres.json');
 const WEB = path.join(ROOT, 'web');
@@ -71,8 +75,6 @@ const SLUGS = [
 /* Familles du site (identifiants de Forbach) pour chaque catégorie du catalogue. */
 const FAMILIES = { pizza: 'pizzas', flamm: 'flamms', specialite: 'specialites', viande: 'viandes', salade: 'salades', dessert: 'desserts', boisson: 'boissons' };
 const FAMILY_ORDER = ['pizzas', 'flamms', 'pates', 'raviolis', 'specialites', 'viandes', 'salades', 'desserts', 'boissons'];
-/* Fromages de la liste Forbach « 4 ingrédients au choix », rangés à Freyming dans « Légumes / fromage / sauce ». */
-const CHEESES = ['mozzarella', 'chevre', 'raclette', 'mimolette', 'parmesan', 'emmental'];
 const FORMAT_LABELS = { '29': ['29 cm', '29 cm'], '40': ['40 cm', '40 cm'], '40x60': ['40 × 60 cm', '40x60 cm'] };
 
 const slug = (value) => String(value).normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/œ/g, 'oe').replace(/Œ/g, 'oe').replace(/[^a-zA-Z0-9]+/g, '-').replace(/^-|-$/g, '').toLowerCase();
@@ -86,10 +88,10 @@ const sentence = (printed) => { const lower = printed.toLocaleLowerCase('fr'); r
 const cap = (text) => text.charAt(0).toLocaleUpperCase('fr') + text.slice(1);
 const list = (names) => (names.length > 1 ? `${names.slice(0, -1).join(', ')} ou ${names[names.length - 1]}` : names.join(''));
 const need = (condition, message) => { if (!condition) throw new Error(`Catalogue Freyming : ${message}`); };
-const mapByFormat = (prices) => Object.fromEntries(Object.entries(prices).map(([key, value]) => [key, cents(value)]));
 
 function build() {
-  const catalogue = JSON.parse(fs.readFileSync(CATALOGUE, 'utf8'));
+  const sources = readSources();
+  const catalogue = sources.catalogue;
   const template = JSON.parse(fs.readFileSync(TEMPLATE, 'utf8'));
   const rules = catalogue.regles;
   const forbachItems = new Map(template.categories.flatMap((category) => category.items.map((item) => [item.id, item])));
@@ -100,42 +102,14 @@ function build() {
   /* ---------- groupes d'options ---------- */
   const group = (label, extra, choix) => ({ label, kind: 'standard', isRequired: false, minChoices: 0, maxChoices: 1, defaut: null, ...extra, choix });
   const choice = (id, nom, priceDeltaCents, extra = {}) => ({ id, nom, priceDeltaCents, ...extra, isDefault: extra.isDefault === true });
-  /* unavailable : formats où le dépliant n'imprime aucun montant. Ils sont déclarés (unavailableFormats) pour que
-     l'import serveur distingue « non proposé » d'une clé oubliée ; à l'exécution, seule l'absence de la clé compte. */
-  const byFormat = (id, nom, prices, unavailable = []) => { const map = mapByFormat(prices); return choice(id, nom, Object.values(map)[0], { priceDeltaByFormat: map, ...(unavailable.length ? { unavailableFormats: unavailable } : {}) }); };
   const templateChoices = (key) => { need(template.options[key] && Array.isArray(template.options[key].choix), `gabarit Forbach sans groupe ${key}`); return template.options[key].choix; };
 
-  /* « SUPPLÉMENT PÂTE ÉPAISSE / CALZONE » : montants imprimés en 29 et 40 cm seulement.
-     Un format absent de la table = choix non proposé dans ce format (aucun prix n'est inventé en 40x60). */
+  /* Préparation (calzone, pâte épaisse), double pâte fromage et suppléments d'ingrédients : groupes communs aux deux
+     restaurants, écrits par tools/options-communes.cjs (dépliant Freyming + réponses du propriétaire). */
+  const shared = sharedOptions(sources);
+  Object.assign(options, shared.options);
   const preparation = rules.calzone[SECTOR];
-  need(/PÂTE ÉPAISSE \/ CALZONE/.test(preparation.libelle_supplement) && !('40x60' in preparation.supplement), 'supplément pâte épaisse / calzone inattendu');
-  const notPrinted = Object.keys(FORMAT_LABELS).filter((format) => !(format in preparation.supplement));
-  need(notPrinted.join() === '40x60', 'formats sans montant de pâte épaisse / calzone');
-  const calzone = byFormat('calzone', 'En calzone', preparation.supplement, notPrinted);
-  const epaisse = byFormat('epaisse', 'Pâte épaisse', preparation.supplement, notPrinted);
-  options['preparation'] = group('Préparation', {}, [calzone, epaisse]);
-  options['preparation-calzone'] = group('Préparation', {}, [calzone]);
-  options['preparation-epaisse'] = group('Préparation', {}, [epaisse]);
-
-  const doublePate = rules.double_pate_fromage[SECTOR];
-  options['double-pate'] = group('Double pâte fromage', {}, [byFormat('double', 'Double pâte fromage', doublePate.prix)]);
-
-  const supplements = rules.supplements_ingredients[SECTOR];
-  const tier = (pattern) => { const found = supplements.filter((entry) => pattern.test(entry.libelle_imprime)); need(found.length === 1, `ligne de supplément ${pattern}`); return found[0].prix; };
-  const vegetables = templateChoices('extra-legume');
-  const meats = templateChoices('extra-viande');
   const included = templateChoices('speciale-quatre');
-  const cheeses = CHEESES.map((id) => { const found = included.find((entry) => entry.id === id); need(found, `fromage ${id} absent du gabarit`); return found; });
-  const scallops = meats.filter((entry) => /saint-jacques/.test(entry.id));
-  need(scallops.length === 1, 'Saint-Jacques absentes du gabarit');
-  const salmon = templateChoices('extra-saumon');
-  const low = [...vegetables, ...cheeses].map((entry) => byFormat(entry.id, entry.nom, tier(/^LÉGUMES \/ FROMAGE \/ SAUCE$/)));
-  options['extra-legume-fromage'] = group('Suppléments légumes ou fromage', { maxChoices: low.length }, low);
-  const middle = meats.filter((entry) => !scallops.includes(entry)).map((entry) => byFormat(entry.id, entry.nom, tier(/^VIANDE \/ POISSON$/)));
-  options['extra-viande'] = group('Suppléments viande ou poisson', { maxChoices: middle.length }, middle);
-  const high = [...salmon, ...scallops, { id: 'escargots', nom: 'Escargots' }].map((entry) => byFormat(entry.id, entry.nom, tier(/^SAUMON \/ SAINT-JACQUES \/ ESCARGOTS$/)));
-  options['extra-saumon-saint-jacques-escargots'] = group('Suppléments saumon, Saint-Jacques ou escargots', { maxChoices: high.length }, high);
-  const EXTRAS = ['extra-legume-fromage', 'extra-viande', 'extra-saumon-saint-jacques-escargots'];
 
   /* n° 29 : « 4 ingrédients au choix ». Aucune liste imprimée : liste et choix par défaut repris de Forbach. */
   const specialTemplate = template.options['speciale-quatre'];
@@ -262,11 +236,7 @@ function build() {
       keys.push(formatGroup(prices));
       if (local.au_choix) keys.push('speciale-quatre');
       /* « En calzone » : seulement avec le triangle. « Pâte épaisse » : pizzas sans pâte imposée (hypothèse). */
-      if (pizza && !imposed) keys.push(triangle ? 'preparation' : 'preparation-epaisse');
-      else if (!pizza && triangle) keys.push('preparation-calzone');
-      need(!(imposed && triangle), `triangle sur une pâte imposée : ${source.id}`);
-      if (!imposed) keys.push('double-pate');
-      keys.push(...EXTRAS);
+      keys.push(...shared.keysFor({ pizza, triangle, imposed }));
       item.prix_formats = formats.map((format) => ({ nom: FORMAT_LABELS[format][1], prix: prices[format] }));
       item.prix = prices[formats[0]];
       if (local.au_choix && forbachId && forbachItems.get(forbachId).image_exemple) item.image_exemple = forbachItems.get(forbachId).image_exemple;
@@ -384,7 +354,7 @@ function build() {
   });
   const sector = catalogue.secteurs.find((entry) => entry.id === SECTOR);
   const menu = {
-    _commentaire: 'Carte du restaurant de Freyming, générée par tools/build-freyming-catalogue.cjs à partir du relevé du dépliant Freyming (docs/carte-2026-12/catalogue.json). Ne pas modifier à la main. Le dépliant n’est pas daté : les prix restent à confirmer par le restaurant (tarifs_valides = false) ; commandes et paiements restent fermés tant qu’ils ne sont pas activés. Les blocs « secteurs » (dont les frais de livraison) et « commande » sont repris tels quels de menu.json et ne sont pas les barèmes imprimés. Les intitulés et identifiants de familles sont ceux de Forbach. Hypothèses et plats sans photo : CARTE-FREYMING.md.',
+    _commentaire: 'Carte du restaurant de Freyming, générée par tools/build-freyming-catalogue.cjs à partir du relevé du dépliant Freyming (docs/carte-2026-12/catalogue.json). Ne pas modifier à la main. Le calzone et la pâte épaisse en 40x60 cm (+ 2 €) ne sont pas imprimés : ils viennent de la réponse du propriétaire du 10 décembre 2026 (docs/carte-2026-12/reponses-proprietaire.json). Le dépliant n’est pas daté : les prix restent à confirmer par le restaurant (tarifs_valides = false) ; commandes et paiements restent fermés tant qu’ils ne sont pas activés. Les blocs « secteurs » (dont les frais de livraison) et « commande » sont repris tels quels de menu.json et ne sont pas les barèmes imprimés. Les intitulés et identifiants de familles sont ceux de Forbach. Hypothèses et plats sans photo : CARTE-FREYMING.md.',
     tarifs_valides: false,
     devise: template.devise,
     commande: template.commande,
@@ -428,4 +398,4 @@ if (require.main === module) {
     visuels: report.photos.length, sansPhoto: report.sansPhoto, etoileHalalNonRelayee: report.haltesHalal }, null, 1));
 }
 
-module.exports = { build, OUTPUT, PHOTO_DIR };
+module.exports = { build, OUTPUT, PHOTO_DIR, SLUGS };

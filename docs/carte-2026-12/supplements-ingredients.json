@@ -1,0 +1,175 @@
+{
+ "_lisez_moi": [
+  "Ingrédients proposés en supplément sur les pizzas et flamms, rangés selon les trois lignes de tarif imprimées sur le dépliant Freyming (« libelle_imprime »).",
+  "Aucun dépliant n’imprime de liste d’ingrédients, seulement des catégories : cette liste est une hypothèse du site, à confirmer par le restaurant (QUESTIONS_PROPRIETAIRE.md, A5). Elle reprend la liste du fichier Forbach (menu.json) tel qu’il était avant le 10 décembre 2026, les fromages venant de sa liste « 4 ingrédients au choix ».",
+  "Aucun montant ici : les prix viennent de catalogue.json (regles.supplements_ingredients.merlebach). Le fichier est lu par tools/options-communes.cjs pour écrire les mêmes groupes dans les cartes des deux restaurants.",
+  "« sauce » figure dans le libellé imprimé à 1 / 2 / 3 € mais aucune liste de sauces n’est imprimée : aucun supplément sauce n’est proposé en ligne."
+ ],
+ "groupes": [
+  {
+   "cle": "extra-legume-fromage",
+   "libelle_imprime": "LÉGUMES / FROMAGE / SAUCE",
+   "label": "Suppléments légumes ou fromage",
+   "ingredients": [
+    {
+     "id": "champignons-frais",
+     "nom": "Champignons frais"
+    },
+    {
+     "id": "oignons",
+     "nom": "Oignons"
+    },
+    {
+     "id": "olives",
+     "nom": "Olives"
+    },
+    {
+     "id": "poivrons",
+     "nom": "Poivrons"
+    },
+    {
+     "id": "coeurs-d-artichauts",
+     "nom": "Cœurs d’artichauts"
+    },
+    {
+     "id": "asperges",
+     "nom": "Asperges"
+    },
+    {
+     "id": "mais",
+     "nom": "Maïs"
+    },
+    {
+     "id": "capres",
+     "nom": "Câpres"
+    },
+    {
+     "id": "tomates",
+     "nom": "Tomates"
+    },
+    {
+     "id": "tomates-cerises",
+     "nom": "Tomates cerises"
+    },
+    {
+     "id": "roquette",
+     "nom": "Roquette"
+    },
+    {
+     "id": "pommes-de-terre",
+     "nom": "Pommes de terre"
+    },
+    {
+     "id": "mozzarella",
+     "nom": "Mozzarella"
+    },
+    {
+     "id": "chevre",
+     "nom": "Chèvre"
+    },
+    {
+     "id": "raclette",
+     "nom": "Raclette"
+    },
+    {
+     "id": "mimolette",
+     "nom": "Mimolette"
+    },
+    {
+     "id": "parmesan",
+     "nom": "Parmesan"
+    },
+    {
+     "id": "emmental",
+     "nom": "Emmental"
+    }
+   ]
+  },
+  {
+   "cle": "extra-viande",
+   "libelle_imprime": "VIANDE / POISSON",
+   "label": "Suppléments viande ou poisson",
+   "ingredients": [
+    {
+     "id": "pepperoni",
+     "nom": "Pepperoni"
+    },
+    {
+     "id": "jambon",
+     "nom": "Jambon"
+    },
+    {
+     "id": "salami",
+     "nom": "Salami"
+    },
+    {
+     "id": "chorizo",
+     "nom": "Chorizo"
+    },
+    {
+     "id": "merguez",
+     "nom": "Merguez"
+    },
+    {
+     "id": "poulet-marine",
+     "nom": "Poulet mariné"
+    },
+    {
+     "id": "boeuf-hache",
+     "nom": "Bœuf haché"
+    },
+    {
+     "id": "viande-de-kebab",
+     "nom": "Viande de kebab"
+    },
+    {
+     "id": "bacon",
+     "nom": "Bacon"
+    },
+    {
+     "id": "jambon-de-parme",
+     "nom": "Jambon de Parme"
+    },
+    {
+     "id": "jambon-fume",
+     "nom": "Jambon fumé"
+    },
+    {
+     "id": "thon",
+     "nom": "Thon"
+    },
+    {
+     "id": "anchois",
+     "nom": "Anchois"
+    },
+    {
+     "id": "fruits-de-mer",
+     "nom": "Fruits de mer"
+    },
+    {
+     "id": "moules",
+     "nom": "Moules"
+    }
+   ]
+  },
+  {
+   "cle": "extra-saumon-saint-jacques-escargots",
+   "libelle_imprime": "SAUMON / SAINT-JACQUES / ESCARGOTS",
+   "label": "Suppléments saumon, Saint-Jacques ou escargots",
+   "ingredients": [
+    {
+     "id": "saumon",
+     "nom": "Saumon"
+    },
+    {
+     "id": "noix-de-saint-jacques",
+     "nom": "Noix de Saint-Jacques"
+    },
+    {
+     "id": "escargots",
+     "nom": "Escargots"
+    }
+   ]
+  }
+ ]
+}

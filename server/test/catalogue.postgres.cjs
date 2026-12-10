@@ -60,7 +60,10 @@ test('API returns persisted format rules and optional metadata', async () => {
   assert.equal(p.minimumPriceCents, 800);
   assert.equal(p.menuNumber, 1);
   assert.equal(p.optionGroups.find((group) => group.kind === 'format').choices[1].formatKey, '40');
-  assert.deepEqual(p.optionGroups.find((group) => group.id.endsWith('--extra-saumon')).choices[0].priceDeltaByFormat, { '29': 300, '40': 600, '40x60': 900 });
+  assert.deepEqual(p.optionGroups.find((group) => group.id.endsWith('--extra-saumon-saint-jacques-escargots')).choices[0].priceDeltaByFormat, { '29': 300, '40': 600, '40x60': 900 });
+  // Owner's answer of 10 December 2026: Forbach takes Freyming's options at the same amounts, size by size.
+  for (const id of ['calzone', 'epaisse']) assert.deepEqual(p.optionGroups.find((group) => group.id.endsWith('--preparation')).choices.find((choice) => choice.id.endsWith('--' + id)).priceDeltaByFormat, { '29': 100, '40': 200, '40x60': 200 });
+  assert.deepEqual(p.optionGroups.find((group) => group.id.endsWith('--double-pate')).choices[0].priceDeltaByFormat, { '29': 200, '40': 400, '40x60': 600 });
 });
 
 test('every printed pizza and flamm format matches source plus size-dependent supplements', () => {
@@ -69,7 +72,7 @@ test('every printed pizza and flamm format matches source plus size-dependent su
     const format = saved.optionGroups.find((group) => group.kind === 'format');
     for (const [index, choice] of format.choices.entries()) {
       const ids = defaults(saved).filter((id) => !format.choices.some((entry) => entry.id === id));
-      ids.push(choice.id, option(saved, 'extra-viande', 'jambon'), option(saved, 'extra-saumon', 'saumon'), option(saved, 'extra-legume', 'olives'));
+      ids.push(choice.id, option(saved, 'extra-viande', 'jambon'), option(saved, 'extra-saumon-saint-jacques-escargots', 'saumon'), option(saved, 'extra-legume-fromage', 'olives'));
       const supplement = ({ '29': 600, '40': 1200, '40x60': 1800 })[choice.formatKey];
       assert.equal(saved.basePriceCents + priceSelectedOptions(saved, ids).delta, Math.round(source.prix_formats[index].prix * 100) + supplement, `${source.id}/${choice.formatKey}`);
     }
@@ -111,19 +114,21 @@ test('a valid available product cannot cross restaurant boundaries when creating
   assert.equal(await prisma.order.count({ where: { userId: user.id } }), 0);
 });
 
-test('Freyming orders: calzone and thick dough priced in 29 and 40 cm, refused in 40x60, with the seeded options', async () => {
+test('Freyming orders: calzone and thick dough priced +1 / +2 / +2 € in 29, 40 and 40x60 cm, with the seeded options', async () => {
   process.env.PRICES_VALIDATED = 'true'; process.env.ORDERS_ENABLED = 'true';
   const p = await prisma.product.findUnique({ where: { id: 'freyming--napolitaine' }, include: { optionGroups: { include: { choices: true } } } });
-  const otherSlot = (await service.slots('merlebach', 'PICKUP', addDays(parisParts(new Date()).date, 1))).find((entry) => entry.available).start;
-  const order = (choiceIds) => service.create(user, { restaurantId: 'merlebach', clientRequestId: randomUUID(), mode: 'PICKUP', slotStart: otherSlot, contactPhone: '0612345678', items: [{ productId: p.id, quantity: 1, choiceIds }] });
+  // Each order takes the first slot still available: a slot holds a limited number of orders.
+  const freeSlot = async () => (await service.slots('merlebach', 'PICKUP', addDays(parisParts(new Date()).date, 1))).find((entry) => entry.available).start;
+  const order = async (choiceIds) => service.create(user, { restaurantId: 'merlebach', clientRequestId: randomUUID(), mode: 'PICKUP', slotStart: await freeSlot(), contactPhone: '0612345678', items: [{ productId: p.id, quantity: 1, choiceIds }] });
   const format = (key) => option(p, 'fmt-800-1600-2300', key);
-  // Stored tables hold no 40x60 amount at all: nothing can be charged for it.
-  for (const id of ['calzone', 'epaisse']) assert.deepEqual(p.optionGroups.flatMap((group) => group.choices).find((choice) => choice.id === option(p, 'preparation', id)).priceDeltaByFormat, { 29: 100, 40: 200 });
+  // 29 and 40 cm are printed on the leaflet; 40x60 (+2 €) is the owner's answer of 10 December 2026.
+  for (const id of ['calzone', 'epaisse']) assert.deepEqual(p.optionGroups.flatMap((group) => group.choices).find((choice) => choice.id === option(p, 'preparation', id)).priceDeltaByFormat, { 29: 100, 40: 200, '40x60': 200 });
   assert.equal((await order([format('29'), option(p, 'preparation', 'calzone')])).totalCents, 900);
   assert.equal((await order([format('40'), option(p, 'preparation', 'epaisse'), option(p, 'double-pate', 'double')])).totalCents, 2200);
   assert.equal((await order([format('40x60'), option(p, 'double-pate', 'double'), option(p, 'extra-saumon-saint-jacques-escargots', 'escargots')])).totalCents, 3800);
+  // 40x60 cm: 23 € + 2 €.
+  for (const id of ['calzone', 'epaisse']) assert.equal((await order([format('40x60'), option(p, 'preparation', id)])).totalCents, 2500);
   const before = await prisma.order.count({ where: { userId: user.id } });
-  for (const id of ['calzone', 'epaisse']) await assert.rejects(order([format('40x60'), option(p, 'preparation', id)]), /options ou tarifs invalides/);
   await assert.rejects(order([format('29'), option(p, 'preparation', 'calzone'), option(p, 'preparation', 'epaisse')]), /incomplet ou trop nombreux/);
   assert.equal(await prisma.order.count({ where: { userId: user.id } }), before);
 });
@@ -137,31 +142,42 @@ test('a shared category never serves one restaurant\u2019s subtitle to the other
   }
 });
 
-test('Calzone exists only on 23 pizzas and 6 flamms; Bacon and Kansas only offer 29 cm', () => {
-  assert.equal(products.filter((p) => p.categoryId === 'pizzas' && p.optionGroups.some((g) => g.id.endsWith('--calzone'))).length, 23);
-  assert.equal(products.filter((p) => p.categoryId === 'flamms' && p.optionGroups.some((g) => g.id.endsWith('--calzone'))).length, 6);
+test('Forbach: calzone on 27 pizzas and 6 flamms (Freyming triangles), thick dough on 33 pizzas; Bacon and Kansas only offer 29 cm', () => {
+  const offers = (p, id) => p.optionGroups.some((g) => /--preparation(-calzone|-epaisse)?$/.test(g.id) && g.choices.some((c) => c.id.endsWith('--' + id)));
+  const numbers = (list) => list.map((p) => p.menuNumber).sort((a, b) => a - b);
+  const pizzas = products.filter((p) => p.categoryId === 'pizzas'), flamms = products.filter((p) => p.categoryId === 'flamms');
+  assert.deepEqual(numbers(pizzas.filter((p) => !offers(p, 'calzone'))), [16, 26, 27, 29, 30, 32, 34, 35]);
+  assert.equal(pizzas.filter((p) => offers(p, 'calzone')).length, 27);
+  assert.deepEqual(numbers(pizzas.filter((p) => !offers(p, 'epaisse'))), [34, 35]);
+  assert.deepEqual(flamms.filter((p) => !offers(p, 'calzone')).map((p) => p.id).sort(), ['forbach--flamm-poulet', 'forbach--flamm-saint-jacques']);
+  assert.equal(flamms.filter((p) => offers(p, 'calzone')).length, 6);
+  assert.ok(flamms.every((p) => !offers(p, 'epaisse')));
+  assert.ok(!products.some((p) => p.optionGroups.some((g) => g.id.endsWith('--calzone'))));
   for (const id of ['bacon', 'kansas']) {
     const p = product(id);
     assert.deepEqual(p.optionGroups.find((g) => g.kind === 'format').choices.map((c) => c.formatKey), ['29']);
     assert.ok(!p.optionGroups.some((g) => g.id.endsWith('--double-pate')));
-    assert.throws(() => priceSelectedOptions(p, [...defaults(p), option(p, 'calzone', 'fermee')]));
+    assert.throws(() => priceSelectedOptions(p, [...defaults(p), option(p, 'preparation', 'calzone')]));
   }
 });
 
 test('orders use DB prices, a single format delta and authoritative snapshots despite client amounts', async () => {
   process.env.PRICES_VALIDATED = 'true'; process.env.ORDERS_ENABLED = 'true';
   const p = product('napolitaine');
-  const choiceIds = [option(p, 'fmt-800-1600-2300', '40'), option(p, 'calzone', 'fermee'), option(p, 'double-pate', 'double'), option(p, 'extra-viande', 'jambon'), option(p, 'extra-saumon', 'saumon'), option(p, 'extra-legume', 'olives')];
+  const choiceIds = [option(p, 'fmt-800-1600-2300', '40'), option(p, 'preparation', 'calzone'), option(p, 'double-pate', 'double'), option(p, 'extra-viande', 'jambon'), option(p, 'extra-saumon-saint-jacques-escargots', 'saumon'), option(p, 'extra-legume-fromage', 'olives')];
+  // 40 cm : 16 € + calzone 2 € + double pâte 4 € + jambon 4 € + saumon 6 € + olives 2 € = 34 € ; suppléments au-delà de la base 8 € : 26 €.
   const order = await service.create(user, { restaurantId: restaurant.id, clientRequestId: randomUUID(), mode: 'PICKUP', slotStart: slot, contactPhone: '0612345678', totalCents: 1, items: [{ productId: p.id, quantity: 2, choiceIds, unitPriceCents: 1 }] });
-  assert.equal(order.items[0].unitPriceCents, 3150);
-  assert.equal(order.totalCents, 6300);
-  assert.equal(order.supplementsCents, 4700);
+  assert.equal(order.items[0].unitPriceCents, 3400);
+  assert.equal(order.totalCents, 6800);
+  assert.equal(order.supplementsCents, 5200);
   assert.equal(order.items[0].choices.find((c) => c.choiceName === 'Saumon').priceDeltaCents, 600);
   const special = product('speciale');
   const allSupplements = special.optionGroups.flatMap((group) => group.kind === 'format' || group.minChoices === 4 ? group.choices.filter((choice) => choice.isDefault).map((choice) => choice.id) : group.choices.map((choice) => choice.id));
-  assert.equal(allSupplements.length, 35);
+  // Format, 4 ingrédients, pâte épaisse, double pâte, 18 légumes ou fromages, 15 viandes ou poissons, saumon, Saint-Jacques, escargots.
+  assert.equal(allSupplements.length, 43);
   const full = await service.create(user, { restaurantId: restaurant.id, clientRequestId: randomUUID(), mode: 'PICKUP', slotStart: slot, contactPhone: '0612345678', items: [{ productId: special.id, quantity: 1, choiceIds: allSupplements }] });
-  assert.equal(full.totalCents, 5950);
+  // 29 cm : 10,50 + 1 + 2 + 18 x 1 + 15 x 2 + 3 x 3 = 70,50 €.
+  assert.equal(full.totalCents, 7050);
 });
 
 test('pasta/ravioli sauces are mandatory, first cheese included and optional same second cheese is 50 cents', () => {

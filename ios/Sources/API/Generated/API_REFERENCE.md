@@ -87,7 +87,8 @@ The client accepts optional fields to remain compatible with existing API respon
 
 `ProductPriceFormatDto` contains `name: String` and `priceCents: Int`. A format map replaces
 the fixed choice delta. A format key missing from the map means the choice is not offered in
-that format (Freyming: calzone and thick dough have no 40x60 price); selecting it must fail validation. Cart prices
+that format; selecting it must fail validation. Since 10 December 2026 neither published catalogue has
+such a gap (calzone and thick dough are priced in 40x60 in both restaurants), but the rule still applies. Cart prices
 are refreshed using the current API catalogue after restoration and immediately before
 order creation. Keep these optional fields when regenerating the API client.
 

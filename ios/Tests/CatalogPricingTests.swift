@@ -72,8 +72,8 @@ final class CatalogPricingTests: XCTestCase {
 
     func testOnlyCatalogueCalzoneAndExactlyFourSpecialIngredientsAreAccepted() throws {
         XCTAssertThrowsError(try CatalogPricing.quote(product: product(groups: [formats]), choiceIDs: ["small", "calzone"]))
-        let eligible = product(groups: [formats, group("preparation", choices: [choice("calzone", delta: 150)])])
-        XCTAssertEqual(try CatalogPricing.quote(product: eligible, choiceIDs: ["small", "calzone"]).unitPriceCents, 1_150)
+        let eligible = product(groups: [formats, group("preparation", choices: [choice("calzone", delta: 100)])])
+        XCTAssertEqual(try CatalogPricing.quote(product: eligible, choiceIDs: ["small", "calzone"]).unitPriceCents, 1_100)
         let special = product(groups: [group("ingredients", minimum: 4, maximum: 4, choices: [choice("a"), choice("b"), choice("c"), choice("d"), choice("e")])])
         XCTAssertNoThrow(try CatalogPricing.quote(product: special, choiceIDs: ["a", "b", "c", "d"]))
         XCTAssertThrowsError(try CatalogPricing.quote(product: special, choiceIDs: ["a", "b", "c"]))

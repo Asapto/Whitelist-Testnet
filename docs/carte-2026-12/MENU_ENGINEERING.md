@@ -4,6 +4,8 @@ Document de travail du 3 décembre 2026. Fichiers associés : `menu-engineering.
 
 > **Mise à jour du 4 décembre 2026, après la construction du site.** Rien de ce document n’est affiché sur le site : aucune classe (« star », « plowhorse »…), aucune popularité, aucune marge. Les colonnes de ventes et de coûts des deux CSV sont toujours vides : elles ne peuvent être remplies que par le restaurant. Les CSV se régénèrent par `python3 docs/carte/construire_strategie.py` (qui lit `docs/donnees/catalogue.json`). Les leviers du § 2.5 construits sur le site se limitent à une suggestion « Avec ça » par ajout, au prix imprimé, jamais précochée, jamais de l’alcool, jamais répétée dans la session. Les formules du § 2.6 restent des hypothèses, éteintes.
 
+> **Mise à jour du 10 décembre 2026.** Le propriétaire a décidé que Forbach applique les options de Freyming, aux mêmes montants par taille (29 cm / 40 cm / 40x60 cm) : calzone et pâte épaisse + 1 € / + 2 € / + 2 €, double pâte fromage + 2 € / + 4 € / + 6 €, fromages en supplément à 1 / 2 / 3 €, Saint-Jacques et escargots à 3 / 6 / 9 €. Le « Calzone + 1,50 € » et le « double pâte fromage + 2 € » sans taille cités ci-dessous restent ce qu’imprime le dépliant Forbach, plus ancien, mais ne sont plus ce que le site applique. Dans le tableau du § 2.5, les lignes « Calzone » et « Double pâte fromage » sont donc des additions de prix imprimés, pas les montants en vigueur sur le site (calzone 29 cm : + 1 €). Source : `reponses-proprietaire.json` ; détail dans `CARTE-FORBACH.md`, à la racine du dépôt. L’analyse ci-dessous n’a pas été réécrite.
+
 **État des données**
 
 - **Connu** : les noms, les catégories, les compositions et les prix imprimés sur trois dépliants non datés. Ces prix restent « à confirmer à la commande ».

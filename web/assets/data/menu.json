@@ -1,5 +1,5 @@
 {
-  "_commentaire": "Carte complète transcrite depuis les deux photos Forbach fournies. Prix de la carte source ; validation de mise en service conservée séparément. Commandes et paiements restent fermés tant que non activés.",
+  "_commentaire": "Carte complète transcrite depuis les deux photos Forbach fournies. Prix de la carte source ; validation de mise en service conservée séparément. Commandes et paiements restent fermés tant que non activés. Options des pizzas et flamms (calzone, pâte épaisse, double pâte fromage, suppléments d’ingrédients) : alignées sur celles de Freyming, aux mêmes montants, par décision du propriétaire du 10 décembre 2026 (docs/carte-2026-12/reponses-proprietaire.json) ; écrites par tools/build-forbach-options.cjs, ne pas les modifier à la main.",
   "tarifs_valides": false,
   "devise": "€",
   "commande": {
@@ -117,7 +117,7 @@
     }
   ],
   "options": {
-    "calzone": {
+    "preparation": {
       "label": "Préparation",
       "kind": "standard",
       "isRequired": false,
@@ -126,9 +126,67 @@
       "defaut": null,
       "choix": [
         {
-          "id": "fermee",
-          "nom": "En Calzone",
-          "priceDeltaCents": 150,
+          "id": "calzone",
+          "nom": "En calzone",
+          "priceDeltaCents": 100,
+          "priceDeltaByFormat": {
+            "29": 100,
+            "40": 200,
+            "40x60": 200
+          },
+          "isDefault": false
+        },
+        {
+          "id": "epaisse",
+          "nom": "Pâte épaisse",
+          "priceDeltaCents": 100,
+          "priceDeltaByFormat": {
+            "29": 100,
+            "40": 200,
+            "40x60": 200
+          },
+          "isDefault": false
+        }
+      ]
+    },
+    "preparation-calzone": {
+      "label": "Préparation",
+      "kind": "standard",
+      "isRequired": false,
+      "minChoices": 0,
+      "maxChoices": 1,
+      "defaut": null,
+      "choix": [
+        {
+          "id": "calzone",
+          "nom": "En calzone",
+          "priceDeltaCents": 100,
+          "priceDeltaByFormat": {
+            "29": 100,
+            "40": 200,
+            "40x60": 200
+          },
+          "isDefault": false
+        }
+      ]
+    },
+    "preparation-epaisse": {
+      "label": "Préparation",
+      "kind": "standard",
+      "isRequired": false,
+      "minChoices": 0,
+      "maxChoices": 1,
+      "defaut": null,
+      "choix": [
+        {
+          "id": "epaisse",
+          "nom": "Pâte épaisse",
+          "priceDeltaCents": 100,
+          "priceDeltaByFormat": {
+            "29": 100,
+            "40": 200,
+            "40x60": 200
+          },
           "isDefault": false
         }
       ]
@@ -145,6 +203,219 @@
           "id": "double",
           "nom": "Double pâte fromage",
           "priceDeltaCents": 200,
+          "priceDeltaByFormat": {
+            "29": 200,
+            "40": 400,
+            "40x60": 600
+          },
+          "isDefault": false
+        }
+      ]
+    },
+    "extra-legume-fromage": {
+      "label": "Suppléments légumes ou fromage",
+      "kind": "standard",
+      "isRequired": false,
+      "minChoices": 0,
+      "maxChoices": 18,
+      "defaut": null,
+      "choix": [
+        {
+          "id": "champignons-frais",
+          "nom": "Champignons frais",
+          "priceDeltaCents": 100,
+          "priceDeltaByFormat": {
+            "29": 100,
+            "40": 200,
+            "40x60": 300
+          },
+          "isDefault": false
+        },
+        {
+          "id": "oignons",
+          "nom": "Oignons",
+          "priceDeltaCents": 100,
+          "priceDeltaByFormat": {
+            "29": 100,
+            "40": 200,
+            "40x60": 300
+          },
+          "isDefault": false
+        },
+        {
+          "id": "olives",
+          "nom": "Olives",
+          "priceDeltaCents": 100,
+          "priceDeltaByFormat": {
+            "29": 100,
+            "40": 200,
+            "40x60": 300
+          },
+          "isDefault": false
+        },
+        {
+          "id": "poivrons",
+          "nom": "Poivrons",
+          "priceDeltaCents": 100,
+          "priceDeltaByFormat": {
+            "29": 100,
+            "40": 200,
+            "40x60": 300
+          },
+          "isDefault": false
+        },
+        {
+          "id": "coeurs-d-artichauts",
+          "nom": "Cœurs d’artichauts",
+          "priceDeltaCents": 100,
+          "priceDeltaByFormat": {
+            "29": 100,
+            "40": 200,
+            "40x60": 300
+          },
+          "isDefault": false
+        },
+        {
+          "id": "asperges",
+          "nom": "Asperges",
+          "priceDeltaCents": 100,
+          "priceDeltaByFormat": {
+            "29": 100,
+            "40": 200,
+            "40x60": 300
+          },
+          "isDefault": false
+        },
+        {
+          "id": "mais",
+          "nom": "Maïs",
+          "priceDeltaCents": 100,
+          "priceDeltaByFormat": {
+            "29": 100,
+            "40": 200,
+            "40x60": 300
+          },
+          "isDefault": false
+        },
+        {
+          "id": "capres",
+          "nom": "Câpres",
+          "priceDeltaCents": 100,
+          "priceDeltaByFormat": {
+            "29": 100,
+            "40": 200,
+            "40x60": 300
+          },
+          "isDefault": false
+        },
+        {
+          "id": "tomates",
+          "nom": "Tomates",
+          "priceDeltaCents": 100,
+          "priceDeltaByFormat": {
+            "29": 100,
+            "40": 200,
+            "40x60": 300
+          },
+          "isDefault": false
+        },
+        {
+          "id": "tomates-cerises",
+          "nom": "Tomates cerises",
+          "priceDeltaCents": 100,
+          "priceDeltaByFormat": {
+            "29": 100,
+            "40": 200,
+            "40x60": 300
+          },
+          "isDefault": false
+        },
+        {
+          "id": "roquette",
+          "nom": "Roquette",
+          "priceDeltaCents": 100,
+          "priceDeltaByFormat": {
+            "29": 100,
+            "40": 200,
+            "40x60": 300
+          },
+          "isDefault": false
+        },
+        {
+          "id": "pommes-de-terre",
+          "nom": "Pommes de terre",
+          "priceDeltaCents": 100,
+          "priceDeltaByFormat": {
+            "29": 100,
+            "40": 200,
+            "40x60": 300
+          },
+          "isDefault": false
+        },
+        {
+          "id": "mozzarella",
+          "nom": "Mozzarella",
+          "priceDeltaCents": 100,
+          "priceDeltaByFormat": {
+            "29": 100,
+            "40": 200,
+            "40x60": 300
+          },
+          "isDefault": false
+        },
+        {
+          "id": "chevre",
+          "nom": "Chèvre",
+          "priceDeltaCents": 100,
+          "priceDeltaByFormat": {
+            "29": 100,
+            "40": 200,
+            "40x60": 300
+          },
+          "isDefault": false
+        },
+        {
+          "id": "raclette",
+          "nom": "Raclette",
+          "priceDeltaCents": 100,
+          "priceDeltaByFormat": {
+            "29": 100,
+            "40": 200,
+            "40x60": 300
+          },
+          "isDefault": false
+        },
+        {
+          "id": "mimolette",
+          "nom": "Mimolette",
+          "priceDeltaCents": 100,
+          "priceDeltaByFormat": {
+            "29": 100,
+            "40": 200,
+            "40x60": 300
+          },
+          "isDefault": false
+        },
+        {
+          "id": "parmesan",
+          "nom": "Parmesan",
+          "priceDeltaCents": 100,
+          "priceDeltaByFormat": {
+            "29": 100,
+            "40": 200,
+            "40x60": 300
+          },
+          "isDefault": false
+        },
+        {
+          "id": "emmental",
+          "nom": "Emmental",
+          "priceDeltaCents": 100,
+          "priceDeltaByFormat": {
+            "29": 100,
+            "40": 200,
+            "40x60": 300
+          },
           "isDefault": false
         }
       ]
@@ -154,7 +425,7 @@
       "kind": "standard",
       "isRequired": false,
       "minChoices": 0,
-      "maxChoices": 16,
+      "maxChoices": 15,
       "defaut": null,
       "choix": [
         {
@@ -312,17 +583,6 @@
           "isDefault": false
         },
         {
-          "id": "noix-de-saint-jacques",
-          "nom": "Noix de Saint-Jacques",
-          "priceDeltaCents": 200,
-          "priceDeltaByFormat": {
-            "29": 200,
-            "40": 400,
-            "40x60": 600
-          },
-          "isDefault": false
-        },
-        {
           "id": "moules",
           "nom": "Moules",
           "priceDeltaCents": 200,
@@ -335,12 +595,12 @@
         }
       ]
     },
-    "extra-saumon": {
-      "label": "Supplément saumon",
+    "extra-saumon-saint-jacques-escargots": {
+      "label": "Suppléments saumon, Saint-Jacques ou escargots",
       "kind": "standard",
       "isRequired": false,
       "minChoices": 0,
-      "maxChoices": 1,
+      "maxChoices": 3,
       "defaut": null,
       "choix": [
         {
@@ -353,146 +613,26 @@
             "40x60": 900
           },
           "isDefault": false
-        }
-      ]
-    },
-    "extra-legume": {
-      "label": "Suppléments légumes",
-      "kind": "standard",
-      "isRequired": false,
-      "minChoices": 0,
-      "maxChoices": 12,
-      "defaut": null,
-      "choix": [
+        },
         {
-          "id": "champignons-frais",
-          "nom": "Champignons frais",
-          "priceDeltaCents": 100,
+          "id": "noix-de-saint-jacques",
+          "nom": "Noix de Saint-Jacques",
+          "priceDeltaCents": 300,
           "priceDeltaByFormat": {
-            "29": 100,
-            "40": 200,
-            "40x60": 300
+            "29": 300,
+            "40": 600,
+            "40x60": 900
           },
           "isDefault": false
         },
         {
-          "id": "oignons",
-          "nom": "Oignons",
-          "priceDeltaCents": 100,
+          "id": "escargots",
+          "nom": "Escargots",
+          "priceDeltaCents": 300,
           "priceDeltaByFormat": {
-            "29": 100,
-            "40": 200,
-            "40x60": 300
-          },
-          "isDefault": false
-        },
-        {
-          "id": "olives",
-          "nom": "Olives",
-          "priceDeltaCents": 100,
-          "priceDeltaByFormat": {
-            "29": 100,
-            "40": 200,
-            "40x60": 300
-          },
-          "isDefault": false
-        },
-        {
-          "id": "poivrons",
-          "nom": "Poivrons",
-          "priceDeltaCents": 100,
-          "priceDeltaByFormat": {
-            "29": 100,
-            "40": 200,
-            "40x60": 300
-          },
-          "isDefault": false
-        },
-        {
-          "id": "coeurs-d-artichauts",
-          "nom": "Cœurs d’artichauts",
-          "priceDeltaCents": 100,
-          "priceDeltaByFormat": {
-            "29": 100,
-            "40": 200,
-            "40x60": 300
-          },
-          "isDefault": false
-        },
-        {
-          "id": "asperges",
-          "nom": "Asperges",
-          "priceDeltaCents": 100,
-          "priceDeltaByFormat": {
-            "29": 100,
-            "40": 200,
-            "40x60": 300
-          },
-          "isDefault": false
-        },
-        {
-          "id": "mais",
-          "nom": "Maïs",
-          "priceDeltaCents": 100,
-          "priceDeltaByFormat": {
-            "29": 100,
-            "40": 200,
-            "40x60": 300
-          },
-          "isDefault": false
-        },
-        {
-          "id": "capres",
-          "nom": "Câpres",
-          "priceDeltaCents": 100,
-          "priceDeltaByFormat": {
-            "29": 100,
-            "40": 200,
-            "40x60": 300
-          },
-          "isDefault": false
-        },
-        {
-          "id": "tomates",
-          "nom": "Tomates",
-          "priceDeltaCents": 100,
-          "priceDeltaByFormat": {
-            "29": 100,
-            "40": 200,
-            "40x60": 300
-          },
-          "isDefault": false
-        },
-        {
-          "id": "tomates-cerises",
-          "nom": "Tomates cerises",
-          "priceDeltaCents": 100,
-          "priceDeltaByFormat": {
-            "29": 100,
-            "40": 200,
-            "40x60": 300
-          },
-          "isDefault": false
-        },
-        {
-          "id": "roquette",
-          "nom": "Roquette",
-          "priceDeltaCents": 100,
-          "priceDeltaByFormat": {
-            "29": 100,
-            "40": 200,
-            "40x60": 300
-          },
-          "isDefault": false
-        },
-        {
-          "id": "pommes-de-terre",
-          "nom": "Pommes de terre",
-          "priceDeltaCents": 100,
-          "priceDeltaByFormat": {
-            "29": 100,
-            "40": 200,
-            "40x60": 300
+            "29": 300,
+            "40": 600,
+            "40x60": 900
           },
           "isDefault": false
         }
@@ -1352,11 +1492,11 @@
           "epice": false,
           "options": [
             "fmt-800-1600-2300",
-            "calzone",
+            "preparation",
             "double-pate",
+            "extra-legume-fromage",
             "extra-viande",
-            "extra-saumon",
-            "extra-legume"
+            "extra-saumon-saint-jacques-escargots"
           ],
           "prix_formats": [
             {
@@ -1388,11 +1528,11 @@
           "epice": false,
           "options": [
             "fmt-800-1600-2300",
-            "calzone",
+            "preparation",
             "double-pate",
+            "extra-legume-fromage",
             "extra-viande",
-            "extra-saumon",
-            "extra-legume"
+            "extra-saumon-saint-jacques-escargots"
           ],
           "prix_formats": [
             {
@@ -1424,11 +1564,11 @@
           "epice": true,
           "options": [
             "fmt-950-1900-2600",
-            "calzone",
+            "preparation",
             "double-pate",
+            "extra-legume-fromage",
             "extra-viande",
-            "extra-saumon",
-            "extra-legume"
+            "extra-saumon-saint-jacques-escargots"
           ],
           "prix_formats": [
             {
@@ -1460,11 +1600,11 @@
           "epice": false,
           "options": [
             "fmt-950-1900-2600",
-            "calzone",
+            "preparation",
             "double-pate",
+            "extra-legume-fromage",
             "extra-viande",
-            "extra-saumon",
-            "extra-legume"
+            "extra-saumon-saint-jacques-escargots"
           ],
           "prix_formats": [
             {
@@ -1496,11 +1636,11 @@
           "epice": false,
           "options": [
             "fmt-950-1900-2600",
-            "calzone",
+            "preparation",
             "double-pate",
+            "extra-legume-fromage",
             "extra-viande",
-            "extra-saumon",
-            "extra-legume"
+            "extra-saumon-saint-jacques-escargots"
           ],
           "prix_formats": [
             {
@@ -1532,11 +1672,11 @@
           "epice": false,
           "options": [
             "fmt-950-1900-2600",
-            "calzone",
+            "preparation",
             "double-pate",
+            "extra-legume-fromage",
             "extra-viande",
-            "extra-saumon",
-            "extra-legume"
+            "extra-saumon-saint-jacques-escargots"
           ],
           "prix_formats": [
             {
@@ -1568,11 +1708,11 @@
           "epice": false,
           "options": [
             "fmt-950-1900-2600",
-            "calzone",
+            "preparation",
             "double-pate",
+            "extra-legume-fromage",
             "extra-viande",
-            "extra-saumon",
-            "extra-legume"
+            "extra-saumon-saint-jacques-escargots"
           ],
           "prix_formats": [
             {
@@ -1604,11 +1744,11 @@
           "epice": false,
           "options": [
             "fmt-950-1900-2600",
-            "calzone",
+            "preparation",
             "double-pate",
+            "extra-legume-fromage",
             "extra-viande",
-            "extra-saumon",
-            "extra-legume"
+            "extra-saumon-saint-jacques-escargots"
           ],
           "prix_formats": [
             {
@@ -1640,11 +1780,11 @@
           "epice": false,
           "options": [
             "fmt-950-1900-2600",
-            "calzone",
+            "preparation",
             "double-pate",
+            "extra-legume-fromage",
             "extra-viande",
-            "extra-saumon",
-            "extra-legume"
+            "extra-saumon-saint-jacques-escargots"
           ],
           "prix_formats": [
             {
@@ -1676,11 +1816,11 @@
           "epice": false,
           "options": [
             "fmt-950-1900-2600",
-            "calzone",
+            "preparation",
             "double-pate",
+            "extra-legume-fromage",
             "extra-viande",
-            "extra-saumon",
-            "extra-legume"
+            "extra-saumon-saint-jacques-escargots"
           ],
           "prix_formats": [
             {
@@ -1712,11 +1852,11 @@
           "epice": false,
           "options": [
             "fmt-950-1900-2600",
-            "calzone",
+            "preparation",
             "double-pate",
+            "extra-legume-fromage",
             "extra-viande",
-            "extra-saumon",
-            "extra-legume"
+            "extra-saumon-saint-jacques-escargots"
           ],
           "prix_formats": [
             {
@@ -1748,11 +1888,11 @@
           "epice": false,
           "options": [
             "fmt-950-1900-2600",
-            "calzone",
+            "preparation",
             "double-pate",
+            "extra-legume-fromage",
             "extra-viande",
-            "extra-saumon",
-            "extra-legume"
+            "extra-saumon-saint-jacques-escargots"
           ],
           "prix_formats": [
             {
@@ -1784,11 +1924,11 @@
           "epice": false,
           "options": [
             "fmt-950-1900-2600",
-            "calzone",
+            "preparation",
             "double-pate",
+            "extra-legume-fromage",
             "extra-viande",
-            "extra-saumon",
-            "extra-legume"
+            "extra-saumon-saint-jacques-escargots"
           ],
           "prix_formats": [
             {
@@ -1815,15 +1955,16 @@
           "image_alt": "Bolognaise — visuel d’illustration",
           "numero": 14,
           "base": "sauce tomate et fromage",
-          "calzone_autorisee": false,
+          "calzone_autorisee": true,
           "halal_carte": true,
           "epice": false,
           "options": [
             "fmt-980-1900-2800",
+            "preparation",
             "double-pate",
+            "extra-legume-fromage",
             "extra-viande",
-            "extra-saumon",
-            "extra-legume"
+            "extra-saumon-saint-jacques-escargots"
           ],
           "prix_formats": [
             {
@@ -1855,11 +1996,11 @@
           "epice": false,
           "options": [
             "fmt-980-1900-2800",
-            "calzone",
+            "preparation",
             "double-pate",
+            "extra-legume-fromage",
             "extra-viande",
-            "extra-saumon",
-            "extra-legume"
+            "extra-saumon-saint-jacques-escargots"
           ],
           "prix_formats": [
             {
@@ -1891,10 +2032,11 @@
           "epice": false,
           "options": [
             "fmt-980-1900-2800",
+            "preparation-epaisse",
             "double-pate",
+            "extra-legume-fromage",
             "extra-viande",
-            "extra-saumon",
-            "extra-legume"
+            "extra-saumon-saint-jacques-escargots"
           ],
           "prix_formats": [
             {
@@ -1926,11 +2068,11 @@
           "epice": false,
           "options": [
             "fmt-980-1900-2800",
-            "calzone",
+            "preparation",
             "double-pate",
+            "extra-legume-fromage",
             "extra-viande",
-            "extra-saumon",
-            "extra-legume"
+            "extra-saumon-saint-jacques-escargots"
           ],
           "prix_formats": [
             {
@@ -1962,11 +2104,11 @@
           "epice": false,
           "options": [
             "fmt-980-1900-2800",
-            "calzone",
+            "preparation",
             "double-pate",
+            "extra-legume-fromage",
             "extra-viande",
-            "extra-saumon",
-            "extra-legume"
+            "extra-saumon-saint-jacques-escargots"
           ],
           "prix_formats": [
             {
@@ -1998,11 +2140,11 @@
           "epice": false,
           "options": [
             "fmt-980-1900-2800",
-            "calzone",
+            "preparation",
             "double-pate",
+            "extra-legume-fromage",
             "extra-viande",
-            "extra-saumon",
-            "extra-legume"
+            "extra-saumon-saint-jacques-escargots"
           ],
           "prix_formats": [
             {
@@ -2034,11 +2176,11 @@
           "epice": false,
           "options": [
             "fmt-980-1900-2800",
-            "calzone",
+            "preparation",
             "double-pate",
+            "extra-legume-fromage",
             "extra-viande",
-            "extra-saumon",
-            "extra-legume"
+            "extra-saumon-saint-jacques-escargots"
           ],
           "prix_formats": [
             {
@@ -2065,15 +2207,16 @@
           "image_alt": "Orientale — visuel d’illustration",
           "numero": 21,
           "base": "sauce tomate et fromage",
-          "calzone_autorisee": false,
+          "calzone_autorisee": true,
           "halal_carte": true,
           "epice": false,
           "options": [
             "fmt-980-1900-2800",
+            "preparation",
             "double-pate",
+            "extra-legume-fromage",
             "extra-viande",
-            "extra-saumon",
-            "extra-legume"
+            "extra-saumon-saint-jacques-escargots"
           ],
           "prix_formats": [
             {
@@ -2105,11 +2248,11 @@
           "epice": false,
           "options": [
             "fmt-980-1900-2800",
-            "calzone",
+            "preparation",
             "double-pate",
+            "extra-legume-fromage",
             "extra-viande",
-            "extra-saumon",
-            "extra-legume"
+            "extra-saumon-saint-jacques-escargots"
           ],
           "prix_formats": [
             {
@@ -2141,11 +2284,11 @@
           "epice": false,
           "options": [
             "fmt-980-1900-2800",
-            "calzone",
+            "preparation",
             "double-pate",
+            "extra-legume-fromage",
             "extra-viande",
-            "extra-saumon",
-            "extra-legume"
+            "extra-saumon-saint-jacques-escargots"
           ],
           "prix_formats": [
             {
@@ -2177,11 +2320,11 @@
           "epice": false,
           "options": [
             "fmt-980-1900-2800",
-            "calzone",
+            "preparation",
             "double-pate",
+            "extra-legume-fromage",
             "extra-viande",
-            "extra-saumon",
-            "extra-legume"
+            "extra-saumon-saint-jacques-escargots"
           ],
           "prix_formats": [
             {
@@ -2213,11 +2356,11 @@
           "epice": false,
           "options": [
             "fmt-1050-1950-2900",
-            "calzone",
+            "preparation",
             "double-pate",
+            "extra-legume-fromage",
             "extra-viande",
-            "extra-saumon",
-            "extra-legume"
+            "extra-saumon-saint-jacques-escargots"
           ],
           "prix_formats": [
             {
@@ -2249,10 +2392,11 @@
           "epice": false,
           "options": [
             "fmt-1050-1950-2900",
+            "preparation-epaisse",
             "double-pate",
+            "extra-legume-fromage",
             "extra-viande",
-            "extra-saumon",
-            "extra-legume"
+            "extra-saumon-saint-jacques-escargots"
           ],
           "prix_formats": [
             {
@@ -2284,10 +2428,11 @@
           "epice": false,
           "options": [
             "fmt-1050-1950-2900",
+            "preparation-epaisse",
             "double-pate",
+            "extra-legume-fromage",
             "extra-viande",
-            "extra-saumon",
-            "extra-legume"
+            "extra-saumon-saint-jacques-escargots"
           ],
           "prix_formats": [
             {
@@ -2319,11 +2464,11 @@
           "epice": false,
           "options": [
             "fmt-1050-1950-2900",
-            "calzone",
+            "preparation",
             "double-pate",
+            "extra-legume-fromage",
             "extra-viande",
-            "extra-saumon",
-            "extra-legume"
+            "extra-saumon-saint-jacques-escargots"
           ],
           "prix_formats": [
             {
@@ -2356,10 +2501,11 @@
           "options": [
             "fmt-1050-1950-2900",
             "speciale-quatre",
+            "preparation-epaisse",
             "double-pate",
+            "extra-legume-fromage",
             "extra-viande",
-            "extra-saumon",
-            "extra-legume"
+            "extra-saumon-saint-jacques-escargots"
           ],
           "prix_formats": [
             {
@@ -2392,10 +2538,11 @@
           "epice": false,
           "options": [
             "fmt-1050-1950-2900",
+            "preparation-epaisse",
             "double-pate",
+            "extra-legume-fromage",
             "extra-viande",
-            "extra-saumon",
-            "extra-legume"
+            "extra-saumon-saint-jacques-escargots"
           ],
           "prix_formats": [
             {
@@ -2422,15 +2569,16 @@
           "image_alt": "Texane — visuel d’illustration",
           "numero": 31,
           "base": "sauce tomate et fromage",
-          "calzone_autorisee": false,
+          "calzone_autorisee": true,
           "halal_carte": true,
           "epice": false,
           "options": [
             "fmt-1050-1950-2900",
+            "preparation",
             "double-pate",
+            "extra-legume-fromage",
             "extra-viande",
-            "extra-saumon",
-            "extra-legume"
+            "extra-saumon-saint-jacques-escargots"
           ],
           "prix_formats": [
             {
@@ -2462,10 +2610,11 @@
           "epice": false,
           "options": [
             "fmt-1050-1950-2900",
+            "preparation-epaisse",
             "double-pate",
+            "extra-legume-fromage",
             "extra-viande",
-            "extra-saumon",
-            "extra-legume"
+            "extra-saumon-saint-jacques-escargots"
           ],
           "prix_formats": [
             {
@@ -2492,15 +2641,16 @@
           "image_alt": "Poivre — visuel d’illustration",
           "numero": 33,
           "base": "poivrée",
-          "calzone_autorisee": false,
+          "calzone_autorisee": true,
           "halal_carte": false,
           "epice": false,
           "options": [
             "fmt-1050-1950-2900",
+            "preparation",
             "double-pate",
+            "extra-legume-fromage",
             "extra-viande",
-            "extra-saumon",
-            "extra-legume"
+            "extra-saumon-saint-jacques-escargots"
           ],
           "prix_formats": [
             {
@@ -2532,9 +2682,9 @@
           "epice": false,
           "options": [
             "fmt-1100-x-x",
+            "extra-legume-fromage",
             "extra-viande",
-            "extra-saumon",
-            "extra-legume"
+            "extra-saumon-saint-jacques-escargots"
           ],
           "prix_formats": [
             {
@@ -2558,9 +2708,9 @@
           "epice": false,
           "options": [
             "fmt-1100-x-x",
+            "extra-legume-fromage",
             "extra-viande",
-            "extra-saumon",
-            "extra-legume"
+            "extra-saumon-saint-jacques-escargots"
           ],
           "prix_formats": [
             {
@@ -2589,11 +2739,11 @@
           "base": "crème fraîche",
           "options": [
             "fmt-800-1600-2300",
-            "calzone",
+            "preparation-calzone",
             "double-pate",
+            "extra-legume-fromage",
             "extra-viande",
-            "extra-saumon",
-            "extra-legume"
+            "extra-saumon-saint-jacques-escargots"
           ],
           "halal_carte": false,
           "calzone_autorisee": true,
@@ -2623,11 +2773,11 @@
           "base": "crème fraîche",
           "options": [
             "fmt-900-1700-2400",
-            "calzone",
+            "preparation-calzone",
             "double-pate",
+            "extra-legume-fromage",
             "extra-viande",
-            "extra-saumon",
-            "extra-legume"
+            "extra-saumon-saint-jacques-escargots"
           ],
           "halal_carte": false,
           "calzone_autorisee": true,
@@ -2657,11 +2807,11 @@
           "base": "crème fraîche",
           "options": [
             "fmt-950-1800-2400",
-            "calzone",
+            "preparation-calzone",
             "double-pate",
+            "extra-legume-fromage",
             "extra-viande",
-            "extra-saumon",
-            "extra-legume"
+            "extra-saumon-saint-jacques-escargots"
           ],
           "halal_carte": false,
           "calzone_autorisee": true,
@@ -2691,11 +2841,11 @@
           "base": "crème fraîche",
           "options": [
             "fmt-1000-1900-2600",
-            "calzone",
+            "preparation-calzone",
             "double-pate",
+            "extra-legume-fromage",
             "extra-viande",
-            "extra-saumon",
-            "extra-legume"
+            "extra-saumon-saint-jacques-escargots"
           ],
           "halal_carte": false,
           "calzone_autorisee": true,
@@ -2725,11 +2875,11 @@
           "base": "crème fraîche",
           "options": [
             "fmt-1050-1900-2600",
-            "calzone",
+            "preparation-calzone",
             "double-pate",
+            "extra-legume-fromage",
             "extra-viande",
-            "extra-saumon",
-            "extra-legume"
+            "extra-saumon-saint-jacques-escargots"
           ],
           "halal_carte": false,
           "calzone_autorisee": true,
@@ -2759,11 +2909,11 @@
           "base": "crème fraîche",
           "options": [
             "fmt-1150-2000-3000",
-            "calzone",
+            "preparation-calzone",
             "double-pate",
+            "extra-legume-fromage",
             "extra-viande",
-            "extra-saumon",
-            "extra-legume"
+            "extra-saumon-saint-jacques-escargots"
           ],
           "halal_carte": false,
           "calzone_autorisee": true,
@@ -2794,9 +2944,9 @@
           "options": [
             "fmt-1150-2000-3000",
             "double-pate",
+            "extra-legume-fromage",
             "extra-viande",
-            "extra-saumon",
-            "extra-legume"
+            "extra-saumon-saint-jacques-escargots"
           ],
           "halal_carte": true,
           "calzone_autorisee": false,
@@ -2827,9 +2977,9 @@
           "options": [
             "fmt-1200-2200-3200",
             "double-pate",
+            "extra-legume-fromage",
             "extra-viande",
-            "extra-saumon",
-            "extra-legume"
+            "extra-saumon-saint-jacques-escargots"
           ],
           "halal_carte": false,
           "calzone_autorisee": false,

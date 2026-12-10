@@ -1,0 +1,60 @@
+{
+ "_lisez_moi": [
+  "Réponses du propriétaire d’O’Cadre aux questions ouvertes (QUESTIONS_PROPRIETAIRE.md). Ce ne sont pas des faits imprimés : catalogue.json continue de dire ce que les dépliants impriment, ce fichier dit ce que le propriétaire a répondu, daté et cité.",
+  "Lu par tools/options-communes.cjs, qui écrit les mêmes groupes d’options dans menu.json (Forbach) et menu-autres.json (Freyming). Aucun montant n’est écrit en dur dans les outils.",
+  "Montants en euros, clés de taille comme dans catalogue.json (« 29 », « 40 », « 40x60 »).",
+  "Ces réponses fixent des options ; elles ne datent ni ne valident les grilles de prix des dépliants : tarifs_valides reste false."
+ ],
+ "date": "2026-12-10",
+ "auteur": "propriétaire d’O’Cadre",
+ "messages": [
+  {
+   "id": "message-1",
+   "texte": "Montant identique pour  les 2 restoos ,par taille (double pâte : 2 / 4 / 6 €).  Le calzone existe en 40x60 cm qui est la dimensions de la pates avant d'être plier  pour former la calzone",
+   "note": "Texte reçu, orthographe d’origine. Répond aux questions A3, B6 et B7."
+  },
+  {
+   "id": "message-2",
+   "texte": "ce que betting propose, forbach le propose aussi, le flyer de forbach est plus  ancien",
+   "note": "Texte reçu, orthographe d’origine. « betting » désigne le restaurant de Freyming (34 rue Nationale à Betting, identifiant technique merlebach)."
+  },
+  {
+   "id": "choix-1",
+   "question": "Supplément calzone et pâte épaisse en 40x60 cm (aucun montant imprimé dans ce format) ?",
+   "texte": "+2 €",
+   "note": "Choix fait par le propriétaire parmi des réponses proposées, le même jour."
+  },
+  {
+   "id": "choix-2",
+   "question": "Forbach reprend-il toute la carte de Freyming, ou seulement ses options ?",
+   "texte": "Options seulement",
+   "note": "Choix fait par le propriétaire parmi des réponses proposées, le même jour. Forbach garde ses produits et ses prix."
+  }
+ ],
+ "decisions": {
+  "calzone_et_pate_epaisse": {
+   "restaurants": ["forbach", "merlebach"],
+   "sources": ["message-1", "choix-1"],
+   "supplement_hors_depliant": { "40x60": 2 },
+   "lecture": "En 29 cm et en 40 cm, les montants restent ceux imprimés sur le dépliant Freyming (catalogue.json, regles.calzone.merlebach.supplement). En 40x60 cm, rien n’est imprimé : le montant vient du propriétaire. « 40x60 cm » est la dimension de la pâte avant pliage."
+  },
+  "double_pate_fromage": {
+   "restaurants": ["forbach", "merlebach"],
+   "sources": ["message-1"],
+   "prix": { "29": 2, "40": 4, "40x60": 6 },
+   "lecture": "Même montant par taille dans les deux restaurants ; ce sont aussi les montants imprimés sur le dépliant Freyming. Remplace le « + 2 € » sans taille du dépliant Forbach."
+  },
+  "options_forbach": {
+   "sources": ["message-2", "choix-2"],
+   "reprend_les_options_de": "merlebach",
+   "groupes": ["preparation", "preparation-calzone", "preparation-epaisse", "double-pate", "extra-legume-fromage", "extra-viande", "extra-saumon-saint-jacques-escargots"],
+   "lecture": "Forbach garde ses produits, compositions et prix. Il reprend, aux mêmes montants, les options de Freyming : calzone et pâte épaisse, double pâte fromage par taille, trois tarifs de suppléments (fromages avec les légumes ; Saint-Jacques et escargots avec le saumon), et les mêmes produits ouverts au calzone (triangles du dépliant Freyming). Le « Calzone + 1,50 € » et la phrase d’exclusion du dépliant Forbach, plus ancien, ne sont plus appliqués."
+  }
+ },
+ "non_tranche": [
+  "Pizza n° 27 Carbo de Forbach : absente du dépliant Freyming (le n° 27 y est « Sucuk »), donc sans triangle ; elle reste sans calzone, comme sur le dépliant Forbach.",
+  "Pâte épaisse : le propriétaire n’a pas dit sur quels produits ; l’hypothèse de Freyming est gardée dans les deux restaurants (toutes les pizzas sans pâte imposée, aucune flamm).",
+  "Liste des ingrédients vendus en supplément (supplements-ingredients.json) et supplément « sauce » : toujours à confirmer.",
+  "Date et validité des deux grilles de prix."
+ ]
+}
