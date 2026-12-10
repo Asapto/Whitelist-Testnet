@@ -1,0 +1,289 @@
+generator client {
+    provider = "prisma-client-js"
+    binaryTargets = ["native"]
+}
+
+datasource db {
+    provider = "postgresql"
+    url      = env("DATABASE_URL")
+}
+
+enum OrderMode {
+  DELIVERY
+  PICKUP
+}
+
+enum OrderStatus {
+  PENDING
+  CONFIRMED
+  PREPARING
+  READY
+  OUT_FOR_DELIVERY
+  COMPLETED
+  CANCELLED
+}
+
+model User {
+  id        String     @id @default(uuid())
+  email     String     @unique
+  password  String
+  name      String
+  phone     String?
+  isAdmin   Boolean    @default(false)
+  createdAt DateTime   @default(now())
+  updatedAt DateTime   @updatedAt
+  favorites Favorite[]
+  addresses Address[]
+  orders    Order[]
+  webSessions WebSession[]
+
+  @@map("users")
+}
+
+model Restaurant {
+  id                  String         @id @default(uuid())
+  slug                String         @unique
+  name                String
+  street              String
+  postalCode          String
+  city                String
+  phone               String
+  imageUrl            String?
+  deliveryEnabled     Boolean        @default(true)
+  deliveryFeeCents    Int            @default(250)
+  deliveryMinimumCents Int          @default(1500)
+  freeDeliveryFromCents Int         @default(3000)
+  deliveryPostalCodes String[]
+  slotCapacity        Int            @default(4)
+  isOpenForOrders     Boolean        @default(true)
+  isActive            Boolean        @default(true)
+  createdAt           DateTime       @default(now())
+  updatedAt           DateTime       @updatedAt
+  openingHours        OpeningHours[]
+  orders              Order[]
+
+  @@map("restaurants")
+}
+
+model WebSession {
+  id        String   @id
+  userId    String
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([expiresAt])
+  @@map("web_sessions")
+}
+
+model OpeningHours {
+  id           String     @id @default(uuid())
+  restaurantId String
+  restaurant   Restaurant @relation(fields: [restaurantId], references: [id], onDelete: Cascade)
+  dayOfWeek    Int
+  opensAt      String
+  closesAt     String
+
+  @@index([restaurantId, dayOfWeek])
+  @@map("opening_hours")
+}
+
+model Category {
+  id          String    @id @default(uuid())
+  slug        String    @unique
+  name        String
+  description String?
+  sortOrder   Int
+  products    Product[]
+
+  @@map("categories")
+}
+
+model Product {
+  id             String        @id @default(uuid())
+  categoryId     String
+  category       Category      @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+  slug           String        @unique
+  name           String
+  description    String
+  ingredients    String[]
+  allergens      String[]
+  basePriceCents Int
+  minimumPriceCents Int?
+  priceFormats   Json?
+  menuNumber     Int?
+  halalOnMenu    Boolean?
+  imageUrl       String?
+  isFeatured     Boolean       @default(false)
+  isAvailable    Boolean       @default(true)
+  restaurantIds  String[]      @default([])
+  sortOrder      Int
+  createdAt      DateTime      @default(now())
+  updatedAt      DateTime      @updatedAt
+  optionGroups   OptionGroup[]
+  favorites      Favorite[]
+  orderItems     OrderItem[]
+
+  @@index([categoryId])
+  @@map("products")
+}
+
+model OptionGroup {
+  id         String         @id @default(uuid())
+  productId  String
+  product    Product        @relation(fields: [productId], references: [id], onDelete: Cascade)
+  name       String
+  kind       String         @default("standard")
+  isRequired Boolean
+  minChoices Int
+  maxChoices Int
+  sortOrder  Int
+  choices    OptionChoice[]
+
+  @@index([productId])
+  @@map("option_groups")
+}
+
+model OptionChoice {
+  id              String      @id @default(uuid())
+  groupId         String
+  group           OptionGroup @relation(fields: [groupId], references: [id], onDelete: Cascade)
+  name            String
+  priceDeltaCents Int         @default(0)
+  formatKey       String?
+  priceDeltaByFormat Json?
+  isDefault       Boolean     @default(false)
+  sortOrder       Int
+
+  @@index([groupId])
+  @@map("option_choices")
+}
+
+model Favorite {
+  id        String   @id @default(uuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  productId String
+  product   Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+
+  @@unique([userId, productId])
+  @@index([productId])
+  @@map("favorites")
+}
+
+model Address {
+  id           String   @id @default(uuid())
+  userId       String
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  label        String
+  street       String
+  postalCode   String
+  city         String
+  instructions String?
+  isDefault    Boolean  @default(false)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  @@index([userId])
+  @@map("addresses")
+}
+
+model Order {
+  id                   String      @id @default(uuid())
+  orderNumber          Int         @unique @default(autoincrement())
+  userId               String
+  user                 User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  restaurantId         String
+  restaurant           Restaurant  @relation(fields: [restaurantId], references: [id], onDelete: Restrict)
+  mode                 OrderMode
+  status               OrderStatus @default(PENDING)
+  paymentStatus        String      @default("pending")
+  slotStart            DateTime
+  slotEnd              DateTime
+  deliveryStreet       String?
+  deliveryPostalCode   String?
+  deliveryCity         String?
+  deliveryInstructions String?
+  customerName         String
+  contactPhone         String
+  note                 String?
+  clientRequestId      String?
+  requestFingerprint   String?
+  subtotalCents        Int
+  supplementsCents     Int
+  deliveryFeeCents     Int
+  totalCents           Int
+  createdAt            DateTime    @default(now())
+  updatedAt            DateTime    @updatedAt
+  items                OrderItem[]
+
+  @@index([restaurantId, slotStart])
+  @@index([userId, createdAt])
+  @@unique([userId, clientRequestId])
+  @@map("orders")
+}
+
+model OrderItem {
+  id             String   @id @default(uuid())
+  orderId        String
+  order          Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  productId      String?
+  product        Product? @relation(fields: [productId], references: [id], onDelete: SetNull)
+  productName    String
+  imageUrl       String?
+  basePriceCents Int
+  choices        Json
+  unitPriceCents Int
+  quantity       Int
+  lineTotalCents Int
+
+  @@index([orderId])
+  @@index([productId])
+  @@map("order_items")
+}
+
+
+// Managed by configure_stripe_payments: one row per Checkout session; StripeCheckoutService moves its status
+// (pending / paid / disputed / refunded / expired) is what Stripe reports for the session, read back on every
+// signature-checked webhook and on the buyer's return; a refund is never undone.
+model CheckoutPayment {
+  id                    String   @id @default(uuid())
+  orderId               String
+  userId                String
+  amountCents           Int
+  currency              String
+  status                String
+  stripeSessionId       String   @unique
+  stripePaymentIntentId String?
+  createdAt             DateTime @default(now())
+  updatedAt             DateTime @updatedAt
+
+  @@index([orderId])
+  @@index([stripePaymentIntentId])
+}
+
+
+// Managed by configure_stripe_payments: the Stripe webhook this app registered for itself, with the signing secret
+// Stripe returned at creation (it never shows it again). One per address and mode.
+model StripeWebhookEndpoint {
+  id         String   @id @default(uuid())
+  url        String
+  livemode   Boolean
+  endpointId String   @unique
+  secret     String
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  @@unique([url, livemode])
+}
+
+
+// Managed by configure_stripe_payments: the payment status onPaymentChanged last ran for, per order, so each change
+// runs the app's handlers once even though Stripe's webhook and the buyer's return page both report it.
+model CheckoutOrderState {
+  orderId       String   @id
+  handledStatus String
+  updatedAt     DateTime @updatedAt
+}

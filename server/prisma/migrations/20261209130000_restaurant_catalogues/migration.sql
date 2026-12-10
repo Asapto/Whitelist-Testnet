@@ -1,0 +1,1 @@
+ALTER TABLE "products" ADD COLUMN "restaurantIds" TEXT[] NOT NULL DEFAULT ARRAY[]::TEXT[];

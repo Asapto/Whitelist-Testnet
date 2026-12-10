@@ -1,0 +1,13 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: ocadre
+      POSTGRES_PASSWORD: ocadre
+      POSTGRES_DB: ocadre
+    ports:
+      - "127.0.0.1:5432:5432"
+    volumes:
+      - ocadre_database:/var/lib/postgresql/data
+volumes:
+  ocadre_database:

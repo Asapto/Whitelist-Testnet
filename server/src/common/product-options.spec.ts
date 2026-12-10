@@ -1,0 +1,67 @@
+import { priceSelectedOptions, PricedChoice, PricedGroup } from './product-options';
+
+const choice = (id: string, priceDeltaCents = 0, extra: Partial<PricedChoice> = {}): PricedChoice => ({ id, name: id, priceDeltaCents, ...extra });
+const group = (id: string, choices: PricedChoice[], extra: Partial<PricedGroup> = {}): PricedGroup => ({ id, name: id, isRequired: false, minChoices: 0, maxChoices: choices.length, choices, ...extra });
+const format = () => group('Format', [choice('29', 0, { formatKey: '29' }), choice('40', 800, { formatKey: '40' }), choice('40x60', 1500, { formatKey: '40x60' })], { kind: 'format', isRequired: true, minChoices: 1, maxChoices: 1 });
+const price = (optionGroups: PricedGroup[], ids: string[]) => priceSelectedOptions({ name: 'Pizza', optionGroups }, ids);
+
+describe('persisted option pricing', () => {
+  it.each([['29', 200], ['40', 1200], ['40x60', 2100]])('replaces the flat supplement with the %s format amount', (key, delta) => {
+    const result = price([format(), group('Supplements', [choice('viande', 999, { priceDeltaByFormat: { '29': 200, '40': 400, '40x60': 600 } })])], [key as string, 'viande']);
+    expect(result.delta).toBe(delta);
+    expect(result.chosen.find((entry) => entry.choiceName === 'viande')?.priceDeltaCents).toBe((delta as number) - ({ '29': 0, '40': 800, '40x60': 1500 }[key] ?? 0));
+  });
+
+  it('refuses missing, duplicate and foreign format selections', () => {
+    for (const ids of [[], ['29', '40'], ['unknown']]) expect(() => price([format()], ids)).toThrow();
+    expect(() => price([format(), group('Extra', [choice('meat', 200, { priceDeltaByFormat: { '29': 200 } })])], ['40', 'meat'])).toThrow();
+    expect(() => price([group('Extra', [choice('meat', 200, { priceDeltaByFormat: { '29': 200 } })])], ['meat'])).toThrow();
+  });
+
+  it('restricts Bacon/Kansas to their persisted format and rejects an absent Calzone', () => {
+    const bacon = group('Format', [choice('29', 0, { formatKey: '29' })], { kind: 'format', isRequired: true, minChoices: 1, maxChoices: 1 });
+    expect(price([bacon], ['29']).delta).toBe(0);
+    for (const ids of [['40'], ['29', 'calzone'], ['29', 'double-pate']]) expect(() => price([bacon], ids)).toThrow();
+  });
+
+  it('requires exactly four ingredients and sums optional fixed supplements once', () => {
+    const ingredients = group('Quatre ingrédients', ['jambon', 'champignons', 'poivrons', 'olives', 'anchois'].map((id) => choice(id)), { isRequired: true, minChoices: 4, maxChoices: 4 });
+    const extras = group('Extra', [choice('calzone', 150), choice('double', 200)]);
+    expect(price([ingredients, extras], ['jambon', 'champignons', 'poivrons', 'olives', 'calzone', 'double']).delta).toBe(350);
+    for (const ids of [['jambon'], ['jambon', 'champignons', 'poivrons', 'olives', 'anchois']]) expect(() => price([ingredients], ids)).toThrow();
+  });
+
+  it('requires sauce and a free first cheese, then charges 50 for the optional second cheese', () => {
+    const groups = [
+      group('Sauce', [choice('tomate', 100), choice('scampi', 500)], { isRequired: true, minChoices: 1, maxChoices: 1 }),
+      group('Fromage inclus', [choice('mozzarella')], { isRequired: true, minChoices: 1, maxChoices: 1 }),
+      group('Deuxième fromage', [choice('mozzarella-2', 50)], { maxChoices: 1 }),
+    ];
+    expect(price(groups, ['tomate', 'mozzarella']).delta).toBe(100);
+    expect(price(groups, ['scampi', 'mozzarella', 'mozzarella-2']).delta).toBe(550);
+    expect(() => price(groups, ['mozzarella'])).toThrow();
+    expect(() => price(groups, ['tomate', 'mozzarella-2'])).toThrow();
+  });
+
+  it('supports Nutella Maxi and one to three included fruits', () => {
+    const groups = [group('Format', [choice('normale', 0, { formatKey: 'normale' }), choice('maxi', 900, { formatKey: 'maxi' })], { kind: 'format', isRequired: true, minChoices: 1, maxChoices: 1 }), group('Fruits', ['banane', 'poire', 'ananas'].map((id) => choice(id)), { isRequired: true, minChoices: 1, maxChoices: 3 })];
+    expect(price(groups, ['maxi', 'banane', 'poire', 'ananas']).delta).toBe(900);
+    expect(() => price(groups, ['normale'])).toThrow();
+  });
+
+  it.each([-1, 0.1, NaN, Infinity, Number.MAX_SAFE_INTEGER])('rejects invalid persisted flat prices %s', (value) => {
+    expect(() => price([group('Extra', [choice('x', value)])], ['x'])).toThrow();
+  });
+
+  it.each([[], { '40': -1 }, { '40': 1.5 }, { '40': null }, { '__proto__': 100 }])('rejects malformed or unavailable format maps %j', (map) => {
+    expect(() => price([format(), group('Extra', [choice('x', 100, { priceDeltaByFormat: map })])], ['40', 'x'])).toThrow();
+  });
+
+  it('rejects duplicate choice IDs and malformed format configuration', () => {
+    expect(() => price([group('Extra', [choice('x')])], ['x', 'x'])).toThrow();
+    expect(() => price([group('Extra', [choice('x'), choice('x')])], ['x'])).toThrow();
+    expect(() => price([format(), format()], ['29'])).toThrow();
+    const broken = format(); broken.minChoices = 0;
+    expect(() => price([broken], ['29'])).toThrow();
+  });
+});

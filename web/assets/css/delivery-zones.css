@@ -1,0 +1,85 @@
+/* Repères de livraison — mêmes matières, rouge et typographies que Le Carré. */
+.delivery-intro { max-width: 62rem; }
+.delivery-intro h1 { font-size: var(--fs-ouvre); max-width: 13ch; }
+.delivery-intro .lead { max-width: 54ch; margin-top: var(--s6); }
+.delivery-intro__note { max-width: 67ch; color: var(--fg-2); margin-top: var(--s5); }
+.delivery-zone { padding-top: var(--s8); }
+.delivery-zone__heading { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: var(--s5); margin-bottom: var(--s6); }
+.delivery-zone__heading h2 { font-size: clamp(1.7rem, 3.2vw, 3rem); max-width: 23ch; }
+.delivery-zone__heading p { color: var(--fg-2); max-width: 37ch; }
+.delivery-zone__layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(280px, 360px); gap: var(--s6); align-items: start; }
+.delivery-map { margin: 0; min-width: 0; }
+.delivery-map__canvas { overflow: hidden; border: 1px solid var(--rule); border-radius: var(--r-carte); background: #e9e1d6; min-height: 260px; }
+.delivery-map__canvas svg { display: block; width: 100%; height: auto; }
+.delivery-map__grid { stroke: #c6b9aa; stroke-width: 1; opacity: .7; }
+.delivery-map__radius { stroke: var(--encre-2); stroke-width: 2; fill: transparent; opacity: .35; stroke-dasharray: 6 6; }
+.delivery-map__radius--0.is-active { stroke: var(--rouge-700); fill: #a8120f0c; opacity: 1; stroke-dasharray: none; stroke-width: 3; }
+.delivery-map__radius--1.is-active { stroke: var(--encre); fill: #1c14130a; opacity: 1; stroke-dasharray: 10 6; stroke-width: 3; }
+.delivery-map__town { fill: var(--encre-2); font: 400 24px var(--ff-grot); }
+.delivery-map__town text, .delivery-map__restaurant text, .delivery-map__selection text { paint-order: stroke; stroke: #e9e1d6; stroke-width: 5px; stroke-linejoin: round; }
+.delivery-map__restaurant rect { fill: var(--encre); stroke: var(--creme); stroke-width: 2; }
+.delivery-map__restaurant--0 rect { fill: var(--rouge-700); }
+.delivery-map__restaurant line { stroke: var(--encre); stroke-width: 1.5; }
+.delivery-map__restaurant text { fill: var(--encre); font: 750 28px var(--ff-grot); }
+.delivery-map__selection { fill: var(--creme); stroke: var(--encre); stroke-width: 2; }
+.delivery-map__selection text { fill: var(--encre); font: 650 25px var(--ff-grot); }
+.delivery-map__guide { fill: var(--encre-2); stroke: none; font: 450 19px var(--ff-grot); }
+.delivery-map__guide path { stroke: var(--encre-2); stroke-width: 2; fill: none; }
+.delivery-map figcaption { margin-top: var(--s4); font-size: var(--fs-small); line-height: 1.65; color: var(--fg-2); max-width: 80ch; }
+.delivery-map__legend { display: flex; flex-wrap: wrap; gap: var(--s4) var(--s6); margin-top: var(--s4); font-size: var(--fs-small); }
+.delivery-map__legend span { display: inline-flex; gap: 8px; align-items: center; }
+.delivery-map__legend i { width: 32px; border-top: 3px solid var(--rouge-700); }
+.delivery-map__legend span + span i { border-top: 3px dashed var(--encre); }
+.delivery-zone__tools { display: grid; gap: var(--s6); }
+.delivery-zone__tools fieldset { margin: 0; padding: 0; border: 0; min-width: 0; }
+.delivery-zone__tools legend { margin-bottom: var(--s3); font-weight: 700; }
+.delivery-zone__filters { display: flex; flex-wrap: wrap; gap: 8px; }
+.delivery-zone__filters label { cursor: pointer; display: flex; align-items: center; gap: 8px; padding: 10px 12px; min-height: 48px; border: 1px solid var(--rule); border-radius: var(--r-btn); font-size: var(--fs-small); }
+.delivery-zone__filters label:has(input:checked) { background: var(--encre); color: var(--creme); border-color: var(--encre); }
+.delivery-zone__filters input { width: 16px; height: 16px; accent-color: var(--rouge-700); margin: 0; }
+.delivery-zone__tools :is(input, select):focus-visible, .delivery-zone__filters label:focus-within { outline: 2px solid var(--focus); outline-offset: 4px; }
+.delivery-check { border-top: 1px solid var(--rule); padding-top: var(--s5); }
+.delivery-check label { display: block; font-size: var(--fs-small); font-weight: 700; line-height: 1.5; margin-bottom: var(--s3); }
+.delivery-check :is(input[type="search"], select) { display: block; width: 100%; min-height: 48px; padding: 12px; color: var(--fg); background: #fffaf3; border: 1px solid var(--rule); border-radius: var(--r-btn); font: 400 1rem var(--ff-grot); }
+.delivery-check .btn { width: 100%; margin-top: var(--s3); }
+.delivery-check__help { margin-top: var(--s3); font-size: var(--fs-small); color: var(--fg-2); line-height: 1.6; }
+.delivery-check__ambiguity { margin-top: var(--s5); }
+.delivery-check__result { padding: var(--s4); background: #e9e1d6; border-left: 3px solid var(--encre); border-radius: 0 var(--r-btn) var(--r-btn) 0; font-size: var(--fs-small); line-height: 1.65; }
+.delivery-check__result p { margin-block: 10px; }
+.delivery-check__result small { display: block; color: var(--fg-2); font-size: .8rem; }
+.delivery-zone__reset { justify-self: start; }
+.delivery-restaurants { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s6); margin-top: var(--s8); }
+.delivery-restaurant { border-top: 1px solid var(--rule); padding-top: var(--s5); }
+.delivery-restaurant.is-selected { border-top-color: var(--accent); border-top-width: 3px; padding-top: calc(var(--s5) - 2px); }
+.delivery-restaurant h3 { margin-bottom: var(--s3); }
+.delivery-restaurant p { color: var(--fg-2); margin-block: var(--s3); }
+.delivery-restaurant .tel { font-size: clamp(1.1rem, 2vw, 1.5rem); }
+.delivery-restaurant__links { display: flex; flex-wrap: wrap; gap: var(--s3) var(--s5); margin-top: var(--s4); }
+.delivery-restaurant__links a { font-size: var(--fs-small); text-decoration: underline; text-underline-offset: .2em; }
+.delivery-questions { max-width: 68ch; margin-top: var(--s8); border-top: 1px solid var(--rule); padding-top: var(--s5); }
+.delivery-questions h3 { margin-bottom: var(--s4); }
+.delivery-questions p { line-height: 1.7; color: var(--fg-2); margin-block: var(--s4); }
+.delivery-zone__fallback { padding: var(--s6); color: var(--encre); }
+.delivery-zone__sources { margin-top: var(--s6); color: var(--fg-2); font-size: .75rem; line-height: 1.7; max-width: 80ch; }
+.delivery-zone__sources a { text-decoration: underline; text-underline-offset: .2em; }
+@media (max-width: 1000px) {
+  .delivery-zone__layout { grid-template-columns: minmax(0, 1fr); }
+  .delivery-zone__tools { grid-template-columns: 1fr 1fr; align-items: start; }
+  .delivery-check { border-top: 0; padding-top: 0; }
+  .delivery-check__result { grid-column: 1 / -1; }
+}
+@media (max-width: 600px) {
+  .delivery-intro h1 { max-width: 14ch; }
+  .delivery-zone { padding-top: var(--s7); }
+  .delivery-zone__tools, .delivery-restaurants { grid-template-columns: 1fr; }
+  .delivery-zone__tools { gap: var(--s5); }
+  .delivery-check { border-top: 1px solid var(--rule); padding-top: var(--s5); }
+  .delivery-map__canvas { min-height: 0; }
+  .delivery-map__town { font-size: 30px; }
+  .delivery-map__restaurant text { font-size: 38px; }
+  .delivery-map__guide { font-size: 26px; }
+  .delivery-map__guide text:last-child { display: none; }
+  .delivery-map__selection text { font-size: 30px; }
+}
+@media (prefers-reduced-motion: reduce) { .page-livraison * { scroll-behavior: auto; } }
+@media print { .delivery-zone__tools { display: none; } .delivery-zone__layout { display: block; } .delivery-map__canvas { max-width: 700px; } }

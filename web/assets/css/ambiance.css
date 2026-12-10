@@ -1,0 +1,416 @@
+/* LeCarré · ambiance. À charger après le socle ; sans JS, le site reste entier. */
+:root {
+  --amb-amber: #cf814c;
+  --amb-glass-line: rgba(244, 239, 230, 0.28);
+  --amb-ease: cubic-bezier(0.19, 1, 0.22, 1);
+}
+
+/* Le nouveau rideau remplace le rideau CSS historique, sans les cumuler. */
+html.rideau-on .rideau { display: none; }
+.ambiance .amb-sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* La lumière reste une matière du fond, sous les mots et les photographies. */
+.ambiance .amb-scene { isolation: isolate; }
+.ambiance .amb-scene > .amb-field {
+  position: absolute;
+  z-index: 0;
+  inset: 0;
+  max-height: 1400px;
+  max-height: min(120svh, 1400px);
+  overflow: hidden;
+  pointer-events: none;
+  contain: paint;
+}
+.amb-field__glow {
+  position: absolute;
+  width: min(76%, 1100px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  transform-origin: center;
+  animation: amb-warmth 19s ease-in-out infinite alternate;
+  animation-play-state: var(--amb-play, paused);
+}
+.amb-field__glow--red {
+  left: -26%;
+  top: -25%;
+  background: radial-gradient(ellipse, rgba(224, 33, 26, 0.24), rgba(151, 34, 24, 0.08) 43%, transparent 69%);
+}
+.amb-field__glow--amber {
+  right: -24%;
+  bottom: -48%;
+  width: min(88%, 1300px);
+  background: radial-gradient(ellipse, rgba(207, 129, 76, 0.23), rgba(194, 80, 31, 0.07) 47%, transparent 69%);
+  animation-name: amb-amber;
+  animation-duration: 23s;
+  animation-delay: -7s;
+}
+.amb-field__particles {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0.8;
+}
+.ambiance .ouv > .contours { opacity: 0.065; }
+.amb-motion-on .amb-scene.amb-in-view { --amb-play: running; }
+.ambiance.amb-suspended .amb-scene { --amb-play: paused; }
+.ambiance.menu-ouvert .amb-scene { --amb-play: paused; }
+@keyframes amb-warmth {
+  from { transform: translate3d(-4%, -3%, 0) scale(0.94); opacity: 0.62; }
+  to { transform: translate3d(22%, 18%, 0) scale(1.13); opacity: 1; }
+}
+@keyframes amb-amber {
+  from { transform: translate3d(8%, 8%, 0) scale(0.95); opacity: 0.72; }
+  to { transform: translate3d(-22%, -15%, 0) scale(1.12); opacity: 1; }
+}
+
+/* Verre brun : une base assez dense pour rester lisible sans backdrop-filter. */
+.ambiance .amb-glass.entaille {
+  --e-trait: rgba(244, 239, 230, 0.3);
+  --e-fond: linear-gradient(132deg, rgba(77, 54, 45, 0.97), rgba(36, 26, 24, 0.98) 66%);
+}
+.ambiance .amb-glass.entaille::after {
+  box-shadow: inset 0 1px 0 rgba(244, 239, 230, 0.14);
+}
+.ambiance .amb-glass.panier {
+  --e-fond: linear-gradient(130deg, rgba(61, 43, 36, 0.99), rgba(28, 20, 19, 0.99) 72%);
+}
+.ambiance .amb-glass-nav.menu {
+  background: linear-gradient(140deg, rgba(53, 35, 29, 0.98), rgba(28, 20, 19, 0.98) 62%);
+}
+.ambiance .amb-glass-control.entete__menu,
+.ambiance .amb-glass-control.entete__repli {
+  --btn-bg: rgba(244, 239, 230, 0.94);
+  border: 1px solid rgba(255, 255, 255, 0.52);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.65), 0 8px 22px rgba(0, 0, 0, 0.18);
+}
+.ambiance .amb-glass-tools.carte-tools {
+  background: rgba(36, 26, 24, 0.96);
+  border-bottom-color: var(--amb-glass-line);
+}
+.ambiance .amb-glass-tools.carte-tools::before { background: rgba(36, 26, 24, 0.97); }
+@supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .ambiance .amb-glass.entaille {
+    --e-fond: linear-gradient(132deg, rgba(90, 62, 49, 0.45), rgba(36, 26, 24, 0.84) 66%);
+  }
+  .ambiance .amb-glass.panier {
+    --e-fond: linear-gradient(132deg, rgba(65, 45, 37, 0.84), rgba(28, 20, 19, 0.94) 72%);
+  }
+  .ambiance .amb-glass.entaille::after {
+    -webkit-backdrop-filter: blur(16px) saturate(115%);
+    backdrop-filter: blur(16px) saturate(115%);
+  }
+  .ambiance .amb-glass-nav.menu {
+    background: linear-gradient(140deg, rgba(53, 35, 29, 0.9), rgba(28, 20, 19, 0.94) 62%);
+  }
+  .ambiance .amb-glass-nav.menu.is-ouvert {
+    -webkit-backdrop-filter: blur(10px);
+    backdrop-filter: blur(10px);
+  }
+  .ambiance .amb-glass-control.entete__menu,
+  .ambiance .amb-glass-control.entete__repli,
+  .ambiance .amb-glass-tools.carte-tools,
+  .ambiance .amb-glass-tools.carte-tools::before {
+    -webkit-backdrop-filter: blur(18px);
+    backdrop-filter: blur(18px);
+  }
+  .ambiance .amb-glass-control.entete__menu,
+  .ambiance .amb-glass-control.entete__repli { --btn-bg: rgba(244, 239, 230, 0.85); }
+  .ambiance .amb-glass-tools.carte-tools { background: rgba(36, 26, 24, 0.84); }
+}
+
+/* Un seul texte accessible. La mesure invisible garde la mise en page originale. */
+.ambiance .amb-word { position: relative; }
+.ambiance.mv .ouv__mot.amb-word[data-rv] {
+  opacity: 1;
+  transform: none;
+  clip-path: none;
+  transition: none;
+}
+.amb-word__measure { visibility: hidden; }
+.amb-word__ink {
+  position: absolute;
+  inset: 0;
+  padding-top: inherit;
+  white-space: nowrap;
+  perspective: 700px;
+}
+.amb-letter {
+  display: inline-block;
+  transform-origin: 50% 90%;
+  font-variation-settings: "wght" 800, "wdth" 93;
+  transition: transform 650ms var(--amb-ease), color 550ms ease, font-variation-settings 650ms var(--amb-ease);
+}
+.amb-preparing .amb-letter { opacity: 0; transform: translateY(0.7em); }
+.amb-entrance .amb-letter {
+  animation: amb-letter-in 1100ms var(--amb-ease) both;
+  animation-delay: calc(var(--amb-i, 0) * 65ms);
+}
+.amb-motion-on .amb-word.amb-word-awake .amb-letter {
+  transform: translateY(calc(var(--amb-wave, 0) * -0.035em)) skewX(calc(var(--amb-wave, 0) * -2deg));
+  font-variation-settings: "wght" 840, "wdth" 96;
+  color: #f9f1e4;
+}
+@keyframes amb-letter-in {
+  from { opacity: 0; transform: translate3d(0, 0.8em, 0) rotateX(38deg) skewX(-9deg); }
+  65% { opacity: 1; }
+  to { opacity: 1; transform: translate3d(0, 0, 0) rotateX(0) skewX(0); }
+}
+
+/* La pizza respire ; seule sa silhouette et les cadres changent de forme. */
+.ambiance.mv .ouv__objet .amb-pizza[data-rv] {
+  opacity: 1;
+  transform: none;
+  clip-path: none;
+}
+.amb-pizza { --amb-rx: 0deg; --amb-ry: 0deg; --amb-x: 0px; --amb-y: 0px; }
+.amb-pizza__stage {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  border-radius: 3%;
+  box-shadow: 0 32px 55px -22px rgba(0, 0, 0, 0.8);
+  transform: perspective(800px) rotateX(var(--amb-rx)) rotateY(var(--amb-ry));
+  animation: amb-pizza-breathe 9s ease-in-out infinite;
+  animation-play-state: var(--amb-play, paused);
+}
+.ambiance .amb-pizza__stage img {
+  display: block;
+  border-radius: inherit;
+  box-shadow: none;
+}
+.amb-pizza__stage::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  border: 1px solid rgba(244, 239, 230, 0.22);
+  border-radius: inherit;
+  box-shadow: inset 0 1px 0 rgba(255, 239, 205, 0.22);
+}
+.amb-pizza__halo {
+  position: absolute;
+  z-index: 0;
+  inset: -42%;
+  border-radius: 50%;
+  pointer-events: none;
+  background: radial-gradient(ellipse, rgba(213, 82, 36, 0.31), rgba(207, 129, 76, 0.11) 35%, transparent 68%);
+  animation: amb-pizza-aura 9s ease-in-out infinite;
+  animation-play-state: var(--amb-play, paused);
+}
+.ambiance .amb-pizza::before {
+  z-index: 0;
+  border-color: rgba(255, 83, 70, 0.8);
+  border-radius: 5%;
+  outline-color: rgba(244, 239, 230, 0.2);
+  animation: amb-frame-near 9s ease-in-out infinite;
+  animation-play-state: var(--amb-play, paused);
+}
+.ambiance .amb-pizza::after {
+  z-index: 0;
+  border-color: rgba(244, 239, 230, 0.22);
+  outline-color: rgba(244, 239, 230, 0.09);
+  border-radius: 10%;
+  animation: amb-frame-far 12s ease-in-out infinite;
+  animation-play-state: var(--amb-play, paused);
+}
+.amb-entrance .amb-pizza__stage {
+  animation: amb-pizza-arrive 1400ms var(--amb-ease) both, amb-pizza-breathe 9s ease-in-out 1400ms infinite;
+  animation-play-state: var(--amb-play, paused);
+}
+.amb-suspended .amb-letter { animation-play-state: paused; }
+@keyframes amb-pizza-breathe {
+  0%, 100% {
+    border-radius: 3% 3% 4% 3%;
+    transform: perspective(800px) translate3d(var(--amb-x), var(--amb-y), 0) rotateX(var(--amb-rx)) rotateY(var(--amb-ry)) rotate(-1.6deg) scale(1, 1);
+  }
+  50% {
+    border-radius: 8% 4% 9% 5%;
+    transform: perspective(800px) translate3d(var(--amb-x), calc(var(--amb-y) - 11px), 0) rotateX(var(--amb-rx)) rotateY(var(--amb-ry)) rotate(1.7deg) scale(1.018, 0.992);
+  }
+}
+@keyframes amb-pizza-aura {
+  0%, 100% { opacity: 0.6; transform: scale(0.95) translateY(0); }
+  50% { opacity: 1; transform: scale(1.08) translateY(-2%); }
+}
+@keyframes amb-frame-near {
+  0%, 100% { border-radius: 5% 7% 5% 7%; transform: rotate(-3deg) scale(1); }
+  50% { border-radius: 24% 8% 22% 9%; transform: rotate(5deg) scale(1.025); }
+}
+@keyframes amb-frame-far {
+  0%, 100% { border-radius: 10% 12% 10% 12%; transform: rotate(2deg) scale(1); }
+  50% { border-radius: 9% 27% 10% 24%; transform: rotate(-5deg) scale(0.98); }
+}
+@keyframes amb-pizza-arrive {
+  from { opacity: 0; transform: perspective(800px) translateY(32px) rotateX(8deg) rotate(-7deg) scale(0.9); }
+  to { opacity: 1; transform: perspective(800px) translateY(0) rotate(-1.6deg) scale(1); }
+}
+
+/* Un contrôle toujours visible, inclus dans l'en-tête et dans son parcours clavier. */
+.ambiance .amb-motion-toggle {
+  position: absolute;
+  right: var(--marge);
+  top: calc(100% - 7px);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-width: 44px;
+  min-height: 36px;
+  padding: 8px 11px;
+  border: 1px solid rgba(244, 239, 230, 0.32);
+  border-radius: 6px;
+  background: rgba(36, 26, 24, 0.94);
+  color: #f4efe6;
+  box-shadow: inset 0 1px 0 rgba(244, 239, 230, 0.08), 0 5px 15px rgba(0, 0, 0, 0.12);
+  font: 600 0.6875rem / 1.15 var(--ff-grot);
+  letter-spacing: 0;
+  text-transform: none;
+  cursor: pointer;
+  -webkit-backdrop-filter: blur(16px);
+  backdrop-filter: blur(16px);
+}
+.amb-motion-toggle__icon {
+  position: relative;
+  display: block;
+  width: 11px;
+  height: 11px;
+  border: 1px solid currentColor;
+  border-radius: 2px;
+  transform: rotate(-9deg);
+}
+.amb-motion-toggle__icon::after {
+  content: "";
+  position: absolute;
+  inset: 2px;
+  border: 1px solid currentColor;
+}
+.ambiance .amb-motion-toggle[aria-pressed="true"] .amb-motion-toggle__icon { transform: none; }
+.ambiance .amb-motion-toggle:hover { border-color: #f4efe6; background: #3a2c29; }
+.ambiance .amb-motion-toggle:focus-visible { outline: 2px solid #f4efe6; outline-offset: 4px; }
+.ambiance .amb-motion-toggle[aria-disabled="true"] { cursor: default; }
+@media (max-width: 599px) {
+  /* La seconde ligne de l'en-tête dispose de sa propre place avant le titre. */
+  .ambiance .ouv { padding-top: calc(var(--entete-h) + 52px); }
+  .ambiance .amb-motion-toggle {
+    top: calc(100% - 4px);
+    min-height: 36px;
+    padding: 7px 9px;
+    font-size: 0.625rem;
+  }
+  .amb-field__glow--red { width: 140%; left: -70%; top: -5%; }
+  .amb-field__glow--amber { width: 150%; right: -75%; bottom: -12%; }
+  .ambiance .amb-glass.entaille::after { -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); }
+  .ambiance .amb-glass-nav.menu.is-ouvert { -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
+}
+
+/* Préparation réelle, sans pourcentage inventé. Secours CSS : 1,8 s maximum. */
+.ambiance.amb-preparing .rideau.amb-preloader,
+.ambiance.amb-preload-leaving .rideau.amb-preloader {
+  position: fixed;
+  z-index: var(--z-rideau, 100);
+  inset: 0;
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: 23px;
+  pointer-events: none;
+  color: #f4efe6;
+  background: radial-gradient(ellipse at 50% 60%, rgba(128, 45, 27, 0.96), rgba(36, 26, 24, 0.99) 67%);
+  animation: amb-preloader-safety 1ms 1800ms forwards;
+}
+.ambiance .amb-preloader .rideau__carre {
+  width: 56px;
+  height: 56px;
+  border: 1px solid rgba(244, 239, 230, 0.9);
+  box-shadow: 0 0 0 10px rgba(224, 33, 26, 0.09), 0 0 0 22px rgba(244, 239, 230, 0.035);
+  animation: amb-loading-square 1300ms var(--amb-ease) both;
+}
+.ambiance .amb-preloader .rideau__mot {
+  font: 500 1rem / 1.3 var(--ff-serif);
+  letter-spacing: 0;
+  text-transform: none;
+}
+.amb-preloader__line {
+  width: 76px;
+  height: 2px;
+  overflow: hidden;
+  background: rgba(244, 239, 230, 0.14);
+}
+.amb-preloader__line::after {
+  content: "";
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: #ff5346;
+  transform-origin: left;
+  animation: amb-loading-line 1350ms var(--amb-ease) both;
+}
+.ambiance.amb-preload-leaving .rideau.amb-preloader { animation: amb-preloader-leave 400ms var(--amb-ease) both; }
+@keyframes amb-loading-square {
+  from { border-radius: 38%; transform: rotate(-38deg) scale(0.8); opacity: 0.35; }
+  to { border-radius: 3px; transform: rotate(0) scale(1); opacity: 1; }
+}
+@keyframes amb-loading-line { from { transform: scaleX(0.08); } to { transform: scaleX(1); } }
+@keyframes amb-preloader-leave { to { opacity: 0; visibility: hidden; transform: translateY(-12px); } }
+@keyframes amb-preloader-safety { to { opacity: 0; visibility: hidden; } }
+
+/* Le bouton réduit aussi le mouvement historique, sans empêcher de lire les scènes. */
+.ambiance.amb-reduced *,
+.ambiance.amb-reduced *::before,
+.ambiance.amb-reduced *::after {
+  animation: none !important;
+  transition: none !important;
+  scroll-behavior: auto !important;
+}
+.ambiance.amb-reduced [data-rv] { opacity: 1 !important; transform: none !important; clip-path: none !important; }
+.ambiance.amb-reduced [data-px] { transform: none !important; }
+.ambiance.amb-reduced .amb-letter { opacity: 1; transform: none; }
+.ambiance.amb-reduced .amb-pizza__stage { transform: none; border-radius: 3%; }
+.ambiance.amb-reduced .amb-field__particles,
+.ambiance.amb-reduced .contours canvas { visibility: hidden; }
+.ambiance.amb-reduced .rideau.amb-preloader { display: none; }
+.ambiance.amb-reduced .defile { flex-wrap: wrap; mask-image: none; -webkit-mask-image: none; }
+.ambiance.amb-reduced .defile__piste { flex-wrap: wrap; justify-content: center; flex: 1 1 100%; row-gap: var(--s3); }
+.ambiance.amb-reduced .defile__piste[aria-hidden="true"] { display: none; }
+.ambiance.amb-reduced .preuve { --a: 1 !important; --b: 1 !important; }
+@media (prefers-reduced-motion: reduce) {
+  .ambiance .amb-field__glow,
+  .ambiance .amb-pizza__stage,
+  .ambiance .amb-pizza__halo,
+  .ambiance .amb-pizza::before,
+  .ambiance .amb-pizza::after,
+  .ambiance .amb-letter { animation: none !important; transition: none !important; }
+  .ambiance .amb-field__particles,
+  .ambiance .rideau.amb-preloader { display: none !important; }
+  .ambiance .amb-letter { opacity: 1; transform: none !important; }
+  .ambiance .amb-pizza__stage { transform: none !important; }
+}
+@media (forced-colors: active) {
+  .ambiance .amb-field,
+  .ambiance .amb-pizza__halo,
+  .ambiance .rideau.amb-preloader { display: none !important; }
+  .ambiance .amb-motion-toggle { background: ButtonFace; color: ButtonText; border: 1px solid ButtonText; }
+  .ambiance .amb-glass.entaille { filter: none; }
+  .ambiance .amb-glass-nav.menu { background: Canvas; }
+}
+@media print {
+  .ambiance .amb-field,
+  .ambiance .amb-motion-toggle,
+  .ambiance .amb-pizza__halo { display: none !important; }
+  .ambiance .amb-word__ink { position: static; }
+  .ambiance .amb-word__measure { display: none; }
+  .ambiance .amb-pizza__stage,
+  .ambiance .amb-letter { animation: none !important; transform: none !important; opacity: 1; }
+}

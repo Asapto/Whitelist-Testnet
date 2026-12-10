@@ -1,0 +1,84 @@
+/* Resource-only generator. Prices, recipes and options remain API data. */
+const fs = require('node:fs');
+const path = require('node:path');
+
+const iosRoot = path.resolve(__dirname, '..');
+const fusionRoot = path.resolve(iosRoot, '..');
+const webRoot = path.join(fusionRoot, 'web');
+const assetsRoot = path.join(iosRoot, 'Assets.xcassets');
+const forbach = JSON.parse(fs.readFileSync(path.join(webRoot, 'assets/data/menu.json'), 'utf8'));
+const others = JSON.parse(fs.readFileSync(path.join(webRoot, 'assets/data/menu-autres.json'), 'utf8'));
+const forbachProducts = forbach.categories.flatMap(category => category.items);
+const otherProducts = others.categories.flatMap(category => category.items);
+const products = [...forbachProducts, ...otherProducts];
+const shouldCopy = process.argv.includes('--copy');
+const catalogueOnly = process.argv.includes('--catalogues-only');
+if (shouldCopy === catalogueOnly) throw new Error('Choose --catalogues-only or --copy.');
+if (forbachProducts.length !== 77 || otherProducts.length !== 44 || new Set(products.map(product => product.id)).size !== 121) {
+  throw new Error('Expected 77 Forbach products and 44 unchanged products for the other restaurants.');
+}
+const resources = products.map(product => {
+  if (!/^[a-z0-9]+(?:--?[a-z0-9]+)*$/.test(product.id)) throw new Error(`Unsafe product ID: ${product.id}`);
+  const isForbach = product.id.startsWith('forbach--');
+  const slug = isForbach ? product.id.slice('forbach--'.length) : product.id;
+  const expectedPath = `assets/img/plats/${isForbach ? 'forbach/' : ''}${slug}.jpg`;
+  if (product.image !== expectedPath) throw new Error(`Unexpected photo path: ${product.id}`);
+  return {
+    id: product.id,
+    asset: `Dish_${product.id.replaceAll('-', '_')}`,
+    filename: `${slug}.jpg`,
+    imagePath: product.image,
+    isForbach,
+    source: path.join(webRoot, product.image),
+  };
+});
+const missing = resources.filter(resource => !fs.existsSync(resource.source));
+if (shouldCopy && missing.length) throw new Error(`Missing ${missing.length} photos: ${missing.map(resource => resource.id).join(', ')}`);
+
+const expected = new Set(resources.map(resource => `${resource.asset}.imageset`));
+for (const name of fs.readdirSync(assetsRoot)) {
+  if (!name.startsWith('Dish_') || !name.endsWith('.imageset') || expected.has(name)) continue;
+  const target = path.resolve(assetsRoot, name);
+  // Verify a direct child in this named asset directory before deleting retired dish resources.
+  if (path.dirname(target) !== assetsRoot || !target.startsWith(`${assetsRoot}${path.sep}Dish_`)) {
+    throw new Error(`Refusing deletion outside dish assets: ${target}`);
+  }
+  fs.rmSync(target, { recursive: true });
+}
+for (const resource of resources) {
+  const directory = path.join(assetsRoot, `${resource.asset}.imageset`);
+  fs.mkdirSync(directory, { recursive: true });
+  const contents = {
+    images: [{ idiom: 'universal', filename: resource.filename }],
+    info: { author: 'xcode', version: 1 },
+  };
+  fs.writeFileSync(path.join(directory, 'Contents.json'), `${JSON.stringify(contents, null, 2)}\n`);
+  // The original 44 photos are already final and must remain bundled while Forbach renders.
+  if (shouldCopy || !resource.isForbach) fs.copyFileSync(resource.source, path.join(directory, resource.filename));
+}
+const mapping = resources.map(resource => `        ${JSON.stringify(resource.id)}: ${JSON.stringify(resource.asset)},`).join('\n');
+const paths = resources.map(resource => `        ${JSON.stringify(resource.imagePath)}: ${JSON.stringify(resource.asset)},`).join('\n');
+const swift = `import Foundation
+
+/// Resource mapping for 77 Forbach and 44 other products; no menu prices are embedded here.
+enum ProductPhotos {
+    static let assets: [String: String] = [
+${mapping}
+    ]
+
+    static let imagePaths: [String: String] = [
+${paths}
+    ]
+
+    static func asset(for productId: String?, url: String?) -> String? {
+        if let productId, let name = assets[productId.lowercased()] { return name }
+        guard let url, let location = URL(string: url),
+              let range = location.path.range(of: "assets/img/plats/", options: .backwards) else { return nil }
+        return imagePaths[String(location.path[range.lowerBound...])]
+    }
+}
+`;
+fs.writeFileSync(path.join(iosRoot, 'Sources/App/ProductPhotos.swift'), swift);
+console.log(JSON.stringify({ products: products.length, forbach: forbachProducts.length, others: otherProducts.length,
+                            catalogues: resources.length, copied: shouldCopy ? resources.length : otherProducts.length,
+                            missingSourcePhotos: missing.length }));

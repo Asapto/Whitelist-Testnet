@@ -1,0 +1,14 @@
+{
+  "name": "ocadre-fusion",
+  "private": true,
+  "version": "1.0.0",
+  "engines": { "node": "^22.22.2 || ^24.15.0 || >=26" },
+  "scripts": {
+    "preview": "node tools/preview.cjs",
+    "test": "node --test tests/*.test.cjs",
+    "test:dom": "node --test tests/dom/*.test.cjs",
+    "server:install": "npm --prefix server ci",
+    "server:build": "npm --prefix server run build",
+    "server:start": "npm --prefix server run start:prod"
+  }
+}

@@ -1,0 +1,90 @@
+# Serveur commun Ô Cadre
+
+API NestJS du site et de l’application iOS : site `/`, API `/api`, images `/static`. Le design reste « Le Carré ».
+
+## Démarrage local
+
+Utiliser Node.js 24.15 ou plus récent (ou 22.22.2 dans la branche 22) et PostgreSQL 16 ou plus. Depuis ce dossier :
+
+```powershell
+Copy-Item .env.example .env
+npm ci
+node -e "console.log(require('crypto').randomBytes(48).toString('hex'))"
+```
+
+Reporter le résultat dans `JWT_SECRET`, renseigner `DATABASE_URL`, puis pour une base neuve :
+
+```powershell
+npm run db:generate
+npx prisma migrate deploy
+npm run db:seed
+npm run build
+npm run start:prod
+```
+
+Avec Docker, `docker compose up -d` démarre uniquement PostgreSQL local. Le serveur écoute par défaut sur `127.0.0.1:3000`. `APP_ORIGIN` doit correspondre exactement à l’origine du site. Le web et l’API utilisent la même origine ; placer un reverse proxy devant l’API pour un hébergement séparé.
+
+En production, définir `NODE_ENV=production`, `APP_ORIGIN=https://votre-domaine` et des identifiants propres à l’hébergement. Le TLS est assuré par l’hébergement/reverse proxy. Swagger est désactivé en production. Configurer `TRUST_PROXY_HOPS` uniquement selon le nombre réel de proxys de confiance ; ne pas faire confiance arbitrairement aux en-têtes transmis par Internet. `HOST=0.0.0.0` ne sert que si l’architecture réseau choisie exige une écoute hors boucle locale.
+
+## Base existante et migrations
+
+Les quatre migrations livrées créent le schéma initial, ajoutent les sessions web et les clés de reprise de commande, les formats et suppléments de la carte complète, puis les affectations de produits par restaurant. Elles ont été appliquées sur une base locale neuve et comparées au schéma Prisma sans différence.
+
+Pour une base existante déjà créée avec `db:push`, sauvegarder et comparer son schéma avant toute application. Si elle correspond exactement au schéma initial livré, enregistrer cette base de référence avec `npx prisma migrate resolve --applied 00000000000000_initial`, puis appliquer la migration de sécurité avec `npx prisma migrate deploy`. Si le schéma diffère, préparer une migration adaptée et la vérifier sur une copie. `db:push` reste un outil de développement ; ne pas l’utiliser comme stratégie de migration d’une base de production.
+
+## Sessions et autorisations
+
+Le site utilise `/api/auth/web/signup`, `/login`, `/session` et `/logout` : cookie opaque HttpOnly, SameSite Strict, Secure en production, hash stocké en base, expiration deux heures, révocation à la déconnexion. Les modifications demandent une origine autorisée et un jeton CSRF. Aucun JWT de connexion web n’est conservé dans le navigateur.
+
+L’application native garde `/api/signup`, `/api/auth/login` et le bearer JWT HS256 (émetteur/audience vérifiés, validité sept jours). Les anciens jetons sans ces informations demandent une nouvelle connexion. Ils n’ont pas de révocation individuelle anticipée ; une évolution vers des sessions mobiles révocables est à prévoir si cette exigence est nécessaire.
+
+Un compte restaurant reçoit son droit `isAdmin` uniquement en base, après vérification par l’opérateur. Une inscription avec une adresse figurant dans une variable d’environnement ne donne aucun droit administrateur. Les mots de passe sont hachés avec bcrypt ; les entrées, tailles et identifiants sont validés.
+
+Les limites de requêtes sont actives par instance : connexion 10/10 min/IP, inscription 5/h/IP, lectures API 300/min/IP, écritures 60/min/IP. Un déploiement avec plusieurs instances doit mutualiser ces limites via un stockage ou une passerelle adaptés. Le webhook Stripe est traité séparément et vérifie sa signature.
+
+## Catalogue, commandes et Stripe
+
+`../web/assets/data/menu.json` contient les 77 produits dans 9 catégories transcrits depuis la carte de Forbach. Ils s’appliquent uniquement à Forbach et utilisent des IDs `forbach--<produit>`. `../web/assets/data/menu-autres.json` conserve les 44 produits et tarifs précédents pour Betting, avec leurs IDs historiques. Le seed importe l’union de 121 produits et affecte `restaurantIds: ["forbach"]` aux nouveaux, `["merlebach"]` aux anciens. La migration de fermeture conserve les restaurants et commandes historiques, marque le site fermé `isActive: false`, et le seed ne le recrée pas. Les parcours publics et les nouvelles commandes acceptent uniquement les restaurants actifs. Après modification, exécuter les migrations puis `npm run db:seed`. Les images utilisent `APP_ORIGIN` ; refaire le seed après changement de domaine. Les prix, coordonnées et allergènes doivent être validés par le restaurant.
+
+Le contrôle `NODE_ENV=test node --test test/restaurant-lifecycle.postgres.cjs` exige une base PostgreSQL locale vide nommée `ocadre_menu_audit_closed_<suffix>`, indiquée par `DATABASE_URL`. Il applique les migrations, crée une commande historique avant la fermeture, lance le seed deux fois puis vérifie la conservation de cette commande, les deux restaurants publics, les 121 produits et les refus de carte, créneaux et nouvelle commande pour le site fermé. Il refuse toute base déjà remplie. Ce contrôle ne doit pas viser une base de production.
+
+Le seed valide les deux JSON avant toute écriture. Les groupes `options` d’un produit remplacent ceux de sa catégorie, y compris une liste vide. Les anciens choix texte restent acceptés et sont normalisés. Les groupes et choix conservent les IDs explicites `produit--groupe--choix` ; les IDs dépassant 100 caractères reçoivent un suffixe déterministe. Un produit absent de l’union est désactivé sans supprimer ses commandes ou leurs instantanés. `GET /api/menu?restaurantId=forbach` renvoie les produits disponibles de ce restaurant et masque les catégories vides. Forbach est le restaurant par défaut ; un ID inconnu est refusé. `OrdersService` refuse également un produit disponible affecté à un autre restaurant : le filtre d’affichage seul ne fait pas foi.
+
+Les groupes de format ont `kind: "format"` et imposent exactement un choix avec `formatKey`. Un supplément `priceDeltaByFormat` remplace `priceDeltaCents` selon ce format ; une clé absente est refusée. Le prix d’un format est un supplément à la base, ajouté une seule fois. La DB reste l’autorité des montants et des combinaisons : les choix inconnus, les minimums et maximums non respectés sont refusés. Une ligne accepte au maximum 50 IDs de choix distincts. Calzone et double pâte sont autorisées uniquement si le produit porte ces choix. Les pâtes/raviolis exigent forme/farce, sauce et fromage inclus ; un deuxième fromage facultatif coûte 50 centimes. La Spéciale impose quatre ingrédients et la Nutella un à trois fruits.
+
+L’API expose aussi `minimumPriceCents`, `priceFormats`, `menuNumber` et `halalOnMenu` (marqueur imprimé seulement). Ces champs restent informatifs : aucun prix client ou minimum affiché ne remplace le calcul serveur.
+
+Chaque produit possède désormais son propre chemin `image` sous `assets/img/plats/`. Le seed l’enregistre dans `Product.imageUrl` ; la photo de catégorie reste un repli pour un nouvel article sans photo individuelle. La synchronisation du catalogue met à jour les URL d’une base existante ; aucune base réelle n’a été modifiée lors de la préparation des visuels.
+
+`GET /api/settings` renvoie `{tarifsValides, ordersEnabled, paymentsEnabled}`. Les commandes restent fermées par défaut. Après validation, définir `PRICES_VALIDATED=true` (ou `tarifs_valides` dans le catalogue) et `ORDERS_ENABLED=true`.
+
+Le serveur recalcule les prix, vérifie les options et réserve le créneau dans une transaction PostgreSQL. `clientRequestId`, UUID v4, permet de reprendre une demande après perte de réponse : même identifiant et même contenu renvoient la même commande ; un contenu différent est refusé. Les clients mis à jour envoient cette clé. Elle reste facultative pour les anciens clients, qui ne bénéficient donc pas de cette garantie.
+
+Stripe demande ses clés de test et un webhook signé sur `/api/webhooks/stripe`. L’inscription automatique de webhooks est désactivée. Le web appelle `POST /api/orders/:id/checkout?client=web`, iOS utilise `client=ios`. Le montant, la devise et les identifiants de paiement sont vérifiés avant de marquer une commande payée. Un retour de navigateur ou un statut de contestation ne vaut pas confirmation. Annuler une commande déjà payée ne déclenche pas automatiquement un remboursement ; ce traitement reste à effectuer dans Stripe.
+
+Les formulaires de contact et d’avis affichent explicitement qu’aucun envoi n’est effectué tant qu’un service n’est pas configuré.
+
+## Contrôles
+
+```powershell
+npm test -- --runInBand
+npm run build
+npm audit
+npm audit --omit=dev
+```
+
+Les tests PostgreSQL supplémentaires s’exécutent uniquement avec `NODE_ENV=test` et une base locale dédiée nommée `ocadre_audit` dans `DATABASE_URL` (secret JWT de test requis) :
+
+```powershell
+node --test test/auth.postgres.cjs test/orders.postgres.cjs
+```
+
+Ils créent des données fictives et les nettoient. Ils ne doivent pas être dirigés vers une base métier. Aucun appel de paiement réel n’est effectué. Voir le [rapport d’audit](../AUDIT-SECURITE.md) pour les résultats et les limites restantes.
+
+Le contrôle de la carte complète utilise une base locale jetable distincte, nommée `ocadre_menu_audit` ou `ocadre_menu_audit_<suffixe>`, après migrations et seed du catalogue canonique :
+
+```powershell
+node --test test/catalogue.postgres.cjs
+```
+
+Ce contrôle vérifie les 77 produits de Forbach et les 44 produits des deux autres restaurants, l’isolation des menus et des commandes, les formats imprimés, suppléments par format, choix obligatoires, métadonnées API, restrictions et montants de commande persistés, dont une sélection de 35 options. Il exige `NODE_ENV=test` et n’appelle aucun service de paiement.

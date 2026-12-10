@@ -1,0 +1,1 @@
+(function(){var h=document.documentElement;h.classList.add("js");try{if(!sessionStorage.getItem("ocadre-vu")&&!(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches)){h.classList.add("rideau-on");sessionStorage.setItem("ocadre-vu","1")}}catch(e){}setTimeout(function(){if(!h.classList.contains("js-ok"))h.classList.remove("js")},3000)})()

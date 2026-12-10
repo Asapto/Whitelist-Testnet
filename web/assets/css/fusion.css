@@ -1,0 +1,56 @@
+/* Les fonctions fusionnées reprennent les jetons du design « Le Carré ». */
+.service-note { padding: 16px 18px; border: 1px solid var(--rule); border-radius: var(--r-btn); background: var(--bg); color: var(--fg-2); margin-block: 18px; font: 400 var(--fs-small)/1.5 var(--ff-grot); }
+.service-note a { color: var(--accent); text-decoration: underline; text-underline-offset: .2em; }
+.service-note.is-error { border-color: var(--accent); color: var(--fg); }
+.service-note:empty { display: none; }
+.item__fav { display: inline-grid; place-items: center; flex: 0 0 44px; border: 1px solid var(--rule); background: transparent; color: var(--fg); border-radius: var(--r-btn); width: 44px; height: 44px; cursor: pointer; margin-left: auto; font-size: 22px; }
+.item__fav[aria-pressed="true"] { color: var(--accent); border-color: var(--accent); background: var(--bg); }
+.item__fav:focus-visible { outline: 2px solid var(--focus); outline-offset: 4px; }
+.item__fav:disabled { opacity: .5; cursor: wait; }
+.item__allergens { font-size: 12px; color: var(--fg-3); }
+.item__example { font-size: .75rem; line-height: 1.5; color: var(--fg-3); margin-top: .5rem; }
+.confirm__actions { display: flex; gap: 12px; flex-wrap: wrap; align-items: center; }
+.confirm__actions .btn { flex: 0 1 auto; }
+/* Les sept accès du menu gardent leur place sans recouvrir la photo. */
+@media (min-width: 1000px) and (max-width: 1499px) { .menu__photo { display: none; } }
+[hidden] { display: none !important; }
+
+/* Les photos individuelles gardent le cadrage carré de la maison. */
+.menu-photo-note { margin-block: 16px 24px; font-size: .75rem; color: var(--fg-3); }
+.menu-restaurant { display: grid; gap: .6rem; margin-block: 1.5rem; max-width: 24rem; }
+.menu-restaurant label { font: 700 .8rem/1.5 var(--ff-grot); }
+.menu-restaurant select { min-height: 48px; width: 100%; padding: .7rem; border: 1px solid var(--rule); border-radius: var(--r-btn); background: var(--bg); color: var(--fg); font: inherit; }
+.items--photos { gap: 24px; border-bottom: 0; }
+.items--photos .item--photo {
+  grid-template-columns: minmax(0, 1fr) 44px 44px;
+  gap: 12px 8px;
+  padding: 0 0 18px;
+  border-top: 0;
+  border-bottom: 1px solid var(--rule);
+  min-width: 0;
+}
+.item__photo { grid-column: 1 / -1; aspect-ratio: 1; overflow: hidden; border-radius: var(--r-btn); background: var(--noir); }
+.item__photo img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.item--photo .item__body { grid-column: 1 / -1; min-width: 0; }
+.item--photo .item__price { grid-column: 1; align-self: center; padding-top: 0; }
+.item__number { opacity: .6; font-size: .75em; font-variant-numeric: tabular-nums; }
+.item__formats { font: 400 .75rem/1.6 var(--ff-grot); opacity: .8; margin: .75rem 0 0; }
+.item__formats span { opacity: .5; padding: 0 .2rem; }
+.opt__choices label span { white-space: nowrap; }
+.opt__choices label small, .item__options small { display: block; font-size: .75rem; line-height: 1.5; margin-top: .35rem; }
+.item__options { margin-top: .8rem; font: 400 .8rem/1.6 var(--ff-grot); }
+.item__options summary { cursor: pointer; text-decoration: underline; text-underline-offset: .2em; padding-block: .5rem; }
+.item__options summary:focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; }
+.item__options p { margin-block: .7rem .2rem; }
+.item__options ul { padding-left: 1.2rem; margin-block: .3rem .8rem; }
+#modal-base-price { font-size: .75rem; line-height: 1.5; margin-top: .75rem; max-width: 40ch; }
+.item--photo .item__fav { grid-column: 2; margin-left: 0; }
+.item--photo .item__add { grid-column: 3; }
+.item--photo.item--lecture { grid-template-columns: minmax(0, 1fr); }
+.account-card .account-card__image { height: auto; aspect-ratio: 1; }
+@media (min-width: 600px) { .items--photos { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media print { .item__photo { max-width: 100px; } }
+
+/* Deux restaurants ouverts, répartis sur toute la largeur. */
+@media (min-width: 620px) { .zones { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (min-width: 600px) { .sectors { grid-template-columns: repeat(2, minmax(0, 1fr)); } }

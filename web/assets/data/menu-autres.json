@@ -1,0 +1,629 @@
+{
+  "_commentaire": "Carte et tarifs INDICATIFS à valider par O'Cadre avant mise en ligne. Tant que 'tarifs_valides' est false, une mention 'tarifs indicatifs' est affichée sur la page de commande. Les prix sont en euros TTC.",
+  "tarifs_valides": false,
+  "devise": "€",
+  "commande": {
+    "endpoint": "",
+    "sms_commande": true,
+    "delai_preparation_min": 30,
+    "pas_creneau_min": 15,
+    "jours_a_l_avance": 2
+  },
+  "secteurs": [
+    {
+      "id": "forbach",
+      "nom": "Forbach",
+      "restaurant": "O'Cadre Forbach",
+      "adresse": "40 rue Nationale, 57600 Forbach",
+      "telephone": "03 87 87 54 32",
+      "tel_lien": "+33387875432",
+      "espace_client": "https://ocadre.com/pizzeria-forbach-ocadre/",
+      "modes": [
+        "livraison",
+        "emporter"
+      ],
+      "codes_postaux": [
+        "57600",
+        "57350",
+        "57460",
+        "57490",
+        "57520",
+        "57540",
+        "57880",
+        "57200"
+      ],
+      "communes": [
+        "Forbach",
+        "Stiring-Wendel",
+        "Behren-lès-Forbach",
+        "Petite-Rosselle",
+        "Schœneck",
+        "Spicheren",
+        "Œting",
+        "Morsbach",
+        "Folkling",
+        "Rosbruck",
+        "Cocheren"
+      ],
+      "livraison": {
+        "frais": 2.5,
+        "minimum": 15,
+        "gratuite_des": 30
+      },
+      "horaires": {
+        "midi": [
+          "11:30",
+          "14:00"
+        ],
+        "soir": [
+          "17:30",
+          "22:00"
+        ],
+        "ferme_midi": [
+          0
+        ]
+      }
+    },
+    {
+      "id": "merlebach",
+      "nom": "Betting",
+      "restaurant": "O'Cadre Betting",
+      "adresse": "34 rue Nationale, 57800 Betting",
+      "telephone": "03 87 00 66 62",
+      "tel_lien": "+33387006662",
+      "espace_client": "https://ocadre.com/pizzeria-merlebach-ocadre/",
+      "modes": [
+        "livraison",
+        "emporter"
+      ],
+      "codes_postaux": [
+        "57800",
+        "57450",
+        "57150",
+        "57660",
+        "57740"
+      ],
+      "communes": [
+        "Freyming-Merlebach",
+        "Betting",
+        "Hombourg-Haut",
+        "Farébersviller",
+        "Henriville",
+        "Seingbouse",
+        "Cappel",
+        "Barst",
+        "Guenviller",
+        "Hoste"
+      ],
+      "livraison": {
+        "frais": 2.5,
+        "minimum": 15,
+        "gratuite_des": 30
+      },
+      "horaires": {
+        "midi": [
+          "11:30",
+          "14:00"
+        ],
+        "soir": [
+          "17:30",
+          "22:00"
+        ],
+        "ferme_midi": [
+          0,
+          6
+        ]
+      }
+    }
+  ],
+  "options": {
+    "pate": {
+      "label": "Pâte",
+      "choix": [
+        "Fine",
+        "Épaisse"
+      ],
+      "defaut": "Fine"
+    },
+    "sauce": {
+      "label": "Sauce",
+      "choix": [
+        "Tomate",
+        "Crème",
+        "Bolognaise",
+        "Carbonara",
+        "Pesto",
+        "Arrabbiata",
+        "4 fromages"
+      ],
+      "defaut": "Tomate"
+    },
+    "fromage": {
+      "label": "Fromage",
+      "choix": [
+        "Mozzarella",
+        "Parmesan",
+        "Chèvre",
+        "Gorgonzola",
+        "Sans fromage"
+      ],
+      "defaut": "Mozzarella"
+    },
+    "pates": {
+      "label": "Pâtes",
+      "choix": [
+        "Penne",
+        "Fusilli",
+        "Tagliatelles",
+        "Spaghetti"
+      ],
+      "defaut": "Penne"
+    }
+  },
+  "categories": [
+    {
+      "id": "pizzas",
+      "nom": "Pizzas",
+      "sous_titre": "Carrées, pâte fine ou épaisse",
+      "image": "assets/img/plats/margherita.jpg",
+      "options": [
+        "pate"
+      ],
+      "items": [
+        {
+          "id": "margherita",
+          "nom": "Margherita",
+          "desc": "Tomate, mozzarella, origan",
+          "prix": 8.5,
+          "veg": true,
+          "image": "assets/img/plats/margherita.jpg",
+          "image_alt": "Margherita — visuel d’illustration"
+        },
+        {
+          "id": "reine",
+          "nom": "Reine",
+          "desc": "Tomate, mozzarella, jambon, champignons",
+          "prix": 10.5,
+          "populaire": true,
+          "image": "assets/img/plats/reine.jpg",
+          "image_alt": "Reine — visuel d’illustration"
+        },
+        {
+          "id": "4-saisons",
+          "nom": "Quatre saisons",
+          "desc": "Tomate, mozzarella, jambon, champignons, artichauts, olives",
+          "prix": 11.5,
+          "image": "assets/img/plats/4-saisons.jpg",
+          "image_alt": "Quatre saisons — visuel d’illustration"
+        },
+        {
+          "id": "4-fromages",
+          "nom": "Quatre fromages",
+          "desc": "Tomate, mozzarella, chèvre, gorgonzola, parmesan",
+          "prix": 11.5,
+          "veg": true,
+          "image": "assets/img/plats/4-fromages.jpg",
+          "image_alt": "Quatre fromages — visuel d’illustration"
+        },
+        {
+          "id": "dynamite",
+          "nom": "Dynamite",
+          "desc": "Tomate, mozzarella, merguez, poivrons, oignons, piment",
+          "prix": 12,
+          "populaire": true,
+          "epice": true,
+          "image": "assets/img/plats/dynamite.jpg",
+          "image_alt": "Dynamite — visuel d’illustration"
+        },
+        {
+          "id": "orientale",
+          "nom": "Orientale",
+          "desc": "Tomate, mozzarella, merguez, poivrons, œuf",
+          "prix": 11.5,
+          "image": "assets/img/plats/orientale.jpg",
+          "image_alt": "Orientale — visuel d’illustration"
+        },
+        {
+          "id": "chevre-miel",
+          "nom": "Chèvre miel",
+          "desc": "Crème, mozzarella, chèvre, miel, noix",
+          "prix": 12,
+          "veg": true,
+          "image": "assets/img/plats/chevre-miel.jpg",
+          "image_alt": "Chèvre miel — visuel d’illustration"
+        },
+        {
+          "id": "savoyarde",
+          "nom": "Savoyarde",
+          "desc": "Crème, mozzarella, lardons, pommes de terre, reblochon, oignons",
+          "prix": 12.5,
+          "image": "assets/img/plats/savoyarde.jpg",
+          "image_alt": "Savoyarde — visuel d’illustration"
+        },
+        {
+          "id": "saumon",
+          "nom": "Saumon",
+          "desc": "Crème, mozzarella, saumon fumé, aneth, citron",
+          "prix": 13,
+          "image": "assets/img/plats/saumon.jpg",
+          "image_alt": "Saumon — visuel d’illustration"
+        },
+        {
+          "id": "poulet-curry",
+          "nom": "Poulet curry",
+          "desc": "Crème, mozzarella, poulet, curry, poivrons",
+          "prix": 12,
+          "image": "assets/img/plats/poulet-curry.jpg",
+          "image_alt": "Poulet curry — visuel d’illustration"
+        },
+        {
+          "id": "bolognaise",
+          "nom": "Bolognaise",
+          "desc": "Tomate, mozzarella, viande hachée, oignons",
+          "prix": 11.5,
+          "image": "assets/img/plats/bolognaise.jpg",
+          "image_alt": "Bolognaise — visuel d’illustration"
+        },
+        {
+          "id": "calzone",
+          "nom": "Calzone",
+          "desc": "Tomate, mozzarella, jambon, champignons, œuf (fermée)",
+          "prix": 11.5,
+          "image": "assets/img/plats/calzone.jpg",
+          "image_alt": "Calzone — visuel d’illustration"
+        },
+        {
+          "id": "vegetarienne",
+          "nom": "Végétarienne",
+          "desc": "Tomate, mozzarella, poivrons, champignons, oignons, olives, artichauts",
+          "prix": 11.5,
+          "veg": true,
+          "image": "assets/img/plats/vegetarienne.jpg",
+          "image_alt": "Végétarienne — visuel d’illustration"
+        },
+        {
+          "id": "ocadre",
+          "nom": "O'Cadre",
+          "desc": "La spéciale maison : tomate, mozzarella, jambon, chorizo, champignons, olives, œuf",
+          "prix": 13.5,
+          "populaire": true,
+          "image": "assets/img/plats/ocadre.jpg",
+          "image_alt": "O'Cadre — visuel d’illustration"
+        },
+        {
+          "id": "kebab",
+          "nom": "Kebab",
+          "desc": "Tomate, mozzarella, viande kebab, oignons, sauce blanche",
+          "prix": 12.5,
+          "image": "assets/img/plats/kebab.jpg",
+          "image_alt": "Kebab — visuel d’illustration"
+        },
+        {
+          "id": "tartiflette",
+          "nom": "Tartiflette",
+          "desc": "Crème, mozzarella, pommes de terre, lardons, oignons, reblochon",
+          "prix": 12.5,
+          "image": "assets/img/plats/tartiflette.jpg",
+          "image_alt": "Tartiflette — visuel d’illustration"
+        }
+      ],
+      "image_largeur": 768
+    },
+    {
+      "id": "flamms",
+      "nom": "Flamms",
+      "sous_titre": "Pâte fine, crème et oignons",
+      "image": "assets/img/plats/flamm-tradition.jpg",
+      "items": [
+        {
+          "id": "flamm-tradition",
+          "nom": "Flamm tradition",
+          "desc": "Crème, oignons, lardons",
+          "prix": 9,
+          "populaire": true,
+          "image": "assets/img/plats/flamm-tradition.jpg",
+          "image_alt": "Flamm tradition — visuel d’illustration"
+        },
+        {
+          "id": "flamm-gratinee",
+          "nom": "Flamm gratinée",
+          "desc": "Crème, oignons, lardons, gruyère",
+          "prix": 10,
+          "image": "assets/img/plats/flamm-gratinee.jpg",
+          "image_alt": "Flamm gratinée — visuel d’illustration"
+        },
+        {
+          "id": "flamm-poulet",
+          "nom": "Flamm au poulet",
+          "desc": "Crème, oignons, poulet, poivrons",
+          "prix": 10.5,
+          "image": "assets/img/plats/flamm-poulet.jpg",
+          "image_alt": "Flamm au poulet — visuel d’illustration"
+        },
+        {
+          "id": "flamm-saumon",
+          "nom": "Flamm au saumon",
+          "desc": "Crème, oignons, saumon fumé, aneth",
+          "prix": 11.5,
+          "image": "assets/img/plats/flamm-saumon.jpg",
+          "image_alt": "Flamm au saumon — visuel d’illustration"
+        }
+      ],
+      "image_largeur": 768
+    },
+    {
+      "id": "pates",
+      "nom": "Pâtes fraîches",
+      "sous_titre": "Choisissez vos pâtes, la sauce et le fromage",
+      "image": "assets/img/plats/pates-composer.jpg",
+      "options": [
+        "pates",
+        "sauce",
+        "fromage"
+      ],
+      "items": [
+        {
+          "id": "pates-composer",
+          "nom": "Pâtes fraîches à composer",
+          "desc": "Pâtes fraîches maison, sauce et fromage au choix",
+          "prix": 10,
+          "populaire": true,
+          "image": "assets/img/plats/pates-composer.jpg",
+          "image_alt": "Pâtes fraîches à composer — visuel d’illustration"
+        },
+        {
+          "id": "fusilli-saumon",
+          "nom": "Fusilli saumon & câpres",
+          "desc": "Fusilli, crème, saumon, câpres, aneth",
+          "prix": 12.5,
+          "image": "assets/img/plats/fusilli-saumon.jpg",
+          "image_alt": "Fusilli saumon & câpres — visuel d’illustration"
+        },
+        {
+          "id": "penne-aubergines",
+          "nom": "Penne aux aubergines",
+          "desc": "Penne, tomate, aubergines grillées, roquette, parmesan",
+          "prix": 11.5,
+          "veg": true,
+          "image": "assets/img/plats/penne-aubergines.jpg",
+          "image_alt": "Penne aux aubergines — visuel d’illustration"
+        },
+        {
+          "id": "tagliatelles-carbonara",
+          "nom": "Tagliatelles carbonara",
+          "desc": "Tagliatelles, crème, lardons, parmesan, jaune d'œuf",
+          "prix": 11.5,
+          "image": "assets/img/plats/tagliatelles-carbonara.jpg",
+          "image_alt": "Tagliatelles carbonara — visuel d’illustration"
+        },
+        {
+          "id": "spaghetti-bolognaise",
+          "nom": "Spaghetti bolognaise",
+          "desc": "Spaghetti, sauce bolognaise maison, parmesan",
+          "prix": 11,
+          "image": "assets/img/plats/spaghetti-bolognaise.jpg",
+          "image_alt": "Spaghetti bolognaise — visuel d’illustration"
+        }
+      ],
+      "image_largeur": 768
+    },
+    {
+      "id": "raviolis",
+      "nom": "Raviolis maison",
+      "sous_titre": "Farce au choix, sauce et fromage au choix",
+      "image": "assets/img/plats/raviolis-lardons.jpg",
+      "options": [
+        "sauce",
+        "fromage"
+      ],
+      "items": [
+        {
+          "id": "raviolis-lardons",
+          "nom": "Raviolis aux lardons",
+          "desc": "Raviolis maison farcis aux lardons",
+          "prix": 11.5,
+          "image": "assets/img/plats/raviolis-lardons.jpg",
+          "image_alt": "Raviolis aux lardons — visuel d’illustration"
+        },
+        {
+          "id": "raviolis-saumon",
+          "nom": "Raviolis au saumon",
+          "desc": "Raviolis maison farcis au saumon",
+          "prix": 12.5,
+          "populaire": true,
+          "image": "assets/img/plats/raviolis-saumon.jpg",
+          "image_alt": "Raviolis au saumon — visuel d’illustration"
+        },
+        {
+          "id": "raviolis-champignons",
+          "nom": "Raviolis aux champignons",
+          "desc": "Raviolis maison farcis aux champignons",
+          "prix": 11.5,
+          "veg": true,
+          "image": "assets/img/plats/raviolis-champignons.jpg",
+          "image_alt": "Raviolis aux champignons — visuel d’illustration"
+        }
+      ],
+      "image_largeur": 768
+    },
+    {
+      "id": "specialites",
+      "nom": "Spécialités",
+      "sous_titre": "À l'italienne, faites maison",
+      "image": "assets/img/plats/arancinis.jpg",
+      "items": [
+        {
+          "id": "arancinis",
+          "nom": "Arancinis (x3)",
+          "desc": "Boulettes de risotto panées, sauce tomate, salade",
+          "prix": 8.5,
+          "image": "assets/img/plats/arancinis.jpg",
+          "image_alt": "Arancinis (x3) — visuel d’illustration"
+        },
+        {
+          "id": "lasagnes",
+          "nom": "Lasagnes maison",
+          "desc": "Lasagnes à la bolognaise, gratinées",
+          "prix": 11.5,
+          "populaire": true,
+          "image": "assets/img/plats/lasagnes.jpg",
+          "image_alt": "Lasagnes maison — visuel d’illustration"
+        },
+        {
+          "id": "escalope-milanaise",
+          "nom": "Escalope milanaise",
+          "desc": "Escalope panée, pâtes fraîches sauce tomate",
+          "prix": 13.5,
+          "image": "assets/img/plats/escalope-milanaise.jpg",
+          "image_alt": "Escalope milanaise — visuel d’illustration"
+        }
+      ],
+      "image_largeur": 768
+    },
+    {
+      "id": "salades",
+      "nom": "Salades",
+      "sous_titre": "Produits frais",
+      "image": "assets/img/plats/salade-vosgienne.jpg",
+      "items": [
+        {
+          "id": "salade-vosgienne",
+          "nom": "Vosgienne",
+          "desc": "Salade, lardons, pommes de terre, œuf, croûtons, crème",
+          "prix": 10.5,
+          "image": "assets/img/plats/salade-vosgienne.jpg",
+          "image_alt": "Vosgienne — visuel d’illustration"
+        },
+        {
+          "id": "salade-oceane",
+          "nom": "Océane",
+          "desc": "Salade, saumon, crevettes, tomates, citron",
+          "prix": 12,
+          "image": "assets/img/plats/salade-oceane.jpg",
+          "image_alt": "Océane — visuel d’illustration"
+        },
+        {
+          "id": "salade-nicoise",
+          "nom": "Niçoise",
+          "desc": "Salade, thon, œuf, tomates, olives, haricots verts, anchois",
+          "prix": 10.5,
+          "image": "assets/img/plats/salade-nicoise.jpg",
+          "image_alt": "Niçoise — visuel d’illustration"
+        },
+        {
+          "id": "salade-poulet",
+          "nom": "Poulet",
+          "desc": "Salade, poulet grillé, tomates, croûtons, parmesan",
+          "prix": 11,
+          "image": "assets/img/plats/salade-poulet.jpg",
+          "image_alt": "Poulet — visuel d’illustration"
+        },
+        {
+          "id": "salade-saumon",
+          "nom": "Saumon",
+          "desc": "Salade, saumon fumé, tomates, œuf, citron",
+          "prix": 12,
+          "image": "assets/img/plats/salade-saumon.jpg",
+          "image_alt": "Saumon — visuel d’illustration"
+        }
+      ],
+      "image_largeur": 768
+    },
+    {
+      "id": "desserts",
+      "nom": "Desserts",
+      "sous_titre": "La note sucrée",
+      "image": "assets/img/plats/pizza-nutella-banane.jpg",
+      "items": [
+        {
+          "id": "pizza-nutella-banane",
+          "nom": "Pizza Nutella Banane",
+          "desc": "Pâte fine, Nutella, bananes",
+          "prix": 8,
+          "populaire": true,
+          "image": "assets/img/plats/pizza-nutella-banane.jpg",
+          "image_alt": "Pizza Nutella Banane — visuel d’illustration"
+        },
+        {
+          "id": "pizza-sucree",
+          "nom": "Pizza sucrée",
+          "desc": "Pâte fine, Nutella, sucre glace",
+          "prix": 7,
+          "image": "assets/img/plats/pizza-sucree.jpg",
+          "image_alt": "Pizza sucrée — visuel d’illustration"
+        },
+        {
+          "id": "tiramisu-nutella",
+          "nom": "Tiramisu Nutella",
+          "desc": "Tiramisu maison au Nutella",
+          "prix": 4.5,
+          "image": "assets/img/plats/tiramisu-nutella.jpg",
+          "image_alt": "Tiramisu Nutella — visuel d’illustration"
+        },
+        {
+          "id": "ben-jerrys",
+          "nom": "Glace Ben & Jerry's",
+          "desc": "Pot 100 ml, parfum au choix",
+          "prix": 3.5,
+          "image": "assets/img/plats/ben-jerrys.jpg",
+          "image_alt": "Glace Ben & Jerry's — visuel d’illustration"
+        }
+      ],
+      "image_largeur": 768
+    },
+    {
+      "id": "boissons",
+      "nom": "Boissons",
+      "sous_titre": "Pour accompagner",
+      "image": "assets/img/plats/soda-33.jpg",
+      "items": [
+        {
+          "id": "soda-33",
+          "nom": "Soda 33 cl",
+          "desc": "Coca-Cola, Coca Zero, Fanta, Sprite, Ice Tea",
+          "prix": 2,
+          "image": "assets/img/plats/soda-33.jpg",
+          "image_alt": "Soda 33 cl — visuel d’illustration"
+        },
+        {
+          "id": "soda-150",
+          "nom": "Soda 1,5 L",
+          "desc": "Coca-Cola, Coca Zero, Fanta, Ice Tea",
+          "prix": 3.5,
+          "image": "assets/img/plats/soda-150.jpg",
+          "image_alt": "Soda 1,5 L — visuel d’illustration"
+        },
+        {
+          "id": "eau-50",
+          "nom": "Eau 50 cl",
+          "desc": "Plate ou gazeuse",
+          "prix": 1.5,
+          "image": "assets/img/plats/eau-50.jpg",
+          "image_alt": "Eau 50 cl — visuel d’illustration"
+        },
+        {
+          "id": "biere-33",
+          "nom": "Bière 33 cl",
+          "desc": "Blonde",
+          "prix": 3,
+          "image": "assets/img/plats/biere-33.jpg",
+          "image_alt": "Bière 33 cl — visuel d’illustration"
+        }
+      ],
+      "image_largeur": 768
+    }
+  ],
+  "suggestions": [
+    "pizza-nutella-banane",
+    "tiramisu-nutella",
+    "soda-150",
+    "arancinis"
+  ],
+  "restaurant_ids": [
+    "merlebach"
+  ],
+  "source_carte": {
+    "restaurant": "Betting",
+    "note": "Catalogue existant conservé pour Betting ; la nouvelle carte Forbach ne lui est pas appliquée."
+  }
+}

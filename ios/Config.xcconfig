@@ -1,0 +1,3 @@
+// Production origin, no /api suffix. Example: https:/$()/api.ocadre.fr
+// Set your own HTTPS origin before creating a Release archive.
+API_BASE_URL =

@@ -1,0 +1,161 @@
+/* Dedicated disposable catalogue database only. No payments or production writes. */
+const { test, before, after } = require('node:test');
+const assert = require('node:assert/strict');
+const { randomUUID } = require('node:crypto');
+require('ts-node/register');
+const { PrismaService } = require('../src/prisma/prisma.service.ts');
+const { OrdersService } = require('../src/orders.service.ts');
+const { CatalogController } = require('../src/controllers.ts');
+const { readCatalogue, readOtherCatalogue, catalogueOptionId } = require('../src/common/catalogue.ts');
+const { priceSelectedOptions } = require('../src/common/product-options.ts');
+const { parisParts, addDays } = require('../src/common/time.ts');
+
+const database = new URL(process.env.DATABASE_URL || 'postgresql://invalid/');
+if (process.env.NODE_ENV !== 'test' || !['localhost', '127.0.0.1'].includes(database.hostname) || !/^\/ocadre_menu_audit(?:_[a-z0-9]+|_closed_[a-z0-9]+)?$/.test(database.pathname)) {
+  throw new Error('These tests require NODE_ENV=test and a dedicated local ocadre_menu_audit database.');
+}
+const prisma = new PrismaService();
+const service = new OrdersService(prisma, {});
+const catalogue = readCatalogue();
+const suffix = randomUUID();
+let products, user, restaurant, slot;
+const defaults = (product) => product.optionGroups.flatMap((group) => group.choices.filter((choice) => choice.isDefault).map((choice) => choice.id));
+const option = (product, key, id) => catalogueOptionId(product.id, key, id);
+const product = (id) => products.find((entry) => entry.id === id || entry.id === `forbach--${id}`);
+
+before(async () => {
+  await prisma.$connect();
+  products = await prisma.product.findMany({ where: { isAvailable: true, restaurantIds: { has: 'forbach' } }, include: { optionGroups: { orderBy: { sortOrder: 'asc' }, include: { choices: { orderBy: { sortOrder: 'asc' } } } } } });
+  user = await prisma.user.create({ data: { email: `${suffix}@example.test`, password: 'fixture-not-a-real-credential', name: 'Menu audit fixture' } });
+  restaurant = await prisma.restaurant.findUnique({ where: { id: 'forbach' } });
+  slot = (await service.slots(restaurant.id, 'PICKUP', addDays(parisParts(new Date()).date, 1))).find((entry) => entry.available).start;
+});
+
+after(async () => {
+  if (user) await prisma.order.deleteMany({ where: { userId: user.id } });
+  if (user) await prisma.user.delete({ where: { id: user.id } });
+  await prisma.$disconnect();
+});
+
+test('all 77 seeded products expose matching IDs, metadata and valid minimum defaults', () => {
+  assert.equal(products.length, 77);
+  for (const category of catalogue.categories) for (const source of category.items) {
+    const saved = product(source.id);
+    assert.ok(saved, source.id);
+    assert.equal(saved.minimumPriceCents, source.prix_min_cents ?? null);
+    assert.equal(saved.menuNumber, source.numero ?? null);
+    assert.equal(saved.halalOnMenu, source.halal_carte ?? null);
+    assert.equal(saved.basePriceCents + priceSelectedOptions(saved, defaults(saved)).delta, source.prix_min_cents);
+    assert.deepEqual(new Set(saved.optionGroups.map((group) => group.id)), new Set((source.options ?? category.options ?? []).map((key) => catalogueOptionId(source.id, key))));
+    for (const group of saved.optionGroups) for (const choice of group.choices) assert.ok(choice.id.length <= 100);
+  }
+});
+
+test('API returns persisted format rules and optional metadata', async () => {
+  const menu = await new CatalogController(prisma, service).menu();
+  assert.equal(menu.categories.length, 9);
+  assert.equal(menu.categories.reduce((total, category) => total + category.products.length, 0), 77);
+  const p = menu.categories.flatMap((category) => category.products).find((entry) => entry.id === product('napolitaine').id);
+  assert.deepEqual(p.priceFormats, [{ name: '29 cm', priceCents: 800 }, { name: '40 cm', priceCents: 1600 }, { name: '40x60 cm', priceCents: 2300 }]);
+  assert.equal(p.minimumPriceCents, 800);
+  assert.equal(p.menuNumber, 1);
+  assert.equal(p.optionGroups.find((group) => group.kind === 'format').choices[1].formatKey, '40');
+  assert.deepEqual(p.optionGroups.find((group) => group.id.endsWith('--extra-saumon')).choices[0].priceDeltaByFormat, { '29': 300, '40': 600, '40x60': 900 });
+});
+
+test('every printed pizza and flamm format matches source plus size-dependent supplements', () => {
+  for (const category of catalogue.categories.filter((entry) => ['pizzas', 'flamms'].includes(entry.id))) for (const source of category.items) {
+    const saved = product(source.id);
+    const format = saved.optionGroups.find((group) => group.kind === 'format');
+    for (const [index, choice] of format.choices.entries()) {
+      const ids = defaults(saved).filter((id) => !format.choices.some((entry) => entry.id === id));
+      ids.push(choice.id, option(saved, 'extra-viande', 'jambon'), option(saved, 'extra-saumon', 'saumon'), option(saved, 'extra-legume', 'olives'));
+      const supplement = ({ '29': 600, '40': 1200, '40x60': 1800 })[choice.formatKey];
+      assert.equal(saved.basePriceCents + priceSelectedOptions(saved, ids).delta, Math.round(source.prix_formats[index].prix * 100) + supplement, `${source.id}/${choice.formatKey}`);
+    }
+  }
+});
+
+test('menus stay isolated: 77 Forbach products, 44 unchanged Betting products', async () => {
+  const controller = new CatalogController(prisma, service);
+  const expectedOtherIds = readOtherCatalogue().categories.flatMap((category) => category.items.map((p) => p.id));
+  const idsFor = (menu) => menu.categories.flatMap((category) => category.products.map((p) => p.id));
+  const forbachIds = idsFor(await controller.menu());
+  assert.equal(forbachIds.length, 77);
+  assert.ok(forbachIds.every((id) => id.startsWith('forbach--')));
+  for (const restaurantId of ['merlebach']) {
+    const menu = await controller.menu(restaurantId), ids = idsFor(menu);
+    assert.deepEqual(new Set(ids), new Set(expectedOtherIds));
+    assert.equal(ids.length, 44);
+    assert.ok(ids.every((id) => !id.startsWith('forbach--')));
+    for (const category of menu.categories) for (const p of category.products) {
+      assert.deepEqual(p.restaurantIds, ['merlebach']);
+    }
+  }
+  assert.equal(await prisma.product.count({ where: { isAvailable: true } }), 121);
+  await assert.rejects(controller.menu('unknown-restaurant'), /Restaurant introuvable/);
+  await assert.rejects(controller.menu('../invalid'), /Identifiant invalide/);
+});
+
+test('a valid available product cannot cross restaurant boundaries when creating an order', async () => {
+  process.env.PRICES_VALIDATED = 'true'; process.env.ORDERS_ENABLED = 'true';
+  const other = await prisma.product.findFirst({ where: { isAvailable: true, restaurantIds: { has: 'merlebach' } }, include: { optionGroups: { include: { choices: true } } } });
+  await assert.rejects(service.create(user, { restaurantId: 'forbach', mode: 'PICKUP', slotStart: slot, contactPhone: '0612345678', items: [{ productId: other.id, quantity: 1, choiceIds: defaults(other) }] }), /n'est pas proposé par ce restaurant/);
+  const p = product('napolitaine');
+  const otherSlot = (await service.slots('merlebach', 'PICKUP', addDays(parisParts(new Date()).date, 1))).find((entry) => entry.available).start;
+  await assert.rejects(service.create(user, { restaurantId: 'merlebach', mode: 'PICKUP', slotStart: otherSlot, contactPhone: '0612345678', items: [{ productId: p.id, quantity: 1, choiceIds: defaults(p) }] }), /n'est pas proposé par ce restaurant/);
+  assert.equal(await prisma.order.count({ where: { userId: user.id } }), 0);
+});
+
+test('Calzone exists only on 23 pizzas and 6 flamms; Bacon and Kansas only offer 29 cm', () => {
+  assert.equal(products.filter((p) => p.categoryId === 'pizzas' && p.optionGroups.some((g) => g.id.endsWith('--calzone'))).length, 23);
+  assert.equal(products.filter((p) => p.categoryId === 'flamms' && p.optionGroups.some((g) => g.id.endsWith('--calzone'))).length, 6);
+  for (const id of ['bacon', 'kansas']) {
+    const p = product(id);
+    assert.deepEqual(p.optionGroups.find((g) => g.kind === 'format').choices.map((c) => c.formatKey), ['29']);
+    assert.ok(!p.optionGroups.some((g) => g.id.endsWith('--double-pate')));
+    assert.throws(() => priceSelectedOptions(p, [...defaults(p), option(p, 'calzone', 'fermee')]));
+  }
+});
+
+test('orders use DB prices, a single format delta and authoritative snapshots despite client amounts', async () => {
+  process.env.PRICES_VALIDATED = 'true'; process.env.ORDERS_ENABLED = 'true';
+  const p = product('napolitaine');
+  const choiceIds = [option(p, 'fmt-800-1600-2300', '40'), option(p, 'calzone', 'fermee'), option(p, 'double-pate', 'double'), option(p, 'extra-viande', 'jambon'), option(p, 'extra-saumon', 'saumon'), option(p, 'extra-legume', 'olives')];
+  const order = await service.create(user, { restaurantId: restaurant.id, clientRequestId: randomUUID(), mode: 'PICKUP', slotStart: slot, contactPhone: '0612345678', totalCents: 1, items: [{ productId: p.id, quantity: 2, choiceIds, unitPriceCents: 1 }] });
+  assert.equal(order.items[0].unitPriceCents, 3150);
+  assert.equal(order.totalCents, 6300);
+  assert.equal(order.supplementsCents, 4700);
+  assert.equal(order.items[0].choices.find((c) => c.choiceName === 'Saumon').priceDeltaCents, 600);
+  const special = product('speciale');
+  const allSupplements = special.optionGroups.flatMap((group) => group.kind === 'format' || group.minChoices === 4 ? group.choices.filter((choice) => choice.isDefault).map((choice) => choice.id) : group.choices.map((choice) => choice.id));
+  assert.equal(allSupplements.length, 35);
+  const full = await service.create(user, { restaurantId: restaurant.id, clientRequestId: randomUUID(), mode: 'PICKUP', slotStart: slot, contactPhone: '0612345678', items: [{ productId: special.id, quantity: 1, choiceIds: allSupplements }] });
+  assert.equal(full.totalCents, 5950);
+});
+
+test('pasta/ravioli sauces are mandatory, first cheese included and optional same second cheese is 50 cents', () => {
+  for (const [id, base] of [['pates-composer', 980], ['raviolis-maison', 1080]]) {
+    const p = product(id), ids = defaults(p).filter((cid) => !cid.includes('--fromage-inclus--'));
+    ids.push(option(p, 'fromage-inclus', 'emmental'));
+    assert.equal(p.basePriceCents + priceSelectedOptions(p, ids).delta, base + 100);
+    assert.throws(() => priceSelectedOptions(p, ids.filter((cid) => !cid.includes('--sauce-pates--'))));
+    assert.equal(priceSelectedOptions(p, [...ids, option(p, 'deuxieme-fromage', 'emmental')]).delta, 150);
+    assert.ok(ids.includes(option(p, 'fromage-inclus', 'emmental')));
+  }
+});
+
+test('Spéciale needs exactly four ingredients and Nutella Maxi has a 900-cent delta', () => {
+  const p = product('speciale'), ids = defaults(p);
+  assert.equal(ids.length, 5);
+  assert.throws(() => priceSelectedOptions(p, ids.slice(0, -1)));
+  const nutella = product('pizza-nutella');
+  assert.equal(nutella.basePriceCents + priceSelectedOptions(nutella, [option(nutella, 'fmt-1100-2000', 'maxi'), option(nutella, 'fruits-nutella', 'banane'), option(nutella, 'fruits-nutella', 'poire'), option(nutella, 'fruits-nutella', 'ananas')]).delta, 2000);
+});
+
+test('ordering and payments remain disabled without explicit test opt-in', () => {
+  process.env.PRICES_VALIDATED = 'false'; process.env.ORDERS_ENABLED = 'false';
+  const { catalogueSettings } = require('../src/common/catalogue.ts');
+  assert.equal(catalogueSettings().ordersEnabled, false);
+  assert.equal(catalogueSettings().paymentsEnabled, false);
+});

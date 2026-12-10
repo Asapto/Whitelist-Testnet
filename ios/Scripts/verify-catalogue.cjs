@@ -1,0 +1,85 @@
+const fs = require('node:fs');
+const path = require('node:path');
+const assert = require('node:assert/strict');
+
+const iosRoot = path.resolve(__dirname, '..');
+const menu = JSON.parse(fs.readFileSync(path.resolve(iosRoot, '../web/assets/data/menu.json'), 'utf8'));
+const otherMenu = JSON.parse(fs.readFileSync(path.resolve(iosRoot, '../web/assets/data/menu-autres.json'), 'utf8'));
+const forbachProducts = menu.categories.flatMap(category => category.items);
+const otherProducts = otherMenu.categories.flatMap(category => category.items);
+const products = [...forbachProducts, ...otherProducts];
+const source = fs.readFileSync(path.join(iosRoot, 'Sources/App/ProductPhotos.swift'), 'utf8');
+const entries = [...source.matchAll(/^        "([a-z0-9-]+)": "(Dish_[a-z0-9_]+)",$/gm)];
+const mapping = new Map(entries.map(match => [match[1], match[2]]));
+const pathEntries = [...source.matchAll(/^        "(assets\/img\/plats\/[^\"]+)": "(Dish_[a-z0-9_]+)",$/gm)];
+const imagePaths = new Map(pathEntries.map(match => [match[1], match[2]]));
+assert.equal(forbachProducts.length, 77);
+assert.equal(otherProducts.length, 44);
+assert.equal(products.length, 121);
+assert.equal(entries.length, 121);
+assert.equal(mapping.size, 121);
+assert.equal(new Set(mapping.values()).size, 121);
+assert.equal(imagePaths.size, 121);
+assert.deepEqual(menu.restaurant_ids, ['forbach']);
+assert.deepEqual(otherMenu.restaurant_ids, ['merlebach']);
+assert.deepEqual([...mapping.keys()].sort(), products.map(product => product.id).sort());
+
+const assetRoot = path.join(iosRoot, 'Assets.xcassets');
+JSON.parse(fs.readFileSync(path.join(assetRoot, 'Contents.json'), 'utf8'));
+const dishSets = fs.readdirSync(assetRoot).filter(name => /^Dish_.*\.imageset$/.test(name));
+assert.equal(dishSets.length, 121);
+let jsonCount = 0;
+const missing = [];
+for (const directory of fs.readdirSync(assetRoot)) {
+  const contentsPath = path.join(assetRoot, directory, 'Contents.json');
+  if (!fs.existsSync(contentsPath)) continue;
+  const contents = JSON.parse(fs.readFileSync(contentsPath, 'utf8'));
+  jsonCount++;
+  for (const image of contents.images ?? []) {
+    if (!image.filename) continue;
+    const target = path.join(assetRoot, directory, image.filename);
+    if (!fs.existsSync(target)) {
+      if (directory.startsWith('Dish_') && process.argv.includes('--allow-missing-photos')) { missing.push(directory); continue; }
+      throw new Error(`Missing image: ${target}`);
+    }
+    if (image.filename.endsWith('.jpg')) {
+      const bytes = fs.readFileSync(target);
+      assert.equal(bytes.readUInt16BE(0), 0xffd8, `Invalid JPEG: ${target}`);
+    }
+  }
+}
+for (const product of products) {
+  const contents = JSON.parse(fs.readFileSync(path.join(assetRoot, `${mapping.get(product.id)}.imageset/Contents.json`), 'utf8'));
+  assert.equal(contents.images[0].filename, path.posix.basename(product.image));
+  assert.equal(imagePaths.get(product.image), mapping.get(product.id));
+  const target = path.join(assetRoot, `${mapping.get(product.id)}.imageset`, contents.images[0].filename);
+  const original = path.resolve(iosRoot, '../web', product.image);
+  if (fs.existsSync(target)) {
+    assert.ok(fs.existsSync(original), `Source missing: ${product.id}`);
+    assert.ok(fs.readFileSync(target).equals(fs.readFileSync(original)), `Outdated photo: ${product.id}`);
+  }
+}
+assert.notEqual(mapping.get('forbach--reine'), mapping.get('reine'));
+assert.notEqual(imagePaths.get('assets/img/plats/forbach/reine.jpg'), imagePaths.get('assets/img/plats/reine.jpg'));
+const models = fs.readFileSync(path.join(iosRoot, 'Sources/API/Generated/Models.swift'), 'utf8');
+for (const field of ['kind: String? = nil', 'formatKey: String? = nil', 'priceDeltaByFormat: [String: Int]? = nil',
+                     'minimumPriceCents: Int? = nil', 'priceFormats: [ProductPriceFormatDto]? = nil', 'menuNumber: Int? = nil', 'halalOnMenu: Bool? = nil']) {
+  assert.ok(models.includes(field), `Missing optional API field: ${field}`);
+}
+const core = fs.readFileSync(path.join(iosRoot, 'Sources/Models/CatalogPricing.swift'), 'utf8');
+assert.ok(core.includes('effectiveChoicePrice(choice, selectedFormat: format)'));
+assert.ok(core.includes('guard let price = prices[format]'));
+const checkout = fs.readFileSync(path.join(iosRoot, 'Sources/Views/CartView.swift'), 'utf8');
+const refreshIndex = checkout.indexOf('try await model.refreshCartForCheckout');
+assert.ok(refreshIndex >= 0 && refreshIndex < checkout.indexOf('APIClient.shared.create(body: body)'));
+assert.ok(checkout.includes('== reviewedItems'));
+assert.ok(checkout.includes('restaurantId: reviewedRestaurantId'));
+const app = fs.readFileSync(path.join(iosRoot, 'Sources/Models/AppStore.swift'), 'utf8');
+assert.ok(app.includes('APIClient.shared.menu(restaurantId: target)'));
+assert.ok(app.includes('catalogues[item.restaurantId]'));
+assert.ok(app.includes('catalogueRequestId == requestId'));
+assert.ok(!app.includes('APIClient.shared.menu()'));
+console.log(JSON.stringify({ products: products.length, mapping: mapping.size, dishAssets: dishSets.length,
+                            forbach: forbachProducts.length, others: otherProducts.length, imagePaths: imagePaths.size,
+                            parsedAssetJSON: jsonCount + 1, pendingPhotos: missing.length,
+                            verification: 'Static resource and reference checks only; XCTest and iOS build require Xcode.' }));

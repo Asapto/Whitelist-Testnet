@@ -1,0 +1,186 @@
+const {JSDOM}=require('jsdom');
+const {test}=require('node:test');
+const assert=require('node:assert/strict');
+const fs=require('node:fs');
+const path=require('node:path');
+const root=path.resolve(__dirname,'../../web');
+const original=JSON.parse(fs.readFileSync(path.join(root,'assets/data/menu.json'),'utf8'));
+const otherMenu=JSON.parse(fs.readFileSync(path.join(root,'assets/data/menu-autres.json'),'utf8'));
+const slug=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/œ/g,'oe').replace(/[^a-zA-Z0-9]+/g,'-').replace(/^-|-$/g,'').toLowerCase();
+const catalogue={categories:original.categories.map(c=>({id:c.id,slug:c.id,name:c.nom,description:c.sous_titre,products:c.items.map(p=>({id:p.id,name:p.nom,description:p.desc,basePriceCents:Math.round(p.prix*100),isFeatured:!!p.populaire,isAvailable:true,allergens:[],optionGroups:(p.options||c.options||[]).map(k=>{const group=original.options[k];const defaults=Array.isArray(group.defaut)?group.defaut:[group.defaut];return {id:p.id+'--'+k,name:group.label,kind:group.kind,isRequired:group.isRequired,minChoices:group.minChoices,maxChoices:group.maxChoices,choices:group.choix.map((choice,i)=>({...choice,id:p.id+'--'+k+'--'+choice.id,name:choice.nom,isDefault:choice.isDefault||defaults.includes(choice.id),sortOrder:i}))};})}))}))};
+const restaurants={items:original.secteurs.map(s=>({id:s.id,slug:s.id,name:s.restaurant,city:s.nom,street:s.adresse,postalCode:s.codes_postaux[0],phone:s.telephone,isOpenNow:true,isOpenForOrders:true,deliveryEnabled:true,deliveryPostalCodes:s.codes_postaux,deliveryFeeCents:250,minimumDeliveryCents:1500,freeDeliveryFromCents:3000}))};
+const user={id:'fixture-user',name:'Camille Test',email:'fixture@example.test',phone:'0612345678'};
+const tick=()=>new Promise(r=>setImmediate(r));
+async function settle(){for(let i=0;i<8;i++)await tick();}
+async function until(fn){for(let i=0;i<250;i++){if(fn())return;await new Promise(r=>setTimeout(r,2));}throw new Error('Résultat attendu non observé');}
+async function boot({online=true,auth=true,enabled=true,failOrder=false,deferredOrder=false,cat=catalogue,menu=original,saved=null,page='commander.html',query=''}={}){
+ const dom=new JSDOM(fs.readFileSync(path.join(root,page),'utf8'),{url:'http://localhost:3000/'+page+query,runScripts:'outside-only',pretendToBeVisual:true});
+ const w=dom.window,calls=[];let attempts=0,releaseOrder;
+ Object.defineProperty(w,'crypto',{value:require('node:crypto').webcrypto});w.TextEncoder=TextEncoder;
+ w.scrollTo=()=>{};w.HTMLElement.prototype.scrollIntoView=()=>{};
+ if(saved)w.localStorage.setItem('ocadre-order',JSON.stringify(saved));
+ const response=(data,ok=true,status=200)=>({ok,status,json:async()=>structuredClone(data)});
+ w.fetch=async (url,options={})=>{
+   calls.push({url,options});
+   if(url==='assets/data/menu.json')return response(menu);
+   if(url==='assets/data/menu-autres.json')return response(otherMenu);
+   if(!online)throw new w.TypeError('offline');
+   if(url==='/api/auth/web/session')return auth?response({user,csrfToken:'fixture-csrf-token-32-characters-long'}):response({message:'Session absente'},false,401);
+   if(url==='/api/menu?restaurantId=forbach')return response(cat);
+   if(url.startsWith('/api/menu?restaurantId='))return response({categories:otherMenu.categories.map(c=>({id:c.id,slug:c.id,name:c.nom,description:c.sous_titre,products:c.items.map(p=>({id:p.id,name:p.nom,description:p.desc,basePriceCents:Math.round(p.prix*100),isAvailable:true,optionGroups:(p.options||c.options||[]).map(k=>{const g=otherMenu.options[k];return {id:p.id+'--'+k,name:g.label,isRequired:true,minChoices:1,maxChoices:1,choices:g.choix.map(n=>({id:p.id+'--'+k+'--'+slug(n),name:n,priceDeltaCents:0,isDefault:n===g.defaut}))};})}))}))});
+   if(url==='/api/restaurants')return response(restaurants);
+   if(url==='/api/settings')return response({tarifsValides:true,ordersEnabled:enabled,paymentsEnabled:false});
+   if(url==='/api/favorites')return response({productIds:['forbach--reine']});
+   if(url==='/api/auth/me')return response({user});
+   if(url==='/api/addresses'&&options.method==='POST')return response({id:'new-address',...JSON.parse(options.body)});
+   if(url==='/api/addresses')return response({items:[]});
+   if(url.includes('/slots?'))return response({date:'2026-12-09',slots:[{start:'2026-12-09T18:00:00.000Z',end:'2026-12-09T18:15:00.000Z',label:'19h00',available:true}]});
+   if(url==='/api/orders'&&options.method==='POST') {
+      attempts++;
+      if(failOrder==='networkOnce'&&attempts===1)throw new w.TypeError('network after commit');
+      if(failOrder===true)return response({message:'Ce créneau est complet.'},false,409);
+      if(deferredOrder)await new Promise(resolve=>{releaseOrder=resolve;});
+      return response({id:'fixture-order',orderNumber:42,slotStart:'2026-12-09T18:00:00.000Z',totalCents:2150,paymentStatus:'pending',status:'PENDING'});
+   }
+   if(url.startsWith('/api/favorites/'))return response({productId:url.split('/').pop(),isFavorite:true});
+   throw new Error('Unmocked '+url);
+ };
+ for(const name of ['config.js','api.js'])w.eval(fs.readFileSync(path.join(root,'assets/js',name),'utf8'));
+ if(auth)w.OcadreAPI.login({csrfToken:'fixture-csrf-token-32-characters-long',user});
+ w.eval(fs.readFileSync(path.join(root,'assets/js/order.js'),'utf8'));
+ await settle();
+ return {w,dom,calls,releaseOrder:()=>releaseOrder(),$:s=>w.document.querySelector(s)};
+}
+async function add(x,qty=2){x.$('[data-secteur="forbach"]').click();x.$('.item__add[data-id="forbach--napolitaine"]').click(); const thick=x.$('#choice-forbach--napolitaine--double-pate--double'); if(thick){thick.checked=true;thick.dispatchEvent(new x.w.Event('change',{bubbles:true}));}x.$('#modal-qty').value=qty;x.$('#modal-ok').click();await settle();}
+async function checkout(x){x.$('#panier-commander').click();await settle();x.$('#heure').value='2026-12-09T18:00:00.000Z';x.$('#telephone').value='0612345678';x.$('#adresse').value='40 rue Test';x.$('#cp2').value='57600';x.$('#ville').value='Forbach';}
+function submit(x){x.$('#form-commande').dispatchEvent(new x.w.Event('submit',{bubbles:true,cancelable:true}));}
+test('Catalogue API, options et suppléments dans le panier Whitelist',async()=>{const x=await boot();try{assert.equal(x.w.document.querySelectorAll('.item').length,77);assert.equal(x.$('[data-favorite="forbach--reine"]').getAttribute('aria-pressed'),'true');await add(x);assert.match(x.$('#panier-total').textContent,/22,50/);assert.match(x.$('#panier-lignes').textContent,/Double pâte fromage/);assert.equal(x.$('#panier-commander').disabled,false);}finally{x.dom.window.close();}});
+test('Livraison gratuite et quantité limitée à 20',async()=>{const x=await boot();try{await add(x,4);assert.match(x.$('#panier-total').textContent,/40,00/);assert.equal(x.$('#panier-livraison').textContent,'Offerte');for(let i=0;i<30;i++)x.$('.ligne__qty button[data-d="1"]').click();assert.match(x.$('.ligne__qty').textContent,/20/);}finally{x.dom.window.close();}});
+test('Connexion requise, panier conservé',async()=>{const x=await boot({auth:false});try{await add(x);await checkout(x);assert.ok(x.$('#checkout-account a[href="compte.html?retour=commande"]'));submit(x);await settle();assert.match(x.$('#checkout-message').textContent,/Connectez-vous/);assert.equal(x.calls.filter(c=>c.url==='/api/orders').length,0);assert.equal(JSON.parse(x.w.localStorage.getItem('ocadre-order')).cart.length,1);}finally{x.dom.window.close();}});
+test('Création de commande : IDs options envoyés, total serveur, état paiement en attente',async()=>{const x=await boot();try{await add(x);await checkout(x);submit(x);await until(()=>!x.$('#confirmation').hidden);const call=x.calls.find(c=>c.url==='/api/orders');assert.ok(call);const dto=JSON.parse(call.options.body);assert.deepEqual(dto.items,[{productId:'forbach--napolitaine',quantity:2,choiceIds:['forbach--napolitaine--fmt-800-1600-2300--29','forbach--napolitaine--double-pate--double']}]);assert.equal(dto.addressId,'new-address');assert.equal(dto.restaurantId,'forbach');assert.equal(dto.slotStart,'2026-12-09T18:00:00.000Z');assert.match(x.$('#confirmation').textContent,/Paiement en attente/);assert.match(x.$('#confirmation').textContent,/21,50/);assert.equal(JSON.parse(x.w.localStorage.getItem('ocadre-order')).cart.length,0);}finally{x.dom.window.close();}});
+test('Créneau refusé : erreur visible, panier conservé',async()=>{const x=await boot({failOrder:true});try{await add(x);await checkout(x);submit(x);await until(()=>x.$('#checkout-message').textContent.includes('Ce créneau est complet'));assert.match(x.$('#checkout-message').textContent,/Ce créneau est complet/);assert.equal(x.$('#confirmation').hidden,true);assert.equal(JSON.parse(x.w.localStorage.getItem('ocadre-order')).cart.length,1);assert.equal(x.$('#form-commande button[type=submit]').disabled,false);}finally{x.dom.window.close();}});
+test('Commandes fermées : aucune commande envoyée',async()=>{const x=await boot({enabled:false});try{await add(x);assert.match(x.$('#secteur-info').textContent,/commande en ligne est fermée/);assert.doesNotMatch(x.$('#secteur-info').textContent,/commander dès maintenant/);assert.match(x.$('.panier__fine').textContent,/fermée/);await checkout(x);submit(x);await settle();assert.match(x.$('#checkout-message').textContent,/fermée/);assert.equal(x.calls.filter(c=>c.url==='/api/orders').length,0);}finally{x.dom.window.close();}});
+test('Mode hors ligne : brouillon explicite et panier conservé',async()=>{const x=await boot({online:false,auth:false});try{await add(x);x.$('#panier-commander').click();await settle();x.$('#heure').selectedIndex=1;x.$('#prenom').value='Camille';x.$('#nom').value='Test';x.$('#telephone').value='0612345678';x.$('#adresse').value='40 rue Test';x.$('#cp2').value='57600';x.$('#ville').value='Forbach';submit(x);await settle();assert.match(x.$('#confirmation').textContent,/n’a pas été envoyée/);assert.equal(JSON.parse(x.w.localStorage.getItem('ocadre-order')).cart.length,1);assert.ok(x.$('#confirmation a[href^="tel:"]'));}finally{x.dom.window.close();}});
+test('Ancien panier : prix périmé corrigé et produit inconnu retiré',async()=>{const saved={secteur:'forbach',mode:'emporter',cart:[{id:'forbach--napolitaine',key:'test',qty:1,prix:0.01,options:{Format:'29 cm'},choiceIds:['forbach--napolitaine--fmt-800-1600-2300--29']},{id:'missing',key:'bad',qty:1,prix:1}]};const x=await boot({saved});try{assert.match(x.$('#panier-total').textContent,/8,00/);assert.equal(x.w.document.querySelectorAll('.ligne').length,1);}finally{x.dom.window.close();}});
+
+test('Touches de créneaux : jour API et heure ISO sélectionnés dans le formulaire',async()=>{const x=await boot();try{await add(x);x.$('#panier-commander').click();await settle();assert.equal(x.w.document.querySelectorAll('#slots [data-day]').length,2);const tomorrow=x.w.document.querySelectorAll('#slots [data-day]')[1];tomorrow.click();await settle();const request=x.calls.filter(c=>c.url.includes('/slots?')).at(-1);assert.ok(request.url.endsWith('&date='+x.$('#jour').value));x.$('#slots [data-time]').click();assert.equal(x.$('#heure').value,'2026-12-09T18:00:00.000Z');assert.equal(x.$('#slots [data-time]').getAttribute('aria-pressed'),'true');}finally{x.dom.window.close();}});
+
+test('Options multiples : minimum et maximum réels bloquent un choix incomplet',async()=>{const cat=structuredClone(catalogue);cat.categories[0].products[0].optionGroups=[{id:'forbach--napolitaine--extras',name:'Extras',isRequired:true,minChoices:2,maxChoices:2,choices:[{id:'extra-a',name:'A',priceDeltaCents:100,isDefault:false},{id:'extra-b',name:'B',priceDeltaCents:100,isDefault:false},{id:'extra-c',name:'C',priceDeltaCents:100,isDefault:false}]}];const x=await boot({cat});try{x.$('[data-secteur="forbach"]').click();x.$('.item__add[data-id="forbach--napolitaine"]').click();x.$('#choice-extra-a').checked=true;x.$('#modal-ok').click();assert.match(x.$('#modal-error').textContent,/Vérifiez votre choix/);assert.equal(x.w.document.querySelectorAll('.ligne').length,0);x.$('#choice-extra-b').checked=true;x.$('#choice-extra-c').checked=true;x.$('#modal-ok').click();assert.equal(x.w.document.querySelectorAll('.ligne').length,0);x.$('#choice-extra-c').checked=false;x.$('#modal-ok').click();assert.equal(x.w.document.querySelectorAll('.ligne').length,1);const saved=JSON.parse(x.w.localStorage.getItem('ocadre-order')).cart[0];assert.deepEqual(saved.choiceIds,['extra-a','extra-b']);assert.equal(saved.prix,10);}finally{x.dom.window.close();}});
+
+test('La carte en lecture seule utilise le même catalogue API sans panier ni erreur',async()=>{const x=await boot({page:'carte.html'});try{assert.equal(x.w.document.querySelectorAll('.item--lecture').length,77);assert.equal(x.w.document.querySelectorAll('.item__add').length,0);assert.equal(x.w.document.querySelectorAll('[data-favorite]').length,0);assert.ok(x.calls.some(c=>c.url==='/api/menu?restaurantId=forbach'));assert.match(x.$('.item--lecture').textContent,/Napolitaine/);}finally{x.dom.window.close();}});
+
+test('Un favori ouvre la recherche du produit sans ajout automatique',async()=>{const x=await boot({query:'?produit=forbach--reine'});try{assert.equal(x.$('#recherche').value,'Reine');const visible=[...x.w.document.querySelectorAll('.item')].filter(el=>!el.hidden);assert.ok(visible.length);assert.ok(visible.some(el=>el.dataset.id==='forbach--reine'));assert.equal(x.w.document.querySelectorAll('.ligne').length,0);}finally{x.dom.window.close();}});
+
+test('Retry après réponse perdue : même identifiant de commande, aucune PII dans la clé persistée',async()=>{const x=await boot({failOrder:'networkOnce'});try{await add(x);await checkout(x);submit(x);await until(()=>x.$('#checkout-message').textContent.includes('conservé'));const first=x.calls.find(c=>c.url==='/api/orders');assert.ok(first);const stored=x.w.sessionStorage.getItem('ocadre-order-request');assert.ok(stored);assert.equal(stored.includes('rue Test'),false);assert.equal(stored.includes('0612345678'),false);assert.match(x.$('#checkout-message').textContent,/conservé/);submit(x);await until(()=>!x.$('#confirmation').hidden);const posts=x.calls.filter(c=>c.url==='/api/orders');assert.equal(posts.length,2);const a=JSON.parse(posts[0].options.body),b=JSON.parse(posts[1].options.body);assert.match(a.clientRequestId,/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/);assert.equal(a.clientRequestId,b.clientRequestId);assert.equal(x.w.sessionStorage.getItem('ocadre-order-request'),null);}finally{x.dom.window.close();}});
+
+test('Double soumission pendant une requête : un seul POST orders',async()=>{const x=await boot({deferredOrder:true});try{await add(x);await checkout(x);submit(x);submit(x);await until(()=>x.calls.some(c=>c.url==='/api/orders'));assert.equal(x.calls.filter(c=>c.url==='/api/orders').length,1);x.releaseOrder();await until(()=>!x.$('#confirmation').hidden);assert.match(x.$('#confirmation').textContent,/enregistrée/);}finally{x.dom.window.close();}});
+
+test('URL avec encodage invalide : carte utilisable, aucun plantage du moteur',async()=>{const x=await boot({query:'?produit=%ZZ#cat-%ZZ'});try{assert.equal(x.w.document.querySelectorAll('.item').length,77);assert.equal(x.w.document.body.classList.contains('order-ready'),true);}finally{x.dom.window.close();}});
+
+test('Panier persistant corrompu : choix invalides rejetés et prix locaux jamais réutilisés',async()=>{const saved={secteur:'forbach',mode:'emporter',cart:[{id:'forbach--napolitaine',key:'invalid',qty:1,prix:0.01,options:{},choiceIds:{bad:true}},{id:'forbach--arancina-viande',key:'valid',qty:1,prix:0.01,options:{unexpected:'<script>bad()</script>'}}]};const x=await boot({saved});try{assert.equal(x.w.document.querySelectorAll('.ligne').length,1);assert.match(x.$('#panier-total').textContent,/13,80/);assert.equal(x.$('#panier-lignes').textContent.includes('<script>'),false);assert.equal(x.w.document.body.classList.contains('order-ready'),true);}finally{x.dom.window.close();}});
+
+function choose(x,id,checked=true){const el=x.$('#choice-'+id);assert.ok(el,id);el.checked=checked;el.dispatchEvent(new x.w.Event('change',{bubbles:true}));}
+function open(x,id){x.$('[data-secteur="forbach"]').click();x.$('.item__add[data-id="'+id+'"]').click();}
+for(const online of [false,true]){
+ test((online?'API':'Statique')+' : ancien restaurant fermé supprimé des liens et paniers restaurés',async()=>{
+  const saved={secteur:'saint-avold',mode:'emporter',cartRestaurantId:'saint-avold',cart:[{id:'margherita',qty:1,prix:8.5,options:{}}],carts:{'saint-avold':[{id:'margherita',qty:1,prix:8.5,options:{}}]}};
+  const x=await boot({online,saved,query:'?secteur=saint-avold'});try{
+   assert.equal(x.$('[data-secteur="saint-avold"]'),null);assert.equal(x.w.document.querySelectorAll('.sector-pick').length,2);
+   assert.match(x.$('#order-service').textContent,/n’est plus disponible.*Forbach ou Betting/);assert.equal(x.w.document.querySelectorAll('.ligne').length,0);
+   const restored=JSON.parse(x.w.localStorage.getItem('ocadre-order'));assert.equal(restored.secteur,null);assert.equal(restored.carts['saint-avold'],undefined);
+   assert.ok(!x.w.location.search.includes('saint-avold'));assert.ok(!x.calls.some(c=>String(c.url).includes('restaurantId=saint-avold')));assert.ok(!x.calls.some(c=>c.url==='/api/orders'));
+  }finally{x.dom.window.close();}
+ });
+ test((online?'API':'Statique')+' : format et trois familles de suppléments recalculés sans double base',async()=>{
+  const x=await boot({online});try{open(x,'forbach--napolitaine');choose(x,'forbach--napolitaine--extra-viande--jambon');choose(x,'forbach--napolitaine--extra-saumon--saumon');choose(x,'forbach--napolitaine--extra-legume--olives');assert.match(x.$('#modal-price').textContent,/14,00/);
+   choose(x,'forbach--napolitaine--fmt-800-1600-2300--40');assert.match(x.$('#modal-price').textContent,/28,00/);assert.match(x.$('[data-choice-price="forbach--napolitaine--extra-saumon--saumon"]').textContent,/6,00/);
+   choose(x,'forbach--napolitaine--fmt-800-1600-2300--40x60');assert.match(x.$('#modal-price').textContent,/41,00/);choose(x,'forbach--napolitaine--fmt-800-1600-2300--29');assert.match(x.$('#modal-price').textContent,/14,00/);x.$('#modal-ok').click();assert.equal(JSON.parse(x.w.localStorage.getItem('ocadre-order')).cart[0].prix,14);
+  }finally{x.dom.window.close();}
+ });
+ test((online?'API':'Statique')+' : sauce obligatoire, un fromage inclus puis deuxième à 0,50 €',async()=>{
+  const x=await boot({online});try{assert.match(x.$('.item[data-id="forbach--pates-composer"] .item__price').textContent,/dès 10,80/);open(x,'forbach--pates-composer');assert.match(x.$('#modal-price').textContent,/10,80/);assert.match(x.$('#modal-base-price').textContent,/9,80/);
+   choose(x,'forbach--pates-composer--deuxieme-fromage--mozzarella');assert.match(x.$('#modal-price').textContent,/11,30/);choose(x,'forbach--pates-composer--sauce-pates--tomates-basilic',false);x.$('#modal-ok').click();assert.match(x.$('#modal-error').textContent,/Sauce maison/);assert.equal(x.w.document.querySelectorAll('.ligne').length,0);
+   choose(x,'forbach--pates-composer--sauce-pates--scampi');assert.match(x.$('#modal-price').textContent,/15,30/);x.$('#modal-ok').click();assert.equal(JSON.parse(x.w.localStorage.getItem('ocadre-order')).cart[0].prix,15.3);
+  }finally{x.dom.window.close();}
+ });
+ test((online?'API':'Statique')+' : Nutella maxi à 20 €, fruits multiples inclus avec minimum un',async()=>{
+  const x=await boot({online});try{open(x,'forbach--pizza-nutella');assert.match(x.$('#modal-price').textContent,/11,00/);choose(x,'forbach--pizza-nutella--fmt-1100-2000--maxi');choose(x,'forbach--pizza-nutella--fruits-nutella--poire');choose(x,'forbach--pizza-nutella--fruits-nutella--ananas');assert.match(x.$('#modal-price').textContent,/20,00/);
+   for(const fruit of ['banane','poire','ananas'])choose(x,'forbach--pizza-nutella--fruits-nutella--'+fruit,false);x.$('#modal-ok').click();assert.match(x.$('#modal-error').textContent,/Fruits inclus/);choose(x,'forbach--pizza-nutella--fruits-nutella--ananas');x.$('#modal-ok').click();assert.equal(JSON.parse(x.w.localStorage.getItem('ocadre-order')).cart[0].prix,20);
+  }finally{x.dom.window.close();}
+ });
+ test((online?'API':'Statique')+' : panier restauré avec format, extras à jour et anciens produits retirés',async()=>{
+  const saved={secteur:'forbach',mode:'emporter',cart:[{id:'forbach--napolitaine',qty:1,prix:0.01,options:{},choiceIds:['forbach--napolitaine--fmt-800-1600-2300--40x60','forbach--napolitaine--extra-viande--jambon','forbach--napolitaine--extra-saumon--saumon','forbach--napolitaine--extra-legume--olives']},{id:'margherita',qty:1,prix:9,choiceIds:[]},{id:'forbach--reine',qty:1,prix:1,choiceIds:['unknown-choice']} ]};
+  const x=await boot({online,saved});try{assert.equal(x.w.document.querySelectorAll('.ligne').length,1);assert.match(x.$('#panier-total').textContent,/41,00/);assert.equal(JSON.parse(x.w.localStorage.getItem('ocadre-order')).cart[0].prix,41);assert.equal(JSON.parse(x.w.localStorage.getItem('ocadre-order')).cart.length,1);}finally{x.dom.window.close();}
+ });
+ test((online?'API':'Statique')+' : Spéciale quatre ingrédients et Calzone uniquement éligible',async()=>{
+  const x=await boot({online});try{open(x,'forbach--speciale');assert.equal(x.w.document.querySelectorAll('input[name="forbach--speciale--speciale-quatre"]:checked').length,4);choose(x,'forbach--speciale--speciale-quatre--jambon',false);x.$('#modal-ok').click();assert.match(x.$('#modal-error').textContent,/4 ingrédients/);choose(x,'forbach--speciale--speciale-quatre--jambon');choose(x,'forbach--speciale--speciale-quatre--pepperoni');x.$('#modal-ok').click();assert.match(x.$('#modal-error').textContent,/4 ingrédients/);x.$('#modal-close').click();
+   for(const id of ['forbach--bacon','forbach--kansas']){open(x,id);assert.equal(x.$('input[name="'+id+'--calzone"]'),null);assert.equal(x.$('input[name="'+id+'--double-pate"]'),null);assert.equal(x.w.document.querySelectorAll('#modal-options input[name^="'+id+'--fmt-"]').length,1);x.$('#modal-close').click();}
+   open(x,'forbach--napolitaine');choose(x,'forbach--napolitaine--calzone--fermee');assert.match(x.$('#modal-price').textContent,/9,50/);
+  }finally{x.dom.window.close();}
+ });
+}
+
+test('Carte statique complète : neuf familles, 77 photos, prix et toutes les sauces consultables',async()=>{
+ const x=await boot({online:false,page:'carte.html'});try{assert.equal(x.w.document.querySelectorAll('.item--lecture').length,77);assert.equal(x.w.document.querySelectorAll('.item__photo img').length,77);assert.equal(x.w.document.querySelectorAll('.chap').length,9);assert.equal(x.w.document.querySelectorAll('#carte-nav a').length,9);assert.match(x.$('#pates').textContent,/Scampi/);assert.match(x.$('#raviolis').textContent,/Ricotta et épinards/);assert.match(x.$('.menu-photo-note').textContent,/Forbach/);assert.equal(x.$('.item__add'),null);}finally{x.dom.window.close();}
+});
+
+test('Une clé de supplément manquante pour le format choisi bloque l’ajout',async()=>{
+ const cat=structuredClone(catalogue);delete cat.categories[0].products[0].optionGroups.find(g=>g.id.endsWith('--extra-saumon')).choices[0].priceDeltaByFormat['40'];
+ const x=await boot({cat});try{open(x,'forbach--napolitaine');choose(x,'forbach--napolitaine--extra-saumon--saumon');choose(x,'forbach--napolitaine--fmt-800-1600-2300--40');assert.match(x.$('#modal-price').textContent,/format disponible/);x.$('#modal-ok').click();assert.match(x.$('#modal-error').textContent,/saumon/);assert.equal(x.w.document.querySelectorAll('.ligne').length,0);}finally{x.dom.window.close();}
+});
+
+test('Compatibilité des groupes API sans kind, formatKey ou priceDeltaByFormat',async()=>{
+ const cat=structuredClone(catalogue);cat.categories[0].products[0].optionGroups=[{id:'legacy',name:'Pâte',isRequired:true,minChoices:1,maxChoices:1,choices:[{id:'classic',name:'Fine',priceDeltaCents:0,isDefault:true},{id:'thick',name:'Épaisse',priceDeltaCents:100}]}];
+ const x=await boot({cat});try{open(x,'forbach--napolitaine');choose(x,'thick');assert.match(x.$('#modal-price').textContent,/9,00/);x.$('#modal-ok').click();assert.equal(JSON.parse(x.w.localStorage.getItem('ocadre-order')).cart[0].prix,9);}finally{x.dom.window.close();}
+});
+
+test('Compatibilité des anciens choix statiques en string[] et priorité des options produit',async()=>{
+ const menu=structuredClone(original);menu.options.legacy={label:'Pâte',defaut:'Fine',choix:['Fine','Épaisse']};menu.categories[0].options=['missing'];menu.categories[0].items.forEach(p=>{p.options=p.options||[];});menu.categories[0].items[0].options=['legacy'];
+ const x=await boot({online:false,menu});try{open(x,'forbach--napolitaine');choose(x,'forbach--napolitaine--legacy--epaisse');x.$('#modal-ok').click();assert.equal(JSON.parse(x.w.localStorage.getItem('ocadre-order')).cart[0].prix,8);assert.match(x.$('#panier-lignes').textContent,/Épaisse/);}finally{x.dom.window.close();}
+});
+
+test('Les métadonnées API facultatives affichent minimum, numéro et tarifs absolus des formats',async()=>{
+ const cat=structuredClone(catalogue);const p=cat.categories[0].products[0];p.minimumPriceCents=800;p.menuNumber=1;p.halalOnMenu=true;p.priceFormats=[{name:'29 cm',priceCents:800},{name:'40 cm',priceCents:1600},{name:'40 × 60 cm',priceCents:2300}];
+ const x=await boot({cat,page:'carte.html'});try{const card=x.$('.item[data-id="forbach--napolitaine"]');assert.match(card.querySelector('.item__price').textContent,/dès 8,00/);assert.match(card.querySelector('.item__formats').textContent,/40 cm · 16,00/);assert.equal(card.querySelector('.item__number').textContent,'1.');assert.match(card.querySelector('.item__tags').textContent,/Halal/);}finally{x.dom.window.close();}
+});
+
+test('Un prix minimum local incohérent ferme le moteur de commande',async()=>{
+ const menu=structuredClone(original);menu.categories[0].items[0].prix_min_cents=1;const x=await boot({online:false,menu});try{assert.equal(x.w.document.documentElement.classList.contains('order-failed'),true);assert.equal(x.$('.item__add'),null);}finally{x.dom.window.close();}
+});
+
+test('La limite globale de 50 choix bloque les lignes et paniers restaurés trop larges',async()=>{
+ const cat=structuredClone(catalogue);cat.categories[0].products[0].optionGroups=[{id:'many',name:'Extras',isRequired:false,minChoices:0,maxChoices:51,choices:Array.from({length:51},(_,i)=>({id:'extra-'+i,name:'Extra '+i,priceDeltaCents:100}))}];
+ const x=await boot({cat});try{open(x,'forbach--napolitaine');x.w.document.querySelectorAll('#modal-options input').forEach(el=>{el.checked=true;});x.$('#modal-ok').click();assert.match(x.$('#modal-error').textContent,/50 choix maximum/);assert.equal(x.w.document.querySelectorAll('.ligne').length,0);choose(x,'extra-50',false);x.$('#modal-ok').click();assert.equal(x.w.document.querySelectorAll('.ligne').length,1);const valid=JSON.parse(x.w.localStorage.getItem('ocadre-order')).cart[0];assert.equal(valid.choiceIds.length,50);assert.equal(valid.prix,58);}finally{x.dom.window.close();}
+ const saved={secteur:'forbach',mode:'emporter',cart:[{id:'forbach--napolitaine',qty:1,prix:1,choiceIds:Array.from({length:51},(_,i)=>'extra-'+i)}]};const y=await boot({cat,saved});try{assert.equal(y.w.document.querySelectorAll('.ligne').length,0);}finally{y.dom.window.close();}
+});
+
+test('Un produit API destiné à un autre restaurant est refusé avec repli sur la carte locale',async()=>{
+ const cat=structuredClone(catalogue);cat.categories[0].products[0].restaurantIds=['merlebach'];const x=await boot({cat});try{assert.equal(x.w.document.querySelectorAll('.item').length,77);assert.match(x.$('#order-service').textContent,/momentanément indisponible/);assert.ok(x.$('.item[data-id="forbach--napolitaine"]'));assert.equal(x.calls.filter(c=>c.url==='/api/orders').length,0);}finally{x.dom.window.close();}
+});
+
+test('Un lien de favori Forbach sélectionne sa carte même si le dernier secteur était ailleurs',async()=>{
+ const saved={secteur:'merlebach',mode:'emporter',cart:[]};const x=await boot({saved,query:'?produit=forbach--reine'});try{assert.equal(x.w.document.querySelectorAll('.item').length,77);assert.equal(x.$('[data-secteur="forbach"]').getAttribute('aria-pressed'),'true');assert.equal(x.$('#recherche').value,'Reine');}finally{x.dom.window.close();}
+});
+
+for(const online of [false,true]){
+ test((online?'API':'Statique')+' : changer de restaurant sépare les cartes et conserve chaque panier',async()=>{
+  const x=await boot({online});try{await add(x,1);assert.equal(x.w.document.querySelectorAll('.item').length,77);assert.equal(JSON.parse(x.w.localStorage.getItem('ocadre-order')).cart[0].id,'forbach--napolitaine');
+   x.$('[data-secteur="merlebach"]').click();await settle();assert.equal(x.w.document.querySelectorAll('.item').length,44);assert.equal(x.$('.item[data-id="forbach--napolitaine"]'),null);assert.equal(x.w.document.querySelectorAll('.ligne').length,0);assert.ok(x.$('.item[data-id="margherita"]'));assert.match(x.$('.item[data-id="margherita"] .item__price').textContent,/8,50/);
+   x.$('.item__add[data-id="margherita"]').click();x.$('#modal-ok').click();assert.equal(JSON.parse(x.w.localStorage.getItem('ocadre-order')).cart[0].id,'margherita');
+   assert.equal(x.$('[data-secteur="saint-avold"]'),null);
+   x.$('[data-secteur="forbach"]').click();await settle();assert.equal(x.w.document.querySelectorAll('.item').length,77);assert.equal(x.w.document.querySelectorAll('.ligne').length,1);assert.match(x.$('#panier-lignes').textContent,/Napolitaine/);assert.equal(JSON.parse(x.w.localStorage.getItem('ocadre-order')).cart[0].prix,10);
+   x.$('[data-secteur="merlebach"]').click();await settle();assert.equal(x.w.document.querySelectorAll('.ligne').length,1);assert.match(x.$('#panier-lignes').textContent,/Margherita/);
+   if(online){assert.ok(x.calls.some(c=>c.url==='/api/menu?restaurantId=merlebach'));assert.ok(!x.calls.some(c=>c.url==='/api/menu?restaurantId=saint-avold'));}
+  }finally{x.dom.window.close();}
+ });
+ test((online?'API':'Statique')+' : le sélecteur de carte affiche les 44 produits des autres restaurants',async()=>{
+  const x=await boot({online,page:'carte.html'});try{const select=x.$('#carte-restaurant');select.value='merlebach';select.dispatchEvent(new x.w.Event('change',{bubbles:true}));await settle();assert.equal(x.w.document.querySelectorAll('.item--lecture').length,44);assert.equal(x.$('#viandes').hidden,true);assert.match(x.$('[data-menu-overview]').textContent,/8 familles · 44 choix · Betting/);assert.match(x.$('#carte-h1').textContent,/16 pizzas, 4/);assert.match(x.$('[data-menu-intro]').textContent,/uniquement à Forbach/);assert.ok(x.$('#pizzas .more').href.includes('secteur=merlebach'));assert.equal(x.$('.item[data-id="forbach--napolitaine"]'),null);
+  }finally{x.dom.window.close();}
+ });
+ test((online?'API':'Statique')+' : restauration du secteur choisi, rejet des produits Forbach dans le panier voisin',async()=>{
+  const saved={secteur:'merlebach',mode:'emporter',cartRestaurantId:'merlebach',cart:[{id:'forbach--napolitaine',qty:1,prix:1,choiceIds:['forbach--napolitaine--fmt-800-1600-2300--29']},{id:'arancinis',qty:1,prix:1,options:{}}]};
+  const x=await boot({online,saved});try{assert.equal(x.w.document.querySelectorAll('.item').length,44);assert.equal(x.w.document.querySelectorAll('.ligne').length,1);assert.equal(JSON.parse(x.w.localStorage.getItem('ocadre-order')).cart[0].id,'arancinis');assert.equal(x.$('[data-secteur="merlebach"]').getAttribute('aria-pressed'),'true');}finally{x.dom.window.close();}
+ });
+}
+
+

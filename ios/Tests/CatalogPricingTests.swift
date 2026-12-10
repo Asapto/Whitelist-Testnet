@@ -1,0 +1,182 @@
+import XCTest
+import SwiftData
+@testable import OcadreIos
+
+/// Synthetic fixtures verify pricing rules; the application menu is supplied by the API.
+@MainActor
+final class CatalogPricingTests: XCTestCase {
+    private func choice(_ id: String, delta: Double = 0, format: String? = nil,
+                        prices: [String: Int]? = nil) -> OptionChoiceDto {
+        OptionChoiceDto(id: id, name: id, priceDeltaCents: delta, isDefault: false, sortOrder: 0,
+                        formatKey: format, priceDeltaByFormat: prices)
+    }
+
+    private func group(_ id: String, minimum: Double = 0, maximum: Double = 1,
+                       kind: String? = nil, choices: [OptionChoiceDto]) -> OptionGroupDto {
+        OptionGroupDto(id: id, name: id, isRequired: minimum > 0, minChoices: minimum, maxChoices: maximum,
+                       sortOrder: 0, choices: choices, kind: kind)
+    }
+
+    private func product(base: Double = 1_000, groups: [OptionGroupDto] = []) -> ProductDto {
+        ProductDto(id: "fixture", categoryId: "fixture", name: "Fixture", description: "",
+                   ingredients: [], allergens: [], basePriceCents: base, imageUrl: nil,
+                   isFeatured: false, isAvailable: true, sortOrder: 0, optionGroups: groups)
+    }
+
+    private var formats: OptionGroupDto {
+        group("format", minimum: 1, kind: "format", choices: [
+            choice("small", format: "29"), choice("large", delta: 500, format: "40"),
+            choice("rectangle", delta: 1_000, format: "40x60")
+        ])
+    }
+
+    func testFormatMapReplacesFixedDeltaAndRepricesWhenFormatChanges() throws {
+        let supplement = group("extra", choices: [choice("meat", delta: 999, prices: ["29": 200, "40": 400, "40x60": 600])])
+        let dish = product(groups: [formats, supplement])
+        XCTAssertEqual(try CatalogPricing.quote(product: dish, choiceIDs: ["small", "meat"]).unitPriceCents, 1_200)
+        let large = try CatalogPricing.quote(product: dish, choiceIDs: ["large", "meat"])
+        XCTAssertEqual(large.unitPriceCents, 1_900)
+        XCTAssertEqual(large.choices.first(where: { $0.choiceId == "meat" })?.priceDeltaCents, 400)
+        XCTAssertEqual(try CatalogPricing.quote(product: dish, choiceIDs: ["rectangle", "meat"]).unitPriceCents, 2_600)
+    }
+
+    func testMissingFormatAndMissingMapKeyNeverFallBackToFixedPrice() throws {
+        let supplement = choice("extra", delta: 200, prices: ["29": 200])
+        XCTAssertThrowsError(try CatalogPricing.effectiveChoicePrice(supplement, selectedFormat: nil))
+        XCTAssertThrowsError(try CatalogPricing.effectiveChoicePrice(supplement, selectedFormat: "40"))
+        XCTAssertThrowsError(try CatalogPricing.quote(product: product(groups: [formats]), choiceIDs: ["small", "large"]))
+    }
+
+    func testSauceIsRequiredOneCheeseIncludedAndSecondCheeseCostsFifty() throws {
+        let dish = product(base: 980, groups: [
+            group("shape", minimum: 1, choices: [choice("shape-one")]),
+            group("sauce", minimum: 1, choices: [choice("simple", delta: 100), choice("premium", delta: 500)]),
+            group("cheese-included", minimum: 1, choices: [choice("first-mozzarella")]),
+            group("second-cheese", choices: [choice("second-mozzarella", delta: 50)])
+        ])
+        XCTAssertEqual(CatalogPricing.minimumQuote(product: dish)?.unitPriceCents, 1_080)
+        XCTAssertEqual(try CatalogPricing.quote(product: dish, choiceIDs: ["shape-one", "simple", "first-mozzarella"]).unitPriceCents, 1_080)
+        XCTAssertEqual(try CatalogPricing.quote(product: dish, choiceIDs: ["shape-one", "premium", "first-mozzarella", "second-mozzarella"]).unitPriceCents, 1_530)
+        XCTAssertThrowsError(try CatalogPricing.quote(product: dish, choiceIDs: ["shape-one", "first-mozzarella"]))
+        XCTAssertThrowsError(try CatalogPricing.quote(product: dish, choiceIDs: ["shape-one", "simple"]))
+    }
+
+    func testNutellaFormatAddsNineHundredAndAllowsOneToThreeFruits() throws {
+        let dish = product(base: 1_100, groups: [
+            group("format", minimum: 1, kind: "format", choices: [choice("normal", format: "normale"), choice("maxi", delta: 900, format: "maxi")]),
+            group("fruits", minimum: 1, maximum: 3, choices: [choice("banana"), choice("strawberry"), choice("pineapple")])
+        ])
+        XCTAssertEqual(try CatalogPricing.quote(product: dish, choiceIDs: ["maxi", "banana", "strawberry", "pineapple"]).unitPriceCents, 2_000)
+        XCTAssertThrowsError(try CatalogPricing.quote(product: dish, choiceIDs: ["normal"]))
+    }
+
+    func testOnlyCatalogueCalzoneAndExactlyFourSpecialIngredientsAreAccepted() throws {
+        XCTAssertThrowsError(try CatalogPricing.quote(product: product(groups: [formats]), choiceIDs: ["small", "calzone"]))
+        let eligible = product(groups: [formats, group("preparation", choices: [choice("calzone", delta: 150)])])
+        XCTAssertEqual(try CatalogPricing.quote(product: eligible, choiceIDs: ["small", "calzone"]).unitPriceCents, 1_150)
+        let special = product(groups: [group("ingredients", minimum: 4, maximum: 4, choices: [choice("a"), choice("b"), choice("c"), choice("d"), choice("e")])])
+        XCTAssertNoThrow(try CatalogPricing.quote(product: special, choiceIDs: ["a", "b", "c", "d"]))
+        XCTAssertThrowsError(try CatalogPricing.quote(product: special, choiceIDs: ["a", "b", "c"]))
+        XCTAssertThrowsError(try CatalogPricing.quote(product: special, choiceIDs: ["a", "b", "c", "d", "e"]))
+    }
+
+    func testInvalidPricesDuplicateAndUnknownChoicesAreRejected() throws {
+        XCTAssertThrowsError(try CatalogPricing.quote(product: product(base: 10.5), choiceIDs: []))
+        XCTAssertThrowsError(try CatalogPricing.quote(product: product(base: -.infinity), choiceIDs: []))
+        XCTAssertThrowsError(try CatalogPricing.quote(product: product(groups: [formats]), choiceIDs: ["small", "small"]))
+        XCTAssertThrowsError(try CatalogPricing.quote(product: product(groups: [formats]), choiceIDs: ["removed"]))
+        let oldAPI = product(groups: [group("legacy", choices: [choice("legacy-choice", delta: 50)])])
+        let decoded = try JSONDecoder().decode(ProductDto.self, from: JSONEncoder().encode(oldAPI))
+        XCTAssertNil(decoded.optionGroups.first?.kind)
+        XCTAssertEqual(try CatalogPricing.quote(product: decoded, choiceIDs: ["legacy-choice"]).unitPriceCents, 1_050)
+    }
+
+    func testUpToFiftyDistinctChoicesPerLineAreSupported() throws {
+        let choices = (1...51).map { choice("choice-\($0)") }
+        let dish = product(groups: [group("extras", maximum: 51, choices: choices)])
+        XCTAssertNoThrow(try CatalogPricing.quote(product: dish, choiceIDs: Array(choices.prefix(50)).map(\.id)))
+        XCTAssertThrowsError(try CatalogPricing.quote(product: dish, choiceIDs: choices.map(\.id)))
+    }
+
+    func testStoredCartsAreRepricedAndRemovedChoicesOrProductsBlockCheckout() throws {
+        let configuration = ModelConfiguration(isStoredInMemoryOnly: true)
+        let container = try ModelContainer(for: CartItem.self, configurations: configuration)
+        let context = ModelContext(container)
+        let dish = product(groups: [formats, group("extra", choices: [choice("extra-meat", prices: ["29": 200, "40": 400])])])
+        let current = CartItem(restaurantId: "one", productId: dish.id, productName: "Old name", imageUrl: nil,
+                               basePriceCents: 1, choices: [
+                                CartChoice(choiceId: "large", groupName: "Old", name: "Old", priceDeltaCents: 0),
+                                CartChoice(choiceId: "extra-meat", groupName: "Old", name: "Old", priceDeltaCents: 1)
+                               ], quantity: 2)
+        let unknown = CartItem(restaurantId: "two", productId: dish.id, productName: "Old", imageUrl: nil,
+                               basePriceCents: 1, choices: [CartChoice(choiceId: "removed", groupName: "Old", name: "Old", priceDeltaCents: 1)], quantity: 1)
+        let removed = CartItem(restaurantId: "two", productId: "retired", productName: "Removed", imageUrl: nil,
+                               basePriceCents: 1, choices: [], quantity: 1)
+        let corrupted = CartItem(restaurantId: "two", productId: dish.id, productName: "Corrupted", imageUrl: nil,
+                                 basePriceCents: 1, choices: [], quantity: 1)
+        corrupted.choicesData = Data([0])
+        context.insert(current); context.insert(unknown); context.insert(removed); context.insert(corrupted)
+        let model = AppModel()
+        let categories = [CategoryDto(id: "fixture", slug: "fixture", name: "Fixture", description: nil, sortOrder: 0, products: [dish])]
+        XCTAssertFalse(model.isCartItemValidated(current))
+        model.selectRestaurant("two")
+        XCTAssertTrue(model.acceptCatalogue(categories, restaurantId: "two"))
+        model.selectRestaurant("one")
+        XCTAssertTrue(model.acceptCatalogue(categories, restaurantId: "one"))
+        model.revalidateCart(context: context)
+        XCTAssertEqual(current.unitPriceCents, 1_900)
+        XCTAssertEqual(current.lineTotalCents, 3_800)
+        XCTAssertTrue(model.isCartItemValidated(current))
+        XCTAssertFalse(model.isCartItemValidated(unknown))
+        XCTAssertFalse(model.isCartItemValidated(removed))
+        XCTAssertFalse(model.isCartItemValidated(corrupted))
+        XCTAssertNotNil(model.cartValidationErrors[unknown.id])
+        XCTAssertNotNil(model.cartValidationErrors[removed.id])
+    }
+
+    func testRestaurantChangeClearsMenuRejectsLateResponsesAndValidatesEachCartSeparately() throws {
+        let configuration = ModelConfiguration(isStoredInMemoryOnly: true)
+        let container = try ModelContainer(for: CartItem.self, configurations: configuration)
+        let context = ModelContext(container)
+        var forbachDish = product(base: 1_000)
+        forbachDish.id = "forbach--fixture"
+        let otherDish = product(base: 700)
+        let forbachMenu = [CategoryDto(id: "forbach", slug: "forbach", name: "Forbach", description: nil, sortOrder: 0, products: [forbachDish])]
+        let otherMenu = [CategoryDto(id: "other", slug: "other", name: "Other", description: nil, sortOrder: 0, products: [otherDish])]
+        let forbachLine = CartItem(restaurantId: "forbach", productId: forbachDish.id, productName: "Forbach", imageUrl: nil, basePriceCents: 1, choices: [], quantity: 1)
+        let otherLine = CartItem(restaurantId: "other", productId: otherDish.id, productName: "Other", imageUrl: nil, basePriceCents: 1, choices: [], quantity: 1)
+        let crossRestaurantLine = CartItem(restaurantId: "other", productId: forbachDish.id, productName: "Wrong restaurant", imageUrl: nil, basePriceCents: 1, choices: [], quantity: 1)
+        let legacyForbachLine = CartItem(restaurantId: "forbach", productId: otherDish.id, productName: "Old Forbach menu", imageUrl: nil, basePriceCents: 1, choices: [], quantity: 1)
+        for line in [forbachLine, otherLine, crossRestaurantLine, legacyForbachLine] { context.insert(line) }
+        let model = AppModel()
+        model.selectRestaurant("forbach")
+        XCTAssertTrue(model.acceptCatalogue(forbachMenu, restaurantId: "forbach"))
+        model.selectRestaurant("other")
+        XCTAssertTrue(model.menu.isEmpty)
+        XCTAssertFalse(model.hasCurrentCatalogue(for: "other"))
+        XCTAssertFalse(model.acceptCatalogue(forbachMenu, restaurantId: "forbach"))
+        XCTAssertTrue(model.menu.isEmpty)
+        XCTAssertTrue(model.acceptCatalogue(otherMenu, restaurantId: "other"))
+        model.revalidateCart(context: context)
+        XCTAssertEqual(model.products.map(\.id), [otherDish.id])
+        XCTAssertTrue(model.isCartItemValidated(forbachLine))
+        XCTAssertTrue(model.isCartItemValidated(otherLine))
+        XCTAssertEqual(forbachLine.unitPriceCents, 1_000)
+        XCTAssertEqual(otherLine.unitPriceCents, 700)
+        XCTAssertFalse(model.isCartItemValidated(crossRestaurantLine))
+        XCTAssertFalse(model.isCartItemValidated(legacyForbachLine))
+        model.selectRestaurant("forbach")
+        XCTAssertTrue(model.menu.isEmpty)
+        XCTAssertFalse(model.isCartItemValidated(forbachLine))
+        XCTAssertFalse(model.acceptCatalogue(otherMenu, restaurantId: "other"))
+        XCTAssertTrue(model.acceptCatalogue(forbachMenu, restaurantId: "forbach"))
+    }
+
+    func testBundledPhotosDoNotCollideForSameSlugAcrossCatalogues() {
+        XCTAssertEqual(ProductPhotos.asset(for: "forbach--reine", url: nil), "Dish_forbach__reine")
+        XCTAssertEqual(ProductPhotos.asset(for: "reine", url: nil), "Dish_reine")
+        XCTAssertEqual(ProductPhotos.asset(for: nil, url: "https://example.test/assets/img/plats/forbach/reine.jpg"), "Dish_forbach__reine")
+        XCTAssertEqual(ProductPhotos.asset(for: nil, url: "assets/img/plats/reine.jpg"), "Dish_reine")
+        XCTAssertNil(ProductPhotos.asset(for: nil, url: "assets/img/plats/other/reine.jpg"))
+    }
+}

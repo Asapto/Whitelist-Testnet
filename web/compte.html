@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Mon compte · O’Cadre</title>
+  <meta name="description" content="Vos favoris, adresses et commandes O’Cadre, au même endroit.">
+  <link rel="canonical" href="https://ocadre.com/compte.html">
+  <meta name="theme-color" content="#241a18">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Mon compte · O’Cadre">
+  <meta property="og:description" content="Vos favoris, adresses et commandes O’Cadre, au même endroit.">
+  <meta property="og:image" content="https://ocadre.com/assets/img/hero.jpg">
+  <meta property="og:locale" content="fr_FR">
+  <link rel="icon" type="image/png" sizes="32x32" href="assets/img/favicon-moderne-32.png">
+  <link rel="apple-touch-icon" href="assets/img/apple-touch-icon-moderne.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Mona+Sans:wdth,wght@75..125,200..900&amp;family=Playfair+Display:wght@400..600&amp;display=swap"><!-- une seule requête (Mona Sans + Playfair Display), jamais bloquante : si Google Fonts tarde, la page s’affiche avec les polices de repli calées -->
+  <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Mona+Sans:wdth,wght@75..125,200..900&amp;family=Playfair+Display:wght@400..600&amp;display=swap"></noscript>
+  <script src="assets/js/boot-38ab89d27e1f.js"></script><!-- html.js : le JS tourne (bouton de menu). Si main.js ne confirme pas (js-ok) en 3 s, la classe est retirée et le lien « Menu » revient. html.rideau-on : rideau de chargement, une fois par session, jamais en mouvement réduit -->
+  <link rel="stylesheet" href="assets/css/ocadre.css">
+  <link rel="stylesheet" href="assets/css/fusion.css">
+  <link rel="stylesheet" href="assets/css/account.css">
+<script src="assets/js/browser-guards.js"></script>
+  <link rel="stylesheet" href="assets/css/ambiance.css">
+</head>
+<body class="v5 page-compte">
+<div class="rideau" aria-hidden="true"><i class="rideau__carre"></i><span class="rideau__mot">Cadrage en cours</span></div>
+<a class="skip-link" href="#main">Aller au contenu</a>
+<header class="entete">
+  <a class="entete__marque" href="index.html" aria-label="O’Cadre, pizzas et pâtes&nbsp;: accueil"><img src="assets/img/logo-transparent.png" alt="O’Cadre pizzas &amp; pâtes" width="945" height="416"></a>
+  <div class="entete__actes">
+    <a class="btn btn--primary" href="commander.html">Commander</a>
+    <a class="btn btn--paper entete__repli" href="#pied">Menu</a>
+    <button class="btn entete__menu" type="button" aria-expanded="false" aria-controls="menu" aria-label="Ouvrir le menu"><i></i><i></i></button>
+  </div>
+</header>
+<nav class="menu" id="menu" aria-label="Navigation principale">
+  <div class="contours" data-contours aria-hidden="true"></div>
+  <div class="menu__corps">
+    <ul class="menu__liens">
+      <li><a href="index.html" style="--i:0">Accueil</a></li>
+      <li><a href="carte.html" style="--i:1">La carte</a></li>
+      <li><a href="commander.html" style="--i:2">Commander</a></li>
+      <li><a href="index.html#restaurants" style="--i:3">Nos restaurants</a></li>
+      <li><a href="avis.html" style="--i:4">Avis</a></li>
+      <li><a href="contact.html" style="--i:5">Événements &amp; contact</a></li>
+      <li><a href="livraison.html" style="--i:6">Livraison</a></li>
+      <li><a href="compte.html" style="--i:7" aria-current="page">Mon compte</a></li>
+    </ul>
+    <figure class="tirage tirage--gris menu__photo"><figcaption class="micro">La carrée, vue de dessus</figcaption><img src="assets/img/cadres/carree-dessus.jpg" alt="" width="380" height="380" loading="lazy"></figure>
+  </div>
+  <div class="menu__bas">
+    <div class="menu__appels">
+      <a href="tel:+33387875432"><span>Forbach</span><b>03&nbsp;87&nbsp;87&nbsp;54&nbsp;32</b></a>
+      <a href="tel:+33387006662"><span>Betting</span><b>03&nbsp;87&nbsp;00&nbsp;66&nbsp;62</b></a>
+    </div>
+    <p class="micro menu__horaires">11&#8239;h&#8239;30&nbsp;–&nbsp;14&#8239;h et 17&#8239;h&#8239;30&nbsp;–&nbsp;22&#8239;h · fermé le dimanche midi, et le samedi midi à Betting</p>
+  </div>
+</nav>
+<main id="main">
+  <section class="sec sec--tete sec--arc account-hero">
+    <div class="contours" data-contours aria-hidden="true"></div><div class="wrap">
+    <p class="label">Mon compte</p>
+    <h1>Votre espace.<br><em>Tout O’Cadre.</em></h1>
+    <p>Vos plats favoris, vos adresses et vos commandes. Ici comme dans l'application.</p>
+  </div></section>
+  <section class="sec sec--creme sec--sous-arc account-content"><div class="wrap account-wrap">
+    <div id="account-message" class="account-message" role="status" aria-live="polite"></div>
+    <noscript><p class="account-empty">Activez JavaScript pour accéder à votre compte. Vous pouvez aussi <a href="contact.html">contacter votre restaurant</a>.</p></noscript>
+    <section id="account-auth" class="account-auth" aria-labelledby="auth-title">
+      <div class="account-auth__image"><p class="micro">Votre table chez O’Cadre</p><figure class="objet account-auth__photo"><img src="assets/img/cadres/carree-dessus.jpg" alt="Pizza carrée O’Cadre vue de dessus" width="380" height="380"></figure><p class="account-auth__devise">Le plaisir.<br><span class="serif">Au carré.</span></p></div>
+      <div class="account-auth__form">
+        <div class="account-switch" role="group" aria-label="Accès au compte">
+          <button type="button" data-auth-mode="login" aria-pressed="true">Se connecter</button>
+          <button type="button" data-auth-mode="signup" aria-pressed="false">Créer un compte</button>
+        </div>
+        <h2 id="auth-title">Bon retour.</h2>
+        <form id="auth-form">
+          <div class="field" id="auth-name-field" hidden><label for="auth-name">Prénom et nom</label><input id="auth-name" name="name" autocomplete="name" maxlength="120"></div>
+          <div class="field"><label for="auth-email">Adresse e-mail</label><input id="auth-email" name="email" type="email" autocomplete="email" required maxlength="254"></div>
+          <div class="field"><label for="auth-password">Mot de passe</label><input id="auth-password" name="password" type="password" autocomplete="current-password" required aria-describedby="password-help"><small id="password-help" hidden>Au moins 8 caractères.</small></div>
+          <button class="btn btn--primary" id="auth-submit" type="submit">Se connecter</button>
+        </form>
+        <p class="account-small">Votre session sécurisée est partagée entre les onglets et expire après deux heures. Déconnectez-vous sur un appareil partagé. Votre compte permet d’enregistrer vos favoris et de suivre vos commandes. <a href="mentions-legales.html#confidentialite">Confidentialité</a></p>
+        <p class="account-small"><a href="commander.html">Consulter la carte et commander</a></p>
+      </div>
+    </section>
+    <div id="account-dashboard" hidden>
+      <div class="account-heading"><div><h2 id="account-greeting">Mon compte</h2><p id="account-email"></p></div><button type="button" class="btn btn--outline btn--sm" id="account-logout">Se déconnecter</button></div>
+      <p id="account-return" hidden><a class="btn btn--primary" href="commander.html">Reprendre ma commande</a></p>
+      <p class="account-message" id="account-prices" hidden>Carte et tarifs indicatifs, en cours de validation par le restaurant.</p>
+      <nav class="account-nav" aria-label="Votre compte">
+        <button type="button" data-panel="orders" aria-pressed="true">Mes commandes</button>
+        <button type="button" data-panel="favorites" aria-pressed="false">Mes favoris</button>
+        <button type="button" data-panel="addresses" aria-pressed="false">Mes adresses</button>
+        <button type="button" data-panel="profile" aria-pressed="false">Mon profil</button>
+      </nav>
+      <section class="account-panel" id="panel-orders" aria-labelledby="orders-title">
+        <div class="account-tools"><h3 id="orders-title">Mes commandes</h3><button class="btn btn--outline btn--sm" type="button" id="orders-refresh">Actualiser</button></div>
+        <div id="orders-list" class="account-grid"></div>
+      </section>
+      <section class="account-panel" id="panel-favorites" aria-labelledby="favorites-title" hidden>
+        <div class="account-tools"><h3 id="favorites-title">Mes favoris</h3><button type="button" class="btn btn--outline btn--sm" id="favorites-browse" aria-pressed="false">Ajouter des favoris</button></div>
+        <div class="field account-search" id="favorite-search-field" hidden><label for="favorite-search">Rechercher dans la carte</label><input id="favorite-search" type="search" placeholder="Pizza, pâtes, dessert…"></div>
+        <div id="favorites-list" class="account-grid"></div>
+      </section>
+      <section class="account-panel" id="panel-addresses" aria-labelledby="addresses-title" hidden>
+        <div class="account-tools"><h3 id="addresses-title">Mes adresses</h3><button class="btn btn--primary btn--sm" type="button" id="address-new">Ajouter une adresse</button></div>
+        <div id="addresses-list" class="account-grid"></div>
+      </section>
+      <section class="account-panel" id="panel-profile" aria-labelledby="profile-title" hidden>
+        <h3 id="profile-title">Mon profil</h3>
+        <form id="profile-form" class="form-grid account-profile">
+          <div class="field field--full"><label for="profile-name">Prénom et nom</label><input id="profile-name" name="name" autocomplete="name" required maxlength="120"></div>
+          <div class="field field--full"><label for="profile-phone">Téléphone</label><input id="profile-phone" name="phone" type="tel" autocomplete="tel" placeholder="06 12 34 56 78" pattern="(\+33|0)[1-9](\s?[0-9]{2}){4}"></div>
+          <button type="submit" class="btn btn--primary">Enregistrer</button>
+        </form>
+      </section>
+    </div>
+  </div></section>
+</main>
+<dialog id="order-dialog" class="account-dialog" aria-labelledby="order-dialog-title">
+  <div class="account-dialog__head"><h2 id="order-dialog-title">Ma commande</h2><button class="account-close" type="button" data-close-dialog="order-dialog" aria-label="Fermer le détail de la commande">×</button></div>
+  <div class="account-dialog__body" id="order-detail"></div>
+</dialog>
+<dialog id="address-dialog" class="account-dialog" aria-labelledby="address-dialog-title">
+  <div class="account-dialog__head"><h2 id="address-dialog-title">Ajouter une adresse</h2><button class="account-close" type="button" data-close-dialog="address-dialog" aria-label="Fermer le formulaire d'adresse">×</button></div>
+  <div class="account-dialog__body">
+    <div id="address-message" class="account-message" role="status" aria-live="polite"></div>
+    <form id="address-form" class="form-grid">
+      <div class="field field--full"><label for="address-label">Nom de l'adresse</label><input id="address-label" name="label" required placeholder="Maison, travail…" maxlength="80"></div>
+      <div class="field field--full"><label for="address-street">Numéro et rue</label><input id="address-street" name="street" required autocomplete="street-address" maxlength="250"></div>
+      <div class="field"><label for="address-postal">Code postal</label><input id="address-postal" name="postalCode" inputmode="numeric" autocomplete="postal-code" pattern="[0-9]{5}" maxlength="5" required></div>
+      <div class="field"><label for="address-city">Ville</label><input id="address-city" name="city" autocomplete="address-level2" required maxlength="100"></div>
+      <div class="field field--full"><label for="address-instructions">Indications de livraison (facultatif)</label><textarea id="address-instructions" name="instructions" rows="3" maxlength="300" placeholder="Bâtiment, étage, interphone…"></textarea></div>
+      <div class="field field--full field--check"><input id="address-default" name="isDefault" type="checkbox"><label for="address-default">Utiliser cette adresse par défaut</label></div>
+      <div class="account-actions field--full"><button class="btn btn--primary" type="submit">Enregistrer l'adresse</button><button class="btn btn--outline" type="button" data-close-dialog="address-dialog">Annuler</button></div>
+    </form>
+  </div>
+</dialog>
+<footer class="pied" id="pied">
+  <div class="pied__carte">
+    <div class="contours" data-contours aria-hidden="true"></div>
+    <p class="impact pied__devise">Goûtez <span class="serif">la différence.</span></p>
+    <nav class="pied__col pied__col--pages" aria-label="Pages du site">
+      <p class="micro">Pages</p>
+      <ul class="pied__liens">
+        <li><a href="index.html">Accueil</a></li>
+        <li><a href="carte.html">La carte</a></li>
+        <li><a href="index.html#restaurants">Nos restaurants</a></li>
+        <li><a href="avis.html">Les avis</a></li>
+        <li><a href="contact.html">Événements &amp; contact</a></li>
+        <li><a href="compte.html" aria-current="page">Mon compte</a></li>
+        <li><a class="pied__fort" href="commander.html">Commander en ligne</a></li>
+      </ul>
+    </nav>
+    <figure class="objet pied__objet"><img src="assets/img/cadres/carree-dessus.jpg" alt="Une carrée O’Cadre vue de dessus" width="380" height="380" loading="lazy"></figure>
+    <div class="pied__col pied__col--appel">
+      <p class="micro">Appeler</p>
+      <ul class="pied__liens">
+        <li class="pied__lieu"><span class="micro micro--fort">Forbach</span><a class="tel" href="tel:+33387875432">03&nbsp;87&nbsp;87&nbsp;54&nbsp;32</a><span class="micro">40 rue Nationale, 57600 Forbach</span></li>
+        <li class="pied__lieu"><span class="micro micro--fort">Betting</span><a class="tel" href="tel:+33387006662">03&nbsp;87&nbsp;00&nbsp;66&nbsp;62</a><span class="micro">34 rue Nationale, 57800 Betting</span></li>
+      </ul>
+      <p class="pied__horaires">11&#8239;h&#8239;30&nbsp;–&nbsp;14&#8239;h et 17&#8239;h&#8239;30&nbsp;–&nbsp;22&#8239;h · fermé le dimanche midi, et le samedi midi à Betting · jours fériés&nbsp;: ouvert le soir</p>
+    </div>
+    <div class="pied__devis">
+      <p class="citation">Banquet, repas d’affaires, comité d’entreprise ou apéritif festif&#8239;? Pour chaque événement, O’Cadre vous propose ses solutions.</p>
+      <a class="btn btn--primary" href="contact.html">Demander un devis <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+    </div>
+    <div class="defile">
+      <ul class="defile__piste">
+        <li>Pizzas carrées</li>
+        <li>Flamms</li>
+        <li>Pâtes fraîches</li>
+        <li>Raviolis maison</li>
+        <li>Fait maison</li>
+        <li>Depuis 2008</li>
+        <li>Pâte fine ou épaisse</li>
+        <li>Desserts maison</li>
+      </ul>
+      <ul class="defile__piste" aria-hidden="true">
+        <li>Pizzas carrées</li>
+        <li>Flamms</li>
+        <li>Pâtes fraîches</li>
+        <li>Raviolis maison</li>
+        <li>Fait maison</li>
+        <li>Depuis 2008</li>
+        <li>Pâte fine ou épaisse</li>
+        <li>Desserts maison</li>
+      </ul>
+    </div>
+  </div>
+  <div class="pied__legal">
+    <p>Restaurants pizzerias depuis 2008 en Moselle&#8209;Est · © <span data-year>2026</span> O’Cadre SARL · Forbach, Betting</p>
+    <ul>
+      <li><a href="mentions-legales.html">Mentions légales</a></li>
+      <li><a href="mentions-legales.html#confidentialite">Confidentialité</a></li>
+      <li><a href="https://www.facebook.com/Ocadre-210727185610210/" target="_blank" rel="noopener">Facebook</a></li>
+    </ul>
+  </div>
+</footer>
+<div class="barre">
+  <a class="btn btn--primary" href="commander.html">Commander en ligne <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+  <a class="btn btn--ghost" href="index.html#restaurants" data-calls aria-label="Appeler&nbsp;: choisir le restaurant"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6.2 6.2l1.3-1.3a2 2 0 0 1 2.1-.5c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z"/></svg></a>
+</div>
+<div class="note" role="dialog" aria-label="Information sur vos données">
+  <p>Ni publicité ni mesure d’audience ici. Le site charge des polices Google Fonts et garde votre panier sur votre appareil. <a href="mentions-legales.html#confidentialite">En savoir plus</a></p>
+  <button class="btn btn--paper btn--sm" type="button">J’ai compris</button>
+</div>
+<script src="assets/js/config.js" defer></script>
+<script src="assets/js/api.js" defer></script>
+<script src="assets/js/account.js" defer></script>
+<script src="assets/js/main.js" defer></script>
+<script src="assets/js/fx.js" defer></script><!-- optionnel : âge calculé, révélations, parallaxe, contours carrés. Sans lui, la page est entière et immobile -->
+<script src="assets/js/ambiance.js" defer></script>
+</body>
+</html>
