@@ -805,9 +805,11 @@ test('Réponses b21 à b26 : carte bancaire en livraison, « Penne Rigate », sa
     'message-b25': 'b25 la rustico a la même composition dans les deux restaurants',
     'message-b26': 'b26 le prix des pâtes est 9,80 € + la sauce',
     'message-b27': 'b27 le premier fromage est compris dans le prix',
+    'message-b28': "b28 les raviolis c'est 10,80 € + la sauce  et non mi bad le premier fromage n'est pas compris",
+    'message-b28-correction': 'my bad lepremier gratuit',
   };
   for (const [id, text] of Object.entries(received)) { const message = answers.messages.find(entry => entry.id === id); assert.equal(message.texte, text, id); assert.equal(message.date, '2026-12-10', id); }
-  const sources = { paiement_livraison: ['message-b21'], noms_pates: ['message-b22', 'message-b23'], sauce_rustico: ['message-b24', 'message-b25'], prix_pates: ['message-b26', 'message-b27'] };
+  const sources = { paiement_livraison: ['message-b21'], noms_pates: ['message-b22', 'message-b23'], sauce_rustico: ['message-b24', 'message-b25'], prix_pates: ['message-b26', 'message-b27', 'message-b28', 'message-b28-correction'] };
   for (const [name, ids] of Object.entries(sources)) {
     assert.deepEqual(owner[name].sources, ids, name); assert.deepEqual(owner[name].restaurants, BOTH, name);
     // Mots du propriétaire d'abord, lecture du site ensuite.
@@ -873,8 +875,8 @@ test('Réponses b21 à b26 : carte bancaire en livraison, « Penne Rigate », sa
     const raviolis = items.find(entry => /--raviolis-maison$/.test(entry.id));
     assert.deepEqual([raviolis.prix, raviolis.prix_min_cents], [pasta.bases[1].prix, cents(pasta.bases[1].prix) + cheapest]);
   }
-  assert.equal(price.points_ouverts.length, 2);
-  assert.match(price.points_ouverts.join(' | '), /Gratiné.*Raviolis : les réponses ne les mentionnent pas/);
+  assert.equal(price.points_ouverts.length, 1);
+  assert.match(price.points_ouverts.join(' | '), /Gratiné/);
   for (const menu of [forbach, betting]) assert.equal(menu.tarifs_valides, false);
 
   // b21 — une phrase sur la page Livraison, pour les deux restaurants ; le formulaire propose la carte bancaire ; aucun paiement en ligne.
@@ -891,7 +893,7 @@ test('Réponses b21 à b26 : carte bancaire en livraison, « Penne Rigate », sa
 
   // Points encore ouverts : listés ; ceux que les réponses tranchent ne le sont plus.
   const open = answers.non_tranche.join(' | ');
-  for (const pattern of [/Laquelle|laquelle des deux compositions imprimées de Rustico vaut/, /premier fromage compris : confirmés/, /raviolis \(10,80 € \+ la sauce\), que la réponse ne mentionne pas/, /neuf autres sauces n’ont aucune composition imprimée/, /Paiement en livraison \(réponse b21\)/, /poulet mariné chaud/]) assert.match(open, pattern);
+  for (const pattern of [/Laquelle|laquelle des deux compositions imprimées de Rustico vaut/, /premier fromage compris : confirmés/, /raviolis à 10,80 € \+ la sauce : confirmés/, /neuf autres sauces n’ont aucune composition imprimée/, /Paiement en livraison \(réponse b21\)/, /poulet mariné chaud/]) assert.match(open, pattern);
   assert.doesNotMatch(open, /« pignons de pain » \/ « pignons de pin »|restent ceux de chaque dépliant/);
   assert.doesNotMatch(JSON.stringify([owner.noms.points_ouverts, owner.sauces_pates_rustico_scampi.points_ouverts]), /non tranché|ne sont pas tranchés|non confirmée/);
   // Chaque message reçu est cité par une décision.
