@@ -67,7 +67,10 @@
      en une ligne de contexte (« Modifier » la rouvre). -->
 <section class="sec sec--tete sec--arc order-hero" aria-labelledby="t-commande">
   <div class="contours" data-contours aria-hidden="true"></div>
-  <div class="wrap"><p id="order-service" class="service-note" role="status">Chargement du service de commande…</p></div>
+  <div class="wrap"><p id="order-service" class="service-note" role="status">Chargement du service de commande…</p>
+    <!-- Service de commande existant (réponse du propriétaire, 10 décembre 2026). Les deux liens sont dans le HTML : ils restent
+         disponibles sans JavaScript ; order.js n'en garde qu'un quand un restaurant est choisi, et masque le bloc si la commande ouvre ici. -->
+    <div class="commande-ocadre commande-ocadre--tete" data-commande-ocadre data-bouton="btn--outline"><p class="commande-ocadre__boutons"><a class="btn btn--outline commande-ocadre__lien" href="https://ocadre.com/pizzeria-forbach-ocadre/" target="_blank" rel="noopener" data-ocadre-lien="forbach" aria-label="Commander sur ocadre.com, restaurant de Forbach (nouvel onglet)">Commander sur ocadre.com<span class="commande-ocadre__resto"> · Forbach</span></a><a class="btn btn--outline commande-ocadre__lien" href="https://ocadre.com/pizzeria-merlebach-ocadre/" target="_blank" rel="noopener" data-ocadre-lien="merlebach" aria-label="Commander sur ocadre.com, restaurant de Freyming (nouvel onglet)">Commander sur ocadre.com<span class="commande-ocadre__resto"> · Freyming</span></a></p><p class="fineprint commande-ocadre__note">La commande n’est pas encore ouverte sur ce site. Ces boutons ouvrent le site de commande actuel d’O’Cadre (ocadre.com) dans un nouvel onglet. Le panier préparé ici n’y est pas transféré.</p></div></div>
   <div class="wrap order-hero__grid">
     <div class="order-hero__say">
       <p class="label">Commande en ligne</p>
@@ -124,6 +127,7 @@
             <h2 id="t-carte">Votre <em>repas.</em></h2>
           </div>
           <p class="fineprint carte-partielle"><span data-menu-intro>La carte complète de Forbach, avec ses formats, compositions et suppléments au choix.</span> <a class="link" href="carte.html">Voir la carte</a></p>
+          <div class="commande-ocadre commande-ocadre--carte" data-commande-ocadre data-bouton="btn--outline" hidden></div>
         </div>
         <div class="carte-tools">
           <nav class="carte-nav" id="carte-nav" aria-label="Catégories">
@@ -135,7 +139,7 @@
         </div>
         <div id="carte-liste"><p class="carte-etat">Chargement de la carte…</p></div>
         <p class="carte-vide" id="carte-vide" hidden>Aucun plat ne correspond. <button type="button" class="link" id="carte-vide-reset">Effacer la recherche</button></p>
-        <p class="fineprint tarifs-notice" id="tarifs-notice">Tarifs de la carte Forbach fournie ; options et suppléments identiques à ceux de Freyming. À confirmer auprès du restaurant avant commande.</p>
+        <p class="fineprint tarifs-notice" id="tarifs-notice">Prix confirmés par le propriétaire le 10 décembre 2026 : ceux de la carte de Freyming pour les plats communs aux deux restaurants. Les plats vendus seulement à Forbach gardent le prix de la carte de Forbach, plus ancienne. La commande n’est pas encore ouverte sur ce site.</p>
       </section>
 
       <section class="checkout etape" id="etape-coordonnees" aria-labelledby="t-etape3" hidden>
@@ -148,6 +152,7 @@
           <ul id="recap-lignes"></ul>
           <div class="recap__total"><span id="recap-total-label">Total</span><span class="tnum" id="recap-total"></span></div>
         </div>
+        <div class="commande-ocadre commande-ocadre--coordonnees" data-commande-ocadre data-bouton="btn--outline" hidden></div>
         <p id="checkout-account" class="service-note" hidden></p>
         <p id="checkout-message" class="service-note" role="alert" hidden></p>
         <form id="form-commande" class="form-grid" novalidate>
@@ -235,7 +240,8 @@
         <div class="row row--total"><span id="panier-total-label">Total</span><span class="tnum" id="panier-total">0,00&#8239;€</span></div>
         <div class="panier__minimum" id="panier-minimum" hidden></div>
         <button type="button" class="btn btn--primary btn--lg btn--block" id="panier-commander" disabled><span>Commander</span><b class="tnum" id="panier-cta-total"></b><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
-        <p class="panier__fine">Sans inscription. Prix indicatifs&nbsp;: le restaurant confirme le total à la commande.</p>
+        <p class="panier__fine">Sans inscription. Le restaurant confirme la commande et le total.</p>
+        <div class="commande-ocadre commande-ocadre--panier" data-commande-ocadre data-bouton="btn--ghost"><p class="commande-ocadre__boutons"><a class="btn btn--ghost commande-ocadre__lien" href="https://ocadre.com/pizzeria-forbach-ocadre/" target="_blank" rel="noopener" data-ocadre-lien="forbach" aria-label="Commander sur ocadre.com, restaurant de Forbach (nouvel onglet)">Commander sur ocadre.com<span class="commande-ocadre__resto"> · Forbach</span></a><a class="btn btn--ghost commande-ocadre__lien" href="https://ocadre.com/pizzeria-merlebach-ocadre/" target="_blank" rel="noopener" data-ocadre-lien="merlebach" aria-label="Commander sur ocadre.com, restaurant de Freyming (nouvel onglet)">Commander sur ocadre.com<span class="commande-ocadre__resto"> · Freyming</span></a></p><p class="fineprint commande-ocadre__note">La commande n’est pas encore ouverte sur ce site. Ces boutons ouvrent le site de commande actuel d’O’Cadre (ocadre.com) dans un nouvel onglet. Le panier préparé ici n’y est pas transféré.</p></div>
       </div>
       <p class="entaille__onglet"><span>Articles</span> <b class="panier__n tnum" id="panier-count">0</b></p>
     </aside>

@@ -50,9 +50,10 @@ model Restaurant {
   phone               String
   imageUrl            String?
   deliveryEnabled     Boolean        @default(true)
-  deliveryFeeCents    Int            @default(250)
-  deliveryMinimumCents Int          @default(1500)
-  freeDeliveryFromCents Int         @default(3000)
+  /// Barème des frais de livraison : [{ fromCents, feeCents }], bornes basses incluses, première borne à 0.
+  /// Le palier se lit sur le sous-total des plats, options et suppléments compris, avant frais.
+  deliveryFeeTiers    Json
+  deliveryMinimumCents Int          @default(0)
   deliveryPostalCodes String[]
   slotCapacity        Int            @default(4)
   isOpenForOrders     Boolean        @default(true)

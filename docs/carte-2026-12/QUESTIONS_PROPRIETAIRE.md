@@ -4,7 +4,7 @@ Document du 4 décembre 2026. Il rassemble tout ce que la refonte de la carte n�
 
 **Comment lire.** Partie A : les choix que le site a dû faire pour fonctionner, et qui sont visibles par les clients ; une réponse suffit pour les corriger. Partie B : les 22 questions nées de la lecture des trois dépliants (texte du catalogue, `../donnees/catalogue.json`). Partie C : les décisions de fond, sans urgence. « Betting » désigne le dépliant du restaurant de Betting, qui sert la carte « Freyming-Merlebach » du site.
 
-**Réponses reçues.** Le 10 décembre 2026, le propriétaire a répondu aux questions A3, B6 et B7, et en partie à A4 et A5. Chaque réponse est notée sous sa question (« Réponse du 10 décembre 2026 ») ; ses mots sont consignés dans `reponses-proprietaire.json` (les citations de ce document ont l’orthographe rectifiée ; le texte d’origine est dans ce fichier). Le même jour, il a aussi répondu aux questions A6, A7, A8, A9 et A10 (ce qui répond à B15 et, en partie, à B8 et B22). Les questions restent dans ce document, répondues ou non. Depuis ce document, Saint-Avold a fermé et le site ne présente plus que Forbach et Freyming.
+**Réponses reçues.** Le 10 décembre 2026, le propriétaire a répondu aux questions A3, B6 et B7, et en partie à A4 et A5. Chaque réponse est notée sous sa question (« Réponse du 10 décembre 2026 ») ; ses mots sont consignés dans `reponses-proprietaire.json` (les citations de ce document ont l’orthographe rectifiée ; le texte d’origine est dans ce fichier). Le même jour, il a aussi répondu aux questions A6, A7, A8, A9 et A10 (ce qui répond à B15 et, en partie, à B8 et B22). Les questions restent dans ce document, répondues ou non. Depuis ce document, Saint-Avold a fermé et le site ne présente plus que Forbach et Freyming. Le même jour, il a aussi répondu aux questions A11, A12, B1 à B5 et B9 à B13 (et, par elles, à A1, A2, B17, B20 et B21) : même présentation, mêmes fichiers ; `CARTE-FORBACH.md` donne le tableau des prix modifiés.
 
 **Ce qui débloque quoi.** Tant que les prix ne sont pas confirmés, le drapeau `tarifs_valides` reste à `false` et chaque page écrit « Prix de la carte publiée par le restaurant, confirmés à la commande ». Tant que les frais de livraison ne sont pas confirmés (`livraison_validee = false`), aucun frais n’est ajouté au total : le ticket écrit « frais à confirmer avec le restaurant » et cite le barème imprimé.
 
@@ -15,8 +15,12 @@ Document du 4 décembre 2026. Il rassemble tout ce que la refonte de la carte n�
 ### A1. Prix : quelle grille est en vigueur dans chaque restaurant ?
 Les trois dépliants ne sont pas datés et leurs prix diffèrent. Le site affiche, pour chaque restaurant choisi, la grille de son dépliant. Si une grille est périmée, le site affiche des prix faux. **À fournir : la carte en vigueur de chaque restaurant, avec sa date.**
 
+> **Réponse du 10 décembre 2026 (appliquée), voir B1.** « b1 les prix de freyming sont les bons », puis « Oui, plats communs ». Les prix du dépliant de Freyming sont confirmés ; chaque plat présent sur les deux cartes prend ce prix à Forbach, format par format (50 articles changent : tableau dans `CARTE-FORBACH.md`). Les plats vendus seulement à Forbach gardent le prix de leur dépliant. **Toujours ouvert** : le prix de ces plats propres à Forbach ; les formats de la Pizza Nutella (deux tailles à Forbach, trois à Freyming, laissés tels quels).
+
 ### A2. Saint-Avold : adresse, téléphone, horaires
 Les dépliants de Forbach et de Saint-Avold impriment un restaurant à Saint-Avold : « Rond point du moulin neuf », 03 87 04 49 34, « 25 places assises », ouvert du lundi au samedi midi. Le site, lui, présente Saint-Avold comme un secteur desservi par Betting et fait appeler le 03 87 00 66 62, sans adresse. **Rien n’a été changé sur le site** (consigne : les coordonnées restent telles quelles). Si le restaurant de Saint-Avold existe et prend les commandes, un client de Saint-Avold appelle aujourd’hui le mauvais numéro. À confirmer : existe-t-il, à quelle adresse exacte (numéro, code postal), quel numéro prend les commandes, quels horaires, vente à emporter ou non.
+
+> **Réponse du 10 décembre 2026, voir B2.** « b2 saint-avold est fermé définitivement ». Le site ne propose déjà plus Saint-Avold : rien à changer.
 
 ### A3. Forbach : supplément calzone et double pâte en grand format
 Le dépliant de Forbach imprime « + 1,50 € » pour le calzone et « supplément double pâte fromage : + 2 € » une seule fois, sans taille. Le site applique ce montant en 29 cm et l’affiche aussi en 40 cm et en 40x60 cm, avec la mention « à confirmer » sur la fiche et sur le ticket. À Betting et Saint-Avold le supplément est imprimé par taille (double pâte : 2 / 4 / 6 €). **Quel montant par taille à Forbach ? Le calzone existe-t-il en 40x60 cm ?** (Betting et Saint-Avold n’impriment un prix de calzone qu’en 29 et 40 cm : le site ne le propose pas en 40x60 cm sur ces deux cartes.)
@@ -65,29 +69,43 @@ Chaque carte affiche le nom de son dépliant : « Pizza Nutella » (Forbach) / �
 ### A11. Photos
 Quatre photos de pizzas (n° 11, 17, 22, 24) viennent du dépliant de Forbach, affichées à leur taille d’origine (231 à 249 px) avec « Photo de la carte du restaurant. Non contractuelle. ». Le dépliant crédite « Arobase Design, O’Cadre, 123RF » : si l’une d’elles vient d’une banque d’images, elle doit être retirée ou sa licence vérifiée. Toutes les autres images de la carte sont des images de synthèse, légendées comme telles, et ne représentent aucun plat. **De vraies photos des plats, fournies par le restaurant, amélioreraient la carte plus que tout autre changement.**
 
+> **Réponse du 10 décembre 2026 (consignée).** « a11 les photos sont à nous ». Les photos des dépliants appartiennent au restaurant. Rien ne change sur le site, qui affiche toujours des visuels d’illustration générés. **Toujours ouvert** : la mention de crédit « 123RF » imprimée sur un dépliant ; l’usage de ces photos sur le site n’a pas été demandé.
+
 ### A12. Commande : rien n’est envoyé
 Le site prépare un ticket que le client lit au téléphone ; il ne transmet rien au restaurant. Les dépliants impriment « Commandez sur notre site internet www.ocadre.com » : la commande en ligne de l’ancien site est-elle toujours en service, et faut-il y renvoyer ? Un des numéros reçoit-il les SMS (le site ne propose pas l’envoi par SMS tant que ce n’est pas confirmé) ?
 
 ---
+
+> **Réponse du 10 décembre 2026 (appliquée).** « a12 la commande en ligne est toujours en service », puis « oui ajoute le bouton ». Tant que la commande n’est pas ouverte sur ce site, un bouton « Commander sur ocadre.com » est affiché partout où le site dit que la commande est fermée ou se fait par téléphone ; il ouvre dans un nouvel onglet la page du restaurant choisi (ocadre.com/pizzeria-forbach-ocadre/ ou ocadre.com/pizzeria-merlebach-ocadre/), ou les deux sans restaurant choisi. Le texte précise que le panier préparé ici n’y est pas transféré. Rien n’ouvre la commande ici. **Toujours ouvert** : les deux adresses sont celles que le site portait déjà, non dictées par le propriétaire (elles répondent et s’intitulent « Votre espace client ») ; les prix du service existant peuvent différer de ceux affichés ici ; la question sur les SMS est restée sans réponse.
 
 ## B. Les 22 questions nées de la lecture des dépliants
 
 ### B1. Dépliants non datés, trois grilles de prix
 Aucun des trois dépliants n’est daté. Les prix diffèrent entre secteurs dès le 2e palier de pizzas (40x60 cm : 26 € Forbach, 27 € Betting, 28 € Saint-Avold), pour les flamms, les salades et plusieurs boissons. Est-ce voulu par secteur, ou s’agit-il d’éditions d’années différentes ? Quelle grille est en vigueur aujourd’hui dans chaque restaurant ?
 
+> **Réponse du 10 décembre 2026 (appliquée).** « b1 les prix de freyming sont les bons » ; portée : « Oui, plats communs ». Voir A1. La mention « non daté, à confirmer » a disparu du site ; `tarifs_valides` reste `false` (la commande n’est pas ouverte ici).
+
 ### B2. Saint-Avold : restaurant, adresse, téléphone
 Les dépliants Forbach et Saint-Avold impriment un restaurant à Saint-Avold : « Rond point du moulin neuf » (sans numéro ni code postal), 03 87 04 49 34, « 25 places assises », ouvert du lundi au samedi midi. Le site présente Saint-Avold comme secteur desservi, sans adresse, avec le 03 87 00 66 62 (numéro de Betting) et fermé le samedi midi. Le dépliant Betting, lui, range Saint-Avold dans son secteur de livraison à + 2 €. Le restaurant de Saint-Avold existe-t-il toujours ? Quel numéro et quels horaires publier ? (Non appliqué au site.)
+
+> **Réponse du 10 décembre 2026 (consignée).** « b2 saint-avold est fermé définitivement ». Conforme au site : Saint-Avold n’y est plus un restaurant ni un secteur.
 
 ### B3. Betting : horaires de midi
 Trois versions imprimées : « du lundi au vendredi midi de 11h30 à 14h00 » et « Nouveau : ouvert les midis ! » (dépliant Betting) ; « Fermé les midis » (dépliant Saint-Avold) ; « ouvert tous les jours de 17h30 à 22h00 » sans midi (dépliant Forbach). Le site reprend la version du dépliant Betting. Laquelle est en vigueur ?
 
+> **Réponse du 10 décembre 2026 (consignée).** « b3 freyming est ouvert les midis du lundi au vendredi ». Conforme au site (Freyming fermé le samedi midi et le dimanche midi).
+
 ### B4. Adresses du site sans source sur les dépliants
 Les dépliants impriment « 34 Rue Nationale BETTING » (identique au site) et « 40 Rue Nationale - FORBACH » (identique au site), sans code postal. Les mentions légales du site donnent en plus « 35 rue Nationale, 57800 Betting » (siège) et « 18 rue François, 57800 Freyming-Merlebach », absents des dépliants : à confirmer. La couverture du dépliant Betting porte « FREYMING ».
+
+> **Réponse du 10 décembre 2026 (consignée).** « b4 le siège est au 35 rue Nationale à Betting ». Conforme aux mentions légales du site.
 
 ### B5. Pizza n° 27 : Carbo ou Sucuk
 Le n° 27 est « Carbo » (base carbonara, parmesan, œuf) sur le dépliant Forbach et « Sucuk » (saucisse turque, poivrons, champignons frais, olives, étoile halal) sur les dépliants Betting et Saint-Avold, où « Carbo » devient une flamm. Est-ce bien la carte actuelle de chaque secteur ?
 
 > **Note du 10 décembre 2026.** Question toujours ouverte. Forbach ne reprend que les options de Freyming (« Options seulement »), pas ses produits : le n° 27 reste « Carbo » à Forbach. Absente du dépliant Freyming, elle n’y a pas de triangle et reste sans calzone.
+
+> **Réponse du 10 décembre 2026 (appliquée).** « b5 le n° 27 c'est Sucuk dans les deux restaurants ». À Forbach, la n° 27 Carbo est remplacée par la Sucuk, identique à celle de Freyming (composition, prix 10,50 / 21 / 30 €, calzone, viande halal). Elle n’a pas de photo ; celle de la Carbo est retirée. Aucune Flamm Carbo n’est ajoutée à Forbach. **Toujours ouvert** : une photo de la Sucuk.
 
 ### B6. Calzone : pizzas concernées et supplément
 Forbach : phrase d’exclusion (n° 14, 16, 21, 26, 27, 29 à 35, flamms poulet et Saint-Jacques) et « +1,50 € » sans taille. Betting et Saint-Avold : triangle par produit, et les n° 14, 21, 31, 33 y sont marqués calzone alors qu’ils sont exclus à Forbach ; supplément « pâte épaisse / calzone » +1 € / +2 € (Betting) ou +1,50 € / +3 € (Saint-Avold) en 29 / 40 cm, rien d’imprimé en 40x60 cm. Quelle règle par secteur ? Le calzone existe-t-il en 40x60 ? À Forbach, +1,50 € vaut-il pour toutes les tailles ? La « pâte épaisse » existe-t-elle à Forbach ?
@@ -107,17 +125,27 @@ La salade O’Cadre porte l’étoile halal à Betting et Saint-Avold alors que 
 ### B9. Sicilienne : huile piquante
 Forbach imprime « Anchois, oignons, olives, huile piquante » avec le pictogramme piment ; Betting et Saint-Avold « Anchois, oignons, olives » sans piment. Recette différente ou oubli ?
 
+> **Réponse du 10 décembre 2026 (appliquée).** « b9 la sicilienne est avec huile piquante ». « huile piquante » est ajoutée à la composition de Freyming, qui porte désormais la marque « épicé » ; la carte de Forbach l’imprimait déjà et ne change pas.
+
 ### B10. Produits présents sur un dépliant et pas sur un autre
 Scampi (absent à Saint-Avold), Escalope Curry (absente à Saint-Avold ; « oignons » en plus à Betting), salade Parisienne (absente à Forbach), flamm Carbo (absente à Forbach), mousse au chocolat (Forbach seulement), tiramisu Nutella en ligne séparée (Forbach, Saint-Avold), Lambrusco (Betting, Saint-Avold), Bitburger, Licorne Black, San Pellegrino et sodas 50 cl (Forbach seulement), « Gratiné (au four) + 1 € » pour les pâtes (Betting, Saint-Avold). Disponibilités réelles par secteur ?
+
+> **Réponse du 10 décembre 2026 (appliquée, en partie par lecture).** « b10 mousse au chocolat et tiramisu dans les deux restaurants ». La Mousse au chocolat est ajoutée à Freyming au prix du dépliant Forbach (3 €) ; une seule ligne « Tiramisu » à 4 € (prix de Freyming) avec parfum au choix (nature, nutella, speculos) dans les deux cartes, à la place des deux lignes de Forbach. **Lecture du site, non confirmée mot pour mot** : le prix de la mousse à Freyming, et la fusion des deux tiramisus avec ces trois parfums. Les autres produits présents sur un seul dépliant (Flamm Carbo, salade Parisienne, Lambrusco, sodas 50 cl, San Pellegrino, Bitburger, Licorne Black) restent où ils étaient.
 
 ### B11. Escalope Parmigiana
 14,90 € avec « mozzarella » dans la composition à Forbach ; 14,50 € sans mozzarella à Betting et Saint-Avold. Confirmer prix et recette.
 
+> **Réponse du 10 décembre 2026 (appliquée).** « b11 escalope parmigiana à 14,50 € avec mozzarella ». 14,50 € dans les deux cartes (14,90 € avant à Forbach) ; « mozzarella » est ajoutée à la composition de Freyming ; la carte de Forbach l’imprimait déjà et sa composition ne change pas.
+
 ### B12. Frais et zones de livraison
 Forbach et Saint-Avold : barème par montant (offerte au-dessus de 25 €, 2 € de 20 à 25 €, 3 € de 15 à 20 €, 4 € en dessous de 15 €), sans zone ni minimum, bornes 15 / 20 / 25 € non départagées. Betting : barème par secteur (+ 2 €, offert pour 25 € ; hors secteur + 4 €, offert pour 40 €) avec listes de communes. Le site contient des valeurs de travail qui ne viennent d’aucun dépliant (2,50 € de frais, 15 € de minimum, gratuité à 30 €) et des listes de communes différentes (Cocheren et Rosbruck sous Forbach sur le site, sous Betting sur le dépliant ; Macheren et Saint-Avold sous Betting sur le dépliant). Quel barème et quelles communes par secteur ? (Le site garde livraison_validee = false.)
 
+> **Réponse du 10 décembre 2026 (appliquée, corrigée par B13).** « b12 livraison offerte dès 35€ dans les deux restaurants », remplacé le même jour par « b13 […] frais de livraison 5€ jusqu'à 25€, et dégressif jusqu'à 40€ (corrige fdp gratuit a partir de 40€) », puis « oui » à la proposition de paliers. Barème appliqué aux deux restaurants : 5 € pour moins de 25 € de commande ; 4 € de 25 à moins de 30 € ; 3 € de 30 à moins de 35 € ; 2 € de 35 à moins de 40 € ; offerte à partir de 40 €. Le palier se lit sur le montant des plats avant frais, borne basse incluse (lecture du site). Le minimum de commande de 15 € (valeur de travail) est retiré. **Toujours ouvert** : minimum de commande ? ; zones et communes livrées ; la borne exacte (25,00 € paie-t-il 4 € ou 5 € ?).
+
 ### B13. Pizza n° 1 : « Pepperoni »
 Le mot est imprimé nettement ; le dépliant ne dit pas s’il s’agit de saucisson piquant ou de poivrons/piments. Que mettre dans la description ?
+
+> **Réponse du 10 décembre 2026 (appliquée).** « b13 pepperoni c'est du saucisson , frais de livraison 5€ jusqu'à 25€, et dégressif jusqu'à 40€ (corrige fdp gratuit a partir de 40€) ». La n° 1 Napolitaine écrit « Pepperoni (saucisson) » dans les deux cartes ; rien d’autre ne change sur cette pizza. Pour la livraison, voir B12.
 
 ### B14. Bases des pizzas n° 12, 25, 27, 33
 Le dépliant annonce « Base sauce tomate et fromage ». Dame Blanche (crème fraîche en tête de composition), Kebab (crème fraîche), Carbo (« base carbonara ») et Poivre (« base poivrée ») : la base annoncée remplace-t-elle la sauce tomate, ou s’y ajoute-t-elle ? Le catalogue garde le texte imprimé et signale l’hypothèse retenue. Même question à Betting pour les n° 34 et 35 (« mi-crème, mi-tomate ») et pour la flamm Carbo (« base sauce carbonara » sous « Base crème fraîche »).
@@ -133,6 +161,8 @@ Les dépliants impriment « 29 cm », « 40 cm » et « 40x60 cm » sans le mot 
 ### B17. Photos des dépliants
 Mention imprimée : « Photographies non contractuelles. Crédits photos : Arobase Design, O’Cadre, 123RF. » 123RF est une banque d’images. Quelles photos sont celles des plats de la maison (les pizzas et flamms légendées par numéro ou par nom le semblent), lesquelles viennent de la banque d’images ? Sans réponse, un recadrage ne peut pas être présenté comme la photo du plat servi.
 
+> **Réponse du 10 décembre 2026, voir A11.** « a11 les photos sont à nous ». **Toujours ouvert** : la mention « 123RF ».
+
 ### B18. Flamm Forestière 40x60 à Forbach
 24 € imprimé, soit le même prix que la Gratinée (24 €) alors que la Forestière est plus chère dans les deux autres tailles. Lu identique par les deux lecteurs et relu sur le scan : coquille du dépliant ou prix réel ?
 
@@ -142,8 +172,12 @@ Mention imprimée : « Photographies non contractuelles. Crédits photos : Aroba
 ### B20. Desserts
 Tiramisu à 4,50 € (Forbach, Saint-Avold) ou 4 € « au choix : nature / nutella / speculos » (Betting). « Pizza Nutella » Normale (4 personnes) 11 € / Maxi (8 personnes) 20 € à Forbach ; « Pizza dessert » 2-4 pers. 11 €, 4-8 pers. 20 €, 8-12 pers. 30 € à Betting et Saint-Avold, avec une composition différente. Quelle version par secteur ?
 
+> **Réponse du 10 décembre 2026 (appliquée, en partie par lecture), voir B10.** Mousse au chocolat et Tiramisu dans les deux restaurants ; la Pizza Nutella garde ses formats propres à chaque carte.
+
 ### B21. Mentions de commande et de paiement
 Les dépliants impriment « Commandez sur notre site internet www.ocadre.com » et, à Forbach et Saint-Avold, « Carte bancaire acceptée en livraison » (absent à Betting). Toujours d’actualité, et vrai aussi à Betting ?
+
+> **Réponse du 10 décembre 2026 (partielle), voir A12.** La commande en ligne d’ocadre.com est toujours en service ; un bouton y renvoie. Les mentions de paiement des dépliants n’ont pas été abordées.
 
 ### B22. Orthographes qui varient
 « Arancina à la viande » (Forbach) / « Arancini à la viande » (Betting, Saint-Avold) ; « Poulet mariné chaud » (Forbach) / « Poulet mariné » ; « Penne » / « Penne Rigate » (Betting) ; « Crème champignons - poulet mariné » / « Poulet mariné crème champignons » (Betting). Quelle forme retenir ?

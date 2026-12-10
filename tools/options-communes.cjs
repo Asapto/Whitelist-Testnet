@@ -13,6 +13,12 @@
    a décidé pour les deux restaurants : groupes de la pizza n° 29 Spéciale (base tomate ou crème, jusqu'à 3
    ingrédients inclus), marque « viande halal » commune, noms uniques, délai minimum de commande.
 
+   Depuis les réponses A11 à B13 du même jour, ownerRules() donne en plus : la grille de prix confirmée (Freyming) et
+   sa portée à Forbach (plats communs), le n° 27 Sucuk dans les deux restaurants, les ingrédients à ajouter à une
+   composition (Sicilienne, escalope parmigiana), la précision « Pepperoni (saucisson) », les desserts communs, le
+   barème de livraison par paliers et la mention affichée sous les prix. Les montants viennent toujours du relevé
+   ou du fichier de réponses.
+
    Utilisé par tools/build-freyming-catalogue.cjs (menu-autres.json) et tools/build-forbach-options.cjs (menu.json). */
 'use strict';
 const fs = require('node:fs');
@@ -46,6 +52,50 @@ const sameMap = (a, b) => JSON.stringify(Object.entries(a).sort()) === JSON.stri
 function readSources() {
   const read = (file) => JSON.parse(fs.readFileSync(file, 'utf8'));
   return { catalogue: read(CATALOGUE), answers: read(ANSWERS), ingredients: read(INGREDIENTS), speciale: read(SPECIALE) };
+}
+/* Groupe « Format » des pizzas et flamms, nommé d'après ses prix (fmt-950-1900-2700). Écrit de la même façon dans les
+   deux cartes ; créé dans « options » s'il n'y est pas encore. Renvoie la clé du groupe. */
+const FORMAT_LABELS = { '29': ['29 cm', '29 cm'], '40': ['40 cm', '40 cm'], '40x60': ['40 × 60 cm', '40x60 cm'] };
+function formatGroup(options, prices) {
+  const keys = Object.keys(prices);
+  need(keys.length && keys.every((format) => FORMAT_LABELS[format]) && keys[0] === FORMATS[0], `formats ${keys.join()}`);
+  const key = 'fmt-' + FORMATS.map((format) => (format in prices ? cents(prices[format]) : 'x')).join('-');
+  if (!options[key]) {
+    const base = cents(prices[keys[0]]);
+    options[key] = group('Format', { kind: 'format', isRequired: true, minChoices: 1, defaut: keys[0] },
+      keys.map((format, index) => choice(format, FORMAT_LABELS[format][0], cents(prices[format]) - base, { formatKey: format, isDefault: index === 0 })));
+  }
+  return key;
+}
+/* Prix minimum affiché : même calcul que web/assets/js/order.js (base + choix obligatoires les moins chers). */
+function minimumPriceCents(item, options) {
+  const groups = (item.options || []).map((key) => options[key]);
+  const formatChoices = (groups.find((entry) => entry.kind === 'format') || { choix: [null] }).choix;
+  return Math.min(...formatChoices.map((format) => groups.reduce((total, entry) => {
+    if (entry.kind === 'format') return total + format.priceDeltaCents;
+    const amounts = entry.choix.map((option) => (option.priceDeltaByFormat ? option.priceDeltaByFormat[format && format.formatKey] : option.priceDeltaCents)).filter((amount) => amount != null).sort((a, b) => a - b);
+    need(amounts.length >= entry.minChoices, `groupe obligatoire sans choix : ${item.id}`);
+    return total + amounts.slice(0, entry.minChoices).reduce((sum, amount) => sum + amount, 0);
+  }, cents(item.prix))));
+}
+/* « Pizza Nutella, tiramisu et mousse au chocolat » : le premier nom tel quel, les suivants sans majuscule initiale. */
+const nameList = (names) => { const list = names.map((name, index) => (index ? name.charAt(0).toLocaleLowerCase('fr') + name.slice(1) : name)); return list.length > 1 ? `${list.slice(0, -1).join(', ')} et ${list.at(-1)}` : list.join(''); };
+/* Ajoute un ingrédient à la fin d'une composition s'il n'y est pas déjà (réponses B9 et B11). */
+const withIngredient = (composition, ingredient) => (composition.toLocaleLowerCase('fr').split(/,\s*/).includes(ingredient.toLocaleLowerCase('fr')) ? composition : `${composition}, ${ingredient}`);
+/* Précise un mot imprimé : « Pepperoni » -> « Pepperoni (saucisson) » (réponse B13). Idempotent. */
+const withPrecision = (text, word, precision) => {
+  const pattern = new RegExp(`(${word.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')})(?! \\()`, 'i');
+  need(new RegExp(word, 'i').test(text), `mot « ${word} » absent de « ${text} »`);
+  return text.includes(`(${precision})`) ? text : text.replace(pattern, `$1 (${precision})`);
+};
+const euroText = (value) => { const amount = cents(value); return (amount % 100 ? (amount / 100).toFixed(2).replace('.', ',') : String(amount / 100)) + ' €'; };
+/* Barème de livraison en clair, depuis les paliers : même phrase sur le site (order.js, livraison.html) et dans les documents. */
+function deliverySentence(tiers) {
+  return tiers.map((tier, index) => {
+    const next = tiers[index + 1];
+    const range = !index ? `pour moins de ${euroText(next.des)} de commande` : next ? `de ${euroText(tier.des)} à moins de ${euroText(next.des)}` : `à partir de ${euroText(tier.des)} de commande`;
+    return tier.frais ? `${euroText(tier.frais)} ${range}` : `offerte ${range}`;
+  }).join(' ; ');
 }
 const slug = (value) => String(value).normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[œŒ]/g, 'oe').replace(/[^a-zA-Z0-9]+/g, '-').replace(/^-|-$/g, '').toLowerCase();
 const RESTAURANTS = ['forbach', REFERENCE];
@@ -179,7 +229,114 @@ function ownerRules({ catalogue, answers, speciale } = readSources()) {
   need(cited(decisions.allergenes, 'allergenes').fournis === false, 'allergènes : aucune liste fournie');
   const delaiMinimumMin = cited(decisions.creneaux, 'creneaux').delai_minimum_min;
   need(Number.isInteger(delaiMinimumMin) && delaiMinimumMin > 0, 'délai minimum');
-  return { special, halal, names, delaiMinimumMin };
+
+  /* ---------- réponses A11 à B13 (10 décembre 2026) ---------- */
+  const product = (id) => { const found = catalogue.produits.filter((entry) => entry.id === id); need(found.length === 1, `produit du relevé : ${id}`); return found[0]; };
+  const soldAt = (entry, restaurant) => entry.disponible[restaurant] === true;
+
+  /* B1 — « les prix de freyming sont les bons », « Oui, plats communs » : la grille imprimée à Freyming est confirmée ;
+     un plat que le relevé donne comme vendu dans les deux restaurants prend à Forbach le prix de Freyming, format par
+     format. alignedPrices() renvoie ces prix, ou null si le plat n'est pas commun ou si ses formats diffèrent. */
+  const pricing = cited(decisions.prix, 'prix');
+  need(both(pricing) && pricing.grille_confirmee === REFERENCE && pricing.forbach_prend_les_prix_de === REFERENCE && pricing.portee === 'plats communs'
+    && /^\d{4}-\d{2}-\d{2}$/.test(pricing.date_confirmation) && Array.isArray(pricing.formats_differents_non_modifies), 'décision sur les prix');
+  const sameFormats = (entry) => Object.keys(entry.prix_par_secteur.forbach).join('|') === Object.keys(entry.prix_par_secteur[REFERENCE]).join('|');
+  const differing = catalogue.produits.filter((entry) => RESTAURANTS.every((id) => soldAt(entry, id)) && !sameFormats(entry)).map((entry) => entry.id);
+  need(JSON.stringify(differing) === JSON.stringify(pricing.formats_differents_non_modifies), `plats communs aux formats différents : ${differing.join()}`);
+  const prices = {
+    reference: REFERENCE,
+    date: pricing.date_confirmation,
+    differing,
+    aligned: (entry) => (RESTAURANTS.every((id) => soldAt(entry, id)) && sameFormats(entry) ? entry.prix_par_secteur[REFERENCE] : null),
+  };
+
+  /* B5 — « le n° 27 c'est Sucuk dans les deux restaurants » : à Forbach, la Sucuk du dépliant Freyming remplace la Carbo. */
+  const twentySeven = cited(decisions.pizza_27, 'pizza_27');
+  const sucuk = product(twentySeven.produit);
+  const replacedPizza = product(twentySeven.remplace_a_forbach);
+  need(both(twentySeven) && [sucuk, replacedPizza].every((entry) => entry.categorie === 'pizza' && entry.numero === twentySeven.numero)
+    && soldAt(sucuk, REFERENCE) && !soldAt(sucuk, 'forbach') && soldAt(replacedPizza, 'forbach') && !soldAt(replacedPizza, REFERENCE)
+    && /^forbach--[a-z0-9-]+$/.test(twentySeven.identifiant_forbach) && /^forbach--[a-z0-9-]+$/.test(twentySeven.identifiant_retire)
+    && twentySeven.identifiant_forbach !== twentySeven.identifiant_retire, 'décision sur le n° 27');
+  const number27 = { numero: twentySeven.numero, product: sucuk, replaced: replacedPizza, forbachId: twentySeven.identifiant_forbach, retiredId: twentySeven.identifiant_retire };
+
+  /* B9, B11 — ingrédient ajouté à la composition quand le dépliant du restaurant ne l'imprime pas ; B9 : marque « épicé ». */
+  const sicilienne = cited(decisions.sicilienne, 'sicilienne');
+  const parmigiana = cited(decisions.escalope_parmigiana, 'escalope_parmigiana');
+  const additions = new Map();
+  for (const [name, decision] of [['sicilienne', sicilienne], ['escalope_parmigiana', parmigiana]]) {
+    const entry = product(decision.produit);
+    need(both(decision) && RESTAURANTS.every((id) => soldAt(entry, id)) && decision.ajout_composition && decision.ajout_composition === lower(decision.ajout_composition)
+      && entry.composition_imprimee.split(', ').includes(decision.ajout_composition), `décision ${name} : ingrédient absent de la composition imprimée à Forbach`);
+    additions.set(entry.id, decision.ajout_composition);
+  }
+  need(sicilienne.epice === true && product(sicilienne.produit).marques.piment.forbach === true, 'Sicilienne : piment imprimé à Forbach');
+  const spicy = new Set([sicilienne.produit]);
+  /* B11 — « 14,50 € » : le montant du propriétaire doit être celui que le dépliant Freyming imprime (grille confirmée). */
+  need(sameMap(parmigiana.prix, product(parmigiana.produit).prix_par_secteur[REFERENCE]), 'escalope parmigiana : le prix du propriétaire et le dépliant Freyming diffèrent');
+
+  /* B13 — « pepperoni c'est du saucisson ». */
+  const napolitaine = cited(decisions.napolitaine, 'napolitaine');
+  need(both(napolitaine) && napolitaine.mot && napolitaine.precision && RESTAURANTS.every((id) => soldAt(product(napolitaine.produit), id)), 'décision sur la Napolitaine');
+  const precisions = new Map([[napolitaine.produit, { word: napolitaine.mot, precision: napolitaine.precision }]]);
+  const composition = (id, text) => {
+    let result = text;
+    if (additions.has(id)) result = withIngredient(result, additions.get(id));
+    if (precisions.has(id)) result = withPrecision(result, precisions.get(id).word, precisions.get(id).precision);
+    return result;
+  };
+
+  /* B10 — mousse au chocolat et tiramisu dans les deux restaurants (lecture : voir le fichier de réponses). */
+  const sweets = cited(decisions.desserts, 'desserts');
+  const mousse = product(sweets.mousse_au_chocolat.produit);
+  const tiramisu = product(sweets.tiramisu.produit);
+  need(both(sweets) && sweets.mousse_au_chocolat.ajoutee_a === REFERENCE && sweets.mousse_au_chocolat.prix_repris_de === 'forbach' && sweets.mousse_au_chocolat.prix_confirme === false
+    && soldAt(mousse, 'forbach') && !soldAt(mousse, REFERENCE) && mousse.prix_par_secteur.forbach, 'décision sur la mousse au chocolat');
+  need(sweets.tiramisu.une_seule_ligne === true && sweets.tiramisu.parfums_repris_de === REFERENCE && RESTAURANTS.every((id) => soldAt(tiramisu, id))
+    && /^Au choix : /.test((tiramisu.par_secteur[REFERENCE] || {}).mention_imprimee || '') && sweets.tiramisu.remplace_a_forbach[0] === tiramisu.id
+    && sweets.tiramisu.remplace_a_forbach.slice(1).every((id) => soldAt(product(id), 'forbach') && !soldAt(product(id), REFERENCE))
+    && /^forbach--[a-z0-9-]+$/.test(sweets.tiramisu.identifiant_retire), 'décision sur le tiramisu');
+  const desserts = {
+    /* Produit du relevé vendu aussi à Freyming par décision du propriétaire, au prix d'un autre dépliant. */
+    added: new Map([[mousse.id, { prices: mousse.prix_par_secteur[sweets.mousse_au_chocolat.prix_repris_de], from: sweets.mousse_au_chocolat.prix_repris_de }]]),
+    tiramisu: { product: tiramisu, merged: sweets.tiramisu.remplace_a_forbach.slice(1), retiredId: sweets.tiramisu.identifiant_retire },
+  };
+
+  /* B12, B13 et « oui » — frais de livraison par paliers, mêmes dans les deux restaurants ; aucun minimum donné. */
+  const shipping = cited(decisions.livraison, 'livraison');
+  const tiers = shipping.paliers.map((tier) => ({ des: tier.des, frais: tier.frais }));
+  /* Rien n'est écrit en dur : « confirme » donne frais_livraison_valides, « minimum_de_commande » (null = aucun) le minimum. */
+  const minimumOrder = shipping.minimum_de_commande === null ? 0 : shipping.minimum_de_commande;
+  need(both(shipping) && typeof shipping.confirme === 'boolean' && shipping.borne_basse_incluse === true && typeof minimumOrder === 'number' && cents(minimumOrder) >= 0
+    && tiers.length >= 2 && tiers[0].des === 0 && tiers.at(-1).frais === 0
+    && tiers.every((tier, index) => cents(tier.des) >= 0 && cents(tier.frais) >= 0 && (!index || (tier.des > tiers[index - 1].des && tier.frais < tiers[index - 1].frais)))
+    && shipping.paliers.every((tier) => shipping.sources.includes(tier.origine))
+    && shipping.remplace && shipping.sources.includes(shipping.remplace.source) && shipping.sources.includes(shipping.remplace.par)
+    && shipping.remplace.seuil_de_gratuite_abandonne !== tiers.at(-1).des, 'décision sur la livraison');
+  const delivery = { block: () => ({ minimum: minimumOrder, paliers: tiers.map((tier) => ({ ...tier })) }), confirmed: shipping.confirme, minimum: minimumOrder, minimumPhrase: minimumOrder ? `minimum de commande de ${euroText(minimumOrder)}` : 'sans minimum de commande', tiers, sentence: deliverySentence(tiers), basis: shipping.montant_de_reference };
+
+  /* A12 — bouton vers le service de commande existant ; A11, B2, B3, B4 : réponses consignées, vérifiées par les outils. */
+  const ordering = cited(decisions.commande_en_ligne, 'commande_en_ligne');
+  need(both(ordering) && ordering.service_existant_en_service === true && ordering.bouton && ordering.lien === 'secteurs[].espace_client', 'décision sur la commande en ligne');
+  cited(decisions.photos, 'photos');
+  need(cited(decisions.saint_avold, 'saint_avold').ferme_definitivement === true, 'Saint-Avold');
+  const lunch = cited(decisions.horaires_freyming, 'horaires_freyming');
+  need(lunch.restaurant === REFERENCE && Array.isArray(lunch.midi_ouvert_jours), 'horaires de Freyming');
+  const headOffice = cited(decisions.siege, 'siege').adresse;
+  /* Contrôle des blocs « secteurs » d'une carte : liens du service existant, midi de Freyming, pas de Saint-Avold. */
+  const checkSectors = (sectors) => {
+    need(sectors.length === RESTAURANTS.length && RESTAURANTS.every((id) => sectors.some((sector) => sector.id === id && /^https:\/\/ocadre\.com\/[a-z0-9-]+\/$/.test(sector.espace_client || ''))), 'secteurs : Forbach et Freyming, avec le lien de commande existant');
+    need(new Set(sectors.map((sector) => sector.espace_client)).size === sectors.length, 'un lien de commande par restaurant');
+    const closed = sectors.find((sector) => sector.id === REFERENCE).horaires.ferme_midi;
+    need(JSON.stringify([0, 1, 2, 3, 4, 5, 6].filter((day) => !closed.includes(day))) === JSON.stringify(lunch.midi_ouvert_jours), 'midis de Freyming : la carte et la réponse du propriétaire diffèrent');
+  };
+  /* Mention affichée sous les prix (texte du site, sans montant). */
+  const frenchDate = new Date(`${pricing.date_confirmation}T12:00:00Z`).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
+  const notices = {
+    forbach: `Prix confirmés par le propriétaire le ${frenchDate} : ceux de la carte de Freyming pour les plats communs aux deux restaurants. Les plats vendus seulement à Forbach gardent le prix de la carte de Forbach, plus ancienne. La commande n’est pas encore ouverte sur ce site.`,
+    [REFERENCE]: `Prix de la carte de Freyming, confirmés par le propriétaire le ${frenchDate}. La commande n’est pas encore ouverte sur ce site.`,
+  };
+  return { special, halal, names, delaiMinimumMin, prices, number27, composition, spicy, desserts, delivery, ordering: { label: ordering.bouton }, checkSectors, headOffice, notices, frenchDate };
 }
 
-module.exports = { ownerRules, slug, RESTAURANTS, SPECIALE, sharedOptions, readSources, REFERENCE, FORMATS, PREPARATION_KEYS, CATALOGUE, ANSWERS, INGREDIENTS };
+module.exports = { ownerRules, formatGroup, minimumPriceCents, nameList, withIngredient, withPrecision, deliverySentence, euroText, FORMAT_LABELS, slug, RESTAURANTS, SPECIALE, sharedOptions, readSources, REFERENCE, FORMATS, PREPARATION_KEYS, CATALOGUE, ANSWERS, INGREDIENTS };

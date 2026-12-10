@@ -42,12 +42,23 @@ test('closure migration and repeated seed preserve historical orders while rejec
       assert.deepEqual(await prisma.order.findUnique({ where: { id: 'legacy-order' }, include: { items: true } }), snapshot);
     }
     assert.equal(await prisma.restaurant.count(), 3); // closed row is retained, never recreated as active
+    // Delivery fee by tiers (owner's answers of 10 December 2026). The migration keeps what the closed row had (the
+    // former column defaults, as a schedule); the seed writes the owner's schedule and no minimum for the two open ones.
+    const columns = (await prisma.$queryRawUnsafe(`SELECT column_name FROM information_schema.columns WHERE table_name = 'restaurants'`)).map(row => row.column_name);
+    assert.ok(columns.includes('deliveryFeeTiers') && !columns.includes('deliveryFeeCents') && !columns.includes('freeDeliveryFromCents'));
+    assert.deepEqual((await prisma.restaurant.findUnique({ where: { id: 'saint-avold' } })).deliveryFeeTiers, [{ fromCents: 0, feeCents: 250 }, { fromCents: 3000, feeCents: 0 }]);
+    const schedule = [{ fromCents: 0, feeCents: 500 }, { fromCents: 2500, feeCents: 400 }, { fromCents: 3000, feeCents: 300 }, { fromCents: 3500, feeCents: 200 }, { fromCents: 4000, feeCents: 0 }];
+    for (const id of ['forbach', 'merlebach']) {
+      const open = await prisma.restaurant.findUnique({ where: { id } });
+      assert.deepEqual(open.deliveryFeeTiers, schedule, id); assert.equal(open.deliveryMinimumCents, 0, id);
+    }
     const catalogueSize = ['menu.json', 'menu-autres.json'].reduce((total, name) => total + JSON.parse(fs.readFileSync(path.resolve(server, '../web/assets/data', name), 'utf8')).categories.reduce((sum, category) => sum + category.items.length, 0), 0);
     assert.equal(await prisma.product.count({ where: { isAvailable: true } }), catalogueSize);
     assert.equal(await prisma.product.count({ where: { restaurantIds: { has: 'saint-avold' } } }), 0);
     const service = new OrdersService(prisma, {});
     const controller = new CatalogController(prisma, service);
     assert.deepEqual(new Set((await controller.restaurants()).items.map(r => r.id)), new Set(['forbach', 'merlebach']));
+    for (const r of (await controller.restaurants()).items) { assert.deepEqual(r.deliveryFeeTiers, schedule, r.id); assert.equal(r.minimumDeliveryCents, 0, r.id); assert.equal('deliveryFeeCents' in r, false); assert.equal('freeDeliveryFromCents' in r, false); }
     await assert.rejects(controller.menu('saint-avold'), /Restaurant introuvable/);
     for (const mode of ['PICKUP', 'DELIVERY']) {
       await assert.rejects(service.slots('saint-avold', mode, '2026-12-09'), /Restaurant introuvable/);

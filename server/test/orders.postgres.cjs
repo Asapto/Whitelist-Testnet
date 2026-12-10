@@ -18,6 +18,8 @@ const restaurantId = `audit-restaurant-${suffix}`;
 const categoryId = `audit-category-${suffix}`;
 const productId = `audit-product-${suffix}`;
 const choiceId = `audit-choice-${suffix}`;
+// Barème du propriétaire (10 décembre 2026), tel que le seed l'enregistre : bornes basses incluses, en centimes.
+const TIERS = [{ fromCents: 0, feeCents: 500 }, { fromCents: 2500, feeCents: 400 }, { fromCents: 3000, feeCents: 300 }, { fromCents: 3500, feeCents: 200 }, { fromCents: 4000, feeCents: 0 }];
 let user, otherUser, foreignAddress, slot;
 
 before(async () => {
@@ -27,7 +29,7 @@ before(async () => {
   user = await prisma.user.create({ data: { email: `${suffix}@example.test`, password: 'fixture-not-a-real-credential', name: 'Audit Fixture' } });
   otherUser = await prisma.user.create({ data: { email: `other-${suffix}@example.test`, password: 'fixture-not-a-real-credential', name: 'Other Audit Fixture' } });
   foreignAddress = await prisma.address.create({ data: { userId: otherUser.id, label: 'Fixture', street: '1 rue du Test', postalCode: '57600', city: 'Forbach' } });
-  await prisma.restaurant.create({ data: { id: restaurantId, slug: restaurantId, name: 'Isolated audit fixture', street: 'Fixture', postalCode: '57600', city: 'Fixture', phone: '0612345678', deliveryPostalCodes: ['57600'], slotCapacity: 4,
+  await prisma.restaurant.create({ data: { id: restaurantId, slug: restaurantId, name: 'Isolated audit fixture', street: 'Fixture', postalCode: '57600', city: 'Fixture', phone: '0612345678', deliveryPostalCodes: ['57600'], slotCapacity: 4, deliveryFeeTiers: TIERS,
     openingHours: { create: [1, 2, 3, 4, 5, 6, 7].map(dayOfWeek => ({ dayOfWeek, opensAt: '00:00', closesAt: '23:59' })) } } });
   await prisma.category.create({ data: { id: categoryId, slug: categoryId, name: 'Fixture', sortOrder: 999 } });
   await prisma.product.create({ data: { id: productId, slug: productId, categoryId, name: 'Fixture pizza', description: 'Fixture', ingredients: [], allergens: [], basePriceCents: 2000, restaurantIds: [restaurantId], sortOrder: 1,
@@ -89,4 +91,38 @@ test('a customer cannot order with another customer’s delivery address', async
   const request = dto(); request.mode = 'DELIVERY'; request.addressId = foreignAddress.id;
   await assert.rejects(service.create(user, request), /adresse de livraison/);
   assert.equal(await prisma.order.count({ where: { restaurantId } }), 0);
+});
+
+test('delivery fee follows the persisted tiers on the amount before fee, inclusive lower bounds, no minimum', async () => {
+  const address = await prisma.address.create({ data: { userId: user.id, label: 'Fixture', street: '2 rue du Test', postalCode: '57600', city: 'Forbach' } });
+  const deliverySlot = (await service.slots(restaurantId, 'DELIVERY', addDays(parisParts(new Date()).date, 1))).find(s => s.available).start;
+  const stored = await prisma.restaurant.findUnique({ where: { id: restaurantId } });
+  assert.deepEqual(stored.deliveryFeeTiers, TIERS);
+  assert.equal(stored.deliveryMinimumCents, 0);
+  try {
+    // The fixture pizza costs 20,00 € plus a 1,00 € choice; the base price is moved to land on each bound.
+    for (const [amount, fee] of [[200, 500], [2499, 500], [2500, 400], [2999, 400], [3000, 300], [3499, 300], [3500, 200], [3999, 200], [4000, 0], [8000, 0]]) {
+      await prisma.order.deleteMany({ where: { restaurantId } });
+      await prisma.product.update({ where: { id: productId }, data: { basePriceCents: amount - 100 } });
+      const request = dto(); request.mode = 'DELIVERY'; request.addressId = address.id; request.slotStart = deliverySlot;
+      const created = await service.create(user, request);
+      assert.equal(created.subtotalCents + created.supplementsCents, amount, String(amount));
+      assert.equal(created.deliveryFeeCents, fee, String(amount));
+      assert.equal(created.totalCents, amount + fee, String(amount));
+      assert.equal((await prisma.order.findUnique({ where: { id: created.id } })).deliveryFeeCents, fee, String(amount));
+    }
+    // Pickup never pays a fee, whatever the schedule.
+    await prisma.order.deleteMany({ where: { restaurantId } });
+    const pickup = await service.create(user, dto());
+    assert.equal(pickup.deliveryFeeCents, 0);
+    // A malformed stored schedule refuses the delivery order: no fee is guessed.
+    await prisma.restaurant.update({ where: { id: restaurantId }, data: { deliveryFeeTiers: [{ fromCents: 100, feeCents: 500 }] } });
+    const request = dto(); request.mode = 'DELIVERY'; request.addressId = address.id; request.slotStart = deliverySlot;
+    await assert.rejects(service.create(user, request), /livraison/i);
+  } finally {
+    await prisma.order.deleteMany({ where: { restaurantId } });
+    await prisma.restaurant.update({ where: { id: restaurantId }, data: { deliveryFeeTiers: TIERS } });
+    await prisma.product.update({ where: { id: productId }, data: { basePriceCents: 2000 } });
+    await prisma.address.delete({ where: { id: address.id } });
+  }
 });

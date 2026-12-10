@@ -83,6 +83,10 @@ struct MenuView: View {
                 if model.settings?.ordersEnabled == false {
                     Text("Les commandes en ligne ne sont pas encore ouvertes.")
                         .font(.subheadline).foregroundStyle(Theme.accent)
+                    if let link = ExternalOrdering.url(restaurantId: restaurantId) {
+                        Link(ExternalOrdering.label, destination: link).font(.subheadline.bold()).foregroundStyle(Theme.accent)
+                        Text(ExternalOrdering.note).font(.caption).foregroundStyle(Theme.onDarkMuted)
+                    }
                 }
                 StateView(loading: model.loading && model.menu.isEmpty, error: model.menu.isEmpty ? model.error : nil, onDark: true) { await model.load() }
                 if !model.featured.isEmpty {

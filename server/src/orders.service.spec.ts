@@ -1,15 +1,20 @@
 import { OrdersService } from './orders.service';
 import { CreateOrderDto } from './dto';
+import { readCatalogue, readOtherCatalogue } from './common/catalogue';
+import { deliveryFeeCents, parseDeliveryFeeTiers, tiersFromCatalogue } from './common/delivery-fee';
 
 describe('Whitelist delivery rules', () => {
   const environment = { ...process.env };
   afterEach(() => { process.env = { ...environment }; });
 
-  function fixture(price: number, mode: 'DELIVERY' | 'PICKUP' = 'DELIVERY') {
+  // The published schedule (owner's answer of 10 December 2026), read from the catalogue: identical in both restaurants.
+  const published = tiersFromCatalogue(readCatalogue().secteurs[0].livraison.paliers);
+
+  function fixture(price: number, mode: 'DELIVERY' | 'PICKUP' = 'DELIVERY', restaurantData: Record<string, unknown> = {}) {
     process.env.PRICES_VALIDATED = 'true';
     process.env.ORDERS_ENABLED = 'true';
     const slot = '2027-01-02T18:00:00.000Z';
-    const restaurant = { id: 'forbach', isActive: true, isOpenForOrders: true, deliveryEnabled: true, deliveryPostalCodes: ['57600'], deliveryFeeCents: 250, deliveryMinimumCents: 1500, freeDeliveryFromCents: 3000 };
+    const restaurant = { id: 'forbach', isActive: true, isOpenForOrders: true, deliveryEnabled: true, deliveryPostalCodes: ['57600'], deliveryFeeTiers: published, deliveryMinimumCents: 0, ...restaurantData };
     const prisma: any = {
       $queryRaw: jest.fn().mockResolvedValue([]),
       restaurant: { findUnique: jest.fn().mockResolvedValue(restaurant) },
@@ -25,13 +30,51 @@ describe('Whitelist delivery rules', () => {
     return { service, prisma, dto };
   }
 
-  it('rejects delivery below 15 euros', async () => {
-    const { service, dto, prisma } = fixture(1400);
+  it('publishes the same five-tier schedule in both catalogues, with no minimum order', () => {
+    expect(published).toEqual([{ fromCents: 0, feeCents: 500 }, { fromCents: 2500, feeCents: 400 }, { fromCents: 3000, feeCents: 300 }, { fromCents: 3500, feeCents: 200 }, { fromCents: 4000, feeCents: 0 }]);
+    for (const catalogue of [readCatalogue(), readOtherCatalogue()]) for (const sector of catalogue.secteurs) {
+      expect(tiersFromCatalogue(sector.livraison.paliers)).toEqual(published);
+      expect(sector.livraison.minimum).toBe(0);
+    }
+  });
+
+  it('accepts a small delivery order now that no minimum is set, and still enforces a configured minimum', async () => {
+    const small = fixture(300);
+    await small.service.create({ id: 'user', name: 'Client' } as any, small.dto);
+    expect(small.prisma.order.create.mock.calls[0][0].data).toMatchObject({ deliveryFeeCents: 500, totalCents: 800 });
+    const { service, dto, prisma } = fixture(1400, 'DELIVERY', { deliveryMinimumCents: 1500 });
     await expect(service.create({ id: 'user', name: 'Client' } as any, dto)).rejects.toThrow('minimum de livraison');
     expect(prisma.order.create).not.toHaveBeenCalled();
   });
 
-  it.each([[2000, 'DELIVERY', 250], [3000, 'DELIVERY', 0], [1000, 'PICKUP', 0]] as const)('calculates %i cents in %s with %i cents fees', async (price, mode, fee) => {
+  it('refuses a delivery order when the stored schedule is malformed, and never needs it for pickup', async () => {
+    for (const deliveryFeeTiers of [null, [], [{ fromCents: 100, feeCents: 500 }], [{ fromCents: 0, feeCents: 500 }, { fromCents: 0, feeCents: 0 }], [{ fromCents: 0, feeCents: -1 }], [{ fromCents: 0, feeCents: 2.5 }]]) {
+      const { service, dto, prisma } = fixture(2000, 'DELIVERY', { deliveryFeeTiers });
+      await expect(service.create({ id: 'user', name: 'Client' } as any, dto)).rejects.toThrow('frais de livraison');
+      expect(prisma.order.create).not.toHaveBeenCalled();
+      expect(() => parseDeliveryFeeTiers(deliveryFeeTiers)).toThrow();
+    }
+    const pickup = fixture(2000, 'PICKUP', { deliveryFeeTiers: null });
+    await pickup.service.create({ id: 'user', name: 'Client' } as any, pickup.dto);
+    expect(pickup.prisma.order.create.mock.calls[0][0].data).toMatchObject({ deliveryFeeCents: 0, totalCents: 2000 });
+  });
+
+  it('reads the tier on the subtotal of dishes, options included, before the fee', async () => {
+    const { service, dto, prisma } = fixture(2400);
+    prisma.product.findMany.mockResolvedValue([{ id: 'test', name: 'Test', basePriceCents: 2400, isAvailable: true, restaurantIds: ['forbach'],
+      optionGroups: [{ id: 'extras', name: 'Extras', kind: 'standard', isRequired: false, minChoices: 0, maxChoices: 1, choices: [{ id: 'extra', name: 'Extra', priceDeltaCents: 100 }] }] }]);
+    dto.items[0].choiceIds = ['extra'];
+    await service.create({ id: 'user', name: 'Client' } as any, dto);
+    // 24,00 € + 1,00 € de supplément = 25,00 € : palier à 4 €, et non 5 €.
+    expect(prisma.order.create.mock.calls[0][0].data).toMatchObject({ subtotalCents: 2400, supplementsCents: 100, deliveryFeeCents: 400, totalCents: 2900 });
+    expect(deliveryFeeCents(published, 0)).toBe(500);
+    expect(() => deliveryFeeCents(published, -1)).toThrow();
+    expect(() => deliveryFeeCents(published, 24.99)).toThrow();
+  });
+
+  // Each bound belongs to the upper tier (inclusive lower bound): 24,99 € pays 5 €, 25,00 € pays 4 €, 40,00 € is free.
+  it.each([[1, 'DELIVERY', 500], [2499, 'DELIVERY', 500], [2500, 'DELIVERY', 400], [2999, 'DELIVERY', 400], [3000, 'DELIVERY', 300], [3499, 'DELIVERY', 300],
+    [3500, 'DELIVERY', 200], [3999, 'DELIVERY', 200], [4000, 'DELIVERY', 0], [9000, 'DELIVERY', 0], [1000, 'PICKUP', 0], [4500, 'PICKUP', 0]] as const)('calculates %i cents in %s with %i cents fees', async (price, mode, fee) => {
     const { service, dto, prisma } = fixture(price, mode);
     await service.create({ id: 'user', name: 'Client' } as any, dto);
     expect(prisma.order.create.mock.calls[0][0].data).toMatchObject({ deliveryFeeCents: fee, totalCents: price + fee });

@@ -1,6 +1,8 @@
 {
-  "_commentaire": "Carte complète transcrite depuis les deux photos Forbach fournies. Prix de la carte source ; validation de mise en service conservée séparément. Commandes et paiements restent fermés tant que non activés. Options des pizzas et flamms (calzone, pâte épaisse, double pâte fromage, suppléments d’ingrédients) : alignées sur celles de Freyming, aux mêmes montants, par décision du propriétaire du 10 décembre 2026 (docs/carte-2026-12/reponses-proprietaire.json) ; écrites par tools/build-forbach-options.cjs, ne pas les modifier à la main. Par décision du propriétaire du même jour (réponses A6, A7 et A10), la pizza n° 29 Spéciale (base sauce tomate ou crème, fromage, jusqu’à 3 ingrédients inclus, supplément au-delà), la marque « Viande halal » et trois noms (Pizza Nutella, Arancini, Poulet mariné) sont les mêmes qu’à Freyming ; eux aussi sont écrits par l’outil.",
+  "_commentaire": "Carte complète transcrite depuis les deux photos Forbach fournies. Prix de la carte source ; validation de mise en service conservée séparément. Commandes et paiements restent fermés tant que non activés. Options des pizzas et flamms (calzone, pâte épaisse, double pâte fromage, suppléments d’ingrédients) : alignées sur celles de Freyming, aux mêmes montants, par décision du propriétaire du 10 décembre 2026 (docs/carte-2026-12/reponses-proprietaire.json) ; écrites par tools/build-forbach-options.cjs, ne pas les modifier à la main. Par décision du propriétaire du même jour (réponses A6, A7 et A10), la pizza n° 29 Spéciale (base sauce tomate ou crème, fromage, jusqu’à 3 ingrédients inclus, supplément au-delà), la marque « Viande halal » et trois noms (Pizza Nutella, Arancini, Poulet mariné) sont les mêmes qu’à Freyming ; eux aussi sont écrits par l’outil. Réponses A11 à B13 du même jour : les plats communs aux deux restaurants prennent les prix de Freyming, confirmés par le propriétaire (B1) ; le n° 27 est la Sucuk, sans photo (B5) ; une seule ligne Tiramisu avec parfum au choix (B10) ; escalope parmigiana au prix de Freyming (B11) ; le pepperoni de la n° 1 est du saucisson (B13) ; frais de livraison par paliers, sans minimum de commande (B12, B13). Écrits par le même outil. tarifs_valides reste false ; la commande en ligne existante est celle d’ocadre.com (A12, secteurs[].espace_client).",
   "tarifs_valides": false,
+  "frais_livraison_valides": true,
+  "mention_prix": "Prix confirmés par le propriétaire le 10 décembre 2026 : ceux de la carte de Freyming pour les plats communs aux deux restaurants. Les plats vendus seulement à Forbach gardent le prix de la carte de Forbach, plus ancienne. La commande n’est pas encore ouverte sur ce site.",
   "devise": "€",
   "commande": {
     "endpoint": "",
@@ -46,9 +48,29 @@
         "Cocheren"
       ],
       "livraison": {
-        "frais": 2.5,
-        "minimum": 15,
-        "gratuite_des": 30
+        "minimum": 0,
+        "paliers": [
+          {
+            "des": 0,
+            "frais": 5
+          },
+          {
+            "des": 25,
+            "frais": 4
+          },
+          {
+            "des": 30,
+            "frais": 3
+          },
+          {
+            "des": 35,
+            "frais": 2
+          },
+          {
+            "des": 40,
+            "frais": 0
+          }
+        ]
       },
       "horaires": {
         "midi": [
@@ -96,9 +118,29 @@
         "Hoste"
       ],
       "livraison": {
-        "frais": 2.5,
-        "minimum": 15,
-        "gratuite_des": 30
+        "minimum": 0,
+        "paliers": [
+          {
+            "des": 0,
+            "frais": 5
+          },
+          {
+            "des": 25,
+            "frais": 4
+          },
+          {
+            "des": 30,
+            "frais": 3
+          },
+          {
+            "des": 35,
+            "frais": 2
+          },
+          {
+            "des": 40,
+            "frais": 0
+          }
+        ]
       },
       "horaires": {
         "midi": [
@@ -1167,99 +1209,6 @@
         }
       ]
     },
-    "fmt-950-1900-2600": {
-      "label": "Format",
-      "kind": "format",
-      "isRequired": true,
-      "minChoices": 1,
-      "maxChoices": 1,
-      "defaut": "29",
-      "choix": [
-        {
-          "id": "29",
-          "nom": "29 cm",
-          "priceDeltaCents": 0,
-          "formatKey": "29",
-          "isDefault": true
-        },
-        {
-          "id": "40",
-          "nom": "40 cm",
-          "priceDeltaCents": 950,
-          "formatKey": "40",
-          "isDefault": false
-        },
-        {
-          "id": "40x60",
-          "nom": "40 × 60 cm",
-          "priceDeltaCents": 1650,
-          "formatKey": "40x60",
-          "isDefault": false
-        }
-      ]
-    },
-    "fmt-980-1900-2800": {
-      "label": "Format",
-      "kind": "format",
-      "isRequired": true,
-      "minChoices": 1,
-      "maxChoices": 1,
-      "defaut": "29",
-      "choix": [
-        {
-          "id": "29",
-          "nom": "29 cm",
-          "priceDeltaCents": 0,
-          "formatKey": "29",
-          "isDefault": true
-        },
-        {
-          "id": "40",
-          "nom": "40 cm",
-          "priceDeltaCents": 920,
-          "formatKey": "40",
-          "isDefault": false
-        },
-        {
-          "id": "40x60",
-          "nom": "40 × 60 cm",
-          "priceDeltaCents": 1820,
-          "formatKey": "40x60",
-          "isDefault": false
-        }
-      ]
-    },
-    "fmt-1050-1950-2900": {
-      "label": "Format",
-      "kind": "format",
-      "isRequired": true,
-      "minChoices": 1,
-      "maxChoices": 1,
-      "defaut": "29",
-      "choix": [
-        {
-          "id": "29",
-          "nom": "29 cm",
-          "priceDeltaCents": 0,
-          "formatKey": "29",
-          "isDefault": true
-        },
-        {
-          "id": "40",
-          "nom": "40 cm",
-          "priceDeltaCents": 900,
-          "formatKey": "40",
-          "isDefault": false
-        },
-        {
-          "id": "40x60",
-          "nom": "40 × 60 cm",
-          "priceDeltaCents": 1850,
-          "formatKey": "40x60",
-          "isDefault": false
-        }
-      ]
-    },
     "fmt-1100-x-x": {
       "label": "Format",
       "kind": "format",
@@ -1274,192 +1223,6 @@
           "priceDeltaCents": 0,
           "formatKey": "29",
           "isDefault": true
-        }
-      ]
-    },
-    "fmt-900-1700-2400": {
-      "label": "Format",
-      "kind": "format",
-      "isRequired": true,
-      "minChoices": 1,
-      "maxChoices": 1,
-      "defaut": "29",
-      "choix": [
-        {
-          "id": "29",
-          "nom": "29 cm",
-          "priceDeltaCents": 0,
-          "formatKey": "29",
-          "isDefault": true
-        },
-        {
-          "id": "40",
-          "nom": "40 cm",
-          "priceDeltaCents": 800,
-          "formatKey": "40",
-          "isDefault": false
-        },
-        {
-          "id": "40x60",
-          "nom": "40 × 60 cm",
-          "priceDeltaCents": 1500,
-          "formatKey": "40x60",
-          "isDefault": false
-        }
-      ]
-    },
-    "fmt-950-1800-2400": {
-      "label": "Format",
-      "kind": "format",
-      "isRequired": true,
-      "minChoices": 1,
-      "maxChoices": 1,
-      "defaut": "29",
-      "choix": [
-        {
-          "id": "29",
-          "nom": "29 cm",
-          "priceDeltaCents": 0,
-          "formatKey": "29",
-          "isDefault": true
-        },
-        {
-          "id": "40",
-          "nom": "40 cm",
-          "priceDeltaCents": 850,
-          "formatKey": "40",
-          "isDefault": false
-        },
-        {
-          "id": "40x60",
-          "nom": "40 × 60 cm",
-          "priceDeltaCents": 1450,
-          "formatKey": "40x60",
-          "isDefault": false
-        }
-      ]
-    },
-    "fmt-1000-1900-2600": {
-      "label": "Format",
-      "kind": "format",
-      "isRequired": true,
-      "minChoices": 1,
-      "maxChoices": 1,
-      "defaut": "29",
-      "choix": [
-        {
-          "id": "29",
-          "nom": "29 cm",
-          "priceDeltaCents": 0,
-          "formatKey": "29",
-          "isDefault": true
-        },
-        {
-          "id": "40",
-          "nom": "40 cm",
-          "priceDeltaCents": 900,
-          "formatKey": "40",
-          "isDefault": false
-        },
-        {
-          "id": "40x60",
-          "nom": "40 × 60 cm",
-          "priceDeltaCents": 1600,
-          "formatKey": "40x60",
-          "isDefault": false
-        }
-      ]
-    },
-    "fmt-1050-1900-2600": {
-      "label": "Format",
-      "kind": "format",
-      "isRequired": true,
-      "minChoices": 1,
-      "maxChoices": 1,
-      "defaut": "29",
-      "choix": [
-        {
-          "id": "29",
-          "nom": "29 cm",
-          "priceDeltaCents": 0,
-          "formatKey": "29",
-          "isDefault": true
-        },
-        {
-          "id": "40",
-          "nom": "40 cm",
-          "priceDeltaCents": 850,
-          "formatKey": "40",
-          "isDefault": false
-        },
-        {
-          "id": "40x60",
-          "nom": "40 × 60 cm",
-          "priceDeltaCents": 1550,
-          "formatKey": "40x60",
-          "isDefault": false
-        }
-      ]
-    },
-    "fmt-1150-2000-3000": {
-      "label": "Format",
-      "kind": "format",
-      "isRequired": true,
-      "minChoices": 1,
-      "maxChoices": 1,
-      "defaut": "29",
-      "choix": [
-        {
-          "id": "29",
-          "nom": "29 cm",
-          "priceDeltaCents": 0,
-          "formatKey": "29",
-          "isDefault": true
-        },
-        {
-          "id": "40",
-          "nom": "40 cm",
-          "priceDeltaCents": 850,
-          "formatKey": "40",
-          "isDefault": false
-        },
-        {
-          "id": "40x60",
-          "nom": "40 × 60 cm",
-          "priceDeltaCents": 1850,
-          "formatKey": "40x60",
-          "isDefault": false
-        }
-      ]
-    },
-    "fmt-1200-2200-3200": {
-      "label": "Format",
-      "kind": "format",
-      "isRequired": true,
-      "minChoices": 1,
-      "maxChoices": 1,
-      "defaut": "29",
-      "choix": [
-        {
-          "id": "29",
-          "nom": "29 cm",
-          "priceDeltaCents": 0,
-          "formatKey": "29",
-          "isDefault": true
-        },
-        {
-          "id": "40",
-          "nom": "40 cm",
-          "priceDeltaCents": 1000,
-          "formatKey": "40",
-          "isDefault": false
-        },
-        {
-          "id": "40x60",
-          "nom": "40 × 60 cm",
-          "priceDeltaCents": 2000,
-          "formatKey": "40x60",
-          "isDefault": false
         }
       ]
     },
@@ -1486,6 +1249,344 @@
           "isDefault": false
         }
       ]
+    },
+    "fmt-1050-2100-3000": {
+      "label": "Format",
+      "kind": "format",
+      "isRequired": true,
+      "minChoices": 1,
+      "maxChoices": 1,
+      "defaut": "29",
+      "choix": [
+        {
+          "id": "29",
+          "nom": "29 cm",
+          "priceDeltaCents": 0,
+          "formatKey": "29",
+          "isDefault": true
+        },
+        {
+          "id": "40",
+          "nom": "40 cm",
+          "priceDeltaCents": 1050,
+          "formatKey": "40",
+          "isDefault": false
+        },
+        {
+          "id": "40x60",
+          "nom": "40 × 60 cm",
+          "priceDeltaCents": 1950,
+          "formatKey": "40x60",
+          "isDefault": false
+        }
+      ]
+    },
+    "parfum-tiramisu": {
+      "label": "Parfum",
+      "kind": "standard",
+      "isRequired": true,
+      "minChoices": 1,
+      "maxChoices": 1,
+      "defaut": null,
+      "choix": [
+        {
+          "id": "nature",
+          "nom": "Nature",
+          "priceDeltaCents": 0,
+          "isDefault": false
+        },
+        {
+          "id": "nutella",
+          "nom": "Nutella",
+          "priceDeltaCents": 0,
+          "isDefault": false
+        },
+        {
+          "id": "speculos",
+          "nom": "Speculos",
+          "priceDeltaCents": 0,
+          "isDefault": false
+        }
+      ]
+    },
+    "fmt-950-1900-2700": {
+      "label": "Format",
+      "kind": "format",
+      "isRequired": true,
+      "minChoices": 1,
+      "maxChoices": 1,
+      "defaut": "29",
+      "choix": [
+        {
+          "id": "29",
+          "nom": "29 cm",
+          "priceDeltaCents": 0,
+          "formatKey": "29",
+          "isDefault": true
+        },
+        {
+          "id": "40",
+          "nom": "40 cm",
+          "priceDeltaCents": 950,
+          "formatKey": "40",
+          "isDefault": false
+        },
+        {
+          "id": "40x60",
+          "nom": "40 × 60 cm",
+          "priceDeltaCents": 1750,
+          "formatKey": "40x60",
+          "isDefault": false
+        }
+      ]
+    },
+    "fmt-980-1950-2850": {
+      "label": "Format",
+      "kind": "format",
+      "isRequired": true,
+      "minChoices": 1,
+      "maxChoices": 1,
+      "defaut": "29",
+      "choix": [
+        {
+          "id": "29",
+          "nom": "29 cm",
+          "priceDeltaCents": 0,
+          "formatKey": "29",
+          "isDefault": true
+        },
+        {
+          "id": "40",
+          "nom": "40 cm",
+          "priceDeltaCents": 970,
+          "formatKey": "40",
+          "isDefault": false
+        },
+        {
+          "id": "40x60",
+          "nom": "40 × 60 cm",
+          "priceDeltaCents": 1870,
+          "formatKey": "40x60",
+          "isDefault": false
+        }
+      ]
+    },
+    "fmt-850-1700-2450": {
+      "label": "Format",
+      "kind": "format",
+      "isRequired": true,
+      "minChoices": 1,
+      "maxChoices": 1,
+      "defaut": "29",
+      "choix": [
+        {
+          "id": "29",
+          "nom": "29 cm",
+          "priceDeltaCents": 0,
+          "formatKey": "29",
+          "isDefault": true
+        },
+        {
+          "id": "40",
+          "nom": "40 cm",
+          "priceDeltaCents": 850,
+          "formatKey": "40",
+          "isDefault": false
+        },
+        {
+          "id": "40x60",
+          "nom": "40 × 60 cm",
+          "priceDeltaCents": 1600,
+          "formatKey": "40x60",
+          "isDefault": false
+        }
+      ]
+    },
+    "fmt-900-1800-2600": {
+      "label": "Format",
+      "kind": "format",
+      "isRequired": true,
+      "minChoices": 1,
+      "maxChoices": 1,
+      "defaut": "29",
+      "choix": [
+        {
+          "id": "29",
+          "nom": "29 cm",
+          "priceDeltaCents": 0,
+          "formatKey": "29",
+          "isDefault": true
+        },
+        {
+          "id": "40",
+          "nom": "40 cm",
+          "priceDeltaCents": 900,
+          "formatKey": "40",
+          "isDefault": false
+        },
+        {
+          "id": "40x60",
+          "nom": "40 × 60 cm",
+          "priceDeltaCents": 1700,
+          "formatKey": "40x60",
+          "isDefault": false
+        }
+      ]
+    },
+    "fmt-950-1900-2750": {
+      "label": "Format",
+      "kind": "format",
+      "isRequired": true,
+      "minChoices": 1,
+      "maxChoices": 1,
+      "defaut": "29",
+      "choix": [
+        {
+          "id": "29",
+          "nom": "29 cm",
+          "priceDeltaCents": 0,
+          "formatKey": "29",
+          "isDefault": true
+        },
+        {
+          "id": "40",
+          "nom": "40 cm",
+          "priceDeltaCents": 950,
+          "formatKey": "40",
+          "isDefault": false
+        },
+        {
+          "id": "40x60",
+          "nom": "40 × 60 cm",
+          "priceDeltaCents": 1800,
+          "formatKey": "40x60",
+          "isDefault": false
+        }
+      ]
+    },
+    "fmt-1000-2000-2900": {
+      "label": "Format",
+      "kind": "format",
+      "isRequired": true,
+      "minChoices": 1,
+      "maxChoices": 1,
+      "defaut": "29",
+      "choix": [
+        {
+          "id": "29",
+          "nom": "29 cm",
+          "priceDeltaCents": 0,
+          "formatKey": "29",
+          "isDefault": true
+        },
+        {
+          "id": "40",
+          "nom": "40 cm",
+          "priceDeltaCents": 1000,
+          "formatKey": "40",
+          "isDefault": false
+        },
+        {
+          "id": "40x60",
+          "nom": "40 × 60 cm",
+          "priceDeltaCents": 1900,
+          "formatKey": "40x60",
+          "isDefault": false
+        }
+      ]
+    },
+    "fmt-1050-2100-2950": {
+      "label": "Format",
+      "kind": "format",
+      "isRequired": true,
+      "minChoices": 1,
+      "maxChoices": 1,
+      "defaut": "29",
+      "choix": [
+        {
+          "id": "29",
+          "nom": "29 cm",
+          "priceDeltaCents": 0,
+          "formatKey": "29",
+          "isDefault": true
+        },
+        {
+          "id": "40",
+          "nom": "40 cm",
+          "priceDeltaCents": 1050,
+          "formatKey": "40",
+          "isDefault": false
+        },
+        {
+          "id": "40x60",
+          "nom": "40 × 60 cm",
+          "priceDeltaCents": 1900,
+          "formatKey": "40x60",
+          "isDefault": false
+        }
+      ]
+    },
+    "fmt-1150-2300-3300": {
+      "label": "Format",
+      "kind": "format",
+      "isRequired": true,
+      "minChoices": 1,
+      "maxChoices": 1,
+      "defaut": "29",
+      "choix": [
+        {
+          "id": "29",
+          "nom": "29 cm",
+          "priceDeltaCents": 0,
+          "formatKey": "29",
+          "isDefault": true
+        },
+        {
+          "id": "40",
+          "nom": "40 cm",
+          "priceDeltaCents": 1150,
+          "formatKey": "40",
+          "isDefault": false
+        },
+        {
+          "id": "40x60",
+          "nom": "40 × 60 cm",
+          "priceDeltaCents": 2150,
+          "formatKey": "40x60",
+          "isDefault": false
+        }
+      ]
+    },
+    "fmt-1200-2400-3400": {
+      "label": "Format",
+      "kind": "format",
+      "isRequired": true,
+      "minChoices": 1,
+      "maxChoices": 1,
+      "defaut": "29",
+      "choix": [
+        {
+          "id": "29",
+          "nom": "29 cm",
+          "priceDeltaCents": 0,
+          "formatKey": "29",
+          "isDefault": true
+        },
+        {
+          "id": "40",
+          "nom": "40 cm",
+          "priceDeltaCents": 1200,
+          "formatKey": "40",
+          "isDefault": false
+        },
+        {
+          "id": "40x60",
+          "nom": "40 × 60 cm",
+          "priceDeltaCents": 2200,
+          "formatKey": "40x60",
+          "isDefault": false
+        }
+      ]
     }
   },
   "categories": [
@@ -1499,7 +1600,7 @@
         {
           "id": "forbach--napolitaine",
           "nom": "Napolitaine",
-          "desc": "Sauce tomate et fromage. Pepperoni, Jambon, champignons frais, olives",
+          "desc": "Sauce tomate et fromage. Pepperoni (saucisson), Jambon, champignons frais, olives",
           "prix": 8,
           "prix_min_cents": 800,
           "image": "assets/img/plats/forbach/napolitaine.jpg",
@@ -1582,7 +1683,7 @@
           "halal_carte": false,
           "epice": true,
           "options": [
-            "fmt-950-1900-2600",
+            "fmt-950-1900-2700",
             "preparation",
             "double-pate",
             "extra-legume-fromage",
@@ -1600,7 +1701,7 @@
             },
             {
               "nom": "40x60 cm",
-              "prix": 26
+              "prix": 27
             }
           ]
         },
@@ -1618,7 +1719,7 @@
           "halal_carte": false,
           "epice": false,
           "options": [
-            "fmt-950-1900-2600",
+            "fmt-950-1900-2700",
             "preparation",
             "double-pate",
             "extra-legume-fromage",
@@ -1636,7 +1737,7 @@
             },
             {
               "nom": "40x60 cm",
-              "prix": 26
+              "prix": 27
             }
           ]
         },
@@ -1654,7 +1755,7 @@
           "halal_carte": false,
           "epice": false,
           "options": [
-            "fmt-950-1900-2600",
+            "fmt-950-1900-2700",
             "preparation",
             "double-pate",
             "extra-legume-fromage",
@@ -1672,7 +1773,7 @@
             },
             {
               "nom": "40x60 cm",
-              "prix": 26
+              "prix": 27
             }
           ]
         },
@@ -1690,7 +1791,7 @@
           "halal_carte": false,
           "epice": false,
           "options": [
-            "fmt-950-1900-2600",
+            "fmt-950-1900-2700",
             "preparation",
             "double-pate",
             "extra-legume-fromage",
@@ -1708,7 +1809,7 @@
             },
             {
               "nom": "40x60 cm",
-              "prix": 26
+              "prix": 27
             }
           ]
         },
@@ -1726,7 +1827,7 @@
           "halal_carte": false,
           "epice": false,
           "options": [
-            "fmt-950-1900-2600",
+            "fmt-950-1900-2700",
             "preparation",
             "double-pate",
             "extra-legume-fromage",
@@ -1744,7 +1845,7 @@
             },
             {
               "nom": "40x60 cm",
-              "prix": 26
+              "prix": 27
             }
           ]
         },
@@ -1762,7 +1863,7 @@
           "halal_carte": false,
           "epice": false,
           "options": [
-            "fmt-950-1900-2600",
+            "fmt-950-1900-2700",
             "preparation",
             "double-pate",
             "extra-legume-fromage",
@@ -1780,7 +1881,7 @@
             },
             {
               "nom": "40x60 cm",
-              "prix": 26
+              "prix": 27
             }
           ]
         },
@@ -1798,7 +1899,7 @@
           "halal_carte": false,
           "epice": false,
           "options": [
-            "fmt-950-1900-2600",
+            "fmt-950-1900-2700",
             "preparation",
             "double-pate",
             "extra-legume-fromage",
@@ -1816,7 +1917,7 @@
             },
             {
               "nom": "40x60 cm",
-              "prix": 26
+              "prix": 27
             }
           ]
         },
@@ -1834,7 +1935,7 @@
           "halal_carte": false,
           "epice": false,
           "options": [
-            "fmt-950-1900-2600",
+            "fmt-950-1900-2700",
             "preparation",
             "double-pate",
             "extra-legume-fromage",
@@ -1852,7 +1953,7 @@
             },
             {
               "nom": "40x60 cm",
-              "prix": 26
+              "prix": 27
             }
           ]
         },
@@ -1870,7 +1971,7 @@
           "halal_carte": false,
           "epice": false,
           "options": [
-            "fmt-950-1900-2600",
+            "fmt-950-1900-2700",
             "preparation",
             "double-pate",
             "extra-legume-fromage",
@@ -1888,7 +1989,7 @@
             },
             {
               "nom": "40x60 cm",
-              "prix": 26
+              "prix": 27
             }
           ]
         },
@@ -1906,7 +2007,7 @@
           "halal_carte": false,
           "epice": false,
           "options": [
-            "fmt-950-1900-2600",
+            "fmt-950-1900-2700",
             "preparation",
             "double-pate",
             "extra-legume-fromage",
@@ -1924,7 +2025,7 @@
             },
             {
               "nom": "40x60 cm",
-              "prix": 26
+              "prix": 27
             }
           ]
         },
@@ -1942,7 +2043,7 @@
           "halal_carte": false,
           "epice": false,
           "options": [
-            "fmt-950-1900-2600",
+            "fmt-950-1900-2700",
             "preparation",
             "double-pate",
             "extra-legume-fromage",
@@ -1960,7 +2061,7 @@
             },
             {
               "nom": "40x60 cm",
-              "prix": 26
+              "prix": 27
             }
           ]
         },
@@ -1978,7 +2079,7 @@
           "halal_carte": true,
           "epice": false,
           "options": [
-            "fmt-980-1900-2800",
+            "fmt-980-1950-2850",
             "preparation",
             "double-pate",
             "extra-legume-fromage",
@@ -1992,11 +2093,11 @@
             },
             {
               "nom": "40 cm",
-              "prix": 19
+              "prix": 19.5
             },
             {
               "nom": "40x60 cm",
-              "prix": 28
+              "prix": 28.5
             }
           ],
           "halal_mention": "Viande halal"
@@ -2015,7 +2116,7 @@
           "halal_carte": false,
           "epice": false,
           "options": [
-            "fmt-980-1900-2800",
+            "fmt-980-1950-2850",
             "preparation",
             "double-pate",
             "extra-legume-fromage",
@@ -2029,11 +2130,11 @@
             },
             {
               "nom": "40 cm",
-              "prix": 19
+              "prix": 19.5
             },
             {
               "nom": "40x60 cm",
-              "prix": 28
+              "prix": 28.5
             }
           ]
         },
@@ -2051,7 +2152,7 @@
           "halal_carte": false,
           "epice": false,
           "options": [
-            "fmt-980-1900-2800",
+            "fmt-980-1950-2850",
             "preparation-epaisse",
             "double-pate",
             "extra-legume-fromage",
@@ -2065,11 +2166,11 @@
             },
             {
               "nom": "40 cm",
-              "prix": 19
+              "prix": 19.5
             },
             {
               "nom": "40x60 cm",
-              "prix": 28
+              "prix": 28.5
             }
           ]
         },
@@ -2087,7 +2188,7 @@
           "halal_carte": false,
           "epice": false,
           "options": [
-            "fmt-980-1900-2800",
+            "fmt-980-1950-2850",
             "preparation",
             "double-pate",
             "extra-legume-fromage",
@@ -2101,11 +2202,11 @@
             },
             {
               "nom": "40 cm",
-              "prix": 19
+              "prix": 19.5
             },
             {
               "nom": "40x60 cm",
-              "prix": 28
+              "prix": 28.5
             }
           ]
         },
@@ -2123,7 +2224,7 @@
           "halal_carte": false,
           "epice": false,
           "options": [
-            "fmt-980-1900-2800",
+            "fmt-980-1950-2850",
             "preparation",
             "double-pate",
             "extra-legume-fromage",
@@ -2137,11 +2238,11 @@
             },
             {
               "nom": "40 cm",
-              "prix": 19
+              "prix": 19.5
             },
             {
               "nom": "40x60 cm",
-              "prix": 28
+              "prix": 28.5
             }
           ]
         },
@@ -2159,7 +2260,7 @@
           "halal_carte": false,
           "epice": false,
           "options": [
-            "fmt-980-1900-2800",
+            "fmt-980-1950-2850",
             "preparation",
             "double-pate",
             "extra-legume-fromage",
@@ -2173,11 +2274,11 @@
             },
             {
               "nom": "40 cm",
-              "prix": 19
+              "prix": 19.5
             },
             {
               "nom": "40x60 cm",
-              "prix": 28
+              "prix": 28.5
             }
           ]
         },
@@ -2195,7 +2296,7 @@
           "halal_carte": false,
           "epice": false,
           "options": [
-            "fmt-980-1900-2800",
+            "fmt-980-1950-2850",
             "preparation",
             "double-pate",
             "extra-legume-fromage",
@@ -2209,11 +2310,11 @@
             },
             {
               "nom": "40 cm",
-              "prix": 19
+              "prix": 19.5
             },
             {
               "nom": "40x60 cm",
-              "prix": 28
+              "prix": 28.5
             }
           ]
         },
@@ -2231,7 +2332,7 @@
           "halal_carte": true,
           "epice": false,
           "options": [
-            "fmt-980-1900-2800",
+            "fmt-980-1950-2850",
             "preparation",
             "double-pate",
             "extra-legume-fromage",
@@ -2245,11 +2346,11 @@
             },
             {
               "nom": "40 cm",
-              "prix": 19
+              "prix": 19.5
             },
             {
               "nom": "40x60 cm",
-              "prix": 28
+              "prix": 28.5
             }
           ],
           "halal_mention": "Viande halal"
@@ -2268,7 +2369,7 @@
           "halal_carte": false,
           "epice": false,
           "options": [
-            "fmt-980-1900-2800",
+            "fmt-980-1950-2850",
             "preparation",
             "double-pate",
             "extra-legume-fromage",
@@ -2282,11 +2383,11 @@
             },
             {
               "nom": "40 cm",
-              "prix": 19
+              "prix": 19.5
             },
             {
               "nom": "40x60 cm",
-              "prix": 28
+              "prix": 28.5
             }
           ]
         },
@@ -2304,7 +2405,7 @@
           "halal_carte": false,
           "epice": false,
           "options": [
-            "fmt-980-1900-2800",
+            "fmt-980-1950-2850",
             "preparation",
             "double-pate",
             "extra-legume-fromage",
@@ -2318,11 +2419,11 @@
             },
             {
               "nom": "40 cm",
-              "prix": 19
+              "prix": 19.5
             },
             {
               "nom": "40x60 cm",
-              "prix": 28
+              "prix": 28.5
             }
           ]
         },
@@ -2340,7 +2441,7 @@
           "halal_carte": false,
           "epice": false,
           "options": [
-            "fmt-980-1900-2800",
+            "fmt-980-1950-2850",
             "preparation",
             "double-pate",
             "extra-legume-fromage",
@@ -2354,11 +2455,11 @@
             },
             {
               "nom": "40 cm",
-              "prix": 19
+              "prix": 19.5
             },
             {
               "nom": "40x60 cm",
-              "prix": 28
+              "prix": 28.5
             }
           ]
         },
@@ -2376,7 +2477,7 @@
           "halal_carte": true,
           "epice": false,
           "options": [
-            "fmt-1050-1950-2900",
+            "fmt-1050-2100-3000",
             "preparation",
             "double-pate",
             "extra-legume-fromage",
@@ -2390,11 +2491,11 @@
             },
             {
               "nom": "40 cm",
-              "prix": 19.5
+              "prix": 21
             },
             {
               "nom": "40x60 cm",
-              "prix": 29
+              "prix": 30
             }
           ],
           "halal_mention": "Viande halal"
@@ -2413,7 +2514,7 @@
           "halal_carte": true,
           "epice": false,
           "options": [
-            "fmt-1050-1950-2900",
+            "fmt-1050-2100-3000",
             "preparation-epaisse",
             "double-pate",
             "extra-legume-fromage",
@@ -2427,31 +2528,29 @@
             },
             {
               "nom": "40 cm",
-              "prix": 19.5
+              "prix": 21
             },
             {
               "nom": "40x60 cm",
-              "prix": 29
+              "prix": 30
             }
           ],
           "halal_mention": "Viande halal"
         },
         {
-          "id": "forbach--carbo",
-          "nom": "Carbo",
-          "desc": "Base carbonara, parmesan, œuf",
+          "id": "forbach--sucuk",
+          "nom": "Sucuk",
+          "desc": "Sauce tomate et fromage. Saucisse turque, poivrons, champignons frais, olives",
           "prix": 10.5,
           "prix_min_cents": 1050,
-          "image": "assets/img/plats/forbach/carbo.jpg",
-          "image_alt": "Carbo — visuel d’illustration",
           "numero": 27,
-          "base": "carbonara",
-          "calzone_autorisee": false,
-          "halal_carte": false,
+          "base": "sauce tomate et fromage",
+          "calzone_autorisee": true,
+          "halal_carte": true,
           "epice": false,
           "options": [
-            "fmt-1050-1950-2900",
-            "preparation-epaisse",
+            "fmt-1050-2100-3000",
+            "preparation",
             "double-pate",
             "extra-legume-fromage",
             "extra-viande",
@@ -2464,13 +2563,14 @@
             },
             {
               "nom": "40 cm",
-              "prix": 19.5
+              "prix": 21
             },
             {
               "nom": "40x60 cm",
-              "prix": 29
+              "prix": 30
             }
-          ]
+          ],
+          "halal_mention": "Viande halal"
         },
         {
           "id": "forbach--saumon",
@@ -2486,7 +2586,7 @@
           "halal_carte": false,
           "epice": false,
           "options": [
-            "fmt-1050-1950-2900",
+            "fmt-1050-2100-3000",
             "preparation",
             "double-pate",
             "extra-legume-fromage",
@@ -2500,11 +2600,11 @@
             },
             {
               "nom": "40 cm",
-              "prix": 19.5
+              "prix": 21
             },
             {
               "nom": "40x60 cm",
-              "prix": 29
+              "prix": 30
             }
           ]
         },
@@ -2522,7 +2622,7 @@
           "halal_carte": false,
           "epice": false,
           "options": [
-            "fmt-1050-1950-2900",
+            "fmt-1050-2100-3000",
             "speciale-base",
             "speciale-inclus",
             "preparation-epaisse",
@@ -2538,11 +2638,11 @@
             },
             {
               "nom": "40 cm",
-              "prix": 19.5
+              "prix": 21
             },
             {
               "nom": "40x60 cm",
-              "prix": 29
+              "prix": 30
             }
           ],
           "image_exemple": "Photo d’illustration : jambon, champignons, poivrons et olives, soit 3 ingrédients inclus et 1 en supplément."
@@ -2561,7 +2661,7 @@
           "halal_carte": false,
           "epice": false,
           "options": [
-            "fmt-1050-1950-2900",
+            "fmt-1050-2100-3000",
             "preparation-epaisse",
             "double-pate",
             "extra-legume-fromage",
@@ -2575,11 +2675,11 @@
             },
             {
               "nom": "40 cm",
-              "prix": 19.5
+              "prix": 21
             },
             {
               "nom": "40x60 cm",
-              "prix": 29
+              "prix": 30
             }
           ]
         },
@@ -2597,7 +2697,7 @@
           "halal_carte": true,
           "epice": false,
           "options": [
-            "fmt-1050-1950-2900",
+            "fmt-1050-2100-3000",
             "preparation",
             "double-pate",
             "extra-legume-fromage",
@@ -2611,11 +2711,11 @@
             },
             {
               "nom": "40 cm",
-              "prix": 19.5
+              "prix": 21
             },
             {
               "nom": "40x60 cm",
-              "prix": 29
+              "prix": 30
             }
           ],
           "halal_mention": "Viande halal"
@@ -2634,7 +2734,7 @@
           "halal_carte": true,
           "epice": false,
           "options": [
-            "fmt-1050-1950-2900",
+            "fmt-1050-2100-3000",
             "preparation-epaisse",
             "double-pate",
             "extra-legume-fromage",
@@ -2648,11 +2748,11 @@
             },
             {
               "nom": "40 cm",
-              "prix": 19.5
+              "prix": 21
             },
             {
               "nom": "40x60 cm",
-              "prix": 29
+              "prix": 30
             }
           ],
           "halal_mention": "Viande halal"
@@ -2671,7 +2771,7 @@
           "halal_carte": true,
           "epice": false,
           "options": [
-            "fmt-1050-1950-2900",
+            "fmt-1050-2100-3000",
             "preparation",
             "double-pate",
             "extra-legume-fromage",
@@ -2685,11 +2785,11 @@
             },
             {
               "nom": "40 cm",
-              "prix": 19.5
+              "prix": 21
             },
             {
               "nom": "40x60 cm",
-              "prix": 29
+              "prix": 30
             }
           ],
           "halal_mention": "Viande halal"
@@ -2760,13 +2860,13 @@
           "id": "forbach--flamm-tradition",
           "nom": "Flamm tradition",
           "desc": "Crème fraîche, Lardons, oignons",
-          "prix": 8,
-          "prix_min_cents": 800,
+          "prix": 8.5,
+          "prix_min_cents": 850,
           "image": "assets/img/plats/forbach/flamm-tradition.jpg",
           "image_alt": "Flamm tradition — visuel d’illustration",
           "base": "crème fraîche",
           "options": [
-            "fmt-800-1600-2300",
+            "fmt-850-1700-2450",
             "preparation-calzone",
             "double-pate",
             "extra-legume-fromage",
@@ -2778,15 +2878,15 @@
           "prix_formats": [
             {
               "nom": "29 cm",
-              "prix": 8
+              "prix": 8.5
             },
             {
               "nom": "40 cm",
-              "prix": 16
+              "prix": 17
             },
             {
               "nom": "40x60 cm",
-              "prix": 23
+              "prix": 24.5
             }
           ]
         },
@@ -2800,7 +2900,7 @@
           "image_alt": "Flamm Gratinée — visuel d’illustration",
           "base": "crème fraîche",
           "options": [
-            "fmt-900-1700-2400",
+            "fmt-900-1800-2600",
             "preparation-calzone",
             "double-pate",
             "extra-legume-fromage",
@@ -2816,11 +2916,11 @@
             },
             {
               "nom": "40 cm",
-              "prix": 17
+              "prix": 18
             },
             {
               "nom": "40x60 cm",
-              "prix": 24
+              "prix": 26
             }
           ]
         },
@@ -2834,7 +2934,7 @@
           "image_alt": "Flamm Forestière — visuel d’illustration",
           "base": "crème fraîche",
           "options": [
-            "fmt-950-1800-2400",
+            "fmt-950-1900-2750",
             "preparation-calzone",
             "double-pate",
             "extra-legume-fromage",
@@ -2850,11 +2950,11 @@
             },
             {
               "nom": "40 cm",
-              "prix": 18
+              "prix": 19
             },
             {
               "nom": "40x60 cm",
-              "prix": 24
+              "prix": 27.5
             }
           ]
         },
@@ -2868,7 +2968,7 @@
           "image_alt": "Flamm Provençale — visuel d’illustration",
           "base": "crème fraîche",
           "options": [
-            "fmt-1000-1900-2600",
+            "fmt-1000-2000-2900",
             "preparation-calzone",
             "double-pate",
             "extra-legume-fromage",
@@ -2884,11 +2984,11 @@
             },
             {
               "nom": "40 cm",
-              "prix": 19
+              "prix": 20
             },
             {
               "nom": "40x60 cm",
-              "prix": 26
+              "prix": 29
             }
           ]
         },
@@ -2902,7 +3002,7 @@
           "image_alt": "Flamm Raclette — visuel d’illustration",
           "base": "crème fraîche",
           "options": [
-            "fmt-1050-1900-2600",
+            "fmt-1050-2100-2950",
             "preparation-calzone",
             "double-pate",
             "extra-legume-fromage",
@@ -2918,11 +3018,11 @@
             },
             {
               "nom": "40 cm",
-              "prix": 19
+              "prix": 21
             },
             {
               "nom": "40x60 cm",
-              "prix": 26
+              "prix": 29.5
             }
           ]
         },
@@ -2936,7 +3036,7 @@
           "image_alt": "Flamm Saumon — visuel d’illustration",
           "base": "crème fraîche",
           "options": [
-            "fmt-1150-2000-3000",
+            "fmt-1150-2300-3300",
             "preparation-calzone",
             "double-pate",
             "extra-legume-fromage",
@@ -2952,11 +3052,11 @@
             },
             {
               "nom": "40 cm",
-              "prix": 20
+              "prix": 23
             },
             {
               "nom": "40x60 cm",
-              "prix": 30
+              "prix": 33
             }
           ]
         },
@@ -2970,7 +3070,7 @@
           "image_alt": "Flamm Poulet — visuel d’illustration",
           "base": "crème fraîche",
           "options": [
-            "fmt-1150-2000-3000",
+            "fmt-1150-2300-3300",
             "double-pate",
             "extra-legume-fromage",
             "extra-viande",
@@ -2985,11 +3085,11 @@
             },
             {
               "nom": "40 cm",
-              "prix": 20
+              "prix": 23
             },
             {
               "nom": "40x60 cm",
-              "prix": 30
+              "prix": 33
             }
           ],
           "halal_mention": "Viande halal"
@@ -3004,7 +3104,7 @@
           "image_alt": "Flamm Saint-jacques — visuel d’illustration",
           "base": "crème fraîche",
           "options": [
-            "fmt-1200-2200-3200",
+            "fmt-1200-2400-3400",
             "double-pate",
             "extra-legume-fromage",
             "extra-viande",
@@ -3019,11 +3119,11 @@
             },
             {
               "nom": "40 cm",
-              "prix": 22
+              "prix": 24
             },
             {
               "nom": "40x60 cm",
-              "prix": 32
+              "prix": 34
             }
           ]
         }
@@ -3143,8 +3243,8 @@
           "id": "forbach--escalope-parmigiana",
           "nom": "Escalope parmigiana",
           "desc": "Escalope de poulet panée, sauce tomate, aubergine, tomates, parmesan, mozzarella · Avec pâtes fraîches et salade",
-          "prix": 14.9,
-          "prix_min_cents": 1490,
+          "prix": 14.5,
+          "prix_min_cents": 1450,
           "image": "assets/img/plats/forbach/escalope-parmigiana.jpg",
           "image_alt": "Escalope parmigiana — visuel d’illustration",
           "halal_carte": true,
@@ -3195,8 +3295,8 @@
           "id": "forbach--salade-vosgienne",
           "nom": "Vosgienne",
           "desc": "Salade verte, tomates, crème fraîche, lardons, croûtons de pain, olives",
-          "prix": 10.5,
-          "prix_min_cents": 1050,
+          "prix": 12,
+          "prix_min_cents": 1200,
           "image": "assets/img/plats/forbach/salade-vosgienne.jpg",
           "image_alt": "Vosgienne — visuel d’illustration",
           "halal_carte": false
@@ -3205,8 +3305,8 @@
           "id": "forbach--salade-oceane",
           "nom": "Océane",
           "desc": "Salade verte, thon, tomates, œuf, olives",
-          "prix": 9.8,
-          "prix_min_cents": 980,
+          "prix": 11,
+          "prix_min_cents": 1100,
           "image": "assets/img/plats/forbach/salade-oceane.jpg",
           "image_alt": "Océane — visuel d’illustration",
           "halal_carte": false
@@ -3215,8 +3315,8 @@
           "id": "forbach--salade-nicoise",
           "nom": "Niçoise",
           "desc": "Salade verte, tomates, œufs durs, anchois, maïs, olives",
-          "prix": 9.8,
-          "prix_min_cents": 980,
+          "prix": 11,
+          "prix_min_cents": 1100,
           "image": "assets/img/plats/forbach/salade-nicoise.jpg",
           "image_alt": "Niçoise — visuel d’illustration",
           "halal_carte": false
@@ -3225,8 +3325,8 @@
           "id": "forbach--salade-ocadre",
           "nom": "O’Cadre",
           "desc": "Salade verte, roquette, copeaux de parmesan, tomates, crème balsamique, jambon de Parme, olives",
-          "prix": 11.5,
-          "prix_min_cents": 1150,
+          "prix": 13,
+          "prix_min_cents": 1300,
           "image": "assets/img/plats/forbach/salade-ocadre.jpg",
           "image_alt": "O’Cadre — visuel d’illustration",
           "halal_carte": false
@@ -3235,8 +3335,8 @@
           "id": "forbach--salade-cesar",
           "nom": "César",
           "desc": "Salade verte, copeaux de parmesan, œuf dur, blancs de poulet panés, sauce césar",
-          "prix": 11,
-          "prix_min_cents": 1100,
+          "prix": 13,
+          "prix_min_cents": 1300,
           "image": "assets/img/plats/forbach/salade-cesar.jpg",
           "image_alt": "César — visuel d’illustration",
           "halal_carte": true,
@@ -3246,8 +3346,8 @@
           "id": "forbach--salade-kebab",
           "nom": "Kebab",
           "desc": "Salade verte, tomates, oignons, olives, viande kebab, sauce kebab",
-          "prix": 10.5,
-          "prix_min_cents": 1050,
+          "prix": 12,
+          "prix_min_cents": 1200,
           "image": "assets/img/plats/forbach/salade-kebab.jpg",
           "image_alt": "Kebab — visuel d’illustration",
           "halal_carte": true,
@@ -3257,8 +3357,8 @@
           "id": "forbach--salade-poulet-marine-chaud",
           "nom": "Poulet mariné",
           "desc": "Salade verte, tomates, olives, oignons, champignons, poulet mariné chaud",
-          "prix": 10.8,
-          "prix_min_cents": 1080,
+          "prix": 12,
+          "prix_min_cents": 1200,
           "image": "assets/img/plats/forbach/salade-poulet-marine-chaud.jpg",
           "image_alt": "Poulet mariné — visuel d’illustration",
           "halal_carte": true,
@@ -3268,8 +3368,8 @@
           "id": "forbach--salade-saumon",
           "nom": "Saumon",
           "desc": "Salade verte, saumon, oignons, tomates, olives",
-          "prix": 12,
-          "prix_min_cents": 1200,
+          "prix": 13.5,
+          "prix_min_cents": 1350,
           "image": "assets/img/plats/forbach/salade-saumon.jpg",
           "image_alt": "Saumon — visuel d’illustration",
           "halal_carte": false
@@ -3279,7 +3379,7 @@
     {
       "id": "desserts",
       "nom": "Desserts maison",
-      "sous_titre": "Pizza Nutella, tiramisus et mousse au chocolat",
+      "sous_titre": "Pizza Nutella, tiramisu et mousse au chocolat",
       "image": "assets/img/plats/forbach/pizza-nutella.jpg",
       "image_largeur": 768,
       "items": [
@@ -3311,22 +3411,15 @@
         {
           "id": "forbach--tiramisu",
           "nom": "Tiramisu",
-          "desc": "Tiramisu · La portion",
-          "prix": 4.5,
-          "prix_min_cents": 450,
+          "desc": "Au choix : nature / nutella / speculos · La portion",
+          "prix": 4,
+          "prix_min_cents": 400,
           "image": "assets/img/plats/forbach/tiramisu.jpg",
           "image_alt": "Tiramisu — visuel d’illustration",
-          "halal_carte": false
-        },
-        {
-          "id": "forbach--tiramisu-nutella",
-          "nom": "Tiramisu Nutella",
-          "desc": "Tiramisu Nutella · La portion",
-          "prix": 4.5,
-          "prix_min_cents": 450,
-          "image": "assets/img/plats/forbach/tiramisu-nutella.jpg",
-          "image_alt": "Tiramisu Nutella — visuel d’illustration",
-          "halal_carte": false
+          "halal_carte": false,
+          "options": [
+            "parfum-tiramisu"
+          ]
         },
         {
           "id": "forbach--mousse-chocolat",
@@ -3373,8 +3466,8 @@
           "id": "forbach--maxi-sodas",
           "nom": "Maxi sodas 1,25 L",
           "desc": "1,25 L",
-          "prix": 3.9,
-          "prix_min_cents": 390,
+          "prix": 4,
+          "prix_min_cents": 400,
           "image": "assets/img/plats/forbach/maxi-sodas.jpg",
           "image_alt": "Maxi sodas 1,25 L — visuel d’illustration",
           "halal_carte": false,
@@ -3384,8 +3477,8 @@
           "id": "forbach--eau-50",
           "nom": "Eaux minérales 50 cl",
           "desc": "50 cl",
-          "prix": 2.5,
-          "prix_min_cents": 250,
+          "prix": 2,
+          "prix_min_cents": 200,
           "image": "assets/img/plats/forbach/eau-50.jpg",
           "image_alt": "Eaux minérales 50 cl — visuel d’illustration",
           "halal_carte": false,
@@ -3500,6 +3593,7 @@
       "carte_forbach_2.jpg"
     ],
     "date_fourniture": "2026-12-09",
-    "note": "Nouvelle carte appliquée uniquement à Forbach, selon la demande explicite de l’utilisateur."
+    "note": "Carte de Forbach. Depuis le 10 décembre 2026, les plats communs aux deux restaurants sont aux prix de la carte de Freyming, confirmés par le propriétaire (réponse B1, docs/carte-2026-12/reponses-proprietaire.json) ; les plats vendus seulement à Forbach gardent le prix du dépliant Forbach.",
+    "prix_confirmes_le": "2026-12-10"
   }
 }

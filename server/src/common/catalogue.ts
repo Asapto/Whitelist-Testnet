@@ -2,6 +2,7 @@ import { existsSync, readFileSync } from 'fs';
 import { dirname, join } from 'path';
 import { createHash } from 'crypto';
 import { isFormatPriceMap, isPriceCents } from './product-options';
+import { tiersFromCatalogue } from './delivery-fee';
 
 export type CatalogueChoice = {
   id: string; nom: string; priceDeltaCents: number; isDefault: boolean;
@@ -23,7 +24,8 @@ export type CatalogueProduct = {
 export type WhitelistMenu = {
   tarifs_valides: boolean;
   commande: { delai_preparation_min: number; pas_creneau_min: number; jours_a_l_avance: number };
-  secteurs: { id: string; nom: string; restaurant: string; adresse: string; telephone: string; codes_postaux: string[]; modes: string[]; livraison: { frais: number; minimum: number; gratuite_des: number }; horaires: { midi: string[]; soir: string[]; ferme_midi: number[] } }[];
+  secteurs: { id: string; nom: string; restaurant: string; adresse: string; telephone: string; codes_postaux: string[]; modes: string[]; /** Delivery-fee schedule: `paliers[].des` is an inclusive lower bound of the order amount, in euros. */
+  livraison: { minimum: number; paliers: { des: number; frais: number }[] }; horaires: { midi: string[]; soir: string[]; ferme_midi: number[] } }[];
   options: Record<string, CatalogueOption>;
   categories: { id: string; nom: string; sous_titre: string; image: string; options?: string[]; items: CatalogueProduct[] }[];
 };
@@ -130,8 +132,15 @@ export function parseCatalogue(value: unknown): WhitelistMenu {
       || !text(sector.restaurant, 150) || !text(sector.adresse, 500) || !text(sector.telephone, 50)
       || !Array.isArray(sector.codes_postaux) || !sector.codes_postaux.length || sector.codes_postaux.some((code) => typeof code !== 'string' || !/^\d{5}$/.test(code))
       || !Array.isArray(sector.modes) || sector.modes.some((mode) => !['emporter', 'livraison'].includes(mode))
-      || !object(sector.livraison) || ['frais', 'minimum', 'gratuite_des'].some((key) => typeof (sector.livraison as any)[key] !== 'number' || !isPriceCents(Math.round((sector.livraison as any)[key] * 100)))
+      || !object(sector.livraison) || typeof sector.livraison.minimum !== 'number' || !isPriceCents(Math.round(sector.livraison.minimum * 100))
       || !object(sector.horaires)) fail('secteurs');
+    // Fee schedule by order amount: starts at 0, strictly increasing bounds, amounts in whole cents. The former
+    // single-fee keys are refused so an old catalogue cannot be imported half-understood.
+    const delivery = sector.livraison as Record<string, any>;
+    const exactCents = (amount: unknown) => typeof amount === 'number' && Number.isFinite(amount) && amount >= 0 && Math.abs(amount * 100 - Math.round(amount * 100)) < 1e-6 && isPriceCents(Math.round(amount * 100));
+    if (Object.keys(delivery).some((key) => !['minimum', 'paliers'].includes(key)) || !Array.isArray(delivery.paliers)
+      || delivery.paliers.some((tier: unknown) => !object(tier) || Object.keys(tier).some((key) => !['des', 'frais'].includes(key)) || !exactCents(tier.des) || !exactCents(tier.frais))) fail(`${sector.id}.livraison`);
+    try { tiersFromCatalogue(delivery.paliers); } catch { fail(`${sector.id}.livraison`); }
     sectorIds.add(sector.id);
     for (const key of ['midi', 'soir']) {
       const period = sector.horaires[key];

@@ -47,6 +47,10 @@ export class OpeningHoursDto {
   @ApiProperty() opensAt: string;
   @ApiProperty() closesAt: string;
 }
+export class DeliveryFeeTierDto {
+  @ApiProperty({ description: 'Borne basse du palier, incluse, en centimes : sous-total des plats, options et suppléments compris, avant frais.' }) fromCents: number;
+  @ApiProperty({ description: 'Frais de livraison appliqués à partir de cette borne, en centimes (0 : livraison offerte).' }) feeCents: number;
+}
 export class RestaurantDto {
   @ApiProperty() id: string;
   @ApiProperty() slug: string;
@@ -57,9 +61,8 @@ export class RestaurantDto {
   @ApiProperty() phone: string;
   @ApiProperty({ type: String, nullable: true }) imageUrl: string | null;
   @ApiProperty() deliveryEnabled: boolean;
-  @ApiProperty() deliveryFeeCents: number;
-  @ApiProperty() minimumDeliveryCents: number;
-  @ApiProperty() freeDeliveryFromCents: number;
+  @ApiProperty({ type: [DeliveryFeeTierDto], description: 'Barème des frais de livraison par montant de commande, bornes croissantes, première borne à 0. Vide si le barème enregistré est invalide : la commande en livraison est alors refusée.' }) deliveryFeeTiers: DeliveryFeeTierDto[];
+  @ApiProperty({ description: 'Minimum de commande en livraison, en centimes (0 : aucun).' }) minimumDeliveryCents: number;
   @ApiProperty({ type: [String] }) deliveryPostalCodes: string[];
   @ApiProperty() isOpenForOrders: boolean;
   @ApiProperty({ description: 'Restaurant en activité, proposé dans les parcours publics.' }) isActive: boolean;

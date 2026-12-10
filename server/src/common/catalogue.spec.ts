@@ -31,10 +31,12 @@ describe('shared Whitelist catalogue', () => {
     const catalogue = readOtherCatalogue() as ReturnType<typeof readOtherCatalogue> & { restaurant_ids: string[] };
     const products = catalogue.categories.flatMap((category) => category.items);
     const forbach = new Set(readCatalogue().categories.flatMap((category) => category.items.map((item) => item.id)));
-    // Every leaflet line available at Freyming, plus the two "à composer" articles (pâtes, raviolis).
+    // Every leaflet line available at Freyming, plus the two "à composer" articles (pâtes, raviolis), plus the
+    // mousse au chocolat the owner added on 10 December 2026 (printed on the Forbach leaflet only).
     const leaflet = JSON.parse(readFileSync(join(__dirname, '..', '..', '..', 'docs', 'carte-2026-12', 'catalogue.json'), 'utf8'));
-    expect(products.length).toBe(leaflet.produits.filter((product: any) => product.disponible.merlebach).length + 2);
-    expect(products.length).toBe(74);
+    expect(products.length).toBe(leaflet.produits.filter((product: any) => product.disponible.merlebach).length + 2 + 1);
+    expect(products.length).toBe(75);
+    expect(products.find((product) => product.id === 'freyming--mousse-chocolat')?.prix).toBe(leaflet.produits.find((product: any) => product.id === 'dessert-mousse-au-chocolat').prix_par_secteur.forbach.unique);
     expect(products.every((product) => /^freyming--[a-z0-9]+(?:-[a-z0-9]+)*$/.test(product.id) && !forbach.has(product.id))).toBe(true);
     expect(catalogue.categories.map((category) => category.id)).toEqual(readCatalogue().categories.map((category) => category.id));
     expect(catalogue.restaurant_ids).toEqual(['merlebach']);
@@ -69,9 +71,10 @@ describe('shared Whitelist catalogue', () => {
     const choices = (groups: ReturnType<typeof freyming>) => groups.flatMap((group) => group.choices.map((choice) => choice.id));
     expect(choices(freyming('freyming--fruits-de-mer'))).not.toContain('preparation--calzone');
     expect(freyming('freyming--flamm-carbo').some((group) => group.name === 'Préparation')).toBe(false);
-    // Forbach follows the same triangles; its n° 27 Carbo is not on the Freyming leaflet and keeps no calzone.
-    for (const id of ['forbach--bolognaise', 'forbach--orientale', 'forbach--texane', 'forbach--poivre']) expect(choices(forbach(id))).toContain('preparation--calzone');
-    for (const id of ['forbach--fruits-de-mer', 'forbach--carbo', 'forbach--speciale']) {
+    // Forbach follows the same triangles; since the owner's answer B5 its n° 27 is the Freyming Sucuk, triangle included.
+    for (const id of ['forbach--bolognaise', 'forbach--orientale', 'forbach--texane', 'forbach--poivre', 'forbach--sucuk']) expect(choices(forbach(id))).toContain('preparation--calzone');
+    expect(readCatalogue().categories.flatMap((category) => category.items).some((item) => item.id === 'forbach--carbo')).toBe(false);
+    for (const id of ['forbach--fruits-de-mer', 'forbach--speciale']) {
       expect(choices(forbach(id)).filter((choice) => choice.startsWith('preparation'))).toEqual(['preparation-epaisse--epaisse']);
     }
     for (const id of ['forbach--bacon', 'forbach--kansas']) expect(forbach(id).some((group) => group.name === 'Préparation' || group.id === 'double-pate')).toBe(false);
@@ -80,7 +83,7 @@ describe('shared Whitelist catalogue', () => {
   });
 
   // Owner's answers A6, A7 and A10 of 10 December 2026, applied to both restaurants.
-  it.each([['Forbach', 'forbach--speciale', [1050, 1950, 2900]], ['Freyming', 'freyming--speciale', [1050, 2100, 3000]]] as [string, string, number[]][])('prices %s n° 29 Spéciale: free base (tomato or cream), up to 3 included ingredients, paid supplements beyond', (restaurant, id, printed) => {
+  it.each([['Forbach', 'forbach--speciale', [1050, 2100, 3000]], ['Freyming', 'freyming--speciale', [1050, 2100, 3000]]] as [string, string, number[]][])('prices %s n° 29 Spéciale: free base (tomato or cream), up to 3 included ingredients, paid supplements beyond', (restaurant, id, printed) => {
     const catalogue = restaurant === 'Forbach' ? readCatalogue() : readOtherCatalogue();
     const item = catalogue.categories.flatMap((category) => category.items).find((entry) => entry.id === id)!;
     const special = { name: item.nom, optionGroups: groupsOf(catalogue)(id) };
@@ -183,7 +186,8 @@ describe('catalogue import validation', () => {
     expect(() => priceSelectedOptions({ name: 'Test', optionGroups }, ['format--f40', 'extra--viande'])).toThrow();
   });
 
-  it.each(['unknown-reference', 'missing-map-key', 'mistyped-map-key', 'unavailable-format-also-priced', 'unavailable-format-without-map', 'unavailable-format-unknown', 'map-without-product-format', 'required-choice-missing-in-a-format', 'duplicate-id', 'format-limits', 'bad-price', 'bad-default', 'unsafe-id', 'unknown-product-format'])('fails closed before seed for %s', (scenario) => {
+  it.each(['unknown-reference', 'missing-map-key', 'mistyped-map-key', 'unavailable-format-also-priced', 'unavailable-format-without-map', 'unavailable-format-unknown', 'map-without-product-format', 'required-choice-missing-in-a-format', 'duplicate-id', 'format-limits', 'bad-price', 'bad-default', 'unsafe-id', 'unknown-product-format',
+    'delivery-former-single-fee', 'delivery-without-tiers', 'delivery-not-starting-at-zero', 'delivery-unsorted-bounds', 'delivery-fraction-of-a-cent', 'delivery-unknown-key'])('fails closed before seed for %s', (scenario) => {
     const data: any = fixture();
     if (scenario === 'unknown-reference') data.categories[0].items[0].options = ['absent'];
     if (scenario === 'missing-map-key') delete data.options.extra.choix[0].priceDeltaByFormat['40'];
@@ -199,6 +203,14 @@ describe('catalogue import validation', () => {
     if (scenario === 'bad-default') data.options.format.defaut = 'absent';
     if (scenario === 'unsafe-id') data.options.format.choix[0].id = '../bad';
     if (scenario === 'unknown-product-format') data.categories[0].items[0].options = ['extra'];
+    data.secteurs = structuredClone(data.secteurs);
+    const delivery = data.secteurs[1].livraison;
+    if (scenario === 'delivery-former-single-fee') data.secteurs[1].livraison = { frais: 2.5, minimum: 15, gratuite_des: 30 };
+    if (scenario === 'delivery-without-tiers') delivery.paliers = [];
+    if (scenario === 'delivery-not-starting-at-zero') delivery.paliers = delivery.paliers.slice(1);
+    if (scenario === 'delivery-unsorted-bounds') delivery.paliers = [delivery.paliers[0], delivery.paliers[2], delivery.paliers[1]];
+    if (scenario === 'delivery-fraction-of-a-cent') delivery.paliers[1].frais = 4.005;
+    if (scenario === 'delivery-unknown-key') delivery.paliers[1].jusqua = 30;
     expect(() => parseCatalogue(data)).toThrow('Catalogue invalide');
   });
 

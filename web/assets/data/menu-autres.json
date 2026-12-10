@@ -1,6 +1,8 @@
 {
-  "_commentaire": "Carte du restaurant de Freyming, générée par tools/build-freyming-catalogue.cjs à partir du relevé du dépliant Freyming (docs/carte-2026-12/catalogue.json). Ne pas modifier à la main. Le calzone et la pâte épaisse en 40x60 cm (+ 2 €) ne sont pas imprimés : ils viennent de la réponse du propriétaire du 10 décembre 2026 (docs/carte-2026-12/reponses-proprietaire.json). Par décision du propriétaire du même jour (réponses A6, A7 et A10), la pizza n° 29 Spéciale (base sauce tomate ou crème, fromage, jusqu’à 3 ingrédients inclus, supplément au-delà), la marque « Viande halal » et trois noms (Pizza Nutella, Arancini, Poulet mariné) sont les mêmes qu’à Forbach et ne suivent plus le dépliant sur ces points. Le dépliant n’est pas daté : les prix restent à confirmer par le restaurant (tarifs_valides = false) ; commandes et paiements restent fermés tant qu’ils ne sont pas activés. Les blocs « secteurs » (dont les frais de livraison) et « commande » sont repris tels quels de menu.json et ne sont pas les barèmes imprimés. Les intitulés et identifiants de familles sont ceux de Forbach. Hypothèses et plats sans photo : CARTE-FREYMING.md.",
+  "_commentaire": "Carte du restaurant de Freyming, générée par tools/build-freyming-catalogue.cjs à partir du relevé du dépliant Freyming (docs/carte-2026-12/catalogue.json). Ne pas modifier à la main. Le calzone et la pâte épaisse en 40x60 cm (+ 2 €) ne sont pas imprimés : ils viennent de la réponse du propriétaire du 10 décembre 2026 (docs/carte-2026-12/reponses-proprietaire.json). Par décision du propriétaire du même jour (réponses A6, A7 et A10), la pizza n° 29 Spéciale (base sauce tomate ou crème, fromage, jusqu’à 3 ingrédients inclus, supplément au-delà), la marque « Viande halal » et trois noms (Pizza Nutella, Arancini, Poulet mariné) sont les mêmes qu’à Forbach et ne suivent plus le dépliant sur ces points. Réponses A11 à B13 du même jour : les prix du dépliant Freyming sont confirmés par le propriétaire (B1) ; la Sicilienne est avec huile piquante (B9) ; la mousse au chocolat est ajoutée au prix du dépliant Forbach, à confirmer (B10) ; l’escalope parmigiana mentionne la mozzarella (B11) ; le pepperoni de la n° 1 est du saucisson (B13) ; les frais de livraison suivent le barème par paliers donné par le propriétaire, sans minimum de commande (B12, B13). tarifs_valides reste false : commandes et paiements restent fermés sur ce site tant qu’ils ne sont pas activés ; la commande en ligne existante est celle d’ocadre.com (A12, secteurs[].espace_client). Le bloc « commande » est repris tel quel de menu.json. Les intitulés et identifiants de familles sont ceux de Forbach. Hypothèses et plats sans photo : CARTE-FREYMING.md.",
   "tarifs_valides": false,
+  "frais_livraison_valides": true,
+  "mention_prix": "Prix de la carte de Freyming, confirmés par le propriétaire le 10 décembre 2026. La commande n’est pas encore ouverte sur ce site. Mousse au chocolat : prix de la carte de Forbach, à confirmer.",
   "devise": "€",
   "commande": {
     "endpoint": "",
@@ -46,9 +48,29 @@
         "Cocheren"
       ],
       "livraison": {
-        "frais": 2.5,
-        "minimum": 15,
-        "gratuite_des": 30
+        "minimum": 0,
+        "paliers": [
+          {
+            "des": 0,
+            "frais": 5
+          },
+          {
+            "des": 25,
+            "frais": 4
+          },
+          {
+            "des": 30,
+            "frais": 3
+          },
+          {
+            "des": 35,
+            "frais": 2
+          },
+          {
+            "des": 40,
+            "frais": 0
+          }
+        ]
       },
       "horaires": {
         "midi": [
@@ -96,9 +118,29 @@
         "Hoste"
       ],
       "livraison": {
-        "frais": 2.5,
-        "minimum": 15,
-        "gratuite_des": 30
+        "minimum": 0,
+        "paliers": [
+          {
+            "des": 0,
+            "frais": 5
+          },
+          {
+            "des": 25,
+            "frais": 4
+          },
+          {
+            "des": 30,
+            "frais": 3
+          },
+          {
+            "des": 35,
+            "frais": 2
+          },
+          {
+            "des": 40,
+            "frais": 0
+          }
+        ]
       },
       "horaires": {
         "midi": [
@@ -1688,7 +1730,7 @@
         {
           "id": "freyming--napolitaine",
           "nom": "Napolitaine",
-          "desc": "Sauce tomate et fromage. Pepperoni, jambon, champignons frais, olives",
+          "desc": "Sauce tomate et fromage. Pepperoni (saucisson), jambon, champignons frais, olives",
           "prix": 8,
           "prix_min_cents": 800,
           "numero": 1,
@@ -1762,14 +1804,14 @@
         {
           "id": "freyming--sicilienne",
           "nom": "Sicilienne",
-          "desc": "Sauce tomate et fromage. Anchois, oignons, olives",
+          "desc": "Sauce tomate et fromage. Anchois, oignons, olives, huile piquante",
           "prix": 9.5,
           "prix_min_cents": 950,
           "numero": 3,
           "base": "sauce tomate et fromage",
           "calzone_autorisee": true,
           "halal_carte": false,
-          "epice": false,
+          "epice": true,
           "prix_formats": [
             {
               "nom": "29 cm",
@@ -3411,7 +3453,7 @@
         {
           "id": "freyming--escalope-parmigiana",
           "nom": "Escalope parmigiana",
-          "desc": "Escalope de poulet panée, sauce tomate, aubergine, tomates, parmesan · Avec pâtes fraîches et salade",
+          "desc": "Escalope de poulet panée, sauce tomate, aubergine, tomates, parmesan, mozzarella · Avec pâtes fraîches et salade",
           "prix": 14.5,
           "prix_min_cents": 1450,
           "halal_carte": true,
@@ -3569,7 +3611,7 @@
     {
       "id": "desserts",
       "nom": "Desserts maison",
-      "sous_titre": "Pizza Nutella et tiramisu",
+      "sous_titre": "Pizza Nutella, tiramisu et mousse au chocolat",
       "image": "assets/img/plats/freyming/pizza-dessert.jpg",
       "image_largeur": 768,
       "items": [
@@ -3616,6 +3658,17 @@
             "parfum-tiramisu"
           ],
           "ref_carte": "dessert-tiramisu"
+        },
+        {
+          "id": "freyming--mousse-chocolat",
+          "nom": "Mousse au chocolat",
+          "desc": "La portion",
+          "prix": 3,
+          "prix_min_cents": 300,
+          "halal_carte": false,
+          "image": "assets/img/plats/freyming/mousse-chocolat.jpg",
+          "image_alt": "Mousse au chocolat — visuel d’illustration",
+          "ref_carte": "dessert-mousse-au-chocolat"
         }
       ]
     },
@@ -3761,6 +3814,7 @@
     "date_lecture": "2026-12-03",
     "depliant_date": false,
     "releve": "docs/carte-2026-12/catalogue.json",
-    "note": "Dépliant non daté : aucun prix n’est « en vigueur » tant que le restaurant ne l’a pas confirmé."
+    "note": "Dépliant non daté. Ses prix ont été confirmés par le propriétaire le 10 décembre 2026 (réponse B1, docs/carte-2026-12/reponses-proprietaire.json).",
+    "prix_confirmes_le": "2026-12-10"
   }
 }

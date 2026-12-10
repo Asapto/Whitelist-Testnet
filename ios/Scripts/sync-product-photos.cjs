@@ -22,9 +22,10 @@ if (!forbachProducts.length || !otherProducts.length || new Set(products.map(pro
 if (!forbachProducts.every(product => product.id.startsWith('forbach--')) || !otherProducts.every(product => product.id.startsWith('freyming--'))) {
   throw new Error('Expected forbach-- IDs in menu.json and freyming-- IDs in menu-autres.json.');
 }
-// A Freyming dish without a photo of its own gets no bundled image: the app shows a neutral frame.
-const withoutPhoto = otherProducts.filter(product => product.image === undefined);
-if (forbachProducts.some(product => !product.image)) throw new Error('Every Forbach product must keep its photo.');
+// A dish without a photo of its own gets no bundled image: the app shows a neutral frame. Since the owner's answer of
+// 10 December 2026 (n° 27 is the Sucuk in both restaurants), Forbach also has one such dish.
+const withoutPhoto = products.filter(product => product.image === undefined);
+const photographed = list => list.filter(product => product.image !== undefined).length;
 const resources = products.filter(product => product.image !== undefined).map(product => {
   if (!/^[a-z0-9]+(?:--?[a-z0-9]+)*$/.test(product.id)) throw new Error(`Unsafe product ID: ${product.id}`);
   const isForbach = product.id.startsWith('forbach--');
@@ -69,8 +70,8 @@ const mapping = resources.map(resource => `        ${JSON.stringify(resource.id)
 const paths = resources.map(resource => `        ${JSON.stringify(resource.imagePath)}: ${JSON.stringify(resource.asset)},`).join('\n');
 const swift = `import Foundation
 
-/// Resource mapping for ${forbachProducts.length} Forbach and ${otherProducts.length - withoutPhoto.length} Freyming products with a photo; no menu prices are embedded here.
-/// Freyming dishes without a photo of their own are absent on purpose (${withoutPhoto.length}): no other dish's picture is shown.
+/// Resource mapping for ${photographed(forbachProducts)} Forbach and ${photographed(otherProducts)} Freyming products with a photo; no menu prices are embedded here.
+/// Dishes without a photo of their own are absent on purpose (${withoutPhoto.length}): no other dish's picture is shown.
 enum ProductPhotos {
     static let assets: [String: String] = [
 ${mapping}

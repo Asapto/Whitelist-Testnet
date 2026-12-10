@@ -6,6 +6,7 @@ import { CreateOrderDto, OrderDto, OrderSummaryDto } from './dto';
 import { addDays, label, parisParts, parisToUtc, toMin } from './common/time';
 import { catalogueSettings } from './common/catalogue';
 import { isPriceCents, priceSelectedOptions } from './common/product-options';
+import { deliveryFeeCents, parseDeliveryFeeTiers } from './common/delivery-fee';
 import { createHash } from 'crypto';
 
 const orderInclude = { items: true, restaurant: true } satisfies Prisma.OrderInclude;
@@ -135,7 +136,13 @@ export class OrdersService implements OnModuleInit {
     if (dto.mode === 'DELIVERY' && subtotal + supplements < r.deliveryMinimumCents) {
       throw new BadRequestException(`Le minimum de livraison est de ${(r.deliveryMinimumCents / 100).toFixed(2)} €.`);
     }
-    const fee = dto.mode === 'DELIVERY' && !(r.freeDeliveryFromCents > 0 && subtotal + supplements >= r.freeDeliveryFromCents) ? r.deliveryFeeCents : 0;
+    // Tiered fee, read on the subtotal of the dishes (options and supplements included) before any fee: same amount
+    // and same inclusive lower bounds as the website. A malformed stored schedule refuses the order instead of guessing.
+    let fee = 0;
+    if (dto.mode === 'DELIVERY') {
+      try { fee = deliveryFeeCents(parseDeliveryFeeTiers(r.deliveryFeeTiers), subtotal + supplements); }
+      catch { throw new ConflictException('Les frais de livraison de ce restaurant ne sont pas configurés. Appelez le restaurant.'); }
+    }
     if (!Number.isSafeInteger(subtotal + supplements + fee) || subtotal + supplements + fee > 10000000 || fee < 0) throw new BadRequestException('Montant de commande invalide.');
     const order = await db.order.create({
       data: {

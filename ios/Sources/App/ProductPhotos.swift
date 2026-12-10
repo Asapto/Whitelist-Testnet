@@ -1,7 +1,7 @@
 import Foundation
 
-/// Resource mapping for 77 Forbach and 70 Freyming products with a photo; no menu prices are embedded here.
-/// Freyming dishes without a photo of their own are absent on purpose (4): no other dish's picture is shown.
+/// Resource mapping for 75 Forbach and 71 Freyming products with a photo; no menu prices are embedded here.
+/// Dishes without a photo of their own are absent on purpose (5): no other dish's picture is shown.
 enum ProductPhotos {
     static let assets: [String: String] = [
         "forbach--napolitaine": "Dish_forbach__napolitaine",
@@ -30,7 +30,6 @@ enum ProductPhotos {
         "forbach--mexicaine": "Dish_forbach__mexicaine",
         "forbach--kebab": "Dish_forbach__kebab",
         "forbach--poulet": "Dish_forbach__poulet",
-        "forbach--carbo": "Dish_forbach__carbo",
         "forbach--saumon": "Dish_forbach__saumon",
         "forbach--speciale": "Dish_forbach__speciale",
         "forbach--ocadre": "Dish_forbach__ocadre",
@@ -67,7 +66,6 @@ enum ProductPhotos {
         "forbach--salade-saumon": "Dish_forbach__salade_saumon",
         "forbach--pizza-nutella": "Dish_forbach__pizza_nutella",
         "forbach--tiramisu": "Dish_forbach__tiramisu",
-        "forbach--tiramisu-nutella": "Dish_forbach__tiramisu_nutella",
         "forbach--mousse-chocolat": "Dish_forbach__mousse_chocolat",
         "forbach--soda-33": "Dish_forbach__soda_33",
         "forbach--sodas-50cl": "Dish_forbach__sodas_50cl",
@@ -143,6 +141,7 @@ enum ProductPhotos {
         "freyming--salade-saumon": "Dish_freyming__salade_saumon",
         "freyming--pizza-dessert": "Dish_freyming__pizza_dessert",
         "freyming--tiramisu": "Dish_freyming__tiramisu",
+        "freyming--mousse-chocolat": "Dish_freyming__mousse_chocolat",
         "freyming--sodas-33": "Dish_freyming__sodas_33",
         "freyming--maxi-sodas": "Dish_freyming__maxi_sodas",
         "freyming--eaux-minerales-50": "Dish_freyming__eaux_minerales_50",
@@ -180,7 +179,6 @@ enum ProductPhotos {
         "assets/img/plats/forbach/mexicaine.jpg": "Dish_forbach__mexicaine",
         "assets/img/plats/forbach/kebab.jpg": "Dish_forbach__kebab",
         "assets/img/plats/forbach/poulet.jpg": "Dish_forbach__poulet",
-        "assets/img/plats/forbach/carbo.jpg": "Dish_forbach__carbo",
         "assets/img/plats/forbach/saumon.jpg": "Dish_forbach__saumon",
         "assets/img/plats/forbach/speciale.jpg": "Dish_forbach__speciale",
         "assets/img/plats/forbach/ocadre.jpg": "Dish_forbach__ocadre",
@@ -217,7 +215,6 @@ enum ProductPhotos {
         "assets/img/plats/forbach/salade-saumon.jpg": "Dish_forbach__salade_saumon",
         "assets/img/plats/forbach/pizza-nutella.jpg": "Dish_forbach__pizza_nutella",
         "assets/img/plats/forbach/tiramisu.jpg": "Dish_forbach__tiramisu",
-        "assets/img/plats/forbach/tiramisu-nutella.jpg": "Dish_forbach__tiramisu_nutella",
         "assets/img/plats/forbach/mousse-chocolat.jpg": "Dish_forbach__mousse_chocolat",
         "assets/img/plats/forbach/soda-33.jpg": "Dish_forbach__soda_33",
         "assets/img/plats/forbach/sodas-50cl.jpg": "Dish_forbach__sodas_50cl",
@@ -293,6 +290,7 @@ enum ProductPhotos {
         "assets/img/plats/freyming/salade-saumon.jpg": "Dish_freyming__salade_saumon",
         "assets/img/plats/freyming/pizza-dessert.jpg": "Dish_freyming__pizza_dessert",
         "assets/img/plats/freyming/tiramisu.jpg": "Dish_freyming__tiramisu",
+        "assets/img/plats/freyming/mousse-chocolat.jpg": "Dish_freyming__mousse_chocolat",
         "assets/img/plats/freyming/sodas-33.jpg": "Dish_freyming__sodas_33",
         "assets/img/plats/freyming/maxi-sodas.jpg": "Dish_freyming__maxi_sodas",
         "assets/img/plats/freyming/eaux-minerales-50.jpg": "Dish_freyming__eaux_minerales_50",

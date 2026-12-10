@@ -248,6 +248,12 @@ struct ProductPriceFormatDto: Codable, Hashable {
     var priceCents: Int
 }
 
+/// One step of the delivery-fee schedule: from `fromCents` of order (inclusive lower bound), the fee is `feeCents`.
+struct DeliveryFeeTierDto: Codable, Hashable {
+    var fromCents: Double
+    var feeCents: Double
+}
+
 struct RestaurantDto: Codable, Hashable {
     var id: String
     var slug: String
@@ -258,9 +264,8 @@ struct RestaurantDto: Codable, Hashable {
     var phone: String
     var imageUrl: String?
     var deliveryEnabled: Bool
-    var deliveryFeeCents: Double
+    var deliveryFeeTiers: [DeliveryFeeTierDto]
     var minimumDeliveryCents: Double?
-    var freeDeliveryFromCents: Double?
     var deliveryPostalCodes: [String]
     var isOpenForOrders: Bool
     var isActive: Bool? = nil

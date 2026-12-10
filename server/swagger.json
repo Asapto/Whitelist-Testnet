@@ -1000,6 +1000,23 @@
           }
         }
       },
+      "DeliveryFeeTierDto": {
+        "type": "object",
+        "properties": {
+          "fromCents": {
+            "type": "number",
+            "description": "Borne basse du palier, incluse, en centimes : sous-total des plats, options et suppléments compris, avant frais."
+          },
+          "feeCents": {
+            "type": "number",
+            "description": "Frais de livraison appliqués à partir de cette borne, en centimes (0 : livraison offerte)."
+          }
+        },
+        "required": [
+          "fromCents",
+          "feeCents"
+        ]
+      },
       "OpeningHoursDto": {
         "type": "object",
         "properties": {
@@ -1050,14 +1067,16 @@
           "deliveryEnabled": {
             "type": "boolean"
           },
-          "deliveryFeeCents": {
-            "type": "number"
+          "deliveryFeeTiers": {
+            "description": "Barème des frais de livraison par montant de commande, bornes croissantes, première borne à 0. Vide si le barème enregistré est invalide : la commande en livraison est alors refusée.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DeliveryFeeTierDto"
+            }
           },
           "minimumDeliveryCents": {
-            "type": "number"
-          },
-          "freeDeliveryFromCents": {
-            "type": "number"
+            "type": "number",
+            "description": "Minimum de commande en livraison, en centimes (0 : aucun)."
           },
           "deliveryPostalCodes": {
             "type": "array",
@@ -1096,9 +1115,8 @@
           "phone",
           "imageUrl",
           "deliveryEnabled",
-          "deliveryFeeCents",
+          "deliveryFeeTiers",
           "minimumDeliveryCents",
-          "freeDeliveryFromCents",
           "deliveryPostalCodes",
           "isOpenForOrders",
           "isActive",

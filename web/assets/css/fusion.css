@@ -56,3 +56,18 @@
 /* Deux restaurants ouverts, répartis sur toute la largeur. */
 @media (min-width: 620px) { .zones { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (min-width: 600px) { .sectors { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+/* Bouton « Commander sur ocadre.com » : le service de commande existant, tant que la commande n'est pas ouverte ici. */
+.commande-ocadre { margin-block: 14px; }
+.commande-ocadre[hidden] { display: none; }
+.commande-ocadre__boutons { display: flex; flex-wrap: wrap; gap: 10px; margin: 0 0 8px; }
+.commande-ocadre__lien { text-decoration: none; }
+.commande-ocadre__note { margin: 0; max-width: 62ch; }
+.commande-ocadre--panier .commande-ocadre__lien { flex: 1 1 100%; justify-content: center; }
+.commande-ocadre--confirm { margin-top: 18px; }
+/* dans la tête de la carte (étape 2) : sur toute la largeur de la grille, au-dessus de la bande des onglets */
+.commande-ocadre--carte { grid-column: 1 / -1; margin-block: 0; }
+.commande-ocadre--coordonnees { margin-block: 18px; }
+/* Barème des frais de livraison (livraison.html). */
+.delivery-fees { margin: 14px 0 0; padding: 0; list-style: none; display: grid; gap: 6px; max-width: 34rem; }
+.delivery-fees li { display: flex; justify-content: space-between; gap: 16px; padding: 8px 0; border-bottom: 1px solid var(--rule); font: 400 var(--fs-small)/1.4 var(--ff-grot); }
+.delivery-fees li b { font-weight: 600; white-space: nowrap; }

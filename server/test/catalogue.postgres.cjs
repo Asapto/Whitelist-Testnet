@@ -37,15 +37,17 @@ after(async () => {
   await prisma.$disconnect();
 });
 
-test('all 77 seeded products expose matching IDs, metadata and valid minimum defaults', () => {
-  assert.equal(products.length, 77);
+test('all 76 seeded products expose matching IDs, metadata and valid minimum defaults', () => {
+  assert.equal(products.length, 76);
   for (const category of catalogue.categories) for (const source of category.items) {
     const saved = product(source.id);
     assert.ok(saved, source.id);
     assert.equal(saved.minimumPriceCents, source.prix_min_cents ?? null);
     assert.equal(saved.menuNumber, source.numero ?? null);
     assert.equal(saved.halalOnMenu, source.halal_carte ?? null);
-    assert.equal(saved.basePriceCents + priceSelectedOptions(saved, defaults(saved)).delta, source.prix_min_cents);
+    // A required group without a default (the tiramisu flavour, no price difference) takes its first choice here.
+    const picked = [...defaults(saved), ...saved.optionGroups.filter((group) => group.isRequired && !group.choices.some((choice) => choice.isDefault)).map((group) => group.choices[0].id)];
+    assert.equal(saved.basePriceCents + priceSelectedOptions(saved, picked).delta, source.prix_min_cents);
     assert.deepEqual(new Set(saved.optionGroups.map((group) => group.id)), new Set((source.options ?? category.options ?? []).map((key) => catalogueOptionId(source.id, key))));
     for (const group of saved.optionGroups) for (const choice of group.choices) assert.ok(choice.id.length <= 100);
   }
@@ -54,7 +56,7 @@ test('all 77 seeded products expose matching IDs, metadata and valid minimum def
 test('API returns persisted format rules and optional metadata', async () => {
   const menu = await new CatalogController(prisma, service).menu();
   assert.equal(menu.categories.length, 9);
-  assert.equal(menu.categories.reduce((total, category) => total + category.products.length, 0), 77);
+  assert.equal(menu.categories.reduce((total, category) => total + category.products.length, 0), 76);
   const p = menu.categories.flatMap((category) => category.products).find((entry) => entry.id === product('napolitaine').id);
   assert.deepEqual(p.priceFormats, [{ name: '29 cm', priceCents: 800 }, { name: '40 cm', priceCents: 1600 }, { name: '40x60 cm', priceCents: 2300 }]);
   assert.equal(p.minimumPriceCents, 800);
@@ -81,12 +83,12 @@ test('every printed pizza and flamm format matches source plus size-dependent su
   }
 });
 
-test('menus stay isolated: 77 Forbach products, the Freyming leaflet products apart', async () => {
+test('menus stay isolated: 76 Forbach products, the Freyming leaflet products apart', async () => {
   const controller = new CatalogController(prisma, service);
   const expectedOtherIds = readOtherCatalogue().categories.flatMap((category) => category.items.map((p) => p.id));
   const idsFor = (menu) => menu.categories.flatMap((category) => category.products.map((p) => p.id));
   const forbachIds = idsFor(await controller.menu());
-  assert.equal(forbachIds.length, 77);
+  assert.equal(forbachIds.length, 76);
   assert.ok(forbachIds.every((id) => id.startsWith('forbach--')));
   for (const restaurantId of ['merlebach']) {
     const menu = await controller.menu(restaurantId), ids = idsFor(menu);
@@ -101,7 +103,7 @@ test('menus stay isolated: 77 Forbach products, the Freyming leaflet products ap
       assert.equal(p.imageUrl === null, !source.image, p.id);
     }
   }
-  assert.equal(await prisma.product.count({ where: { isAvailable: true } }), 77 + expectedOtherIds.length);
+  assert.equal(await prisma.product.count({ where: { isAvailable: true } }), 76 + expectedOtherIds.length);
   await assert.rejects(controller.menu('unknown-restaurant'), /Restaurant introuvable/);
   await assert.rejects(controller.menu('../invalid'), /Identifiant invalide/);
 });
@@ -173,12 +175,15 @@ test('a shared category never serves one restaurant\u2019s subtitle to the other
   }
 });
 
-test('Forbach: calzone on 27 pizzas and 6 flamms (Freyming triangles), thick dough on 33 pizzas; Bacon and Kansas only offer 29 cm', () => {
+test('Forbach: calzone on 28 pizzas and 6 flamms (Freyming triangles), thick dough on 33 pizzas; Bacon and Kansas only offer 29 cm', () => {
   const offers = (p, id) => p.optionGroups.some((g) => /--preparation(-calzone|-epaisse)?$/.test(g.id) && g.choices.some((c) => c.id.endsWith('--' + id)));
   const numbers = (list) => list.map((p) => p.menuNumber).sort((a, b) => a - b);
   const pizzas = products.filter((p) => p.categoryId === 'pizzas'), flamms = products.filter((p) => p.categoryId === 'flamms');
-  assert.deepEqual(numbers(pizzas.filter((p) => !offers(p, 'calzone'))), [16, 26, 27, 29, 30, 32, 34, 35]);
-  assert.equal(pizzas.filter((p) => offers(p, 'calzone')).length, 27);
+  assert.deepEqual(numbers(pizzas.filter((p) => !offers(p, 'calzone'))), [16, 26, 29, 30, 32, 34, 35]);
+  // Owner's answer of 10 December 2026: n° 27 is the Sucuk, exactly as at Freyming, calzone included.
+  assert.equal(pizzas.find((p) => p.menuNumber === 27).id, 'forbach--sucuk');
+  assert.equal(pizzas.find((p) => p.menuNumber === 27).imageUrl, null);
+  assert.equal(pizzas.filter((p) => offers(p, 'calzone')).length, 28);
   assert.deepEqual(numbers(pizzas.filter((p) => !offers(p, 'epaisse'))), [34, 35]);
   assert.deepEqual(flamms.filter((p) => !offers(p, 'calzone')).map((p) => p.id).sort(), ['forbach--flamm-poulet', 'forbach--flamm-saint-jacques']);
   assert.equal(flamms.filter((p) => offers(p, 'calzone')).length, 6);
@@ -227,15 +232,15 @@ test('pasta/ravioli sauces are mandatory, first cheese included and optional sam
 test('Spéciale needs one base, accepts zero to three included ingredients, charges beyond; Nutella Maxi has a 900-cent delta', () => {
   const p = product('speciale'), ids = defaults(p);
   // Défauts : le format 29 cm et la base « Sauce tomate » ; aucun ingrédient coché d'avance.
-  assert.deepEqual(ids, [option(p, 'fmt-1050-1950-2900', '29'), option(p, 'speciale-base', 'sauce-tomate')]);
+  assert.deepEqual(ids, [option(p, 'fmt-1050-2100-3000', '29'), option(p, 'speciale-base', 'sauce-tomate')]);
   assert.deepEqual(p.optionGroups.map((group) => [group.name, group.isRequired, group.minChoices, group.maxChoices]).slice(1, 3), [['Base', true, 1, 1], ['Jusqu’à 3 ingrédients inclus', false, 0, 3]]);
   assert.equal(p.basePriceCents + priceSelectedOptions(p, ids).delta, 1050);
   const three = ['jambon', 'champignons-frais', 'saumon'].map((id) => option(p, 'speciale-inclus', id));
-  const cream = [option(p, 'fmt-1050-1950-2900', '40x60'), option(p, 'speciale-base', 'creme')];
+  const cream = [option(p, 'fmt-1050-2100-3000', '40x60'), option(p, 'speciale-base', 'creme')];
   assert.equal(p.basePriceCents + priceSelectedOptions(p, [...ids, ...three]).delta, 1050);
-  assert.equal(p.basePriceCents + priceSelectedOptions(p, [...cream, ...three]).delta, 2900);
+  assert.equal(p.basePriceCents + priceSelectedOptions(p, [...cream, ...three]).delta, 3000);
   // Au-delà de trois : suppléments payants, 3 + 6 + 9 € en 40x60 cm.
-  assert.equal(p.basePriceCents + priceSelectedOptions(p, [...cream, ...three, option(p, 'extra-legume-fromage', 'olives'), option(p, 'extra-viande', 'merguez'), option(p, 'extra-saumon-saint-jacques-escargots', 'saumon')]).delta, 4700);
+  assert.equal(p.basePriceCents + priceSelectedOptions(p, [...cream, ...three, option(p, 'extra-legume-fromage', 'olives'), option(p, 'extra-viande', 'merguez'), option(p, 'extra-saumon-saint-jacques-escargots', 'saumon')]).delta, 4800);
   assert.throws(() => priceSelectedOptions(p, [...ids, ...three, option(p, 'speciale-inclus', 'olives')]));
   // Une place incluse libre : pas de supplément payant pour un ingrédient de la liste ; les escargots (supplément seulement) restent facturés.
   assert.throws(() => priceSelectedOptions(p, [...ids, option(p, 'extra-legume-fromage', 'olives')]), /ingrédients inclus encore disponibles/);
@@ -244,6 +249,48 @@ test('Spéciale needs one base, accepts zero to three included ingredients, char
   assert.throws(() => priceSelectedOptions(p, [...ids, option(p, 'speciale-base', 'creme')]));
   const nutella = product('pizza-nutella');
   assert.equal(nutella.basePriceCents + priceSelectedOptions(nutella, [option(nutella, 'fmt-1100-2000', 'maxi'), option(nutella, 'fruits-nutella', 'banane'), option(nutella, 'fruits-nutella', 'poire'), option(nutella, 'fruits-nutella', 'ananas')]).delta, 2000);
+});
+
+test('owner answers of 10 December 2026 as seeded: Freyming prices at Forbach, one tiramisu line, delivery fee by tiers in both restaurants', async () => {
+  process.env.PRICES_VALIDATED = 'true'; process.env.ORDERS_ENABLED = 'true';
+  const schedule = [{ fromCents: 0, feeCents: 500 }, { fromCents: 2500, feeCents: 400 }, { fromCents: 3000, feeCents: 300 }, { fromCents: 3500, feeCents: 200 }, { fromCents: 4000, feeCents: 0 }];
+  const published = (await new CatalogController(prisma, service).restaurants()).items;
+  assert.deepEqual(published.map((r) => [r.id, r.deliveryFeeTiers, r.minimumDeliveryCents]).sort(), [['forbach', schedule, 0], ['merlebach', schedule, 0]]);
+  // Common dishes: the same persisted prices in both restaurants, format by format.
+  const other = (id) => prisma.product.findUnique({ where: { id }, include: { optionGroups: { orderBy: { sortOrder: 'asc' }, include: { choices: { orderBy: { sortOrder: 'asc' } } } } } });
+  const formats = (p) => (p.optionGroups.find((group) => group.kind === 'format')?.choices ?? [{ priceDeltaCents: 0 }]).map((choice) => p.basePriceCents + choice.priceDeltaCents);
+  for (const [mine, theirs, expected] of [['sicilienne', 'freyming--sicilienne', [950, 1900, 2700]], ['sucuk', 'freyming--sucuk', [1050, 2100, 3000]], ['flamm-tradition', 'freyming--flamm', [850, 1700, 2450]],
+    ['escalope-parmigiana', 'freyming--escalope-parmigiana', [1450]], ['tiramisu', 'freyming--tiramisu', [400]], ['mousse-chocolat', 'freyming--mousse-chocolat', [300]]]) {
+    assert.deepEqual(formats(product(mine)), expected, mine);
+    assert.deepEqual(formats(await other(theirs)), expected, theirs);
+  }
+  assert.equal(product('carbo'), undefined);
+  assert.equal(product('tiramisu-nutella'), undefined);
+  for (const id of ['forbach--carbo', 'forbach--tiramisu-nutella']) { const retired = await prisma.product.findUnique({ where: { id } }); assert.ok(retired === null || retired.isAvailable === false, id); }
+  assert.match(product('sicilienne').description, /huile piquante$/);
+  assert.match(product('napolitaine').description, /Pepperoni \(saucisson\)/);
+  assert.match(product('escalope-parmigiana').description, /parmesan, mozzarella/);
+  // Tiramisu: one line, the flavour is a required choice without price difference.
+  const tiramisu = product('tiramisu');
+  await assert.rejects(service.create(user, { restaurantId: 'forbach', mode: 'PICKUP', slotStart: slot, contactPhone: '0612345678', items: [{ productId: tiramisu.id, quantity: 1, choiceIds: [] }] }), /Parfum/);
+  const flavoured = await service.create(user, { restaurantId: 'forbach', mode: 'PICKUP', slotStart: slot, contactPhone: '0612345678', items: [{ productId: tiramisu.id, quantity: 1, choiceIds: [option(tiramisu, 'parfum-tiramisu', 'speculos')] }] });
+  assert.equal(flavoured.totalCents, 400);
+  // Delivery at Forbach on real seeded prices: fee read on the amount before fee, lower bounds included.
+  const address = await prisma.address.create({ data: { userId: user.id, label: 'Fixture', street: '2 rue du Test', postalCode: restaurant.deliveryPostalCodes[0], city: 'Forbach' } });
+  const p = product('sicilienne'), q = product('napolitaine'), water = product('eau-50');
+  const line = (item, key, quantity = 1) => ({ productId: item.id, quantity, choiceIds: defaults(item).filter((id) => !/--fmt-[0-9-]+--/.test(id)).concat(key ? [item.optionGroups.find((group) => group.kind === 'format').choices.find((choice) => choice.formatKey === key).id] : []) });
+  for (const [items, amount, fee] of [
+    [[line(p, '29')], 950, 500], [[line(p, '29'), line(q, '29'), line(water, null, 3)], 2350, 500], [[line(p, '29'), line(q, '40')], 2550, 400],
+    [[line(p, '29'), line(q, '40'), line(water, null, 2)], 2950, 400], [[line(q, '40'), line(q, '29'), line(water, null, 3)], 3000, 300],
+    [[line(p, '40'), line(q, '40')], 3500, 200], [[line(p, '40'), line(q, '40'), line(water, null, 2)], 3900, 200], [[line(q, '40'), line(q, '40'), line(q, '29')], 4000, 0]]) {
+    const deliverySlot = (await service.slots('forbach', 'DELIVERY', addDays(parisParts(new Date()).date, 1))).find((entry) => entry.available).start;
+    const created = await service.create(user, { restaurantId: 'forbach', mode: 'DELIVERY', addressId: address.id, slotStart: deliverySlot, contactPhone: '0612345678', items });
+    assert.equal(created.subtotalCents + created.supplementsCents, amount, String(amount));
+    assert.equal(created.deliveryFeeCents, fee, String(amount));
+    assert.equal(created.totalCents, amount + fee, String(amount));
+  }
+  await prisma.order.deleteMany({ where: { userId: user.id } });
+  await prisma.address.delete({ where: { id: address.id } });
 });
 
 test('ordering and payments remain disabled without explicit test opt-in', () => {

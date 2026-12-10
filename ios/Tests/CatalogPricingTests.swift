@@ -219,9 +219,38 @@ final class CatalogPricingTests: XCTestCase {
         XCTAssertEqual(ProductPhotos.asset(for: nil, url: "https://example.test/assets/img/plats/forbach/reine.jpg"), "Dish_forbach__reine")
         XCTAssertEqual(ProductPhotos.asset(for: nil, url: "assets/img/plats/freyming/reine.jpg"), "Dish_freyming__reine")
         XCTAssertNil(ProductPhotos.asset(for: nil, url: "assets/img/plats/reine.jpg"))
-        // Freyming-only dishes have no photo of their own and must not borrow one.
+        // Dishes without a photo of their own must not borrow one: the Sucuk (n° 27) in both restaurants.
         XCTAssertNil(ProductPhotos.asset(for: "freyming--sucuk", url: nil))
+        XCTAssertNil(ProductPhotos.asset(for: "forbach--sucuk", url: nil))
+        XCTAssertNil(ProductPhotos.asset(for: "forbach--carbo", url: nil))
+        XCTAssertEqual(ProductPhotos.asset(for: "freyming--mousse-chocolat", url: nil), "Dish_freyming__mousse_chocolat")
         XCTAssertNil(Theme.imageName(for: nil, productId: "freyming--lambrusco"))
         XCTAssertNil(ProductPhotos.asset(for: nil, url: "assets/img/plats/other/reine.jpg"))
+    }
+
+    /// Owner's schedule of 10 December 2026, as the API sends it; inclusive lower bounds, amount before fee.
+    func testDeliveryFeeFollowsTiersWithInclusiveLowerBounds() {
+        let tiers = [(0, 500), (2_500, 400), (3_000, 300), (3_500, 200), (4_000, 0)]
+            .map { DeliveryFeeTierDto(fromCents: Double($0.0), feeCents: Double($0.1)) }
+        for (amount, fee) in [(0, 500), (2_499, 500), (2_500, 400), (2_999, 400), (3_000, 300), (3_499, 300),
+                              (3_500, 200), (3_999, 200), (4_000, 0), (12_000, 0)] {
+            XCTAssertEqual(DeliveryFee.cents(tiers: tiers, amountCents: amount), fee, "\(amount)")
+        }
+        XCTAssertEqual(DeliveryFee.schedule(tiers).count, 5)
+        XCTAssertTrue(DeliveryFee.schedule(tiers)[0].hasSuffix("pour moins de \(euros(2_500)) de commande"))
+        XCTAssertTrue(DeliveryFee.schedule(tiers)[4].hasPrefix("offerte à partir de"))
+        // An unusable schedule never yields a guessed fee.
+        XCTAssertNil(DeliveryFee.cents(tiers: [], amountCents: 1_000))
+        XCTAssertNil(DeliveryFee.cents(tiers: [DeliveryFeeTierDto(fromCents: 100, feeCents: 500)], amountCents: 1_000))
+        XCTAssertNil(DeliveryFee.cents(tiers: [tiers[0], tiers[2], tiers[1]], amountCents: 1_000))
+        XCTAssertNil(DeliveryFee.cents(tiers: tiers, amountCents: -1))
+        XCTAssertTrue(DeliveryFee.schedule([]).isEmpty)
+    }
+
+    func testExternalOrderingLinksPointToTheExistingServiceOfEachRestaurant() {
+        XCTAssertEqual(ExternalOrdering.url(restaurantId: "forbach")?.absoluteString, "https://ocadre.com/pizzeria-forbach-ocadre/")
+        XCTAssertEqual(ExternalOrdering.url(restaurantId: "merlebach")?.absoluteString, "https://ocadre.com/pizzeria-merlebach-ocadre/")
+        XCTAssertNil(ExternalOrdering.url(restaurantId: "saint-avold"))
+        XCTAssertEqual(ExternalOrdering.label, "Commander sur ocadre.com")
     }
 }

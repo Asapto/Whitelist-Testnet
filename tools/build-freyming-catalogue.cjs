@@ -9,6 +9,9 @@
      dépliant (réponses A6 à A10 : n° 29 Spéciale, marque « viande halal » commune aux deux restaurants, noms
      uniques). Lu par tools/options-communes.cjs, qui écrit les mêmes groupes d'options dans la carte de Forbach
      (tools/build-forbach-options.cjs).
+     Depuis les réponses A11 à B13 du même jour : prix confirmés (B1), Sicilienne avec huile piquante et marque
+     « épicé » (B9), mousse au chocolat ajoutée au prix du dépliant Forbach (B10), escalope parmigiana avec
+     mozzarella (B11), « Pepperoni (saucisson) » sur la n° 1 (B13), barème de livraison par paliers (B12, B13).
    - docs/carte-2026-12/supplements-ingredients.json : ingrédients proposés en supplément (hypothèse, non imprimée).
    - docs/carte-2026-12/speciale-ingredients.json : ingrédients proposés comme inclus sur la n° 29 (hypothèse).
    - web/assets/data/menu.json (Forbach) : gabarit de structure (noms des familles, blocs « secteurs » et
@@ -24,7 +27,7 @@
 'use strict';
 const fs = require('node:fs');
 const path = require('node:path');
-const { sharedOptions, ownerRules, readSources } = require('./options-communes.cjs');
+const { sharedOptions, ownerRules, readSources, formatGroup: sharedFormatGroup, minimumPriceCents, nameList, FORMAT_LABELS } = require('./options-communes.cjs');
 
 const ROOT = path.resolve(__dirname, '..');
 const TEMPLATE = path.join(ROOT, 'web/assets/data/menu.json');
@@ -65,6 +68,8 @@ const SLUGS = [
   ['specialite-lasagnes-bolognaise', 'lasagnes-bolognaise', 'forbach--lasagnes-bolognaise'],
   ['dessert-pizza-nutella', 'pizza-dessert', 'forbach--pizza-nutella'],
   ['dessert-tiramisu', 'tiramisu', 'forbach--tiramisu'],
+  /* Imprimée seulement à Forbach ; vendue aussi à Freyming par décision du propriétaire (réponse B10). */
+  ['dessert-mousse-au-chocolat', 'mousse-chocolat', 'forbach--mousse-chocolat'],
   ['boisson-sodas-33-cl', 'sodas-33', 'forbach--soda-33'],
   ['boisson-maxi-sodas-1-25-l', 'maxi-sodas', 'forbach--maxi-sodas'],
   ['boisson-eaux-minerales-50-cl', 'eaux-minerales-50', 'forbach--eau-50'],
@@ -78,7 +83,6 @@ const SLUGS = [
 /* Familles du site (identifiants de Forbach) pour chaque catégorie du catalogue. */
 const FAMILIES = { pizza: 'pizzas', flamm: 'flamms', specialite: 'specialites', viande: 'viandes', salade: 'salades', dessert: 'desserts', boisson: 'boissons' };
 const FAMILY_ORDER = ['pizzas', 'flamms', 'pates', 'raviolis', 'specialites', 'viandes', 'salades', 'desserts', 'boissons'];
-const FORMAT_LABELS = { '29': ['29 cm', '29 cm'], '40': ['40 cm', '40 cm'], '40x60': ['40 × 60 cm', '40x60 cm'] };
 
 const slug = (value) => String(value).normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/œ/g, 'oe').replace(/Œ/g, 'oe').replace(/[^a-zA-Z0-9]+/g, '-').replace(/^-|-$/g, '').toLowerCase();
 const cents = (euros) => {
@@ -92,15 +96,14 @@ const cap = (text) => text.charAt(0).toLocaleUpperCase('fr') + text.slice(1);
 const list = (names) => (names.length > 1 ? `${names.slice(0, -1).join(', ')} ou ${names[names.length - 1]}` : names.join(''));
 const need = (condition, message) => { if (!condition) throw new Error(`Catalogue Freyming : ${message}`); };
 
-function build() {
-  const sources = readSources();
+/* template : carte de Forbach servant de gabarit (par défaut, menu.json tel qu'il est sur le disque). */
+function build({ sources = readSources(), template = JSON.parse(fs.readFileSync(TEMPLATE, 'utf8')) } = {}) {
   const catalogue = sources.catalogue;
-  const template = JSON.parse(fs.readFileSync(TEMPLATE, 'utf8'));
   const rules = catalogue.regles;
   const forbachItems = new Map(template.categories.flatMap((category) => category.items.map((item) => [item.id, item])));
   const forbachIds = new Set(forbachItems.keys());
   const options = {};
-  const report = { sansPhoto: [], photos: [], haltesHalal: [], halalRepris: [], renommes: [] };
+  const report = { sansPhoto: [], photos: [], haltesHalal: [], halalRepris: [], renommes: [], ajoutes: [], compositions: [] };
 
   /* ---------- groupes d'options ---------- */
   const group = (label, extra, choix) => ({ label, kind: 'standard', isRequired: false, minChoices: 0, maxChoices: 1, defaut: null, ...extra, choix });
@@ -118,16 +121,7 @@ function build() {
   const owner = ownerRules(sources);
   Object.assign(options, owner.special.options);
 
-  const formatGroup = (prices) => {
-    const keys = Object.keys(prices);
-    const key = 'fmt-' + ['29', '40', '40x60'].map((format) => (format in prices ? cents(prices[format]) : 'x')).join('-');
-    if (!options[key]) {
-      const base = cents(prices[keys[0]]);
-      options[key] = group('Format', { kind: 'format', isRequired: true, minChoices: 1, defaut: keys[0] },
-        keys.map((format, index) => { need(FORMAT_LABELS[format], `format ${format}`); return choice(format, FORMAT_LABELS[format][0], cents(prices[format]) - base, { formatKey: format, isDefault: index === 0 }); }));
-    }
-    return key;
-  };
+  const formatGroup = (prices) => sharedFormatGroup(options, prices);
 
   /* ---------- pâtes fraîches ---------- */
   const pasta = catalogue.pates_fraiches;
@@ -188,13 +182,20 @@ function build() {
   const BASES = [[/^sauce tomate\|fromage \(base\)$/, 'sauce tomate et fromage'], [/^base poivrée$/, 'poivrée'], [/^crème \(moitié\)\|sauce tomate \(moitié\)\|fromage \(base\)$/, 'moitié crème, moitié sauce tomate'], [/^crème fraîche$/, 'crème fraîche'], [/^carbonara$/, 'carbonara']];
 
   for (const source of catalogue.produits) {
-    if (!source.disponible[SECTOR]) continue;
+    /* Produit non imprimé à Freyming mais vendu ici par décision du propriétaire (mousse au chocolat, réponse B10) :
+       le relevé continue de dire qu'il n'est pas imprimé ; son prix est celui du dépliant désigné par la réponse. */
+    const added = !source.disponible[SECTOR] ? owner.desserts.added.get(source.id) : null;
+    if (!source.disponible[SECTOR] && !added) continue;
     const local = { ...source, ...(source.par_secteur[SECTOR] || {}) };
-    const prices = source.prix_par_secteur[SECTOR];
+    const prices = added ? added.prices : source.prix_par_secteur[SECTOR];
     need(prices && Object.keys(prices).length, `prix absent pour ${source.id}`);
+    if (added) report.ajoutes.push({ ref: source.id, prix_repris_de: added.from });
     const family = FAMILIES[source.categorie];
     need(family, `catégorie ${source.categorie}`);
-    const composition = (local.composition_imprimee || '').trim();
+    /* Composition imprimée, complétée par les réponses du propriétaire (B9 huile piquante, B11 mozzarella, B13 saucisson). */
+    const printedComposition = (local.composition_imprimee || '').trim();
+    const composition = printedComposition ? owner.composition(source.id, printedComposition) : printedComposition;
+    if (composition !== printedComposition) report.compositions.push({ ref: source.id, imprime: printedComposition, affiche: composition });
     const halalPrinted = source.marques.halal_etoile_verte[SECTOR] === true;
     /* Étoile imprimée mais contredite par la composition (catalogue : halal_incoherent_avec_composition) :
        l'étoile n'est pas relayée tant que le restaurant n'a pas confirmé. Étoile imprimée seulement sur le
@@ -234,7 +235,7 @@ function build() {
       const imposed = (local.format_impose || []).length > 0;
       item.calzone_autorisee = triangle;
       item.halal_carte = halal;
-      if (pizza) item.epice = source.marques.piment[SECTOR] === true;
+      if (pizza) item.epice = source.marques.piment[SECTOR] === true || owner.spicy.has(source.id);
       keys.push(formatGroup(prices));
       if (local.au_choix) {
         /* La mention imprimée « 4 ingrédients au choix » est remplacée par la règle donnée par le propriétaire. */
@@ -333,16 +334,7 @@ function build() {
     ['farce-raviolis', 'sauce-pates', 'fromage-inclus', 'deuxieme-fromage']));
 
   /* Prix minimum affiché : même calcul que web/assets/js/order.js (base + choix obligatoires les moins chers). */
-  for (const item of Object.values(families).flat()) {
-    const groups = (item.options || []).map((key) => options[key]);
-    const formatChoices = (groups.find((entry) => entry.kind === 'format') || { choix: [null] }).choix;
-    item.prix_min_cents = Math.min(...formatChoices.map((format) => groups.reduce((total, entry) => {
-      if (entry.kind === 'format') return total + format.priceDeltaCents;
-      const amounts = entry.choix.map((option) => (option.priceDeltaByFormat ? option.priceDeltaByFormat[format && format.formatKey] : option.priceDeltaCents)).filter((amount) => amount != null).sort((a, b) => a - b);
-      need(amounts.length >= entry.minChoices, `groupe obligatoire sans choix : ${item.id}`);
-      return total + amounts.slice(0, entry.minChoices).reduce((sum, amount) => sum + amount, 0);
-    }, cents(item.prix))));
-  }
+  for (const item of Object.values(families).flat()) item.prix_min_cents = minimumPriceCents(item, options);
   need(explicit.size === SLUGS.length && SLUGS.every(([id]) => Object.values(families).flat().some((item) => item.ref_carte === id)), 'table des plats : entrée inutilisée');
 
   const count = (id) => families[id].length;
@@ -354,7 +346,7 @@ function build() {
     specialites: families.specialites.map((item) => item.nom).join(' et ').replace(/ et L/, ' et l'),
     viandes: `${count('viandes')} escalopes de poulet, pâtes fraîches et salade`,
     salades: `${count('salades')} recettes`,
-    desserts: families.desserts.map((item) => item.nom).join(' et ').replace(/ et T/, ' et t'),
+    desserts: nameList(families.desserts.map((item) => item.nom)),
     boissons: 'Sodas, eaux, bières et vins',
   };
   const categories = FAMILY_ORDER.map((id) => {
@@ -364,12 +356,19 @@ function build() {
     return { id, nom: model.nom, sous_titre: subtitles[id], image: first.image, image_largeur: model.image_largeur, items: families[id] };
   });
   const sector = catalogue.secteurs.find((entry) => entry.id === SECTOR);
+  /* Blocs « secteurs » : ceux de menu.json, avec le barème de livraison donné par le propriétaire (réponses B12, B13). */
+  owner.checkSectors(template.secteurs);
+  const sectors = template.secteurs.map((entry) => ({ ...structuredClone(entry), livraison: owner.delivery.block() }));
+  const addedNames = Object.values(families).flat().filter((item) => owner.desserts.added.has(item.ref_carte)).map((item) => item.nom);
+  need(addedNames.length === owner.desserts.added.size, 'produit ajouté par le propriétaire introuvable');
   const menu = {
-    _commentaire: 'Carte du restaurant de Freyming, générée par tools/build-freyming-catalogue.cjs à partir du relevé du dépliant Freyming (docs/carte-2026-12/catalogue.json). Ne pas modifier à la main. Le calzone et la pâte épaisse en 40x60 cm (+ 2 €) ne sont pas imprimés : ils viennent de la réponse du propriétaire du 10 décembre 2026 (docs/carte-2026-12/reponses-proprietaire.json). Par décision du propriétaire du même jour (réponses A6, A7 et A10), la pizza n° 29 Spéciale (base sauce tomate ou crème, fromage, jusqu’à 3 ingrédients inclus, supplément au-delà), la marque « Viande halal » et trois noms (Pizza Nutella, Arancini, Poulet mariné) sont les mêmes qu’à Forbach et ne suivent plus le dépliant sur ces points. Le dépliant n’est pas daté : les prix restent à confirmer par le restaurant (tarifs_valides = false) ; commandes et paiements restent fermés tant qu’ils ne sont pas activés. Les blocs « secteurs » (dont les frais de livraison) et « commande » sont repris tels quels de menu.json et ne sont pas les barèmes imprimés. Les intitulés et identifiants de familles sont ceux de Forbach. Hypothèses et plats sans photo : CARTE-FREYMING.md.',
+    _commentaire: `Carte du restaurant de Freyming, générée par tools/build-freyming-catalogue.cjs à partir du relevé du dépliant Freyming (docs/carte-2026-12/catalogue.json). Ne pas modifier à la main. Le calzone et la pâte épaisse en 40x60 cm (+ 2 €) ne sont pas imprimés : ils viennent de la réponse du propriétaire du 10 décembre 2026 (docs/carte-2026-12/reponses-proprietaire.json). Par décision du propriétaire du même jour (réponses A6, A7 et A10), la pizza n° 29 Spéciale (base sauce tomate ou crème, fromage, jusqu’à 3 ingrédients inclus, supplément au-delà), la marque « Viande halal » et trois noms (Pizza Nutella, Arancini, Poulet mariné) sont les mêmes qu’à Forbach et ne suivent plus le dépliant sur ces points. Réponses A11 à B13 du même jour : les prix du dépliant Freyming sont confirmés par le propriétaire (B1) ; la Sicilienne est avec huile piquante (B9) ; la mousse au chocolat est ajoutée au prix du dépliant Forbach, à confirmer (B10) ; l’escalope parmigiana mentionne la mozzarella (B11) ; le pepperoni de la n° 1 est du saucisson (B13) ; les frais de livraison suivent le barème par paliers donné par le propriétaire, ${owner.delivery.minimumPhrase} (B12, B13). tarifs_valides reste false : commandes et paiements restent fermés sur ce site tant qu’ils ne sont pas activés ; la commande en ligne existante est celle d’ocadre.com (A12, secteurs[].espace_client). Le bloc « commande » est repris tel quel de menu.json. Les intitulés et identifiants de familles sont ceux de Forbach. Hypothèses et plats sans photo : CARTE-FREYMING.md.`,
     tarifs_valides: false,
+    frais_livraison_valides: owner.delivery.confirmed,
+    mention_prix: owner.notices[SECTOR] + addedNames.map((name) => ` ${name} : prix de la carte de Forbach, à confirmer.`).join(''),
     devise: template.devise,
     commande: template.commande,
-    secteurs: template.secteurs,
+    secteurs: sectors,
     options,
     categories,
     suggestions: [],
@@ -381,7 +380,8 @@ function build() {
       date_lecture: catalogue.meta.date_de_construction,
       depliant_date: catalogue.meta.depliants_dates,
       releve: 'docs/carte-2026-12/catalogue.json',
-      note: 'Dépliant non daté : aucun prix n’est « en vigueur » tant que le restaurant ne l’a pas confirmé.',
+      note: `Dépliant non daté. Ses prix ont été confirmés par le propriétaire le ${owner.frenchDate} (réponse B1, docs/carte-2026-12/reponses-proprietaire.json).`,
+      prix_confirmes_le: owner.prices.date,
     },
   };
   need(menu.tarifs_valides === false && catalogue.meta.tarifs_valides === false && catalogue.meta.depliants_dates === false, 'statut des tarifs');
@@ -407,7 +407,7 @@ if (require.main === module) {
   console.log(JSON.stringify({ produits: menu.categories.reduce((total, category) => total + category.items.length, 0),
     familles: Object.fromEntries(menu.categories.map((category) => [category.id, category.items.length])),
     visuels: report.photos.length, sansPhoto: report.sansPhoto, etoileHalalNonRelayee: report.haltesHalal,
-    halalReprisDeForbach: report.halalRepris, renommes: report.renommes }, null, 1));
+    halalReprisDeForbach: report.halalRepris, renommes: report.renommes, ajoutes: report.ajoutes, compositions: report.compositions }, null, 1));
 }
 
 module.exports = { build, OUTPUT, PHOTO_DIR, SLUGS };

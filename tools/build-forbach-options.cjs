@@ -9,6 +9,16 @@
    calzone et pâte épaisse, double pâte fromage par taille, les trois tarifs de suppléments d'ingrédients, et les
    mêmes produits ouverts au calzone.
 
+   Réponses A11 à B13 du même jour (même fichier) :
+   - B1 « les prix de freyming sont les bons », « Oui, plats communs » : un plat que le relevé (catalogue.json) donne
+     comme vendu dans les deux restaurants (pizza par numéro, autre plat par nom) prend le prix de Freyming, format
+     par format. Un plat propre à Forbach garde son prix. Aucun format n'est ajouté ni retiré (Pizza Nutella) ;
+   - B5 : le n° 27 devient la Sucuk de la carte de Freyming (sans photo) et remplace la pizza Carbo ;
+   - B10 : une seule ligne « Tiramisu » avec le parfum au choix imprimé à Freyming ; « Tiramisu Nutella » est retiré ;
+   - B11 : escalope parmigiana au prix de Freyming, composition avec mozzarella ;
+   - B13 : « Pepperoni (saucisson) » dans la composition de la n° 1 ;
+   - B12, B13 : barème de livraison par paliers dans les blocs « secteurs », sans minimum de commande.
+
    Cet outil ne touche que :
    - les groupes d'options communs (remplacés par la sortie de tools/options-communes.cjs, la même que pour
      menu-autres.json), la liste « options » et le champ « calzone_autorisee » des pizzas et flamms ;
@@ -17,27 +27,36 @@
    - la marque halal (réponse A7) : « halal_carte » et « halal_mention » des produits, note des sauces des pâtes ;
      pour un produit vendu dans les deux restaurants, étoile si l'un des deux dépliants l'imprime ;
    - les noms uniques (réponse A10) : « nom », « image_alt » et sous-titre de famille des produits renommés ;
-   - le commentaire d'en-tête.
-   Tout le reste de menu.json (prix, compositions, formats, photos, autres produits) reste écrit à la main et
-   n'est pas modifié.
+   - les prix des plats communs (« prix », « prix_formats », « prix_min_cents », groupe « Format »), le n° 27, la ligne
+     « Tiramisu », la composition de la n° 1, « secteurs[].livraison », « frais_livraison_valides », « mention_prix » ;
+   - le commentaire d'en-tête et la note de « source_carte ».
+   Tout le reste de menu.json (compositions, formats, photos, prix des plats propres à Forbach) reste écrit à la main
+   et n'est pas modifié.
 
    Qui a droit au calzone : le triangle du dépliant Freyming (catalogue.json), pizza par numéro, flamm par nom.
-   Un produit de Forbach absent du dépliant Freyming (pizza n° 27 Carbo) n'a pas de triangle : pas de calzone.
+   Le n° 27 Sucuk suit le triangle de Freyming, comme les autres pizzas communes.
 
    Usage :
      node tools/build-forbach-options.cjs           réécrit menu.json
-     node tools/build-forbach-options.cjs --check   n'écrit rien ; code de sortie 1 si le fichier diffère */
+     node tools/build-forbach-options.cjs --check   n'écrit rien ; code de sortie 1 si le fichier diffère, ou si une
+                                                    photo du dossier Forbach n'est celle d'aucun produit (à l'écriture,
+                                                    ces photos de produits retirés sont supprimées) */
 'use strict';
 const fs = require('node:fs');
 const path = require('node:path');
-const { sharedOptions, ownerRules, readSources, REFERENCE } = require('./options-communes.cjs');
-const { SLUGS } = require('./build-freyming-catalogue.cjs');
+const { sharedOptions, ownerRules, readSources, REFERENCE, formatGroup, minimumPriceCents, nameList } = require('./options-communes.cjs');
+const { SLUGS, build: buildFreyming } = require('./build-freyming-catalogue.cjs');
 
 const MENU = path.resolve(__dirname, '../web/assets/data/menu.json');
 /* Groupes du dépliant Forbach, plus ancien, remplacés par les groupes communs. */
 const SUPERSEDED = ['calzone', 'double-pate', 'extra-viande', 'extra-saumon', 'extra-legume', 'speciale-quatre'];
 const NOTE = ' Options des pizzas et flamms (calzone, pâte épaisse, double pâte fromage, suppléments d’ingrédients) : alignées sur celles de Freyming, aux mêmes montants, par décision du propriétaire du 10 décembre 2026 (docs/carte-2026-12/reponses-proprietaire.json) ; écrites par tools/build-forbach-options.cjs, ne pas les modifier à la main.';
 const NOTE_OWNER = ' Par décision du propriétaire du même jour (réponses A6, A7 et A10), la pizza n° 29 Spéciale (base sauce tomate ou crème, fromage, jusqu’à 3 ingrédients inclus, supplément au-delà), la marque « Viande halal » et trois noms (Pizza Nutella, Arancini, Poulet mariné) sont les mêmes qu’à Freyming ; eux aussi sont écrits par l’outil.';
+/* la mention du minimum de commande suit le fichier de réponses (owner.delivery.minimumPhrase) */
+const noteAnswers = (minimumPhrase) => ` Réponses A11 à B13 du même jour : les plats communs aux deux restaurants prennent les prix de Freyming, confirmés par le propriétaire (B1) ; le n° 27 est la Sucuk, sans photo (B5) ; une seule ligne Tiramisu avec parfum au choix (B10) ; escalope parmigiana au prix de Freyming (B11) ; le pepperoni de la n° 1 est du saucisson (B13) ; frais de livraison par paliers, ${minimumPhrase} (B12, B13). Écrits par le même outil. tarifs_valides reste false ; la commande en ligne existante est celle d’ocadre.com (A12, secteurs[].espace_client).`;
+const NOTE_ANSWERS_PATTERN = / Réponses A11 à B13 du même jour : .*?secteurs\[\]\.espace_client\)\./;
+const PHOTO_DIR = 'assets/img/plats/forbach';
+const WEB = path.resolve(__dirname, '../web');
 const need = (condition, message) => { if (!condition) throw new Error(`Options de Forbach : ${message}`); };
 
 /* Fonction pure : menu.json (objet) -> menu.json avec les options communes. Idempotente. */
@@ -46,6 +65,43 @@ function apply(current, sources = readSources()) {
   const { catalogue } = sources;
   const shared = sharedOptions(sources);
   const owner = ownerRules(sources);
+  const changes = [];
+  const change = (champ, item, avant, apres) => changes.push({ champ, id: item.id, numero: item.numero ?? null, nom: item.nom, avant, apres });
+  /* Carte de Freyming telle que son générateur l'écrit : source du n° 27 Sucuk et de la ligne « Tiramisu » (B5, B10). */
+  const freyming = buildFreyming({ sources, template: current }).menu;
+  const freymingItem = (ref) => { const found = freyming.categories.flatMap((category) => category.items).filter((item) => item.ref_carte === ref); need(found.length === 1, `produit de Freyming introuvable : ${ref}`); return found[0]; };
+
+  /* B5 — n° 27 : la Sucuk de Freyming remplace la Carbo. Pas de photo : celle de la Carbo n'est jamais reprise.
+     Ses options (format, préparation, suppléments) et sa marque halal sont écrites plus bas, comme pour toute pizza. */
+  {
+    const pizzas = menu.categories.find((category) => category.id === 'pizzas').items;
+    const index = pizzas.findIndex((item) => item.numero === owner.number27.numero);
+    need(index >= 0 && [owner.number27.retiredId, owner.number27.forbachId].includes(pizzas[index].id), 'n° 27 de Forbach');
+    const model = freymingItem(owner.number27.product.id);
+    need(!model.image && model.numero === owner.number27.numero, 'n° 27 de Freyming');
+    if (pizzas[index].id !== owner.number27.forbachId) change('produit', { id: owner.number27.forbachId, numero: model.numero, nom: model.nom }, `${pizzas[index].id} (${pizzas[index].nom})`, `${owner.number27.forbachId} (${model.nom})`);
+    const formatKey = model.options.find((key) => /^fmt-/.test(key));
+    if (!menu.options[formatKey]) menu.options[formatKey] = structuredClone(freyming.options[formatKey]);
+    pizzas[index] = { id: owner.number27.forbachId, nom: model.nom, desc: model.desc, prix: model.prix, prix_min_cents: model.prix_min_cents, numero: model.numero, base: model.base,
+      calzone_autorisee: model.calzone_autorisee, halal_carte: model.halal_carte, epice: model.epice, options: [formatKey], prix_formats: structuredClone(model.prix_formats) };
+  }
+  /* B10 — une seule ligne « Tiramisu », avec le parfum au choix imprimé à Freyming ; la ligne « Tiramisu Nutella » est retirée. */
+  {
+    const category = menu.categories.find((entry) => entry.id === 'desserts');
+    const model = freymingItem(owner.desserts.tiramisu.product.id);
+    const key = model.options.find((entry) => /^parfum-/.test(entry));
+    need(key && model.options.length === 1, 'parfum du tiramisu de Freyming');
+    const merged = new Map(SLUGS.map(([id, , forbachId]) => [id, forbachId]));
+    const line = category.items.find((item) => item.id === merged.get(owner.desserts.tiramisu.product.id));
+    need(line && line.image, 'ligne Tiramisu de Forbach');
+    const before = category.items.length;
+    category.items = category.items.filter((item) => item.id !== owner.desserts.tiramisu.retiredId);
+    if (category.items.length !== before) change('produit', line, `${line.id} + ${owner.desserts.tiramisu.retiredId}`, `${line.id} (parfum au choix)`);
+    menu.options[key] = structuredClone(freyming.options[key]);
+    line.desc = model.desc;
+    line.options = [key];
+    category.sous_titre = nameList(category.items.map((item) => item.nom));
+  }
   const replaced = new Set([...SUPERSEDED, ...shared.keys, ...owner.special.keys]);
 
   /* Groupes : les communs prennent la place des anciens, les autres gardent leur contenu et leur ordre. */
@@ -61,9 +117,10 @@ function apply(current, sources = readSources()) {
   /* Triangle du dépliant Freyming pour un produit de Forbach. */
   const flammSources = new Map(SLUGS.filter(([id, , forbachId]) => /^flamm-/.test(id) && forbachId).map(([id, , forbachId]) => [forbachId, id]));
   const leaflet = (item, pizza) => {
-    const found = catalogue.produits.filter((product) => product.disponible.forbach && (pizza
-      ? product.categorie === 'pizza' && product.numero === item.numero
-      : product.id === flammSources.get(item.id)));
+    /* Le n° 27 de Forbach est, par décision du propriétaire, la Sucuk du dépliant Freyming (et plus la Carbo). */
+    const found = catalogue.produits.filter((product) => (pizza
+      ? product.categorie === 'pizza' && product.numero === item.numero && (product.id === owner.number27.product.id || (product.disponible.forbach && product.id !== owner.number27.replaced.id))
+      : product.disponible.forbach && product.id === flammSources.get(item.id)));
     need(found.length === 1, `produit du relevé introuvable pour ${item.id}`);
     return found[0];
   };
@@ -76,8 +133,37 @@ function apply(current, sources = readSources()) {
     need(found.length === 1, `produit du relevé introuvable pour ${item.id}`);
     return found[0];
   };
-  const changes = [];
-  const change = (champ, item, avant, apres) => changes.push({ champ, id: item.id, numero: item.numero ?? null, nom: item.nom, avant, apres });
+  /* B1 — prix de Freyming pour un plat commun. « prix » : objet { format: euros } ou { unique: euros } du relevé. */
+  const pricing = { alignes: [], inchanges: [], propres: [], formatsDifferents: [] };
+  const euros = (value) => Math.round(value * 100);
+  const alignPrices = (item, product) => {
+    const number27 = product.id === owner.number27.product.id;
+    const target = number27 ? product.prix_par_secteur[REFERENCE] : owner.prices.aligned(product);
+    if (!target) {
+      if (owner.prices.differing.includes(product.id)) pricing.formatsDifferents.push({ id: item.id, nom: item.nom, forbach: product.prix_par_secteur.forbach, freyming: product.prix_par_secteur[REFERENCE] });
+      else pricing.propres.push(item.id);
+      return;
+    }
+    const before = item.prix_formats ? Object.fromEntries(item.prix_formats.map((format) => [format.nom, format.prix])) : { unique: item.prix };
+    const formatKey = (item.options || []).find((key) => (menu.options[key] || {}).kind === 'format');
+    if (Object.keys(target).join() === 'unique') {
+      need(!formatKey && !item.prix_formats, `format inattendu : ${item.id}`);
+      item.prix = target.unique;
+    } else {
+      need(formatKey && item.prix_formats && item.prix_formats.length === Object.keys(target).length
+        && menu.options[formatKey].choix.map((entry) => entry.formatKey).join() === Object.keys(target).join(), `formats de ${item.id}`);
+      const key = formatGroup(menu.options, target);
+      item.options = item.options.map((entry) => (entry === formatKey ? key : entry));
+      item.prix_formats = item.prix_formats.map((format, index) => ({ nom: format.nom, prix: Object.values(target)[index] }));
+      item.prix = Object.values(target)[0];
+    }
+    const after = item.prix_formats ? Object.fromEntries(item.prix_formats.map((format) => [format.nom, format.prix])) : { unique: item.prix };
+    if (number27) pricing.repris = [item.id];
+    else if (JSON.stringify(before) !== JSON.stringify(after)) { change('prix', item, before, after); pricing.alignes.push(item.id); }
+    else pricing.inchanges.push(item.id);
+    aligned.add(item);
+  };
+  const aligned = new Set();
   /* Réponses A7 (marque halal commune) et A10 (nom unique) : appliquées à tout produit rattaché au relevé. */
   const ownerMarks = (category, item, product) => {
     const halal = owner.halal.of(product);
@@ -100,7 +186,13 @@ function apply(current, sources = readSources()) {
       if (!pizza && category.id !== 'flamms') {
         need(!keys.some((key) => replaced.has(key)), `option commune hors pizzas et flamms : ${item.id}`);
         const product = other(item);
-        if (product) { ownerMarks(category, item, product); named.add(product.id); }
+        if (product) {
+          ownerMarks(category, item, product); named.add(product.id); alignPrices(item, product);
+          /* B11 mozzarella, B13 : composition complétée, le reste de la description (« · Avec pâtes… ») est gardé. */
+          const [head, ...tail] = item.desc.split(' · ');
+          const completed = product.composition_imprimee ? owner.composition(product.id, head) : head;
+          if (completed !== head) { change('desc', item, item.desc, [completed, ...tail].join(' · ')); item.desc = [completed, ...tail].join(' · '); }
+        } else if (!['pates', 'raviolis'].includes(category.id)) pricing.propres.push(item.id);
         /* Même libellé de marque dans les deux cartes, y compris pour un plat propre à Forbach. */
         if (item.halal_carte === true) item.halal_mention = owner.halal.label; else delete item.halal_mention;
         continue;
@@ -108,10 +200,15 @@ function apply(current, sources = readSources()) {
       const product = leaflet(item, pizza);
       ownerMarks(category, item, product);
       named.add(product.id);
+      alignPrices(item, product);
+      /* B13 « Pepperoni (saucisson) » ; B9 (huile piquante) est déjà imprimé à Forbach. */
+      { const completed = owner.composition(product.id, item.desc); if (completed !== item.desc) { change('desc', item, item.desc, completed); item.desc = completed; } }
+      need(!owner.spicy.has(product.id) || item.epice === true, `marque « épicé » attendue : ${item.id}`);
       if (item.halal_carte === true) item.halal_mention = owner.halal.label; else delete item.halal_mention;
       const triangle = product.disponible[REFERENCE] === true && product.calzone[REFERENCE] === true;
       const imposed = (product.format_impose || []).length > 0;
-      const kept = keys.filter((key) => !replaced.has(key));
+      /* alignPrices a pu remplacer le groupe « Format » : on relit la liste du produit, pas celle du début de boucle. */
+      const kept = item.options.filter((key) => !replaced.has(key));
       need(kept.length === 1 && /^fmt-/.test(kept[0]) && menu.options[kept[0]], `options propres de ${item.id}`);
       /* n° 29 Spéciale (réponse A6) : base au choix, jusqu'à 3 ingrédients inclus, puis les suppléments ordinaires. */
       const special = pizza && item.numero === owner.special.numero;
@@ -122,6 +219,31 @@ function apply(current, sources = readSources()) {
       item.options = [...kept, ...shared.keysFor({ pizza, triangle, imposed })];
     }
   }
+  /* Pâtes et raviolis à composer : un seul prix imprimé pour les trois dépliants, rien à aligner ; on le vérifie. */
+  for (const [categoryId, baseId] of [['pates', 'pates'], ['raviolis', 'raviolis']]) {
+    const base = catalogue.pates_fraiches.bases.find((entry) => entry.id === baseId);
+    const items = menu.categories.find((category) => category.id === categoryId).items;
+    need(items.length === 1 && base && items[0].prix === base.prix && !(base.par_secteur || {})[REFERENCE]?.prix, `prix des ${categoryId}`);
+    pricing.inchanges.push(items[0].id);
+  }
+  /* Groupes « Format » qui ne servent plus à aucun produit : retirés. Prix minimum des produits modifiés : recalculé. */
+  const used = new Set(menu.categories.flatMap((category) => category.items.flatMap((item) => item.options || [])));
+  for (const key of Object.keys(menu.options)) if (/^fmt-/.test(key) && !used.has(key)) delete menu.options[key];
+  for (const item of menu.categories.flatMap((category) => category.items)) if (aligned.has(item) || (item.options || []).some((key) => /^parfum-/.test(key))) item.prix_min_cents = minimumPriceCents(item, menu.options);
+  /* Cohérence : le groupe « Format » de chaque produit donne exactement ses « prix_formats ». */
+  for (const item of menu.categories.flatMap((category) => category.items)) {
+    const format = (item.options || []).map((key) => menu.options[key]).find((entry) => entry.kind === 'format');
+    need(!format === !item.prix_formats && (!format || JSON.stringify(format.choix.map((entry) => euros(item.prix) + entry.priceDeltaCents)) === JSON.stringify(item.prix_formats.map((entry) => euros(entry.prix)))), `formats et prix incohérents : ${item.id}`);
+  }
+  need(pricing.formatsDifferents.length === owner.prices.differing.length, 'plats communs aux formats différents');
+  /* B12, B13 — barème de livraison par paliers, sans minimum ; A12, B3 : liens et horaires vérifiés. */
+  owner.checkSectors(menu.secteurs);
+  for (const sector of menu.secteurs) sector.livraison = owner.delivery.block();
+  const { _commentaire, tarifs_valides: valid, frais_livraison_valides: _fees, mention_prix: _notice, ...others } = menu;
+  for (const key of Object.keys(menu)) delete menu[key];
+  Object.assign(menu, { _commentaire, tarifs_valides: valid, frais_livraison_valides: owner.delivery.confirmed, mention_prix: owner.notices.forbach, ...others });
+  menu.source_carte.note = `Carte de Forbach. Depuis le ${owner.frenchDate}, les plats communs aux deux restaurants sont aux prix de la carte de Freyming, confirmés par le propriétaire (réponse B1, docs/carte-2026-12/reponses-proprietaire.json) ; les plats vendus seulement à Forbach gardent le prix du dépliant Forbach.`;
+  menu.source_carte.prix_confirmes_le = owner.prices.date;
   need([...owner.names.keys()].every((id) => named.has(id)), 'nom unique sans produit à Forbach');
   /* Sauces des pâtes : même note « viande halal » qu'à Freyming quand un des deux dépliants imprime l'étoile. */
   for (const sauce of menu.options['sauce-pates'].choix) {
@@ -134,19 +256,26 @@ function apply(current, sources = readSources()) {
   /* Réponse A9 : le délai minimum confirmé est bien celui de la carte. Réponse A8 : aucun allergène publié. */
   need(menu.commande.delai_preparation_min === owner.delaiMinimumMin, 'délai minimum de commande différent de la réponse du propriétaire');
   need(menu.categories.every((category) => category.items.every((item) => item.allergens === undefined)), 'allergènes : aucune liste fournie par le propriétaire');
-  menu._commentaire = menu._commentaire.replace(NOTE_OWNER, '').replace(NOTE, '') + NOTE + NOTE_OWNER;
+  menu._commentaire = menu._commentaire.replace(NOTE_ANSWERS_PATTERN, '').replace(NOTE_OWNER, '').replace(NOTE, '') + NOTE + NOTE_OWNER + noteAnswers(owner.delivery.minimumPhrase);
   need(menu.tarifs_valides === false, 'tarifs_valides doit rester false');
-  return { menu, text: JSON.stringify(menu, null, 2) + '\n', changes };
+  return { menu, text: JSON.stringify(menu, null, 2) + '\n', changes, pricing };
 }
 
 if (require.main === module) {
   const current = fs.readFileSync(MENU, 'utf8');
-  const { text, changes, menu } = apply(JSON.parse(current));
+  const { text, changes, menu, pricing } = apply(JSON.parse(current));
+  /* Photo du dossier Forbach qui n'est celle d'aucun produit (produit retiré : Carbo, Tiramisu Nutella) : signalée par --check, supprimée à l'écriture. */
+  const photoDir = path.join(WEB, PHOTO_DIR);
+  const expected = new Set(menu.categories.flatMap((category) => category.items).filter((item) => item.image).map((item) => { need(item.image.startsWith(`${PHOTO_DIR}/`), `photo de ${item.id}`); return path.basename(item.image); }));
+  const orphans = fs.readdirSync(photoDir).filter((name) => !expected.has(name));
   if (process.argv.includes('--check')) {
-    if (current !== text) { console.error('menu.json : les options communes ne sont plus à jour, relancer node tools/build-forbach-options.cjs'); process.exit(1); }
-  } else fs.writeFileSync(MENU, text);
+    if (current !== text || orphans.length) { console.error('menu.json ou les photos de Forbach ne sont plus à jour, relancer node tools/build-forbach-options.cjs'); process.exit(1); }
+  } else {
+    fs.writeFileSync(MENU, text);
+    for (const name of orphans) fs.rmSync(path.join(photoDir, name));
+  }
   const items = menu.categories.filter((category) => ['pizzas', 'flamms'].includes(category.id)).flatMap((category) => category.items);
-  console.log(JSON.stringify({ produits: items.length, calzone: items.filter((item) => item.calzone_autorisee).length, halal: items.filter((item) => item.halal_carte).length, modifications: changes }, null, 1));
+  console.log(JSON.stringify({ produits: items.length, calzone: items.filter((item) => item.calzone_autorisee).length, halal: items.filter((item) => item.halal_carte).length, prix: { alignes: pricing.alignes.length, communsDejaAuMemePrix: pricing.inchanges, propresAForbach: pricing.propres, formatsDifferents: pricing.formatsDifferents }, modifications: changes }, null, 1));
 }
 
 module.exports = { apply, MENU, SUPERSEDED };

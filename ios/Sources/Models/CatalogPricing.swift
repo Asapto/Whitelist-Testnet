@@ -154,3 +154,49 @@ enum CatalogPricing {
         return (variable ? "Dès " : "") + euros(minimum.unitPriceCents)
     }
 }
+
+/// Delivery fee by order amount (owner's answers of 10 December 2026). The tier is read on the subtotal of the dishes,
+/// options and supplements included, before any fee, with inclusive lower bounds: the same rule as the server
+/// (server/src/common/delivery-fee.ts) and the website (web/assets/js/order.js). The schedule itself comes from the API.
+enum DeliveryFee {
+    /// A schedule is usable when it is non-empty, starts at 0 and has strictly increasing bounds; otherwise no fee is guessed.
+    static func isValid(_ tiers: [DeliveryFeeTierDto]) -> Bool {
+        guard let first = tiers.first, first.fromCents == 0 else { return false }
+        return tiers.allSatisfy { $0.fromCents >= 0 && $0.feeCents >= 0 }
+            && zip(tiers, tiers.dropFirst()).allSatisfy { $0.fromCents < $1.fromCents }
+    }
+
+    static func cents(tiers: [DeliveryFeeTierDto], amountCents: Int) -> Int? {
+        guard isValid(tiers), amountCents >= 0 else { return nil }
+        var fee = tiers[0].feeCents
+        for tier in tiers where Double(amountCents) >= tier.fromCents { fee = tier.feeCents }
+        return Int(fee)
+    }
+
+    /// The full schedule in plain words, one line per tier.
+    static func schedule(_ tiers: [DeliveryFeeTierDto]) -> [String] {
+        guard isValid(tiers) else { return [] }
+        return tiers.enumerated().map { index, tier in
+            let fee = tier.feeCents > 0 ? euros(tier.feeCents) : "offerte"
+            if index + 1 < tiers.count {
+                let next = euros(tiers[index + 1].fromCents)
+                return index == 0 ? "\(fee) pour moins de \(next) de commande" : "\(fee) de \(euros(tier.fromCents)) à moins de \(next)"
+            }
+            return "\(fee) à partir de \(euros(tier.fromCents)) de commande"
+        }
+    }
+}
+
+/// The existing ordering service on ocadre.com (owner, 10 December 2026: « la commande en ligne est toujours en service »,
+/// « oui ajoute le bouton »). Shown wherever the app says orders are not open here. The cart is not transferred.
+/// Addresses are those of web/assets/data/menu.json (secteurs[].espace_client), checked by Scripts/verify-catalogue.cjs.
+enum ExternalOrdering {
+    static let label = "Commander sur ocadre.com"
+    static let note = "Ouvre le site de commande actuel d’O’Cadre (ocadre.com). Le panier préparé ici n’y est pas transféré."
+    static let links: [String: String] = [
+        "forbach": "https://ocadre.com/pizzeria-forbach-ocadre/",
+        "merlebach": "https://ocadre.com/pizzeria-merlebach-ocadre/",
+    ]
+
+    static func url(restaurantId: String) -> URL? { links[restaurantId].flatMap(URL.init(string:)) }
+}

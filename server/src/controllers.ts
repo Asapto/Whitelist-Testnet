@@ -9,6 +9,10 @@ import { OrdersService } from './orders.service';
 import { parisParts, toMin, addDays } from './common/time';
 import * as D from './dto';
 import { catalogueSettings } from './common/catalogue';
+import { DeliveryFeeTier, parseDeliveryFeeTiers } from './common/delivery-fee';
+
+/** Stored schedule as served by the API; a malformed one is served empty (and delivery orders are refused). */
+const feeTiers = (stored: unknown): DeliveryFeeTier[] => { try { return parseDeliveryFeeTiers(stored); } catch { return []; } };
 import type { Request, Response } from 'express';
 import { WebSessionsService, requireWebOrigin } from './common/web-sessions';
 import { DateStringPipe, OpaqueIdPipe } from './common/validation';
@@ -114,7 +118,7 @@ export class CatalogController {
         }
         return {
           id: r.id, slug: r.slug, name: r.name, street: r.street, postalCode: r.postalCode, city: r.city, phone: r.phone, imageUrl: r.imageUrl,
-          deliveryEnabled: r.deliveryEnabled, deliveryFeeCents: r.deliveryFeeCents, minimumDeliveryCents: r.deliveryMinimumCents, freeDeliveryFromCents: r.freeDeliveryFromCents, deliveryPostalCodes: r.deliveryPostalCodes, isOpenForOrders: r.isOpenForOrders, isActive: r.isActive,
+          deliveryEnabled: r.deliveryEnabled, deliveryFeeTiers: feeTiers(r.deliveryFeeTiers), minimumDeliveryCents: r.deliveryMinimumCents, deliveryPostalCodes: r.deliveryPostalCodes, isOpenForOrders: r.isOpenForOrders, isActive: r.isActive,
           openingHours: hours.map((h) => ({ dayOfWeek: h.dayOfWeek, opensAt: h.opensAt, closesAt: h.closesAt })), isOpenNow: open && r.isOpenForOrders, nextOpeningLabel: open ? null : next,
         };
       }),

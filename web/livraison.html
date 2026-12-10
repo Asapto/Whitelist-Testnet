@@ -64,7 +64,7 @@
     <div class="wrap delivery-intro">
       <h1 id="livraison-title">La livraison, autour de chez vous.</h1>
       <p class="lead">Deux restaurants, à Forbach et Freyming. Situez votre commune par rapport à chacun avant de nous appeler.</p>
-      <p class="delivery-intro__note"><strong data-zone-radius-summary>Repères indicatifs : 15 km autour de chaque restaurant, à confirmer.</strong> Ces distances à vol d’oiseau ne constituent pas une zone de livraison validée. Le restaurant confirme la desserte de votre adresse, les frais et les conditions de commande.</p>
+      <p class="delivery-intro__note"><strong data-zone-radius-summary>Repères indicatifs : 15 km autour de chaque restaurant, à confirmer.</strong> Ces distances à vol d’oiseau ne constituent pas une zone de livraison validée. Le restaurant confirme la desserte de votre adresse. Les frais de livraison, eux, sont les mêmes dans les deux restaurants&nbsp;: <a class="link" href="#frais">voir le barème</a>.</p>
       <p class="rang"><a class="btn btn--outline" href="#perimetres">Voir les repères</a><a class="more" href="#appeler">Appeler un restaurant</a></p>
     </div>
   </section>
@@ -113,14 +113,30 @@
           <h3 id="zone-forbach-title">O’Cadre Forbach</h3>
           <p>40 rue Nationale, 57600 Forbach</p>
           <a class="tel" href="tel:+33387875432" aria-label="Appeler Forbach au 03 87 87 54 32">03&nbsp;87&nbsp;87&nbsp;54&nbsp;32</a>
-          <div class="delivery-restaurant__links"><a href="commander.html?secteur=forbach">Préparer ma commande</a><a href="https://www.google.com/maps/search/?api=1&amp;query=40+rue+Nationale+57600+Forbach" target="_blank" rel="noopener noreferrer">Ouvrir le plan Google Maps</a></div>
+          <div class="delivery-restaurant__links"><a href="commander.html?secteur=forbach">Préparer ma commande</a><a href="https://ocadre.com/pizzeria-forbach-ocadre/" target="_blank" rel="noopener" data-ocadre-lien="forbach" aria-label="Commander sur ocadre.com, restaurant de Forbach (nouvel onglet)">Commander sur ocadre.com</a><a href="https://www.google.com/maps/search/?api=1&amp;query=40+rue+Nationale+57600+Forbach" target="_blank" rel="noopener noreferrer">Ouvrir le plan Google Maps</a></div>
         </article>
         <article class="delivery-restaurant" data-zone-restaurant-card="merlebach" aria-labelledby="zone-betting-title">
           <h3 id="zone-betting-title">O’Cadre Freyming</h3>
           <p>34 rue Nationale, 57800 Betting</p>
           <a class="tel" href="tel:+33387006662" aria-label="Appeler Freyming au 03 87 00 66 62">03&nbsp;87&nbsp;00&nbsp;66&nbsp;62</a>
-          <div class="delivery-restaurant__links"><a href="commander.html?secteur=merlebach">Préparer ma commande</a><a href="https://www.google.com/maps/search/?api=1&amp;query=34+rue+Nationale+57800+Betting" target="_blank" rel="noopener noreferrer">Ouvrir le plan Google Maps</a></div>
+          <div class="delivery-restaurant__links"><a href="commander.html?secteur=merlebach">Préparer ma commande</a><a href="https://ocadre.com/pizzeria-merlebach-ocadre/" target="_blank" rel="noopener" data-ocadre-lien="merlebach" aria-label="Commander sur ocadre.com, restaurant de Freyming (nouvel onglet)">Commander sur ocadre.com</a><a href="https://www.google.com/maps/search/?api=1&amp;query=34+rue+Nationale+57800+Betting" target="_blank" rel="noopener noreferrer">Ouvrir le plan Google Maps</a></div>
         </article>
+      </div>
+
+      <!-- Barème donné par le propriétaire le 10 décembre 2026 (docs/carte-2026-12/reponses-proprietaire.json, décision « livraison »).
+           Mêmes paliers que web/assets/data/menu.json → secteurs[].livraison.paliers : un test échoue si ce texte s'en écarte. -->
+      <p class="fineprint">«&nbsp;Commander sur ocadre.com&nbsp;» ouvre le site de commande actuel d’O’Cadre dans un nouvel onglet. La commande n’est pas encore ouverte sur ce site, et un panier préparé ici n’y est pas transféré.</p>
+      <div class="delivery-questions" id="frais">
+        <h3>Frais de livraison</h3>
+        <p data-frais-livraison>Livraison&nbsp;: 5&nbsp;€ pour moins de 25&nbsp;€ de commande ; 4&nbsp;€ de 25&nbsp;€ à moins de 30&nbsp;€ ; 3&nbsp;€ de 30&nbsp;€ à moins de 35&nbsp;€ ; 2&nbsp;€ de 35&nbsp;€ à moins de 40&nbsp;€ ; offerte à partir de 40&nbsp;€ de commande.</p>
+        <ul class="delivery-fees" aria-label="Frais de livraison selon le montant de la commande">
+          <li><span>Moins de 25&nbsp;€ de commande</span><b>5&nbsp;€</b></li>
+          <li><span>De 25&nbsp;€ à moins de 30&nbsp;€</span><b>4&nbsp;€</b></li>
+          <li><span>De 30&nbsp;€ à moins de 35&nbsp;€</span><b>3&nbsp;€</b></li>
+          <li><span>De 35&nbsp;€ à moins de 40&nbsp;€</span><b>2&nbsp;€</b></li>
+          <li><span>À partir de 40&nbsp;€ de commande</span><b>Offerte</b></li>
+        </ul>
+        <p>Même barème à Forbach et à Freyming. Le montant pris en compte est celui des plats, options et suppléments compris, avant frais de livraison. Aucun minimum de commande n’est fixé à ce jour. La desserte de votre adresse reste à confirmer avec le restaurant.</p>
       </div>
 
       <div class="delivery-questions">

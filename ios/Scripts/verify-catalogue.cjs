@@ -13,11 +13,13 @@ const entries = [...source.matchAll(/^        "([a-z0-9-]+)": "(Dish_[a-z0-9_]+)
 const mapping = new Map(entries.map(match => [match[1], match[2]]));
 const pathEntries = [...source.matchAll(/^        "(assets\/img\/plats\/[^\"]+)": "(Dish_[a-z0-9_]+)",$/gm)];
 const imagePaths = new Map(pathEntries.map(match => [match[1], match[2]]));
-// Counts are derived from the catalogues; a Freyming dish without its own photo has no bundled image.
+// Counts are derived from the catalogues; a dish without its own photo has no bundled image.
 const illustrated = products.filter(product => product.image !== undefined);
 const withoutPhoto = products.filter(product => product.image === undefined);
-assert.equal(forbachProducts.length, 77);
-assert.ok(forbachProducts.every(product => product.id.startsWith('forbach--') && product.image));
+assert.equal(forbachProducts.length, 76);
+assert.ok(forbachProducts.every(product => product.id.startsWith('forbach--')));
+// Owner's answer of 10 December 2026: n° 27 is the Sucuk at Forbach too, and it has no photo yet.
+assert.deepEqual(forbachProducts.filter(product => !product.image).map(product => product.id), ['forbach--sucuk']);
 assert.ok(otherProducts.length > 0 && otherProducts.every(product => product.id.startsWith('freyming--')));
 assert.equal(new Set(products.map(product => product.id)).size, products.length);
 assert.equal(entries.length, illustrated.length);
@@ -84,6 +86,27 @@ const refreshIndex = checkout.indexOf('try await model.refreshCartForCheckout');
 assert.ok(refreshIndex >= 0 && refreshIndex < checkout.indexOf('APIClient.shared.create(body: body)'));
 assert.ok(checkout.includes('== reviewedItems'));
 assert.ok(checkout.includes('restaurantId: reviewedRestaurantId'));
+// Delivery fee by tiers (owner, 10 December 2026): the app reads the API schedule and computes on the amount before fee.
+assert.ok(models.includes('var deliveryFeeTiers: [DeliveryFeeTierDto]'));
+assert.ok(/struct DeliveryFeeTierDto: Codable, Hashable \{\s+var fromCents: Double\s+var feeCents: Double\s+\}/.test(models));
+const restaurantDto = models.slice(models.indexOf('struct RestaurantDto'), models.indexOf('struct RestaurantListDto'));
+assert.ok(!/deliveryFeeCents|freeDeliveryFromCents/.test(restaurantDto), 'RestaurantDto must not keep the single-fee fields');
+assert.ok(core.includes('for tier in tiers where Double(amountCents) >= tier.fromCents { fee = tier.feeCents }'));
+assert.ok(checkout.includes('DeliveryFee.cents(tiers: feeTiers, amountCents: subtotal + supplements)'));
+assert.ok(checkout.includes('DeliveryFee.schedule(feeTiers)'));
+assert.ok(!/freeDeliveryFrom|restaurant\?\.deliveryFeeCents/.test(checkout));
+for (const tier of [...menu.secteurs, ...otherMenu.secteurs].flatMap(sector => sector.livraison.paliers)) assert.ok(Number.isInteger(Math.round(tier.des * 100)) && tier.frais >= 0);
+// Existing ordering service (owner, 10 December 2026): same addresses as the catalogues, shown with each closed-orders message.
+const externalLinks = Object.fromEntries([...core.matchAll(/^        "([a-z-]+)": "(https:\/\/ocadre\.com\/[a-z0-9-]+\/)",$/gm)].map(match => [match[1], match[2]]));
+assert.deepEqual(externalLinks, Object.fromEntries(menu.secteurs.map(sector => [sector.id, sector.espace_client])));
+assert.deepEqual(externalLinks, Object.fromEntries(otherMenu.secteurs.map(sector => [sector.id, sector.espace_client])));
+assert.ok(core.includes('static let label = "Commander sur ocadre.com"') && core.includes('Le panier préparé ici n’y est pas transféré.'));
+const menuViews = fs.readFileSync(path.join(iosRoot, 'Sources/Views/MenuViews.swift'), 'utf8');
+for (const [name, text] of [['CartView', checkout], ['MenuViews', menuViews]]) {
+  const closed = text.indexOf('Les commandes en ligne ne sont pas encore ouvertes.');
+  const link = text.indexOf('Link(ExternalOrdering.label, destination: link)');
+  assert.ok(closed >= 0 && link > closed && link - closed < 500, `${name}: ocadre.com link next to the closed-orders message`);
+}
 const app = fs.readFileSync(path.join(iosRoot, 'Sources/Models/AppStore.swift'), 'utf8');
 assert.ok(app.includes('APIClient.shared.menu(restaurantId: target)'));
 assert.ok(app.includes('catalogues[item.restaurantId]'));

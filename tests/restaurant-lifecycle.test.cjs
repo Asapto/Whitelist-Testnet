@@ -54,7 +54,7 @@ test('Freyming : le fichier publié est exactement la sortie du générateur, vi
 test('Freyming : identifiants freyming--, distincts de Forbach, familles de Forbach, tarifs non validés', () => {
   const forbachIds = read('menu.json').categories.flatMap(c => c.items.map(p => p.id));
   const ids = bettingItems.map(item => item.id);
-  assert.equal(forbachIds.length, 77);
+  assert.equal(forbachIds.length, 76);
   assert.ok(forbachIds.every(id => id.startsWith('forbach--')));
   assert.ok(ids.every(id => /^freyming--[a-z0-9]+(?:-[a-z0-9]+)*$/.test(id)));
   assert.equal(new Set([...forbachIds, ...ids]).size, forbachIds.length + ids.length);
@@ -72,21 +72,36 @@ test('Freyming : tous les produits du dépliant, et seulement eux, avec nom, com
   const printed = leaflet.produits.filter(product => product.disponible.merlebach);
   const absent = leaflet.produits.filter(product => !product.disponible.merlebach);
   assert.equal(printed.length, 72);
-  assert.deepEqual(bettingItems.filter(item => !item.ref_carte.startsWith('pates-fraiches/')).map(item => item.ref_carte).sort(), printed.map(product => product.id).sort());
-  assert.equal(bettingItems.length, printed.length + 2);
-  for (const product of absent) assert.ok(!bettingItems.some(item => item.ref_carte === product.id), product.id);
+  // Réponse B10 : la mousse au chocolat, imprimée seulement à Forbach, est vendue aussi à Freyming, au prix du dépliant Forbach.
+  const added = leaflet.produits.filter(product => product.id === owner.desserts.mousse_au_chocolat.produit);
+  assert.deepEqual(added.map(product => [product.id, product.disponible.merlebach, product.prix_par_secteur.merlebach]), [['dessert-mousse-au-chocolat', false, null]]);
+  const sold = leaflet.produits.filter(product => printed.includes(product) || added.includes(product));
+  assert.deepEqual(bettingItems.filter(item => !item.ref_carte.startsWith('pates-fraiches/')).map(item => item.ref_carte).sort(), sold.map(product => product.id).sort());
+  assert.equal(bettingItems.length, printed.length + 2 + 1);
+  for (const product of absent.filter(entry => !added.includes(entry))) assert.ok(!bettingItems.some(item => item.ref_carte === product.id), product.id);
+  // Compositions complétées par le propriétaire (B9 huile piquante, B11 mozzarella, B13 saucisson), recalculées ici sans les outils.
+  const completed = (id, text) => {
+    let result = text;
+    for (const decision of [owner.sicilienne, owner.escalope_parmigiana]) if (decision.produit === id && !result.split(', ').includes(decision.ajout_composition)) result += `, ${decision.ajout_composition}`;
+    if (owner.napolitaine.produit === id) result = result.replace(owner.napolitaine.mot, `${owner.napolitaine.mot} (${owner.napolitaine.precision})`);
+    return result;
+  };
+  const changed = [];
   const families = { pizza: 'pizzas', flamm: 'flamms', specialite: 'specialites', viande: 'viandes', salade: 'salades', dessert: 'desserts', boisson: 'boissons' };
-  for (const product of printed) {
+  for (const product of sold) {
     const item = bettingItems.find(entry => entry.ref_carte === product.id);
     const local = { ...product, ...(product.par_secteur.merlebach || {}) };
-    const prices = product.prix_par_secteur.merlebach;
+    const prices = added.includes(product) ? product.prix_par_secteur[owner.desserts.mousse_au_chocolat.prix_repris_de] : product.prix_par_secteur.merlebach;
     assert.equal(item.famille, families[product.categorie], product.id);
     // Nom : celui du dépliant, sauf les trois noms uniques décidés par le propriétaire (réponse A10).
     if (owner.noms.produits[product.id]) assert.equal(item.nom, owner.noms.produits[product.id], `${product.id} : nom unique`);
     else assert.ok(item.nom.toLocaleLowerCase('fr').includes((product.par_secteur.merlebach || {}).nom_imprime ? local.nom_imprime.toLocaleLowerCase('fr') : local.nom.toLocaleLowerCase('fr')), `${product.id} : nom`);
     // Composition imprimée, sauf la n° 29 : « 4 ingrédients au choix » est remplacé par la règle du propriétaire (réponse A6).
     if (product.numero === owner.pizza_speciale.numero && product.categorie === 'pizza') { assert.equal(local.composition_imprimee, '4 ingrédients au choix'); assert.doesNotMatch(item.desc, /4 ingrédients/); }
-    else if (local.composition_imprimee) assert.ok(item.desc.includes(local.composition_imprimee), `${product.id} : composition`);
+    else if (local.composition_imprimee) {
+      assert.ok(item.desc.includes(completed(product.id, local.composition_imprimee)), `${product.id} : composition`);
+      if (completed(product.id, local.composition_imprimee) !== local.composition_imprimee) changed.push(product.id);
+    }
     if (local.mention_imprimee) assert.ok(item.desc.toLowerCase().includes(local.mention_imprimee.replace(/^\(|\)$/g, '').toLowerCase()), `${product.id} : mention`);
     // Prix : chaque format imprimé, et aucun autre.
     const format = groupsOf(item).find(group => group.kind === 'format');
@@ -104,7 +119,8 @@ test('Freyming : tous les produits du dépliant, et seulement eux, avec nom, com
     assert.equal(item.halal_mention, star ? HALAL_LABEL : undefined, `${product.id} : libellé de l’étoile`);
     if (product.categorie === 'pizza') {
       assert.equal(item.numero, product.numero, `${product.id} : numéro`);
-      assert.equal(item.epice, product.marques.piment.merlebach === true, `${product.id} : piment`);
+      // Piment : celui du dépliant Freyming, plus la Sicilienne (réponse B9 : « avec huile piquante », comme à Forbach).
+      assert.equal(item.epice, product.marques.piment.merlebach === true || product.id === owner.sicilienne.produit, `${product.id} : piment`);
     }
     if (product.calzone) {
       const triangle = product.calzone.merlebach === true;
@@ -112,6 +128,17 @@ test('Freyming : tous les produits du dépliant, et seulement eux, avec nom, com
       assert.equal(amounts(item, /^preparation/).some(choice => choice.id === 'calzone'), triangle, `${product.id} : calzone`);
     } else assert.equal(amounts(item, /^preparation/).length, 0, product.id);
   }
+  // Écarts de composition avec le dépliant Freyming, nommés un par un ; le relevé, lui, garde le texte imprimé.
+  assert.deepEqual(changed, ['pizza-01-napolitaine', 'pizza-03-sicilienne', 'viande-escalope-parmigiana']);
+  const freymingItem = id => bettingItems.find(item => item.id === id);
+  assert.equal(freymingItem('freyming--napolitaine').desc, 'Sauce tomate et fromage. Pepperoni (saucisson), jambon, champignons frais, olives');
+  assert.equal(freymingItem('freyming--sicilienne').desc, 'Sauce tomate et fromage. Anchois, oignons, olives, huile piquante');
+  assert.equal(freymingItem('freyming--sicilienne').epice, true);
+  assert.deepEqual(bettingItems.filter(item => item.epice).map(item => item.id), ['freyming--sicilienne']);
+  assert.equal(freymingItem('freyming--escalope-parmigiana').desc, 'Escalope de poulet panée, sauce tomate, aubergine, tomates, parmesan, mozzarella · Avec pâtes fraîches et salade');
+  assert.equal(leaflet.produits.find(product => product.id === 'pizza-03-sicilienne').par_secteur.merlebach.composition_imprimee, 'Anchois, oignons, olives');
+  assert.equal(leaflet.produits.find(product => product.id === 'pizza-03-sicilienne').marques.piment.merlebach, false);
+  assert.equal(leaflet.produits.find(product => product.id === 'viande-escalope-parmigiana').par_secteur.merlebach.composition_imprimee, 'Escalope de poulet panée, sauce tomate, aubergine, tomates, parmesan');
   // Écarts avec le dépliant Freyming, nommés un par un : une étoile reprise de Forbach, une étoile retenue.
   const starred = bettingItems.filter(item => item.halal_carte).map(item => item.ref_carte);
   const printedStars = printed.filter(product => product.marques.halal_etoile_verte.merlebach).map(product => product.id);
@@ -237,7 +264,7 @@ test('Deux restaurants : les groupes d’options communs sont strictement identi
   for (const id of ['saumon', 'noix-de-saint-jacques', 'escargots']) assert.deepEqual(tier('extra-saumon-saint-jacques-escargots', id), { '29': 300, '40': 600, '40x60': 900 }, id);
 });
 
-test('Forbach : menu.json porte exactement les options communes écrites par l’outil ; produits et prix inchangés par lui', () => {
+test('Forbach : menu.json est un point fixe de l’outil ; appliqué à une carte plus ancienne, il rend la même carte', () => {
   const { apply } = require('../tools/build-forbach-options.cjs');
   const text = fs.readFileSync(path.join(root, 'assets/data/menu.json'), 'utf8');
   const applied = apply(JSON.parse(text));
@@ -279,17 +306,17 @@ test('Forbach : calzone selon les triangles du dépliant Freyming, pâte épaiss
   const pizzas = forbachItems.filter(item => item.famille === 'pizzas'), flamms = forbachItems.filter(item => item.famille === 'flamms');
   assert.equal(pizzas.length, 35); assert.equal(flamms.length, 8);
   for (const item of pizzas) {
-    const product = leaflet.produits.find(entry => entry.categorie === 'pizza' && entry.numero === item.numero && entry.disponible.forbach);
-    // Pizza de Forbach absente du dépliant Freyming (n° 27 Carbo) : pas de triangle, donc pas de calzone.
+    // Réponse B5 : le n° 27 de Forbach est la Sucuk du dépliant Freyming ; elle suit son triangle, comme les autres.
+    const product = leaflet.produits.find(entry => entry.categorie === 'pizza' && entry.numero === item.numero && (item.numero === 27 ? entry.id === owner.pizza_27.produit : entry.disponible.forbach));
     const triangle = product.disponible.merlebach ? !rules.pizzas_sans_triangle.includes(item.numero) : false;
     if (product.disponible.merlebach) assert.equal(product.calzone.merlebach, triangle, item.id);
     const imposed = product.format_impose.length > 0;
     assert.equal(item.calzone_autorisee, triangle, `${item.id} : calzone`);
     assert.deepEqual(keysOf(item), [...(imposed ? [] : [triangle ? 'preparation' : 'preparation-epaisse', 'double-pate']), ...SHARED.slice(4)], item.id);
   }
-  assert.deepEqual(pizzas.filter(item => !item.calzone_autorisee).map(item => item.numero), [16, 26, 27, 29, 30, 32, 34, 35]);
+  assert.deepEqual(pizzas.filter(item => !item.calzone_autorisee).map(item => item.numero), [16, 26, 29, 30, 32, 34, 35]);
   assert.deepEqual(pizzas.filter(item => !keysOf(item).some(key => key === 'preparation' || key === 'preparation-epaisse')).map(item => item.numero), [34, 35]);
-  assert.equal(pizzas.find(item => item.numero === 27).nom, 'Carbo');
+  assert.equal(pizzas.find(item => item.numero === 27).nom, 'Sucuk');
   for (const item of flamms) {
     const without = rules.flamms_sans_triangle.some(name => item.nom.toLocaleUpperCase('fr').endsWith(name));
     assert.equal(item.calzone_autorisee, !without, `${item.id} : calzone`);
@@ -298,7 +325,7 @@ test('Forbach : calzone selon les triangles du dépliant Freyming, pâte épaiss
   assert.deepEqual(flamms.filter(item => !item.calzone_autorisee).map(item => item.id), ['forbach--flamm-poulet', 'forbach--flamm-saint-jacques']);
   // Aucun produit hors pizzas et flamms ne reçoit ces options ; même règle d'éligibilité qu'à Freyming, produit par produit.
   assert.ok(forbachItems.filter(item => !['pizzas', 'flamms'].includes(item.famille)).every(item => keysOf(item).length === 0));
-  for (const item of pizzas.filter(entry => entry.numero !== 27)) {
+  for (const item of pizzas) {
     const other = bettingItems.find(entry => entry.famille === 'pizzas' && entry.numero === item.numero);
     assert.deepEqual(keysOf(item), other.options.filter(key => SHARED.includes(key)), `n° ${item.numero}`);
   }
@@ -333,7 +360,7 @@ test('Deux restaurants : pizza n° 29 Spéciale, base tomate ou crème, jusqu’
   assert.equal(list.length, 38);
   // Le relevé du dépliant dit toujours ce qui est imprimé.
   assert.equal(leaflet.produits.find(product => product.id === 'pizza-29-speciale').composition_imprimee, '4 ingrédients au choix');
-  for (const [menu, items, prices] of [[forbach, forbachItems, [1050, 1950, 2900]], [betting, bettingItems, [1050, 2100, 3000]]]) {
+  for (const [menu, items, prices] of [[forbach, forbachItems, [1050, 2100, 3000]], [betting, bettingItems, [1050, 2100, 3000]]]) {
     const item = items.find(entry => entry.famille === 'pizzas' && entry.numero === 29);
     assert.equal(items.filter(entry => (entry.options || []).some(key => SPECIAL.includes(key))).length, 1);
     assert.equal(item.nom, 'Spéciale');
@@ -372,7 +399,7 @@ test('Deux restaurants : même marque « Viande halal », même libellé, salade
   assert.deepEqual(owner.halal.exceptions, ['salade-o-cadre']);
   const { SLUGS } = require('../tools/build-freyming-catalogue.cjs');
   const forbachRef = new Map(SLUGS.filter(entry => entry[2]).map(entry => [entry[2], entry[0]]));
-  const refOf = item => (item.famille === 'pizzas' ? leaflet.produits.find(product => product.categorie === 'pizza' && product.numero === item.numero && product.disponible.forbach).id : forbachRef.get(item.id));
+  const refOf = item => (item.famille === 'pizzas' ? (item.numero === owner.pizza_27.numero ? owner.pizza_27.produit : leaflet.produits.find(product => product.categorie === 'pizza' && product.numero === item.numero && product.disponible.forbach).id) : forbachRef.get(item.id));
   const gained = [], lost = [];
   for (const item of forbachItems) {
     const product = leaflet.produits.find(entry => entry.id === refOf(item));
@@ -386,10 +413,11 @@ test('Deux restaurants : même marque « Viande halal », même libellé, salade
     const twin = bettingItems.find(entry => entry.ref_carte === product.id);
     if (twin) { assert.equal(twin.halal_carte === true, item.halal_carte === true, product.id); assert.equal(twin.halal_mention, item.halal_mention, product.id); }
   }
-  // Écarts avec le dépliant Forbach : la n° 33 Poivre gagne la marque (étoile du dépliant Freyming), aucune n'est perdue.
-  assert.deepEqual(gained, ['pizza-33-poivre']);
+  // Écarts avec le dépliant Forbach : la n° 33 Poivre gagne la marque (étoile du dépliant Freyming), aucune n'est perdue ;
+  // le n° 27 Sucuk (réponse B5) arrive avec l'étoile de son dépliant, celui de Freyming.
+  assert.deepEqual(gained, ['pizza-27-sucuk', 'pizza-33-poivre']);
   assert.deepEqual(lost, []);
-  assert.equal(forbachItems.filter(item => item.halal_carte === true).length, 19);
+  assert.equal(forbachItems.filter(item => item.halal_carte === true).length, 20);
   for (const [items, id] of [[forbachItems, 'forbach--salade-ocadre'], [bettingItems, 'freyming--salade-ocadre']]) {
     const salad = items.find(item => item.id === id);
     assert.match(salad.desc, /jambon de Parme/);
@@ -409,7 +437,7 @@ test('Deux restaurants : même marque « Viande halal », même libellé, salade
   assert.doesNotMatch(script, /"Halal"|Étoile verte/);
 });
 
-test('Deux restaurants : un seul nom pour la Pizza Nutella, les Arancini et le Poulet mariné ; identifiants, prix et photos inchangés (réponse A10)', () => {
+test('Deux restaurants : un seul nom pour la Pizza Nutella, les Arancini et le Poulet mariné ; identifiants et photos inchangés (réponse A10)', () => {
   assert.deepEqual(owner.noms.produits, { 'dessert-pizza-nutella': 'Pizza Nutella', 'specialite-arancina-a-la-viande': 'Arancini', 'salade-poulet-marine': 'Poulet mariné' });
   const expected = [
     ['forbach--pizza-nutella', 'freyming--pizza-dessert', 'Pizza Nutella', 'desserts'],
@@ -424,17 +452,17 @@ test('Deux restaurants : un seul nom pour la Pizza Nutella, les Arancini et le P
       assert.equal(item.image, `assets/img/plats/${id.replace('--', '/')}.jpg`, id);
     }
   }
-  // Compositions et prix : chacun garde ceux de son dépliant (seuls les noms sont unifiés).
+  // La réponse A10 n'unifie que les noms. Les prix, eux, suivent la réponse B1 du même jour : ceux de Freyming dans les deux cartes.
   const product = id => leaflet.produits.find(entry => entry.id === id);
-  assert.deepEqual([forbachItems.find(item => item.id === 'forbach--arancina-viande').prix, bettingItems.find(item => item.id === 'freyming--arancini-viande').prix], [product('specialite-arancina-a-la-viande').prix_par_secteur.forbach.unique, product('specialite-arancina-a-la-viande').prix_par_secteur.merlebach.unique]);
-  assert.deepEqual([forbachItems.find(item => item.id === 'forbach--salade-poulet-marine-chaud').prix, bettingItems.find(item => item.id === 'freyming--salade-poulet-marine').prix], [product('salade-poulet-marine').prix_par_secteur.forbach.unique, product('salade-poulet-marine').prix_par_secteur.merlebach.unique]);
+  assert.deepEqual([forbachItems.find(item => item.id === 'forbach--arancina-viande').prix, bettingItems.find(item => item.id === 'freyming--arancini-viande').prix], [product('specialite-arancina-a-la-viande').prix_par_secteur.merlebach.unique, product('specialite-arancina-a-la-viande').prix_par_secteur.merlebach.unique]);
+  assert.deepEqual([forbachItems.find(item => item.id === 'forbach--salade-poulet-marine-chaud').prix, bettingItems.find(item => item.id === 'freyming--salade-poulet-marine').prix], [product('salade-poulet-marine').prix_par_secteur.merlebach.unique, product('salade-poulet-marine').prix_par_secteur.merlebach.unique]);
   assert.deepEqual(bettingItems.find(item => item.id === 'freyming--pizza-dessert').prix_formats.map(format => format.prix), Object.values(product('dessert-pizza-nutella').prix_par_secteur.merlebach));
   // Les anciens intitulés ne sont plus écrits nulle part dans les deux cartes ni dans les pages.
   for (const menu of [forbach, betting]) assert.doesNotMatch(JSON.stringify({ o: menu.options, c: menu.categories }), /Pizza dessert|Arancina|Arancini à la viande|Arancinis|Poulet mariné chaud/);
   for (const filename of fs.readdirSync(root).filter(name => name.endsWith('.html'))) assert.doesNotMatch(fs.readFileSync(path.join(root, filename), 'utf8'), /Pizza dessert|Arancina|Arancinis|Poulet mariné chaud/, filename);
   assert.equal(forbach.categories.find(category => category.id === 'specialites').sous_titre, 'Arancini et lasagnes bolognaise');
   assert.equal(betting.categories.find(category => category.id === 'specialites').sous_titre, 'Arancini et lasagnes bolognaise');
-  assert.equal(betting.categories.find(category => category.id === 'desserts').sous_titre, 'Pizza Nutella et tiramisu');
+  for (const menu of [forbach, betting]) assert.equal(menu.categories.find(category => category.id === 'desserts').sous_titre, 'Pizza Nutella, tiramisu et mousse au chocolat');
   // Le relevé garde les noms imprimés.
   assert.equal(product('dessert-pizza-nutella').par_secteur.merlebach.nom_imprime, 'PIZZA DESSERT');
   assert.equal(product('specialite-arancina-a-la-viande').nom, 'Arancina à la viande');
@@ -451,4 +479,268 @@ test('Réponses A8 et A9 : aucun allergène publié ; délai minimum de 30 minut
     assert.equal(menu.tarifs_valides, false);
   }
   assert.match(owner.creneaux.points_ouverts.join(' '), /15 minutes.*deux jours.*ne sont pas confirmés/);
+});
+
+/* Réponses du propriétaire du 10 décembre 2026 aux questions A11, A12, B1 à B5 et B9 à B13. Les mots reçus sont gardés
+   tels quels ; les cartes sont comparées ici au relevé et au fichier de réponses, sans passer par les outils. */
+const product = id => { const found = leaflet.produits.filter(entry => entry.id === id); assert.equal(found.length, 1, id); return found[0]; };
+const { SLUGS: DISHES } = require('../tools/build-freyming-catalogue.cjs');
+/* Produit du relevé pour un article de Forbach : pizza par numéro (le n° 27 est la Sucuk, réponse B5), autre plat par nom. */
+const forbachProduct = item => {
+  if (item.famille === 'pizzas') return item.numero === owner.pizza_27.numero ? product(owner.pizza_27.produit) : leaflet.produits.find(entry => entry.categorie === 'pizza' && entry.numero === item.numero && entry.disponible.forbach);
+  const entry = DISHES.find(dish => dish[2] === item.id);
+  return entry ? product(entry[0]) : null;
+};
+const offeredPrices = (menu, item) => {
+  const format = (item.options || []).map(key => menu.options[key]).find(group => group.kind === 'format');
+  return format ? format.choix.map(choice => cents(item.prix) + choice.priceDeltaCents) : [cents(item.prix)];
+};
+const html = name => fs.readFileSync(path.join(root, name), 'utf8');
+const plain = text => text.replace(/<[^>]+>/g, '').replace(/&nbsp;|&#8239;|[  ]/g, ' ').replace(/\s+/g, ' ').trim();
+
+test('Réponses A11 à B13 : mots du propriétaire consignés tels que reçus, chaque décision citée, points ouverts listés', () => {
+  const texts = Object.fromEntries(answers.messages.map(message => [message.id, message.texte]));
+  const received = {
+    'message-a11': 'a11 les photos sont à nous',
+    'message-a12': 'a12 la commande en ligne est toujours en service',
+    'choix-a12': 'oui ajoute le bouton',
+    'message-b1': 'b1 les prix de freyming sont les bons',
+    'choix-b1': 'Oui, plats communs',
+    'message-b2': 'b2 saint-avold est fermé définitivement',
+    'message-b3': 'b3 freyming est ouvert les midis du lundi au vendredi',
+    'message-b4': 'b4 le siège est au 35 rue Nationale à Betting',
+    'message-b5': "b5 le n° 27 c'est Sucuk dans les deux restaurants",
+    'message-b9': 'b9 la sicilienne est avec huile piquante',
+    'message-b10': 'b10 mousse au chocolat et tiramisu dans les deux restaurants',
+    'message-b11': 'b11 escalope parmigiana à 14,50 € avec mozzarella',
+    'message-b12': 'b12 livraison offerte dès 35€ dans les deux restaurants',
+    'message-b13': "b13 pepperoni c'est du saucisson , frais de livraison 5€ jusqu'à 25€, et dégressif jusqu'à 40€ (corrige fdp gratuit a partir de 40€)",
+    'choix-livraison': 'oui',
+  };
+  for (const [id, text] of Object.entries(received)) { assert.equal(texts[id], text, id); assert.equal(answers.messages.find(message => message.id === id).date, '2026-12-10', id); }
+  assert.equal(answers.messages.find(message => message.id === 'choix-livraison').question, 'Quels sont les frais entre 25 € et 40 € de commande (par exemple 4 € de 25 à 30 €, 3 € de 30 à 35 €, 2 € de 35 à 40 €) ?');
+  const sources = { photos: ['message-a11'], commande_en_ligne: ['message-a12', 'choix-a12'], prix: ['message-b1', 'choix-b1'], saint_avold: ['message-b2'], horaires_freyming: ['message-b3'], siege: ['message-b4'],
+    pizza_27: ['message-b5'], sicilienne: ['message-b9'], desserts: ['message-b10'], escalope_parmigiana: ['message-b11'], napolitaine: ['message-b13'], livraison: ['message-b12', 'message-b13', 'choix-livraison'] };
+  for (const [name, ids] of Object.entries(sources)) { assert.deepEqual(owner[name].sources, ids, name); assert.ok(owner[name].lecture.length > 40, name); }
+  // Chaque message reçu est cité par une décision : aucune réponse n'est restée sans suite.
+  const cited = new Set(Object.values(owner).flatMap(decision => decision.sources));
+  for (const id of Object.keys(received)) assert.ok(cited.has(id), id);
+  // B12 et B13 : les deux citations sont gardées, et le fichier dit laquelle remplace l'autre.
+  assert.deepEqual(owner.livraison.remplace, { source: 'message-b12', par: 'message-b13', seuil_de_gratuite_abandonne: 35 });
+  assert.match(answers.messages.find(message => message.id === 'message-b12').note, /remplacé/);
+  const open = answers.non_tranche.join(' | ');
+  for (const pattern of [/minimum de commande \?/, /Pizza Nutella.*deux tailles à Forbach, trois à Freyming/, /mousse au chocolat à Freyming repris du dépliant Forbach/, /lecture proposée, non confirmée par écrit/, /Photo de la Sucuk|photo de la Sucuk/, /123RF/, /zones et communes livrées toujours non confirmées/, /plats vendus seulement à Forbach/]) assert.match(open, pattern);
+  for (const name of ['prix', 'desserts', 'livraison', 'commande_en_ligne', 'pizza_27']) assert.ok(owner[name].points_ouverts.length, name);
+  assert.equal(owner.desserts.mousse_au_chocolat.prix_confirme, false);
+  // Les outils ne portent aucun de ces montants : ils les lisent dans le relevé et dans ce fichier.
+  for (const file of ['tools/options-communes.cjs', 'tools/build-forbach-options.cjs', 'tools/build-freyming-catalogue.cjs']) {
+    assert.doesNotMatch(fs.readFileSync(path.join(repo, file), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '').replace(/'[^'\n]*'|`[^`]*`/g, "''"), /\b(?:14\.5|4\.5|2500|3500|4000)\b/, file);
+  }
+});
+
+test('Réponse B1 : les plats communs sont au prix de Freyming dans les deux cartes ; les plats propres à Forbach gardent le leur', () => {
+  assert.deepEqual([owner.prix.grille_confirmee, owner.prix.forbach_prend_les_prix_de, owner.prix.portee], ['merlebach', 'merlebach', 'plats communs']);
+  const aligned = [], own = [], differing = [];
+  for (const item of forbachItems.filter(entry => !['pates', 'raviolis'].includes(entry.famille))) {
+    const entry = forbachProduct(item);
+    assert.ok(entry || ['forbach--sodas-50cl', 'forbach--san-pellegrino', 'forbach--bitburger', 'forbach--licorne-black'].includes(item.id), `${item.id} : produit du relevé`);
+    const common = entry && entry.disponible.forbach && entry.disponible.merlebach;
+    const sucuk = entry && entry.id === owner.pizza_27.produit;
+    if (!common && !sucuk) {
+      // Plat propre à Forbach : prix du dépliant Forbach, tel qu'imprimé.
+      const printed = entry ? entry.prix_par_secteur.forbach : leaflet.produits.find(candidate => candidate.disponible.forbach && !candidate.disponible.merlebach && candidate.prix_par_secteur.forbach.unique === item.prix && item.nom.toLowerCase().startsWith(candidate.nom.toLowerCase().split(' ')[0])).prix_par_secteur.forbach;
+      assert.deepEqual(offeredPrices(forbach, item), Object.values(printed).map(cents), `${item.id} : prix du dépliant Forbach`);
+      own.push(item.id);
+      continue;
+    }
+    const reference = entry.prix_par_secteur.merlebach;
+    if (!sucuk && Object.keys(entry.prix_par_secteur.forbach).join('|') !== Object.keys(reference).join('|')) {
+      // Formats différents : ni ajout ni retrait de format, la ligne de Forbach reste celle de son dépliant.
+      assert.deepEqual(offeredPrices(forbach, item), Object.values(entry.prix_par_secteur.forbach).map(cents), item.id);
+      differing.push(entry.id);
+      continue;
+    }
+    const twin = bettingItems.find(candidate => candidate.ref_carte === entry.id);
+    assert.deepEqual(offeredPrices(forbach, item), Object.values(reference).map(cents), `${item.id} : prix de Freyming`);
+    assert.deepEqual(offeredPrices(forbach, item), offeredPrices(betting, twin), `${item.id} : même prix dans les deux cartes`);
+    assert.equal(item.prix_min_cents, twin.prix_min_cents, `${item.id} : prix minimum`);
+    if (item.prix_formats) assert.deepEqual(item.prix_formats.map(format => cents(format.prix)), offeredPrices(forbach, item), `${item.id} : prix_formats`);
+    aligned.push(item.id);
+  }
+  assert.equal(aligned.length, 68);
+  assert.deepEqual(own, ['forbach--mousse-chocolat', 'forbach--sodas-50cl', 'forbach--san-pellegrino', 'forbach--bitburger', 'forbach--licorne-black']);
+  assert.deepEqual(differing, owner.prix.formats_differents_non_modifies);
+  assert.deepEqual(differing, ['dessert-pizza-nutella']);
+  // Pizza Nutella : deux tailles à Forbach, trois à Freyming ; rien n'est ajouté ni retiré.
+  assert.deepEqual(forbachItems.find(item => item.id === 'forbach--pizza-nutella').prix_formats, [{ nom: 'Normale · 4 personnes', prix: 11 }, { nom: 'Maxi · 8 personnes', prix: 20 }]);
+  assert.equal(bettingItems.find(item => item.id === 'freyming--pizza-dessert').prix_formats.length, 3);
+  // Pâtes et raviolis : un seul prix imprimé pour les deux dépliants.
+  for (const [id, base] of [['forbach--pates-composer', 0], ['forbach--raviolis-maison', 1]]) assert.equal(forbachItems.find(item => item.id === id).prix, leaflet.pates_fraiches.bases[base].prix);
+  // Quelques prix écrits ici en clair, tels qu'imprimés à Freyming (avant : ceux du dépliant Forbach).
+  const price = id => offeredPrices(forbach, forbachItems.find(item => item.id === id));
+  assert.deepEqual(price('forbach--sicilienne'), [950, 1900, 2700]);
+  assert.deepEqual(price('forbach--bolognaise'), [980, 1950, 2850]);
+  assert.deepEqual(price('forbach--kebab'), [1050, 2100, 3000]);
+  assert.deepEqual(price('forbach--flamm-tradition'), [850, 1700, 2450]);
+  assert.deepEqual(price('forbach--flamm-forestiere'), [950, 1900, 2750]);
+  assert.deepEqual(price('forbach--salade-cesar'), [1300]);
+  assert.deepEqual(price('forbach--eau-50'), [200]);
+  assert.deepEqual(price('forbach--maxi-sodas'), [400]);
+  assert.deepEqual(price('forbach--napolitaine'), [800, 1600, 2300]);
+  // Aucun groupe « Format » orphelin, et le relevé garde les prix imprimés à Forbach.
+  for (const menu of [forbach, betting]) { const used = new Set(menu.categories.flatMap(category => category.items.flatMap(item => item.options || []))); assert.deepEqual(Object.keys(menu.options).filter(key => !used.has(key)), [], 'groupe inutilisé'); }
+  assert.deepEqual(product('pizza-03-sicilienne').prix_par_secteur.forbach, { 29: 9.5, 40: 19, '40x60': 26 });
+  // La mention sous les prix dit d'où ils viennent ; plus de « non daté » ni de « à confirmer » pour les prix de Freyming.
+  assert.match(forbach.mention_prix, /Prix confirmés par le propriétaire le 10 décembre 2026 : ceux de la carte de Freyming pour les plats communs/);
+  assert.match(forbach.mention_prix, /vendus seulement à Forbach gardent le prix de la carte de Forbach, plus ancienne/);
+  assert.match(betting.mention_prix, /^Prix de la carte de Freyming, confirmés par le propriétaire le 10 décembre 2026\./);
+  assert.match(betting.mention_prix, /Mousse au chocolat : prix de la carte de Forbach, à confirmer\.$/);
+  for (const page of ['carte.html', 'commander.html']) assert.ok(plain(html(page)).includes(forbach.mention_prix), `${page} : mention des prix`);
+  const script = html('assets/js/order.js');
+  assert.match(script, /MENU\.mention_prix/);
+  for (const text of [script, ...fs.readdirSync(root).filter(name => name.endsWith('.html')).map(html)]) assert.doesNotMatch(text, /non daté|Tarifs de la carte Forbach fournie/);
+  assert.doesNotMatch(JSON.stringify(betting.mention_prix) + betting.categories.map(category => JSON.stringify(category)).join(''), /non daté/);
+  for (const menu of [forbach, betting]) { assert.equal(menu.tarifs_valides, false); assert.equal(menu.source_carte.prix_confirmes_le, '2026-12-10'); }
+});
+
+test('Réponse B5 : le n° 27 est la Sucuk dans les deux restaurants, sans photo ; la Carbo n’est plus à Forbach', () => {
+  const [mine, theirs] = [forbachItems, bettingItems].map(items => items.find(item => item.famille === 'pizzas' && item.numero === 27));
+  assert.equal(mine.id, 'forbach--sucuk'); assert.equal(theirs.id, 'freyming--sucuk');
+  for (const field of ['nom', 'desc', 'prix', 'prix_min_cents', 'base', 'calzone_autorisee', 'halal_carte', 'halal_mention', 'epice', 'prix_formats', 'options']) assert.deepEqual(mine[field], theirs[field], field);
+  assert.deepEqual([mine.nom, mine.desc, mine.calzone_autorisee, mine.halal_carte], ['Sucuk', 'Sauce tomate et fromage. Saucisse turque, poivrons, champignons frais, olives', true, true]);
+  assert.deepEqual(offeredPrices(forbach, mine), Object.values(product('pizza-27-sucuk').prix_par_secteur.merlebach).map(cents));
+  for (const item of [mine, theirs]) { assert.equal(item.image, undefined); assert.equal(item.image_alt, undefined); }
+  // La sauce « Carbonara » des pâtes reste : seule la pizza Carbo est retirée.
+  assert.doesNotMatch(JSON.stringify(forbach.categories.filter(category => ['pizzas', 'flamms'].includes(category.id))), /carbo/i);
+  assert.ok(!forbachItems.some(item => /carbo/i.test(item.id + item.nom)));
+  assert.ok(bettingItems.some(item => item.id === 'freyming--flamm-carbo'));
+  for (const file of ['web/assets/img/plats/forbach/carbo.jpg', 'ios/Assets.xcassets/Dish_forbach__carbo.imageset']) assert.ok(!fs.existsSync(path.join(repo, file)), file);
+  // Le relevé garde ce que chaque dépliant imprime.
+  assert.deepEqual([product('pizza-27-carbo').disponible.forbach, product('pizza-27-sucuk').disponible.forbach], [true, false]);
+  // Aucune photo du dossier Forbach n'est sans produit, et un seul produit de Forbach est sans photo.
+  assert.deepEqual(fs.readdirSync(path.join(root, 'assets/img/plats/forbach')).sort(), forbachItems.filter(item => item.image).map(item => path.posix.basename(item.image)).sort());
+  assert.deepEqual(forbachItems.filter(item => !item.image).map(item => item.id), ['forbach--sucuk']);
+});
+
+test('Réponses B9, B10, B11 et B13 : Sicilienne, desserts, escalope parmigiana et Napolitaine dans les deux cartes', () => {
+  const pick = (items, id) => items.find(item => item.id === id);
+  // B9
+  for (const item of [pick(forbachItems, 'forbach--sicilienne'), pick(bettingItems, 'freyming--sicilienne')]) { assert.match(item.desc, /Anchois, oignons, olives, huile piquante$/); assert.equal(item.epice, true); }
+  // B10 : mousse au chocolat dans les deux, au prix du dépliant Forbach ; photo de Forbach copiée à l'identique.
+  const mousse = [pick(forbachItems, 'forbach--mousse-chocolat'), pick(bettingItems, 'freyming--mousse-chocolat')];
+  for (const item of mousse) { assert.equal(item.nom, 'Mousse au chocolat'); assert.equal(item.prix, product('dessert-mousse-au-chocolat').prix_par_secteur.forbach.unique); assert.equal(item.famille, 'desserts'); }
+  assert.ok(fs.readFileSync(path.join(root, mousse[1].image)).equals(fs.readFileSync(path.join(root, mousse[0].image))));
+  // B10 : une seule ligne « Tiramisu », au prix de Freyming, parfum au choix ; plus de ligne « Tiramisu Nutella ».
+  const tiramisu = [pick(forbachItems, 'forbach--tiramisu'), pick(bettingItems, 'freyming--tiramisu')];
+  for (const [index, menu] of [forbach, betting].entries()) {
+    const item = tiramisu[index];
+    assert.deepEqual([item.nom, item.prix, item.prix_min_cents, item.desc, item.options], ['Tiramisu', product('dessert-tiramisu').prix_par_secteur.merlebach.unique, 400, 'Au choix : nature / nutella / speculos · La portion', ['parfum-tiramisu']]);
+    assert.deepEqual(menu.options['parfum-tiramisu'].choix.map(choice => [choice.id, choice.priceDeltaCents]), [['nature', 0], ['nutella', 0], ['speculos', 0]]);
+    assert.deepEqual([menu.options['parfum-tiramisu'].isRequired, menu.options['parfum-tiramisu'].minChoices, menu.options['parfum-tiramisu'].maxChoices], [true, 1, 1]);
+    assert.deepEqual(menu.categories.find(category => category.id === 'desserts').items.map(entry => entry.nom), ['Pizza Nutella', 'Tiramisu', 'Mousse au chocolat']);
+  }
+  assert.deepEqual(forbach.options['parfum-tiramisu'], betting.options['parfum-tiramisu']);
+  assert.doesNotMatch(JSON.stringify(forbach), /tiramisu-nutella|Tiramisu Nutella/);
+  assert.ok(!fs.existsSync(path.join(root, 'assets/img/plats/forbach/tiramisu-nutella.jpg')));
+  // B11
+  assert.deepEqual(owner.escalope_parmigiana.prix, { unique: 14.5 });
+  for (const item of [pick(forbachItems, 'forbach--escalope-parmigiana'), pick(bettingItems, 'freyming--escalope-parmigiana')]) {
+    assert.equal(item.prix, owner.escalope_parmigiana.prix.unique); assert.equal(item.prix_min_cents, 1450);
+    assert.equal(item.desc, 'Escalope de poulet panée, sauce tomate, aubergine, tomates, parmesan, mozzarella · Avec pâtes fraîches et salade');
+  }
+  // B13 : seul le mot « Pepperoni » est précisé ; le reste de la n° 1 ne change pas.
+  assert.equal(pick(forbachItems, 'forbach--napolitaine').desc, 'Sauce tomate et fromage. Pepperoni (saucisson), Jambon, champignons frais, olives');
+  assert.equal(pick(bettingItems, 'freyming--napolitaine').desc, 'Sauce tomate et fromage. Pepperoni (saucisson), jambon, champignons frais, olives');
+  for (const item of [pick(forbachItems, 'forbach--napolitaine'), pick(bettingItems, 'freyming--napolitaine')]) assert.deepEqual([item.epice, item.prix, item.calzone_autorisee], [false, 8, true]);
+  assert.equal(product('pizza-01-napolitaine').composition_imprimee, 'Pepperoni, Jambon, champignons frais, olives');
+  // Comptes : 76 articles à Forbach, 75 à Freyming, 151 en tout.
+  assert.deepEqual([forbachItems.length, bettingItems.length], [76, 75]);
+});
+
+test('Livraison (réponses B12, B13 et « oui ») : même barème par paliers dans les deux cartes, sans minimum, affiché en entier', () => {
+  const { deliverySentence } = require('../tools/options-communes.cjs');
+  const tiers = owner.livraison.paliers.map(tier => ({ des: tier.des, frais: tier.frais }));
+  assert.deepEqual(tiers, [{ des: 0, frais: 5 }, { des: 25, frais: 4 }, { des: 30, frais: 3 }, { des: 35, frais: 2 }, { des: 40, frais: 0 }]);
+  assert.deepEqual(owner.livraison.paliers.map(tier => tier.origine), ['message-b13', 'choix-livraison', 'choix-livraison', 'choix-livraison', 'message-b13']);
+  assert.equal(owner.livraison.minimum_de_commande, null);
+  assert.equal(owner.livraison.borne_basse_incluse, true);
+  /* ni le drapeau ni le minimum ne sont écrits en dur dans les outils : ils suivent le fichier de réponses */
+  assert.equal(owner.livraison.confirme, true);
+  for (const tool of ['build-forbach-options.cjs', 'build-freyming-catalogue.cjs', 'options-communes.cjs']) {
+    const source = fs.readFileSync(path.join(__dirname, '..', 'tools', tool), 'utf8');
+    assert.doesNotMatch(source, /frais_livraison_valides: (true|false)|\{ minimum: 0,/, tool);
+  }
+  assert.match(fs.readFileSync(path.join(__dirname, '..', 'web', 'carte.html'), 'utf8'), new RegExp(`${forbach.categories.length} familles · ${forbach.categories.flatMap(category => category.items).length} choix · Forbach`));
+  for (const menu of [forbach, betting]) {
+    assert.equal(menu.frais_livraison_valides, owner.livraison.confirme);
+    assert.notEqual(menu.livraison_validee, true, 'les zones de livraison ne sont pas confirmées');
+    for (const sector of menu.secteurs) assert.deepEqual(sector.livraison, { minimum: 0, paliers: tiers }, sector.id);
+    assert.doesNotMatch(JSON.stringify(menu.secteurs), /gratuite_des|"frais":2\.5|"minimum":15/);
+  }
+  // Le barème écrit sur la page Livraison est celui des cartes, mot pour mot.
+  const sentence = deliverySentence(tiers);
+  assert.equal(sentence, '5 € pour moins de 25 € de commande ; 4 € de 25 € à moins de 30 € ; 3 € de 30 € à moins de 35 € ; 2 € de 35 € à moins de 40 € ; offerte à partir de 40 € de commande');
+  const page = html('livraison.html');
+  assert.equal(plain(page.match(/<p data-frais-livraison>([\s\S]*?)<\/p>/)[1]), `Livraison : ${sentence}.`);
+  assert.deepEqual([...page.matchAll(/<li><span>([^<]+)<\/span><b>([^<]+)<\/b><\/li>/g)].map(match => [plain(match[1]), plain(match[2])]),
+    [['Moins de 25 € de commande', '5 €'], ['De 25 € à moins de 30 €', '4 €'], ['De 30 € à moins de 35 €', '3 €'], ['De 35 € à moins de 40 €', '2 €'], ['À partir de 40 € de commande', 'Offerte']]);
+  assert.match(plain(page), /Aucun minimum de commande n’est fixé à ce jour/);
+  assert.match(plain(page), /plats, options et suppléments compris, avant frais de livraison/);
+  // Plus aucune page ni script ne porte les anciennes valeurs de travail.
+  const script = html('assets/js/order.js');
+  assert.doesNotMatch(script, /gratuite_des|liv\.frais\b|deliveryFeeCents \/ 100|freeDeliveryFromCents/);
+  assert.match(script, /frais_livraison_valides/);
+  // Le serveur lit le même barème (server/src/common/delivery-fee.ts) et ne stocke plus de montant unique.
+  const schema = fs.readFileSync(path.join(repo, 'server/prisma/schema.prisma'), 'utf8');
+  assert.match(schema, /deliveryFeeTiers\s+Json/);
+  assert.doesNotMatch(schema.split('model Order ')[0], /freeDeliveryFromCents|deliveryFeeCents/);
+  assert.ok(fs.existsSync(path.join(repo, 'server/prisma/migrations/20261210120000_delivery_fee_tiers/migration.sql')));
+  // Le relevé garde les barèmes imprimés sur les dépliants.
+  assert.match(leaflet.regles.livraison.forbach.texte_imprime.join(' '), /OFFERTE plus de 25€/);
+  assert.equal(leaflet.regles.livraison.merlebach.paliers[1].offert_a_partir_de, 40);
+});
+
+test('Réponse A12 : bouton « Commander sur ocadre.com » vers le service existant de chaque restaurant, sans ouvrir la commande ici', () => {
+  const links = Object.fromEntries(forbach.secteurs.map(sector => [sector.id, sector.espace_client]));
+  assert.deepEqual(links, { forbach: 'https://ocadre.com/pizzeria-forbach-ocadre/', merlebach: 'https://ocadre.com/pizzeria-merlebach-ocadre/' });
+  assert.deepEqual(betting.secteurs.map(sector => sector.espace_client), Object.values(links));
+  assert.equal(owner.commande_en_ligne.bouton, 'Commander sur ocadre.com');
+  const expected = { 'index.html': 1, 'carte.html': 1, 'commander.html': 2, 'livraison.html': 1 };
+  for (const [page, blocks] of Object.entries(expected)) {
+    const anchors = [...html(page).matchAll(/<a [^>]*data-ocadre-lien="([a-z-]+)"[^>]*>([\s\S]*?)<\/a>/g)];
+    assert.equal(anchors.length, blocks * 2, page);
+    for (const [tag, id, label] of anchors) {
+      assert.ok(tag.includes(`href="${links[id]}"`), `${page} ${id} : cible`);
+      assert.match(tag, /target="_blank"/); assert.match(tag, /rel="noopener"/);
+      assert.match(plain(label), /^Commander sur ocadre\.com( · (Forbach|Freyming))?$/, page);
+      assert.match(tag, new RegExp(`aria-label="Commander sur ocadre\\.com, restaurant de ${id === 'forbach' ? 'Forbach' : 'Freyming'} \\(nouvel onglet\\)"`));
+    }
+    // Un lien par restaurant dans chaque bloc, et le texte dit la vérité : autre site, panier non transféré.
+    assert.deepEqual(anchors.map(anchor => anchor[1]), Array(blocks).fill(['forbach', 'merlebach']).flat(), page);
+    assert.match(plain(html(page)), /site de commande actuel d’O’Cadre/, page);
+    assert.match(plain(html(page)), /panier préparé ici n’y est pas transféré|un panier préparé ici n’y est pas transféré/, page);
+    assert.match(plain(html(page)), /La commande n’est pas encore ouverte sur ce site/, page);
+  }
+  const script = html('assets/js/order.js');
+  assert.match(script, /function renderExternalOrder\(\)/);
+  assert.match(script, /box\.hidden = ordersOpenHere\(\) \|\| !links/);
+  assert.match(script, /target="_blank" rel="noopener" data-ocadre-lien=/);
+  // Rien n'ouvre la commande sur ce site.
+  for (const menu of [forbach, betting]) { assert.equal(menu.tarifs_valides, false); assert.equal(menu.commande.endpoint, ''); }
+  assert.equal(leaflet.meta.tarifs_valides, false);
+});
+
+test('Réponses A11, B2, B3 et B4 : consignées, et le site dit déjà la même chose', () => {
+  assert.equal(owner.photos.photos_des_depliants_au_restaurant, true);
+  assert.equal(owner.saint_avold.ferme_definitivement, true);
+  for (const menu of [forbach, betting]) {
+    assert.deepEqual(menu.secteurs.map(sector => sector.id), ['forbach', 'merlebach']);
+    // Freyming : midi du lundi au vendredi (fermé le samedi et le dimanche midi) ; Forbach : fermé le dimanche midi seulement.
+    assert.deepEqual(menu.secteurs.find(sector => sector.id === 'merlebach').horaires.ferme_midi, [0, 6]);
+    assert.deepEqual([0, 1, 2, 3, 4, 5, 6].filter(day => !menu.secteurs.find(sector => sector.id === 'merlebach').horaires.ferme_midi.includes(day)), owner.horaires_freyming.midi_ouvert_jours);
+    assert.deepEqual(menu.secteurs.find(sector => sector.id === 'forbach').horaires.ferme_midi, [0]);
+  }
+  assert.equal(owner.siege.adresse, '35 rue Nationale, 57800 Betting');
+  assert.match(html('mentions-legales.html'), /<dt>Siège social<\/dt><dd>35 rue Nationale, 57800 Betting<\/dd>/);
+  for (const page of fs.readdirSync(root).filter(name => name.endsWith('.html'))) assert.match(plain(html(page)), /fermé le dimanche midi, et le samedi midi à Freyming/, page);
 });

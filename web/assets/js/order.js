@@ -100,7 +100,8 @@
     if (!anchor) return;
     var note = anchor.parentNode.querySelector(".menu-photo-note") || document.createElement("p");
     note.className = "fineprint menu-photo-note";
-    note.textContent = activeRestaurant === "forbach" ? "Tarifs de la carte Forbach fournie ; options et suppléments identiques à ceux de Freyming. Visuels d’illustration ; compositions et boissons au choix peuvent varier." : "Carte de Freyming : prix du dépliant publié par le restaurant (non daté), à confirmer à la commande. Visuels d’illustration ; un plat sans visuel n’a pas encore de photo.";
+    /* la mention sous les prix vient de la carte (mention_prix, écrite par les outils depuis les réponses du propriétaire) */
+    note.textContent = (MENU.mention_prix ? MENU.mention_prix + " " : "") + (activeRestaurant === "forbach" ? "Visuels d’illustration ; compositions et boissons au choix peuvent varier. Un plat sans visuel n’a pas encore de photo." : "Visuels d’illustration ; un plat sans visuel n’a pas encore de photo.");
     anchor.parentNode.insertBefore(note, anchor);
   }
   function tel(s) { return esc(String(s).replace(/ /g, NBSP)); }
@@ -374,22 +375,74 @@
   function subtotal() {
     return state.cart.reduce(function (sum, l) { return sum + l.prix * l.qty; }, 0);
   }
-  /* Frais / minimum / seuil de gratuité : utilisés seulement une fois confirmés par O'Cadre (menu.json : livraison_validee) */
+  /* Zone de livraison : confirmée seulement avec le serveur ou menu.json → livraison_validee (toujours faux aujourd'hui). */
   function livraisonValidee() { return connected || MENU.livraison_validee === true; }
-  function horsLivraison() { return state.mode === "livraison" && !livraisonValidee(); }
+  /* Frais de livraison : barème par paliers donné par le propriétaire le 10 décembre 2026 (menu.json →
+     frais_livraison_valides et secteurs[].livraison.paliers : [{ des, frais }], « des » = borne basse incluse, en euros).
+     Le palier se lit sur le sous-total des plats, options et suppléments compris, avant frais : même calcul que le
+     serveur (server/src/common/delivery-fee.ts). Montants comparés en centimes, jamais en flottants. */
+  function feeTiers(s) { var liv = (s && s.livraison) || {}; return Array.isArray(liv.paliers) ? liv.paliers : []; }
+  function fraisValides() { var s = sector(); return (connected || MENU.frais_livraison_valides === true) && (!s || feeTiers(s).length > 0); }
+  function horsLivraison() { return state.mode === "livraison" && !fraisValides(); }
+  function toCents(euros) { return Math.round(euros * 100); }
+  function tierFor(s, amount) {
+    var found = null, value = toCents(amount);
+    feeTiers(s).forEach(function (tier) { if (value >= toCents(tier.des)) found = tier; });
+    return found;
+  }
+  function nextTier(s, amount) {
+    var value = toCents(amount), current = tierFor(s, amount);
+    return feeTiers(s).filter(function (tier) { return toCents(tier.des) > value && (!current || tier.frais < current.frais); })[0] || null;
+  }
   function deliveryFee() {
     var s = sector();
-    if (!livraisonValidee() || !s || state.mode !== "livraison" || !state.cart.length) return 0;
-    var liv = s.livraison || {};
-    if (liv.gratuite_des && subtotal() >= liv.gratuite_des) return 0;
-    return liv.frais || 0;
+    if (!fraisValides() || !s || state.mode !== "livraison" || !state.cart.length) return 0;
+    var tier = tierFor(s, subtotal());
+    return tier ? tier.frais : 0;
+  }
+  function euroShort(n) { return (toCents(n) % 100 ? n.toFixed(2).replace(".", ",") : String(Math.round(n))) + NNBSP + (MENU.devise || "€"); }
+  /* le barème complet, en clair : « 5 € pour moins de 25 € de commande ; 4 € de 25 € à moins de 30 € ; … ; offerte à partir de 40 € de commande » */
+  function feeSchedule(s) {
+    var tiers = feeTiers(s);
+    return tiers.map(function (tier, i) {
+      var next = tiers[i + 1];
+      var range = !i && next ? "pour moins de " + euroShort(next.des) + " de commande" : next ? "de " + euroShort(tier.des) + " à moins de " + euroShort(next.des) : "à partir de " + euroShort(tier.des) + " de commande";
+      return (tier.frais ? euroShort(tier.frais) : "offerte") + " " + range;
+    }).join(" ; ");
+  }
+
+  /* ---------- le service de commande existant (ocadre.com) ----------
+     Réponse du propriétaire, 10 décembre 2026 : « la commande en ligne est toujours en service », « oui ajoute le bouton ».
+     Tant que la commande n'est pas ouverte ici, chaque bloc [data-commande-ocadre] propose le lien du restaurant choisi
+     (menu.json → secteurs[].espace_client), ou les deux si aucun n'est choisi. Le panier d'ici n'y est pas transféré. */
+  function externalOrderUrl(s) {
+    var url = s ? (s.site_commande || s.espace_client || "") : "";
+    return /^https:\/\/ocadre\.com\/[a-z0-9-]+\/$/.test(url) ? url : "";
+  }
+  function ordersOpenHere() { return connected && settings.ordersEnabled === true; }
+  function externalOrderLinks(list, several, cls) {
+    return list.filter(externalOrderUrl).map(function (s) {
+      return '<a class="btn ' + cls + ' commande-ocadre__lien" href="' + esc(externalOrderUrl(s)) + '" target="_blank" rel="noopener" data-ocadre-lien="' + esc(s.id) + '" aria-label="Commander sur ocadre.com, restaurant de ' + T(s.nom) + ' (nouvel onglet)">Commander sur ocadre.com' + (several ? '<span class="commande-ocadre__resto"> · ' + T(s.nom) + "</span>" : "") + "</a>";
+    }).join("");
+  }
+  function renderExternalOrder() {
+    if (!MENU) return;
+    var chosen = commande ? sector() : MENU.secteurs.filter(function (s) { return s.id === activeRestaurant; })[0];
+    var list = chosen ? [chosen] : MENU.secteurs;
+    $$("[data-commande-ocadre]").forEach(function (box) {
+      var links = externalOrderLinks(list, list.length > 1, box.getAttribute("data-bouton") || "btn--outline");
+      box.hidden = ordersOpenHere() || !links;
+      if (box.hidden) return;
+      box.innerHTML = '<p class="commande-ocadre__boutons">' + links + "</p>" +
+        '<p class="fineprint commande-ocadre__note">La commande n’est pas encore ouverte sur ce site. ' + (list.length > 1 ? "Ces boutons ouvrent" : "Ce bouton ouvre") + " le site de commande actuel d’O’Cadre (ocadre.com) dans un nouvel onglet. Le panier préparé ici n’y est pas transféré.</p>";
+    });
   }
   function total() { return subtotal() + deliveryFee(); }
   function count() { return state.cart.reduce(function (n, l) { return n + l.qty; }, 0); }
   function minimumOk() {
     var s = sector();
-    if (!livraisonValidee() || !s || state.mode !== "livraison") return true;
-    return subtotal() >= ((s.livraison || {}).minimum || 0);
+    if (!fraisValides() || !s || state.mode !== "livraison") return true;
+    return toCents(subtotal()) >= toCents((s.livraison || {}).minimum || 0);
   }
 
   /* ---------- étape 1 : secteur & mode ---------- */
@@ -480,6 +533,7 @@
       box.hidden = true;
       box.innerHTML = "";
       next.disabled = true;
+      renderExternalOrder();
       return;
     }
     var open = isOpenNow(s);
@@ -500,13 +554,14 @@
         ? "La commande en ligne est fermée. Vous pouvez préparer votre panier ou appeler le restaurant. "
         : open ? "" : connected ? "Choisissez un créneau disponible à l’étape 3. " : "Préparez votre récapitulatif, puis appelez le restaurant pour confirmer. ") +
       (state.mode === "livraison"
-        ? (livraisonValidee()
-          ? "Livraison " + money(liv.frais || 0) + (liv.gratuite_des ? ", offerte dès " + money(liv.gratuite_des) : "") + (liv.minimum ? " · minimum " + money(liv.minimum) : "") + "."
+        ? (fraisValides()
+          ? "Livraison" + NBSP + ": " + feeSchedule(s) + ". Frais calculés sur le montant des plats, avant frais." + (liv.minimum ? " Minimum de commande" + NBSP + ": " + money(liv.minimum) + "." : "") + (livraisonValidee() ? "" : " Zone de livraison à confirmer avec le restaurant.")
           : "Livraison" + NBSP + ": zone et conditions à confirmer avec le restaurant.")
         : (hasPlace(s)
           ? "À emporter" + NBSP + ": retrait au restaurant à l’heure choisie."
           : "À emporter" + NBSP + ": lieu de retrait à confirmer avec le restaurant au " + tel(s.telephone) + ".")) + "</p>";
     next.disabled = false;
+    renderExternalOrder();
   }
   /* la ligne de contexte (« 57600 · Livraison · Forbach · Modifier ») : téléphone une fois le secteur validé, et étape 3 */
   function renderContext() {
@@ -953,7 +1008,7 @@
     }
     var fee = deliveryFee();
     $("#panier-sous-total").textContent = money(subtotal());
-    $("#panier-livraison").textContent = state.mode === "livraison" ? (!livraisonValidee() ? "À confirmer" : (!state.cart.length ? "—" : (fee ? money(fee) : "Offerte"))) : "—";
+    $("#panier-livraison").textContent = state.mode === "livraison" ? (!fraisValides() ? "À confirmer" : (!state.cart.length ? "—" : (fee ? money(fee) : "Offerte"))) : "—";
     $("#panier-livraison-row").hidden = state.mode !== "livraison";
     /* tant que les frais ne sont pas confirmés, le total s'appelle par son nom */
     $("#panier-total-label").textContent = horsLivraison() ? "Total hors livraison" : "Total";
@@ -987,15 +1042,17 @@
       /* jamais de bouton éteint sans raison : il reste actif et ramène au choix du secteur */
       warn.hidden = false;
       warn.textContent = "Il reste à choisir votre secteur.";
-    } else if (!livraisonValidee()) {
+    } else if (!fraisValides()) {
       warn.hidden = true;
     } else if (state.mode === "livraison" && !minimumOk()) {
       var liv = s.livraison;
       warn.hidden = false;
       warn.textContent = "Minimum de commande en livraison" + NBSP + ": " + money(liv.minimum) + " (il manque " + money(liv.minimum - subtotal()) + ").";
-    } else if (state.mode === "livraison" && s.livraison.gratuite_des && subtotal() < s.livraison.gratuite_des) {
+    } else if (state.mode === "livraison" && nextTier(s, subtotal())) {
+      /* le prochain palier du barème : combien il manque, et ce que la livraison coûtera alors */
+      var tier = nextTier(s, subtotal());
       warn.hidden = false;
-      warn.textContent = "Plus que " + money(s.livraison.gratuite_des - subtotal()) + " pour la livraison offerte.";
+      warn.textContent = "Plus que " + money((toCents(tier.des) - toCents(subtotal())) / 100) + (tier.frais ? " pour une livraison à " + money(tier.frais) + "." : " pour la livraison offerte.");
     } else {
       warn.hidden = true;
     }
@@ -1089,8 +1146,9 @@
       lines.push(l.qty + " x " + l.nom + (optLabel(l) ? " (" + optLabel(l) + ")" : "") + (l.note ? " – " + l.note : "") + " : " + moneyTxt(l.prix * l.qty));
     });
     if (order.livraison) lines.push("Livraison : " + moneyTxt(order.livraison));
-    else if (order.mode === "livraison" && !livraisonValidee()) lines.push("Livraison : frais à confirmer avec le restaurant");
-    lines.push((order.mode === "livraison" && !livraisonValidee() ? "TOTAL hors livraison : " : "TOTAL : ") + moneyTxt(order.total));
+    else if (order.mode === "livraison" && !fraisValides()) lines.push("Livraison : frais à confirmer avec le restaurant");
+    else if (order.mode === "livraison") lines.push("Livraison : offerte");
+    lines.push((order.mode === "livraison" && !fraisValides() ? "TOTAL hors livraison : " : "TOTAL : ") + moneyTxt(order.total));
     lines.push("");
     lines.push(order.client.prenom + " " + order.client.nom + " · " + order.client.telephone);
     if (order.mode === "livraison") lines.push(order.client.adresse + ", " + order.client.cp + " " + order.client.ville);
@@ -1145,7 +1203,7 @@
     var text = orderText(order);
     var smsHref = "sms:" + s.tel_lien + "?&body=" + encodeURIComponent(text);
     var isLiv = order.mode === "livraison";
-    var hors = isLiv && !livraisonValidee();
+    var hors = isLiv && !fraisValides();
     /* L'appel est le geste sûr. Le SMS n'est proposé que si menu.json → commande.sms_commande est vrai
        (à n'activer qu'une fois confirmé que le restaurant lit les SMS sur ce numéro) ; il passe alors devant
        sur téléphone, et l'appel reste devant sur grand écran avec souris, où un lien sms: ne mène nulle part. */
@@ -1174,7 +1232,9 @@
           '<div class="confirm__actions">' + (callFirst ? telBtn + smsBtn : smsBtn + telBtn) + "</div>" +
           '<p class="confirm__more"><button type="button" class="link" id="copier">Copier la commande</button><span role="status" id="copier-msg"></span></p>') +
       '<p class="confirm__alt"><a class="link" id="nouvelle-commande" href="commander.html">Passer une nouvelle commande</a>' +
-      (s.espace_client ? '<span> · Déjà un compte' + NNBSP + '? <a class="link" href="' + esc(s.espace_client) + '" target="_blank" rel="noopener">Espace client ' + T(s.nom) + "</a></span>" : "") + "</p>" +
+      /* le lien « Espace client » reste quand le bloc ocadre.com juste dessous n'est pas affiché ; sinon le bloc mène déjà à cette adresse */
+      (s.espace_client && (sent || ordersOpenHere()) ? '<span> · Déjà un compte' + NNBSP + '? <a class="link" href="' + esc(s.espace_client) + '" target="_blank" rel="noopener">Espace client ' + T(s.nom) + "</a></span>" : "") + "</p>" +
+      (sent || ordersOpenHere() ? "" : '<div class="commande-ocadre commande-ocadre--confirm" data-commande-ocadre data-bouton="btn--ghost"></div>') +
       "</div>" +
       '<div class="ticket-wrap"><article class="ticket sec--creme entaille entaille--libre" aria-label="Votre ticket de commande">' +
       '<div class="ticket__corps">' +
@@ -1182,9 +1242,9 @@
       '<dl class="ticket__meta"><div><dt>' + (isLiv ? "Livraison" : "À emporter") + "</dt><dd>" + T(order.creneau.jour) + '<b class="ticket__hour">' + hfmt(order.creneau.heure) + "</b></dd></div>" +
       "<div><dt>Restaurant</dt><dd>" + T(s.restaurant) + '<br><span class="tnum">' + tel(s.telephone) + "</span>" +
       (!isLiv && !hasPlace(s) ? "<br>Retrait" + NBSP + ": lieu à confirmer" : "") + "</dd></div></dl>" +
-      '<ul class="ticket__lines">' + rows + "</ul>" +
+      '<ul class="ticket__lines">' + rows + (isLiv && !hors ? '<li class="ticket__livraison"><b></b><span>Livraison</span><i class="tnum">' + (order.livraison ? money(order.livraison) : "Offerte") + "</i></li>" : "") + "</ul>" +
       '<p class="ticket__total"><span>' + (hors ? "Total hors livraison" : "Total") + '</span><strong class="tnum">' + money(order.total) + "</strong></p>" +
-      '<p class="ticket__note">' + (MENU.tarifs_valides === true ? "" : "Prix indicatifs" + NBSP + ": le restaurant confirme le total. ") + (hors ? "Frais de livraison à confirmer avec le restaurant." : "") + "</p>" +
+      '<p class="ticket__note">' + (MENU.tarifs_valides === true ? "" : "Le restaurant confirme la commande et le total. ") + (hors ? "Frais de livraison à confirmer avec le restaurant." : "") + "</p>" +
       '<dl class="ticket__meta ticket__meta--client"><div><dt>Pour</dt><dd>' + esc(order.client.prenom + " " + order.client.nom) + '<br><span class="tnum">' + esc(order.client.telephone) + "</span></dd></div>" +
       "<div><dt>" + (isLiv ? "Adresse" : "Paiement prévu") + "</dt><dd>" + (isLiv ? esc(order.client.adresse) + "<br>" + esc(order.client.cp + " " + order.client.ville) : esc(order.paiement)) + "</dd></div>" +
       (isLiv ? "<div><dt>Paiement prévu</dt><dd>" + esc(order.paiement) + "</dd></div>" : "") +
@@ -1196,6 +1256,7 @@
       '<pre class="confirm__recap visually-hidden">' + esc(text) + "</pre>" +
       "</div>";
     box.hidden = false;
+    renderExternalOrder();
     $("#etape-coordonnees").hidden = true;
     $("#etape-ou").hidden = true;
     $("#carte").hidden = true;
@@ -1253,7 +1314,8 @@
       return Object.assign({}, old || {}, { id: r.id, nom: old ? old.nom : r.city, restaurant: r.name, adresse: [r.street, r.postalCode, r.city].join(" "), telephone: r.phone, tel_lien: r.phone.replace(/\s/g, ""),
         codes_postaux: r.deliveryPostalCodes, communes: old ? old.communes : [r.city], espace_client: "compte.html", isOpenNow: r.isOpenNow, acceptsOrders: r.isOpenForOrders,
         modes: r.deliveryEnabled ? ["livraison", "emporter"] : ["emporter"],
-        livraison: { frais: r.deliveryFeeCents / 100, minimum: (r.minimumDeliveryCents || 0) / 100, gratuite_des: (r.freeDeliveryFromCents || 0) / 100 } });
+        site_commande: old ? old.site_commande || old.espace_client : "",
+        livraison: { minimum: (r.minimumDeliveryCents || 0) / 100, paliers: (r.deliveryFeeTiers || []).map(function (tier) { return { des: tier.fromCents / 100, frais: tier.feeCents / 100 }; }) } });
     });
   }
 
@@ -1694,7 +1756,8 @@
     $$("[data-menu-overview]").forEach(function (el) { el.textContent = MENU.categories.length + " familles · " + count + " choix · " + name; });
     $$("[data-menu-intro]").forEach(function (el) { el.textContent = local ? "La carte complète de Forbach, avec ses formats, compositions et suppléments au choix." : "La carte de " + name + ", transcrite du dépliant publié par le restaurant, avec ses formats, compositions et suppléments."; });
     $$("[data-menu-count]").forEach(function (el) { var category = MENU.categories.find(function (c) { return c.id === el.getAttribute("data-menu-count"); }); el.textContent = category ? category.items.length + " " + category.nom.toLowerCase() : ""; });
-    $$("[data-tarifs-notice], #tarifs-notice").forEach(function (el) { el.textContent = local ? "Tarifs de la carte Forbach fournie ; options et suppléments identiques à ceux de Freyming. À confirmer auprès du restaurant avant commande." : "Prix du dépliant de " + name + " (non daté), à confirmer auprès du restaurant avant commande."; });
+    $$("[data-tarifs-notice], #tarifs-notice").forEach(function (el) { el.textContent = MENU.mention_prix || ""; });
+    renderExternalOrder();
     $$("#carte-nav a").forEach(function (a) { if (!commande) a.hidden = !MENU.categories.some(function (c) { return a.hash === "#" + c.id; }); });
     $$(".chap .lead[data-source-copy]").forEach(function (el) { el.hidden = !local; });
     $$(".chap .more").forEach(function (a) { var u = new URL(a.href); u.searchParams.set("secteur", activeRestaurant); a.href = u.href; });

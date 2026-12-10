@@ -1,10 +1,10 @@
 {
  "_lisez_moi": [
   "Réponses du propriétaire d’O’Cadre aux questions ouvertes (QUESTIONS_PROPRIETAIRE.md). Ce ne sont pas des faits imprimés : catalogue.json continue de dire ce que les dépliants impriment, ce fichier dit ce que le propriétaire a répondu, daté et cité.",
-  "Lu par tools/options-communes.cjs, qui écrit les mêmes groupes d’options dans menu.json (Forbach) et menu-autres.json (Freyming). Aucun montant n’est écrit en dur dans les outils.",
+  "Lu par tools/options-communes.cjs, qui écrit les mêmes groupes d’options dans menu.json (Forbach) et menu-autres.json (Freyming) et, depuis les réponses A11 à B13, les prix des plats communs, le n° 27, les desserts, deux compositions et le barème de livraison. Aucun montant n’est écrit en dur dans les outils.",
   "Dans chaque décision, « sources » renvoie aux mots du propriétaire (messages, cités tels que reçus) ; « lecture » est l’interprétation qu’en fait le site, à corriger s’il le faut ; « points_ouverts » dit ce qu’il n’a pas tranché.",
   "Montants en euros, clés de taille comme dans catalogue.json (« 29 », « 40 », « 40x60 »).",
-  "Ces réponses fixent des options ; elles ne datent ni ne valident les grilles de prix des dépliants : tarifs_valides reste false."
+  "Les premières réponses (messages 1 et 2, A6 à A10) fixent des options. La réponse B1 confirme les prix de Freyming et les donne à Forbach pour les plats communs. Aucune n’ouvre la commande sur ce site : tarifs_valides reste false, la commande en ligne reste celle d’ocadre.com (réponse A12)."
  ],
  "date": "2026-12-10",
  "auteur": "propriétaire d’O’Cadre",
@@ -29,7 +29,7 @@
    "id": "choix-2",
    "question": "Forbach reprend-il toute la carte de Freyming, ou seulement ses options ?",
    "texte": "Options seulement",
-   "note": "Choix fait par le propriétaire parmi des réponses proposées, le même jour. Forbach garde ses produits et ses prix."
+   "note": "Choix fait par le propriétaire parmi des réponses proposées, le même jour. Forbach garde ses produits et ses prix. Complété plus tard le même jour par les réponses B1 (prix des plats communs) et B5 (n° 27)."
   },
   {
    "id": "message-a6",
@@ -60,6 +60,99 @@
    "date": "2026-12-10",
    "texte": "a10 Pizza nutella , arancini, poulet mariné",
    "note": "Texte reçu, orthographe d’origine. Répond à la question A10 et en partie à B22 (noms écrits différemment selon le dépliant)."
+  },
+  {
+   "id": "message-a11",
+   "date": "2026-12-10",
+   "texte": "a11 les photos sont à nous",
+   "note": "Texte reçu. Répond à la question A11 et en partie à B17 (photos des dépliants)."
+  },
+  {
+   "id": "message-a12",
+   "date": "2026-12-10",
+   "texte": "a12 la commande en ligne est toujours en service",
+   "note": "Texte reçu. Répond à la question A12 et en partie à B21 (« Commandez sur notre site internet www.ocadre.com »)."
+  },
+  {
+   "id": "choix-a12",
+   "date": "2026-12-10",
+   "question": "Faut-il ajouter un bouton vers le service de commande existant d’ocadre.com ?",
+   "texte": "oui ajoute le bouton",
+   "note": "Réponse du propriétaire à la proposition qui lui a été faite, le même jour."
+  },
+  {
+   "id": "message-b1",
+   "date": "2026-12-10",
+   "texte": "b1 les prix de freyming sont les bons",
+   "note": "Texte reçu. Répond aux questions A1 et B1 (grille de prix en vigueur)."
+  },
+  {
+   "id": "choix-b1",
+   "date": "2026-12-10",
+   "question": "Forbach doit-il prendre les prix de Freyming ?",
+   "texte": "Oui, plats communs",
+   "note": "Choix fait par le propriétaire parmi des réponses proposées, le même jour."
+  },
+  {
+   "id": "message-b2",
+   "date": "2026-12-10",
+   "texte": "b2 saint-avold est fermé définitivement",
+   "note": "Texte reçu. Répond aux questions A2 et B2."
+  },
+  {
+   "id": "message-b3",
+   "date": "2026-12-10",
+   "texte": "b3 freyming est ouvert les midis du lundi au vendredi",
+   "note": "Texte reçu. Répond à la question B3."
+  },
+  {
+   "id": "message-b4",
+   "date": "2026-12-10",
+   "texte": "b4 le siège est au 35 rue Nationale à Betting",
+   "note": "Texte reçu. Répond en partie à la question B4."
+  },
+  {
+   "id": "message-b5",
+   "date": "2026-12-10",
+   "texte": "b5 le n° 27 c'est Sucuk dans les deux restaurants",
+   "note": "Texte reçu. Répond à la question B5."
+  },
+  {
+   "id": "message-b9",
+   "date": "2026-12-10",
+   "texte": "b9 la sicilienne est avec huile piquante",
+   "note": "Texte reçu. Répond à la question B9."
+  },
+  {
+   "id": "message-b10",
+   "date": "2026-12-10",
+   "texte": "b10 mousse au chocolat et tiramisu dans les deux restaurants",
+   "note": "Texte reçu. Répond en partie aux questions B10 et B20."
+  },
+  {
+   "id": "message-b11",
+   "date": "2026-12-10",
+   "texte": "b11 escalope parmigiana à 14,50 € avec mozzarella",
+   "note": "Texte reçu. Répond à la question B11."
+  },
+  {
+   "id": "message-b12",
+   "date": "2026-12-10",
+   "texte": "b12 livraison offerte dès 35€ dans les deux restaurants",
+   "note": "Texte reçu. Répond en partie à la question B12. Le seuil de 35 € est remplacé par la réponse suivante (message-b13), où le propriétaire écrit lui-même « corrige » : gratuité à partir de 40 €."
+  },
+  {
+   "id": "message-b13",
+   "date": "2026-12-10",
+   "texte": "b13 pepperoni c'est du saucisson , frais de livraison 5€ jusqu'à 25€, et dégressif jusqu'à 40€ (corrige fdp gratuit a partir de 40€)",
+   "note": "Texte reçu, orthographe d’origine. Répond à la question B13 et corrige la réponse B12 : « fdp » = frais de port, gratuits à partir de 40 € (et non 35 €)."
+  },
+  {
+   "id": "choix-livraison",
+   "date": "2026-12-10",
+   "question": "Quels sont les frais entre 25 € et 40 € de commande (par exemple 4 € de 25 à 30 €, 3 € de 30 à 35 €, 2 € de 35 à 40 €) ?",
+   "texte": "oui",
+   "note": "Réponse du propriétaire à la question posée, le même jour. Il n’a pas écrit les montants lui-même : il a dit « oui » à l’exemple proposé dans la question."
   }
  ],
  "decisions": {
@@ -79,7 +172,7 @@
    "sources": ["message-2", "choix-2"],
    "reprend_les_options_de": "merlebach",
    "groupes": ["preparation", "preparation-calzone", "preparation-epaisse", "double-pate", "extra-legume-fromage", "extra-viande", "extra-saumon-saint-jacques-escargots"],
-   "lecture": "Forbach garde ses produits, compositions et prix. Il reprend, aux mêmes montants, les options de Freyming : calzone et pâte épaisse, double pâte fromage par taille, trois tarifs de suppléments (fromages avec les légumes ; Saint-Jacques et escargots avec le saumon), et les mêmes produits ouverts au calzone (triangles du dépliant Freyming). Le « Calzone + 1,50 € » et la phrase d’exclusion du dépliant Forbach, plus ancien, ne sont plus appliqués."
+   "lecture": "(Écrit avant les réponses B1 et B5 du même jour : depuis, Forbach prend aussi les prix de Freyming pour les plats communs et son n° 27 devient Sucuk ; voir les décisions prix et pizza_27.) Forbach garde ses produits, compositions et prix. Il reprend, aux mêmes montants, les options de Freyming : calzone et pâte épaisse, double pâte fromage par taille, trois tarifs de suppléments (fromages avec les légumes ; Saint-Jacques et escargots avec le saumon), et les mêmes produits ouverts au calzone (triangles du dépliant Freyming). Le « Calzone + 1,50 € » et la phrase d’exclusion du dépliant Forbach, plus ancien, ne sont plus appliqués."
   },
   "pizza_speciale": {
    "restaurants": ["forbach", "merlebach"],
@@ -145,17 +238,170 @@
     "Les autres écarts d’orthographe de la question B22 (« Penne » / « Penne Rigate », sauce « Crème champignons - poulet mariné » / « Poulet mariné crème champignons ») ne sont pas tranchés : chaque carte garde l’intitulé de son dépliant.",
     "La composition de la salade « Poulet mariné » de Forbach dit toujours « poulet mariné chaud » (texte de la carte de Forbach) ; celle de Freyming ne dit pas « chaud ». Seuls les noms ont été unifiés : les compositions ne sont pas modifiées sans validation."
    ]
+  },
+  "photos": {
+   "sources": ["message-a11"],
+   "photos_des_depliants_au_restaurant": true,
+   "lecture": "Mots du propriétaire : « les photos sont à nous ». Lecture du site : les photos imprimées sur les dépliants appartiennent au restaurant. Réponse consignée, rien ne change sur le site : les visuels de la carte en ligne restent des visuels d’illustration, légendés comme tels.",
+   "points_ouverts": [
+    "Le dépliant crédite « Arobase Design, O’Cadre, 123RF » : la réponse ne dit pas, photo par photo, lesquelles viennent de la banque d’images 123RF ni sous quelle licence. Aucune photo de dépliant n’est publiée sur ce site."
+   ]
+  },
+  "commande_en_ligne": {
+   "restaurants": ["forbach", "merlebach"],
+   "sources": ["message-a12", "choix-a12"],
+   "service_existant_en_service": true,
+   "bouton": "Commander sur ocadre.com",
+   "lien": "secteurs[].espace_client",
+   "lecture": "Mots du propriétaire : « la commande en ligne est toujours en service », puis « oui ajoute le bouton ». Lecture du site : tant que la commande n’est pas ouverte ici (tarifs_valides = false), chaque endroit qui dit que la commande est fermée ou se fait par téléphone propose un bouton « Commander sur ocadre.com ». Il ouvre, dans un nouvel onglet, la page de commande existante du restaurant choisi (adresse déjà présente dans la carte : secteurs[].espace_client) ; sans restaurant choisi, les deux boutons sont proposés. Le texte dit que ce bouton mène au site de commande actuel et que le panier préparé ici n’y est pas transféré. Rien n’ouvre la commande sur ce site.",
+   "points_ouverts": [
+    "Le propriétaire n’a pas dicté les deux adresses : ce sont celles que le site portait déjà (ocadre.com/pizzeria-forbach-ocadre/ et ocadre.com/pizzeria-merlebach-ocadre/). Vérifié le 10 décembre 2026 : les deux pages répondent (code 200) et s’intitulent « Votre espace client - OCadre - Forbach » et « Votre espace client - OCadre - Merlebach ». Le parcours de commande lui-même n’y a pas été essayé : à confirmer que c’est bien la page d’entrée voulue.",
+    "Les prix et la carte du service existant peuvent différer de ceux affichés ici (prix de Freyming confirmés le 10 décembre 2026) : à vérifier par le restaurant.",
+    "Un des numéros reçoit-il les SMS ? (fin de la question A12, sans réponse.)"
+   ]
+  },
+  "prix": {
+   "restaurants": ["forbach", "merlebach"],
+   "sources": ["message-b1", "choix-b1"],
+   "date_confirmation": "2026-12-10",
+   "grille_confirmee": "merlebach",
+   "forbach_prend_les_prix_de": "merlebach",
+   "portee": "plats communs",
+   "formats_differents_non_modifies": ["dessert-pizza-nutella"],
+   "lecture": "Mots du propriétaire : « les prix de freyming sont les bons » ; à la question « Forbach doit-il prendre les prix de Freyming ? » : « Oui, plats communs ». Lecture du site : les prix imprimés sur le dépliant Freyming sont confirmés. Un plat est « commun » quand le relevé (catalogue.json) en fait un seul et même produit vendu dans les deux restaurants : pizzas appariées par numéro, autres plats par nom. Pour chacun, Forbach prend le ou les prix de Freyming, format par format. Un plat vendu seulement à Forbach garde le prix du dépliant Forbach, que le propriétaire n’a pas confirmé. Aucun format n’est ajouté ni retiré : la Pizza Nutella, vendue en deux tailles à Forbach et trois à Freyming, n’est pas modifiée (les deux tailles de Forbach sont déjà aux prix des deux premières de Freyming). Cette confirmation n’ouvre pas la commande sur ce site : tarifs_valides reste false.",
+   "points_ouverts": [
+    "Pizza Nutella : deux tailles à Forbach (Normale 4 personnes, Maxi 8 personnes), trois à Freyming (2-4, 4-8, 8-12 personnes), compositions différentes. Faut-il la troisième taille (30 € à Freyming) et la composition de Freyming à Forbach ? Rien n’a été modifié.",
+    "Plats vendus seulement à Forbach (sodas 50 cl, San Pellegrino 1 L, Bitburger, Licorne Black, mousse au chocolat) : leurs prix viennent du dépliant Forbach, plus ancien, et ne sont pas confirmés.",
+    "Pâtes : le choix « Gratiné (au four) + 1 € » n’est imprimé qu’à Freyming et n’est pas proposé à Forbach (c’est une option, pas un prix de plat) ; les prix de base, sauces et farces sont identiques sur les deux dépliants.",
+    "Deux prix baissent à Forbach en prenant ceux de Freyming : eaux minérales 50 cl (2,50 € vers 2 €) et escalope parmigiana (14,90 € vers 14,50 €). C’est l’application directe de la réponse ; à confirmer si ce n’était pas voulu."
+   ]
+  },
+  "saint_avold": {
+   "sources": ["message-b2"],
+   "ferme_definitivement": true,
+   "lecture": "Mots du propriétaire : « saint-avold est fermé définitivement ». C’est déjà ce que fait le site : Saint-Avold n’est ni un restaurant ni un secteur de commande ; un ancien lien revient au choix entre Forbach et Freyming. Rien ne change."
+  },
+  "horaires_freyming": {
+   "sources": ["message-b3"],
+   "restaurant": "merlebach",
+   "midi_ouvert_jours": [1, 2, 3, 4, 5],
+   "lecture": "Mots du propriétaire : « freyming est ouvert les midis du lundi au vendredi ». C’est déjà ce que dit le site (horaires.ferme_midi = dimanche et samedi à Freyming). Jours notés de 0 (dimanche) à 6 (samedi), comme dans la carte. Rien ne change.",
+   "points_ouverts": [
+    "Les heures du service de midi (11 h 30 à 14 h) et du soir (17 h 30 à 22 h) ne sont pas dans la réponse ; elles restent celles du site."
+   ]
+  },
+  "siege": {
+   "sources": ["message-b4"],
+   "adresse": "35 rue Nationale, 57800 Betting",
+   "lecture": "Mots du propriétaire : « le siège est au 35 rue Nationale à Betting ». C’est déjà l’adresse du siège dans les mentions légales du site. Le code postal 57800 est celui que le site portait déjà, le propriétaire ne l’a pas écrit. Rien ne change.",
+   "points_ouverts": [
+    "L’autre adresse de la question B4 (« 18 rue François, 57800 Freyming-Merlebach ») n’est pas mentionnée par la réponse."
+   ]
+  },
+  "pizza_27": {
+   "restaurants": ["forbach", "merlebach"],
+   "sources": ["message-b5"],
+   "numero": 27,
+   "produit": "pizza-27-sucuk",
+   "remplace_a_forbach": "pizza-27-carbo",
+   "identifiant_forbach": "forbach--sucuk",
+   "identifiant_retire": "forbach--carbo",
+   "lecture": "Mots du propriétaire : « le n° 27 c'est Sucuk dans les deux restaurants ». Lecture du site : à Forbach, le n° 27 devient la Sucuk telle que la carte de Freyming la présente (composition, prix par format, calzone, marque « Viande halal ») et remplace la pizza Carbo. L’identifiant forbach--carbo est retiré (le serveur masque le produit et efface son image, comme pour tout produit retiré) ; la photo de la Carbo n’est pas reprise : la Sucuk n’a de photo dans aucun des deux restaurants. La flamm Carbo, propre à Freyming, n’est pas ajoutée à Forbach.",
+   "points_ouverts": [
+    "Photo de la Sucuk à fournir (aucune dans les deux restaurants).",
+    "La pizza Carbo disparaît de la carte de Forbach et la flamm Carbo n’existe qu’à Freyming : est-ce voulu ?"
+   ]
+  },
+  "sicilienne": {
+   "restaurants": ["forbach", "merlebach"],
+   "sources": ["message-b9"],
+   "produit": "pizza-03-sicilienne",
+   "ajout_composition": "huile piquante",
+   "epice": true,
+   "lecture": "Mots du propriétaire : « la sicilienne est avec huile piquante ». Lecture du site : à Freyming, la composition de la n° 3 Sicilienne se termine par « huile piquante » et porte la marque « épicé », comme à Forbach, où le dépliant l’imprime déjà. Le dépliant Freyming ne l’imprime pas : le relevé continue de le dire."
+  },
+  "desserts": {
+   "restaurants": ["forbach", "merlebach"],
+   "sources": ["message-b10"],
+   "mousse_au_chocolat": {
+    "produit": "dessert-mousse-au-chocolat",
+    "ajoutee_a": "merlebach",
+    "prix_repris_de": "forbach",
+    "prix_confirme": false
+   },
+   "tiramisu": {
+    "produit": "dessert-tiramisu",
+    "une_seule_ligne": true,
+    "parfums_repris_de": "merlebach",
+    "remplace_a_forbach": ["dessert-tiramisu", "dessert-tiramisu-nutella"],
+    "identifiant_retire": "forbach--tiramisu-nutella"
+   },
+   "lecture": "Mots du propriétaire : « mousse au chocolat et tiramisu dans les deux restaurants ». Lecture du site, proposée au propriétaire, qui ne s’y est pas opposé (il ne l’a pas confirmée par écrit). Mousse au chocolat : ajoutée à Freyming au seul prix connu, celui du dépliant Forbach ; ce prix n’est pas confirmé pour Freyming. Sa photo est celle de Forbach, copiée à l’identique. Tiramisu : une seule ligne « Tiramisu » dans les deux restaurants, au prix de Freyming (réponse B1), avec le parfum au choix imprimé à Freyming (nature, nutella, speculos) ; elle remplace à Forbach les deux lignes « Tiramisu » et « Tiramisu Nutella » du dépliant Forbach. L’identifiant forbach--tiramisu-nutella est retiré, avec sa photo.",
+   "points_ouverts": [
+    "Prix de la mousse au chocolat à Freyming : le site reprend celui du dépliant Forbach, faute d’autre prix connu. À confirmer.",
+    "Tiramisu : une ligne avec parfum au choix (nature, nutella, speculos) dans les deux restaurants, à la place des deux lignes de Forbach : lecture proposée, non confirmée par écrit.",
+    "Le parfum speculos est-il bien vendu à Forbach ?"
+   ]
+  },
+  "escalope_parmigiana": {
+   "restaurants": ["forbach", "merlebach"],
+   "sources": ["message-b11"],
+   "produit": "viande-escalope-parmigiana",
+   "prix": { "unique": 14.5 },
+   "ajout_composition": "mozzarella",
+   "lecture": "Mots du propriétaire : « escalope parmigiana à 14,50 € avec mozzarella ». Lecture du site : 14,50 € dans les deux restaurants (c’est aussi le prix imprimé à Freyming ; Forbach imprimait 14,90 €) ; la composition mentionne la mozzarella dans les deux (Forbach l’imprimait déjà, elle est ajoutée à la fin de celle de Freyming)."
+  },
+  "napolitaine": {
+   "restaurants": ["forbach", "merlebach"],
+   "sources": ["message-b13"],
+   "produit": "pizza-01-napolitaine",
+   "mot": "Pepperoni",
+   "precision": "saucisson",
+   "lecture": "Mots du propriétaire : « pepperoni c'est du saucisson ». Lecture du site : dans la composition de la n° 1 Napolitaine, le mot imprimé « Pepperoni » est suivi de « (saucisson) » dans les deux restaurants. Rien d’autre ne change.",
+   "points_ouverts": [
+    "Le propriétaire n’a pas dit si ce saucisson est piquant ; la pizza ne porte pas la marque « épicé »."
+   ]
+  },
+  "livraison": {
+   "restaurants": ["forbach", "merlebach"],
+   "sources": ["message-b12", "message-b13", "choix-livraison"],
+   "remplace": { "source": "message-b12", "par": "message-b13", "seuil_de_gratuite_abandonne": 35 },
+   "confirme": true,
+   "paliers": [
+    { "des": 0, "frais": 5, "origine": "message-b13" },
+    { "des": 25, "frais": 4, "origine": "choix-livraison" },
+    { "des": 30, "frais": 3, "origine": "choix-livraison" },
+    { "des": 35, "frais": 2, "origine": "choix-livraison" },
+    { "des": 40, "frais": 0, "origine": "message-b13" }
+   ],
+   "borne_basse_incluse": true,
+   "montant_de_reference": "sous-total des plats, options et suppléments compris, avant frais de livraison",
+   "minimum_de_commande": null,
+   "lecture": "Mots du propriétaire : « livraison offerte dès 35€ dans les deux restaurants » (B12), puis « frais de livraison 5€ jusqu'à 25€, et dégressif jusqu'à 40€ (corrige fdp gratuit a partir de 40€) » (B13), qui remplace le seuil de 35 € par 40 € ; à la question des frais entre 25 € et 40 € (« par exemple 4 € de 25 à 30 €, 3 € de 30 à 35 €, 2 € de 35 à 40 € ») : « oui ». Viennent de ses mots : 5 € jusqu’à 25 €, la dégressivité jusqu’à 40 €, la gratuité à partir de 40 €. Viennent de l’exemple auquel il a répondu « oui » : 4 €, 3 €, 2 € et les bornes 30 € et 35 €. Lecture du site : même barème dans les deux restaurants ; « des » est la borne basse de chaque palier, incluse (25,00 € de commande donne 4 €, 24,99 € donne 5 € ; 40,00 € donne la gratuité). Le palier se calcule sur le sous-total des plats, options et suppléments compris, avant frais ; le site et le serveur font le même calcul. Ce barème remplace les valeurs de travail du site (2,50 €, minimum 15 €, gratuité dès 30 €) et n’est pas le barème imprimé sur les dépliants, que le relevé garde tel quel. Le propriétaire n’a donné aucun minimum de commande : le minimum de travail de 15 € est retiré (aucun minimum).",
+   "points_ouverts": [
+    "Minimum de commande en livraison ? Le propriétaire n’en a pas donné : le site n’en applique plus aucun.",
+    "Bornes : à 25,00 €, 30,00 €, 35,00 € et 40,00 € exactement, le site applique le palier supérieur (frais plus bas). Lecture du site, à confirmer.",
+    "Les montants intermédiaires (4 €, 3 €, 2 €) viennent de l’exemple de la question, auquel le propriétaire a répondu « oui ».",
+    "Zones et communes livrées par chaque restaurant : toujours non confirmées (rayons indicatifs de 15 km sur la page Livraison). Le barème imprimé à Freyming distinguait « sur secteur » et « hors secteur » : la réponse n’en parle pas, le site applique un seul barème."
+   ]
   }
  },
  "non_tranche": [
-  "Pizza n° 27 Carbo de Forbach : absente du dépliant Freyming (le n° 27 y est « Sucuk »), donc sans triangle ; elle reste sans calzone, comme sur le dépliant Forbach.",
   "Pâte épaisse : le propriétaire n’a pas dit sur quels produits ; l’hypothèse de Freyming est gardée dans les deux restaurants (toutes les pizzas sans pâte imposée, aucune flamm).",
   "Liste des ingrédients vendus en supplément (supplements-ingredients.json) et supplément « sauce » : toujours à confirmer.",
-  "Date et validité des deux grilles de prix.",
+  "Prix (réponse B1) : la grille de Freyming est confirmée et vaut à Forbach pour les plats communs. Restent non confirmés : les prix des plats vendus seulement à Forbach (dépliant Forbach, plus ancien) ; la date des dépliants. La commande reste fermée sur ce site (tarifs_valides = false).",
   "Pizza n° 29 Spéciale (réponse A6) : moins de trois ingrédients inclus, ou aucun, est-ce permis ? Les ingrédients les plus chers (saumon, noix de Saint-Jacques) peuvent-ils compter parmi les trois inclus ? Le même ingrédient deux fois ? La liste des ingrédients proposés reste une proposition du site. Œuf, ananas et miel n’ont pas de tarif de supplément (impossibles en quatrième ingrédient) ; les escargots n’existent qu’en supplément payant ; une deuxième portion payante d’un ingrédient déjà inclus est acceptée même s’il reste une place.",
   "Halal (réponse A7) : la salade O’Cadre (jambon de Parme dans la composition, étoile imprimée à Freyming) reste sans marque dans les deux restaurants ; « toujours » ou « sur demande » n’est pas précisé ; aucun organisme de certification n’est connu. Portée de la réponse à confirmer : mêmes plats marqués dans les deux restaurants (lecture retenue), ou toute la viande halal dans les deux restaurants.",
   "Allergènes (réponse A8) : la liste viendra du propriétaire ; rien n’est publié d’ici là.",
   "Créneaux (réponse A9) : seul le délai minimum de 30 minutes est confirmé ; le pas de 15 minutes et l’horizon de deux jours restent à confirmer.",
-  "Noms (réponse A10) : seuls trois noms sont unifiés ; « Penne » / « Penne Rigate » et le nom de la sauce au poulet mariné restent ceux de chaque dépliant. La composition de la salade Poulet mariné de Forbach dit encore « poulet mariné chaud »."
+  "Noms (réponse A10) : seuls trois noms sont unifiés ; « Penne » / « Penne Rigate » et le nom de la sauce au poulet mariné restent ceux de chaque dépliant. La composition de la salade Poulet mariné de Forbach dit encore « poulet mariné chaud ».",
+  "Photos (réponse A11) : « les photos sont à nous » ; le crédit « 123RF » imprimé sur le dépliant n’est pas détaillé photo par photo.",
+  "Commande en ligne (réponse A12) : le bouton renvoie aux deux pages d’ocadre.com que le site portait déjà ; adresses non dictées par le propriétaire ; les deux pages répondent (« Votre espace client »), le parcours de commande n’y a pas été essayé. Les prix du service existant peuvent différer de ceux affichés ici. SMS : sans réponse.",
+  "Pizza Nutella (réponse B1) : deux tailles à Forbach, trois à Freyming, compositions différentes ; rien n’a été modifié. Troisième taille et composition de Freyming à Forbach ?",
+  "Pizza n° 27 (réponse B5) : photo de la Sucuk à fournir ; la pizza Carbo n’existe plus à Forbach, la flamm Carbo n’existe qu’à Freyming.",
+  "Desserts (réponse B10) : prix de la mousse au chocolat à Freyming repris du dépliant Forbach, à confirmer ; tiramisu en une ligne avec parfum au choix (nature, nutella, speculos) dans les deux restaurants : lecture proposée, non confirmée par écrit ; speculos à Forbach ?",
+  "Napolitaine (réponse B13) : saucisson piquant ou non ? La pizza ne porte pas la marque « épicé ».",
+  "Livraison (réponses B12, B13 et « oui ») : minimum de commande ? (aucun n’est appliqué) ; bornes 25, 30, 35 et 40 € incluses dans le palier supérieur (lecture du site) ; montants intermédiaires issus de l’exemple de la question ; zones et communes livrées toujours non confirmées, « sur secteur » / « hors secteur » du dépliant Freyming non repris.",
+  "Horaires (réponse B3) : heures des services non précisées. Siège (réponse B4) : « 18 rue François, 57800 Freyming-Merlebach » non mentionné."
  ]
 }

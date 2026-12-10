@@ -1,6 +1,6 @@
 # Carte complète Forbach
 
-La carte Forbach a été transcrite depuis les deux photographies fournies le 9 décembre 2026. Ses **77 articles** figurent dans `web/assets/data/menu.json`, avec leurs compositions, tailles et options. Leurs identifiants commencent par `forbach--` pour conserver des catalogues distincts.
+La carte Forbach a été transcrite depuis les deux photographies fournies le 9 décembre 2026. Depuis les réponses du propriétaire du 10 décembre 2026 (section « Réponses A11 à B13 » plus bas), ses **76 articles** figurent dans `web/assets/data/menu.json`, avec leurs compositions, tailles et options. Leurs identifiants commencent par `forbach--` pour conserver des catalogues distincts.
 
 | Famille | Articles |
 | --- | ---: |
@@ -11,9 +11,9 @@ La carte Forbach a été transcrite depuis les deux photographies fournies le 9 
 | Spécialités italiennes | 2 |
 | Viandes | 5 |
 | Salades | 9 |
-| Desserts | 4 |
+| Desserts | 3 |
 | Boissons | 12 |
-| **Total** | **77** |
+| **Total** | **76** |
 
 Les formats et suppléments restent des options ; ils ne sont pas comptés comme de nouveaux articles.
 
@@ -21,7 +21,7 @@ Les formats et suppléments restent des options ; ils ne sont pas comptés comme
 
 Le propriétaire a répondu le 10 décembre 2026 : « Montant identique pour les 2 restos, par taille (double pâte : 2 / 4 / 6 €). Le calzone existe en 40x60 cm qui est la dimension de la pâte avant d’être pliée pour former la calzone. Ce que Betting propose, Forbach le propose aussi, le flyer de Forbach est plus ancien. » (« Betting » désigne le restaurant de Freyming ; orthographe rectifiée, texte d’origine dans `docs/carte-2026-12/reponses-proprietaire.json`.) Interrogé ensuite sur la portée, il a choisi « Options seulement » ; sur le supplément calzone et pâte épaisse en 40x60 cm, « +2 € ». Ses réponses sont consignées dans `docs/carte-2026-12/reponses-proprietaire.json`.
 
-**Ce qui ne change pas** : les 77 produits de Forbach, leurs compositions, prix, formats et illustrations. La carte de Freyming n’est pas recopiée à Forbach. (Deux noms, une marque halal et la pizza n° 29 ont changé le même jour par une autre décision du propriétaire : voir « Réponses A6 à A10 » plus bas.)
+**Ce qui ne changeait pas à cette date** : les 77 produits que Forbach comptait alors, leurs compositions, prix, formats et illustrations. La carte de Freyming n’était pas recopiée à Forbach. Les réponses reçues ensuite le même jour ont changé les prix des plats communs, le n° 27 et les desserts : voir « Réponses A11 à B13 » plus bas. (Deux noms, une marque halal et la pizza n° 29 ont changé le même jour par une autre décision du propriétaire : voir « Réponses A6 à A10 » plus bas.)
 
 **Ce qui change** : les options des 35 pizzas et des 8 flamms sont celles de Freyming, aux mêmes montants (29 cm / 40 cm / 40x60 cm) :
 
@@ -40,7 +40,7 @@ Les mentions imprimées « Calzone + 1,50 € » et « supplément double pâte 
 
 - Quatre pizzas gagnent le calzone par rapport au dépliant Forbach : n° 14 Bolognaise, n° 21 Orientale, n° 31 Texane, n° 33 Poivre.
 - Restent sans calzone : n° 16, 26, 29, 30, 32, 34, 35 et les flamms Poulet et Saint-Jacques (sans triangle à Freyming, déjà exclues à Forbach).
-- La n° 27 Carbo n’existe pas sur le dépliant Freyming (le n° 27 y est « Sucuk ») : elle n’a pas de triangle et reste sans calzone, comme sur le dépliant Forbach. À confirmer par le restaurant.
+- Le n° 27 est depuis la réponse B5 la Sucuk, exactement comme à Freyming : elle porte le triangle et peut donc être en calzone. (Avant cette réponse, le n° 27 de Forbach était la Carbo, sans calzone.)
 
 **Pâte épaisse** : sur toutes les pizzas sans pâte imposée (donc pas sur les n° 34 et 35), sur aucune flamm. C’est l’hypothèse déjà faite pour Freyming, que le propriétaire n’a pas précisée. Pâte épaisse et calzone forment un seul groupe « Préparation » (un choix au plus) ; la double pâte fromage reste proposée sur pizzas et flamms sauf n° 34 et 35.
 
@@ -60,10 +60,118 @@ Le même jour, le propriétaire a répondu aux questions A6 à A10 (`docs/carte-
 
 **Comment c’est écrit** : `node tools/build-forbach-options.cjs` remplace dans `menu.json` les seuls groupes d’options communs, la liste d’options et le champ `calzone_autorisee` des pizzas et flamms et, depuis les réponses A6 à A10, les groupes, la description et la base de la n° 29, les champs `halal_carte` et `halal_mention`, la note halal des sauces, et les noms (avec leur texte alternatif et le sous-titre de famille) des produits renommés ; le reste du fichier reste écrit à la main. Ces valeurs sont calculées depuis `reponses-proprietaire.json` et le relevé `catalogue.json`, jamais écrites en dur. Les groupes viennent de `tools/options-communes.cjs`, qui écrit aussi ceux de Freyming. `node tools/build-forbach-options.cjs --check` signale tout écart, et `tests/restaurant-lifecycle.test.cjs` échoue si les groupes communs diffèrent entre les deux cartes.
 
-La nouvelle carte s’applique uniquement à **Forbach, 40 rue Nationale, 57600 Forbach**, au **03 87 87 54 32**. **Freyming, 34 rue Nationale, 57800 Betting**, au **03 87 00 66 62**, a sa propre carte de **74 articles** dans `menu-autres.json` (voir [CARTE-FREYMING.md](CARTE-FREYMING.md)) et garde son identifiant technique stable `merlebach`. Le projet compte donc **151 articles**. Saint-Avold est fermé et ne constitue plus un restaurant ni un secteur de commande.
+## Réponses A11 à B13 (10 décembre 2026)
 
-Chaque article Forbach possède son illustration : provenance et intégration dans [PHOTOS-MENU.md](PHOTOS-MENU.md). Les photographies originales de la carte sont conservées dans la livraison séparée `photos-carte-complete/sources/` ; les anciennes collections et archives ne sont pas remplacées.
+Toujours le 10 décembre 2026, le propriétaire a répondu aux questions A11, A12, B1 à B5 et B9 à B13. Ses mots sont consignés tels que reçus, fautes comprises, dans `docs/carte-2026-12/reponses-proprietaire.json`, qui sépare ses mots, la lecture du site et les points restés ouverts. `docs/carte-2026-12/catalogue.json` continue de dire ce que chaque dépliant **imprime** ; rien n’y a été modifié.
 
-Les prix transcrits restent soumis aux réglages de validation de mise en service. Cette transcription n’active ni commande ni paiement. Les rayons de livraison de **15 km** affichés sur `livraison.html` sont des **repères indicatifs à confirmer**, mesurés à vol d’oiseau ; ils ne garantissent pas la desserte d’une adresse.
+### B1 — les plats communs prennent le prix de Freyming
+
+« b1 les prix de freyming sont les bons », puis, sur la portée, « Oui, plats communs ». Chaque plat présent sur les deux cartes prend à Forbach le prix imprimé à Freyming, format par format. **50 articles changent de prix** (format 29 cm / 40 cm / 40x60 cm pour les pizzas et flamms) :
+
+| Famille | Article | Avant (dépliant Forbach) | Maintenant (carte de Freyming) |
+| --- | --- | --- | --- |
+| Pizzas | Sicilienne (n° 3) | 9,50 € / 19,00 € / 26,00 € | 9,50 € / 19,00 € / 27,00 € |
+| Pizzas | Quatre fromages (n° 4) | 9,50 € / 19,00 € / 26,00 € | 9,50 € / 19,00 € / 27,00 € |
+| Pizzas | Catalane (n° 5) | 9,50 € / 19,00 € / 26,00 € | 9,50 € / 19,00 € / 27,00 € |
+| Pizzas | Romaine (n° 6) | 9,50 € / 19,00 € / 26,00 € | 9,50 € / 19,00 € / 27,00 € |
+| Pizzas | Salami (n° 7) | 9,50 € / 19,00 € / 26,00 € | 9,50 € / 19,00 € / 27,00 € |
+| Pizzas | Sophia (n° 8) | 9,50 € / 19,00 € / 26,00 € | 9,50 € / 19,00 € / 27,00 € |
+| Pizzas | Végétarienne (n° 9) | 9,50 € / 19,00 € / 26,00 € | 9,50 € / 19,00 € / 27,00 € |
+| Pizzas | Chorizo (n° 10) | 9,50 € / 19,00 € / 26,00 € | 9,50 € / 19,00 € / 27,00 € |
+| Pizzas | Quatre saisons (n° 11) | 9,50 € / 19,00 € / 26,00 € | 9,50 € / 19,00 € / 27,00 € |
+| Pizzas | Dame blanche (n° 12) | 9,50 € / 19,00 € / 26,00 € | 9,50 € / 19,00 € / 27,00 € |
+| Pizzas | Mozzarella (n° 13) | 9,50 € / 19,00 € / 26,00 € | 9,50 € / 19,00 € / 27,00 € |
+| Pizzas | Bolognaise (n° 14) | 9,80 € / 19,00 € / 28,00 € | 9,80 € / 19,50 € / 28,50 € |
+| Pizzas | Chèvre miel (n° 15) | 9,80 € / 19,00 € / 28,00 € | 9,80 € / 19,50 € / 28,50 € |
+| Pizzas | Fruits de mer (n° 16) | 9,80 € / 19,00 € / 28,00 € | 9,80 € / 19,50 € / 28,50 € |
+| Pizzas | Dynamite (n° 17) | 9,80 € / 19,00 € / 28,00 € | 9,80 € / 19,50 € / 28,50 € |
+| Pizzas | Parme (n° 18) | 9,80 € / 19,00 € / 28,00 € | 9,80 € / 19,50 € / 28,50 € |
+| Pizzas | Capri (n° 19) | 9,80 € / 19,00 € / 28,00 € | 9,80 € / 19,50 € / 28,50 € |
+| Pizzas | Palm beach (n° 20) | 9,80 € / 19,00 € / 28,00 € | 9,80 € / 19,50 € / 28,50 € |
+| Pizzas | Orientale (n° 21) | 9,80 € / 19,00 € / 28,00 € | 9,80 € / 19,50 € / 28,50 € |
+| Pizzas | Saint-tropez (n° 22) | 9,80 € / 19,00 € / 28,00 € | 9,80 € / 19,50 € / 28,50 € |
+| Pizzas | Royale (n° 23) | 9,80 € / 19,00 € / 28,00 € | 9,80 € / 19,50 € / 28,50 € |
+| Pizzas | Mexicaine (n° 24) | 9,80 € / 19,00 € / 28,00 € | 9,80 € / 19,50 € / 28,50 € |
+| Pizzas | Kebab (n° 25) | 10,50 € / 19,50 € / 29,00 € | 10,50 € / 21,00 € / 30,00 € |
+| Pizzas | Poulet (n° 26) | 10,50 € / 19,50 € / 29,00 € | 10,50 € / 21,00 € / 30,00 € |
+| Pizzas | Saumon (n° 28) | 10,50 € / 19,50 € / 29,00 € | 10,50 € / 21,00 € / 30,00 € |
+| Pizzas | Spéciale (n° 29) | 10,50 € / 19,50 € / 29,00 € | 10,50 € / 21,00 € / 30,00 € |
+| Pizzas | O’cadre (n° 30) | 10,50 € / 19,50 € / 29,00 € | 10,50 € / 21,00 € / 30,00 € |
+| Pizzas | Texane (n° 31) | 10,50 € / 19,50 € / 29,00 € | 10,50 € / 21,00 € / 30,00 € |
+| Pizzas | Dijonnaise (n° 32) | 10,50 € / 19,50 € / 29,00 € | 10,50 € / 21,00 € / 30,00 € |
+| Pizzas | Poivre (n° 33) | 10,50 € / 19,50 € / 29,00 € | 10,50 € / 21,00 € / 30,00 € |
+| Flamms | Flamm tradition | 8,00 € / 16,00 € / 23,00 € | 8,50 € / 17,00 € / 24,50 € |
+| Flamms | Flamm Gratinée | 9,00 € / 17,00 € / 24,00 € | 9,00 € / 18,00 € / 26,00 € |
+| Flamms | Flamm Forestière | 9,50 € / 18,00 € / 24,00 € | 9,50 € / 19,00 € / 27,50 € |
+| Flamms | Flamm Provençale | 10,00 € / 19,00 € / 26,00 € | 10,00 € / 20,00 € / 29,00 € |
+| Flamms | Flamm Raclette | 10,50 € / 19,00 € / 26,00 € | 10,50 € / 21,00 € / 29,50 € |
+| Flamms | Flamm Saumon | 11,50 € / 20,00 € / 30,00 € | 11,50 € / 23,00 € / 33,00 € |
+| Flamms | Flamm Poulet | 11,50 € / 20,00 € / 30,00 € | 11,50 € / 23,00 € / 33,00 € |
+| Flamms | Flamm Saint-jacques | 12,00 € / 22,00 € / 32,00 € | 12,00 € / 24,00 € / 34,00 € |
+| Viandes | Escalope parmigiana | 14,90 € | 14,50 € |
+| Salades fraîches | Vosgienne | 10,50 € | 12,00 € |
+| Salades fraîches | Océane | 9,80 € | 11,00 € |
+| Salades fraîches | Niçoise | 9,80 € | 11,00 € |
+| Salades fraîches | O’Cadre | 11,50 € | 13,00 € |
+| Salades fraîches | César | 11,00 € | 13,00 € |
+| Salades fraîches | Kebab | 10,50 € | 12,00 € |
+| Salades fraîches | Poulet mariné | 10,80 € | 12,00 € |
+| Salades fraîches | Saumon | 12,00 € | 13,50 € |
+| Desserts maison | Tiramisu | 4,50 € | 4,00 € |
+| Boissons | Maxi sodas 1,25 L | 3,90 € | 4,00 € |
+| Boissons | Eaux minérales 50 cl | 2,50 € | 2,00 € |
+
+Le n° 27 n’est pas dans ce tableau : c’est un autre produit (voir B5). Carbo : 10,50 € / 19,50 € / 29,00 € ; Sucuk : 10,50 € / 21,00 € / 30,00 €.
+
+**Plats communs dont le prix ne change pas** (déjà le même sur les deux dépliants) : Napolitaine (n° 1), Reine (n° 2), Bacon (n° 34), Kansas (n° 35), Arancini, Lasagnes bolognaise, escalopes panée, forestière, au curry et au gorgonzola, salade Fraîcheur, sodas 33 cl, Kronenbourg, Heineken, Desperados, vin rosé, vin rouge, pâtes fraîches et raviolis à composer (un seul prix imprimé pour les deux dépliants).
+
+**Plats vendus seulement à Forbach** : ils gardent le prix du dépliant Forbach, plus ancien — Mousse au chocolat (3 €), sodas 50 cl, San Pellegrino, Bitburger, Licorne Black. Ces prix n’ont pas été confirmés un par un.
+
+**Formats différents, non modifiés** : la Pizza Nutella a deux tailles à Forbach (Normale 11 €, Maxi 20 €) et trois à Freyming (2-4 personnes 11 €, 4-8 personnes 20 €, 8-12 personnes 30 €). Aucun format n’est ajouté ni retiré : la ligne de Forbach reste celle de son dépliant. Point ouvert.
+
+La mention sous les prix (`menu.json` → `mention_prix`, reprise par `carte.html` et `commander.html`) dit : « Prix confirmés par le propriétaire le 10 décembre 2026 : ceux de la carte de Freyming pour les plats communs aux deux restaurants. Les plats vendus seulement à Forbach gardent le prix de la carte de Forbach, plus ancienne. »
+
+### B5 — le n° 27 est la Sucuk
+
+« b5 le n° 27 c'est Sucuk dans les deux restaurants ». À Forbach, la pizza n° 27 Carbo (`forbach--carbo`) est remplacée par la Sucuk (`forbach--sucuk`), identique à celle de Freyming : composition, prix, calzone autorisé, marque « Viande halal ». Elle n’a **pas de photo** (cadre neutre) ; la photo de la Carbo a été retirée du site et de l’application iOS. Aucune Flamm Carbo n’est ajoutée à Forbach (elle reste propre à Freyming). Le relevé garde ce que le dépliant Forbach imprime (n° 27 Carbo).
+
+### B9, B10, B11, B13 — compositions et desserts
+
+- **B9, Sicilienne (n° 3)** : « avec huile piquante ». La composition se termine par « huile piquante » et la pizza porte la marque « épicé », dans les deux cartes.
+- **B10, desserts** : « mousse au chocolat et tiramisu dans les deux restaurants ». Forbach garde sa Mousse au chocolat (3 €). Les deux lignes « Tiramisu » et « Tiramisu Nutella » (4,50 € chacune) deviennent **une seule ligne « Tiramisu » à 4 €** (prix de Freyming), parfum au choix : nature, nutella ou speculos, sans écart de prix. C’est une lecture du site, non confirmée mot pour mot : point ouvert. Forbach compte donc 3 desserts au lieu de 4.
+- **B11, Escalope parmigiana** : « à 14,50 € avec mozzarella ». 14,50 € dans les deux cartes (14,90 € avant à Forbach) ; « mozzarella » ajoutée à la composition.
+- **B13, Napolitaine (n° 1)** : « pepperoni c'est du saucisson ». La composition écrit « Pepperoni (saucisson) » ; rien d’autre ne change.
+
+### Livraison — barème par paliers
+
+« b12 livraison offerte dès 35€ dans les deux restaurants », puis, corrigé par « b13 […] frais de livraison 5€ jusqu'à 25€, et dégressif jusqu'à 40€ (corrige fdp gratuit a partir de 40€) », et « oui » à la proposition de paliers intermédiaires. La réponse B13 **remplace** le seuil de 35 € de B12 ; les deux citations sont gardées.
+
+| Montant des plats (avant frais) | Frais de livraison |
+| --- | --- |
+| Moins de 25 € | 5 € |
+| De 25 € à moins de 30 € | 4 € |
+| De 30 € à moins de 35 € | 3 € |
+| De 35 € à moins de 40 € | 2 € |
+| À partir de 40 € | Offerte |
+
+Bornes basses incluses (25,00 € paie 4 €) : lecture du site. Le palier se lit sur le montant des plats, options et suppléments compris, avant frais ; le site (`web/assets/js/order.js`) et le serveur (`server/src/common/delivery-fee.ts`) font le même calcul, en centimes. Les paliers 4 €, 3 € et 2 € viennent du « oui » à la proposition ; 5 € sous 25 € et la gratuité dès 40 € viennent du message B13. Le minimum de commande de 15 € (valeur de travail, jamais confirmée) est retiré : **aucun minimum** tant que le propriétaire n’en donne pas (« minimum de commande ? » reste ouvert). Les zones et communes livrées ne sont toujours pas confirmées.
+
+### A12 — bouton « Commander sur ocadre.com »
+
+« a12 la commande en ligne est toujours en service », puis « oui ajoute le bouton ». Tant que la commande n’est pas ouverte sur ce site, un bouton « Commander sur ocadre.com » est proposé partout où le site dit que la commande est fermée ou se fait par téléphone (accueil, carte, page de commande, panier, récapitulatif, page Livraison). Il ouvre dans un nouvel onglet la page du restaurant choisi (`secteurs[].espace_client`), ou les deux quand aucun restaurant n’est choisi. Le texte dit que c’est le site de commande actuel et que le panier préparé ici n’y est pas transféré. Rien n’ouvre la commande ici.
+
+### A11, B2, B3, B4
+
+Consignés sans changement du site, qui disait déjà la même chose : les photos des dépliants appartiennent au restaurant (A11) ; Saint-Avold est fermé définitivement (B2) ; Freyming est ouvert le midi du lundi au vendredi (B3) ; le siège est au 35 rue Nationale à Betting (B4).
+
+**Comment c’est écrit** : `node tools/build-forbach-options.cjs` applique ces réponses à `menu.json` (prix des plats communs, n° 27, desserts, compositions, barème de livraison, mention sous les prix) et retire les photos sans produit ; `node tools/build-freyming-catalogue.cjs` fait de même pour `menu-autres.json`. Aucun montant n’est écrit dans les outils : ils viennent du relevé et du fichier de réponses. `--check` vérifie que les fichiers sont à jour.
+
+**Toujours ouvert** : minimum de commande ; zones livrées ; prix des plats vendus seulement à Forbach ; formats de la Pizza Nutella ; tiramisu en une ligne et ses parfums ; prix de la mousse au chocolat à Freyming ; photo de la Sucuk ; page d’entrée du service ocadre.com.
+
+La nouvelle carte s’applique uniquement à **Forbach, 40 rue Nationale, 57600 Forbach**, au **03 87 87 54 32**. **Freyming, 34 rue Nationale, 57800 Betting**, au **03 87 00 66 62**, a sa propre carte de **75 articles** dans `menu-autres.json` (voir [CARTE-FREYMING.md](CARTE-FREYMING.md)) et garde son identifiant technique stable `merlebach`. Le projet compte donc **151 articles**. Saint-Avold est fermé et ne constitue plus un restaurant ni un secteur de commande.
+
+Chaque article Forbach possède son illustration, sauf la Sucuk n° 27 (aucune photo ; les photos de la Carbo et du Tiramisu Nutella, sans produit, ont été retirées du site et de l’application) : provenance et intégration dans [PHOTOS-MENU.md](PHOTOS-MENU.md). Les photographies originales de la carte sont conservées dans la livraison séparée `photos-carte-complete/sources/` ; les anciennes collections et archives ne sont pas remplacées.
+
+Les prix restent soumis aux réglages de validation de mise en service (`tarifs_valides` reste `false`). Cette transcription n’active ni commande ni paiement. Les frais de livraison sont ceux du barème donné par le propriétaire (section « Réponses A11 à B13 ») ; les rayons de livraison de **15 km** affichés sur `livraison.html` sont des **repères indicatifs à confirmer**, mesurés à vol d’oiseau ; ils ne garantissent pas la desserte d’une adresse.
 
 La présence des ressources et leur correspondance ont été contrôlées sous Windows. La compilation native iOS nécessite un Mac avec Xcode et reste à effectuer dans cet environnement.

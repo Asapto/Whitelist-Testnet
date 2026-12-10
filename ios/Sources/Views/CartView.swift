@@ -33,7 +33,9 @@ struct CartView: View {
     private var subtotal: Int { validatedItems.reduce(0) { $0 + $1.basePriceCents * $1.quantity } }
     private var supplements: Int { validatedItems.reduce(0) { $0 + ($1.unitPriceCents - $1.basePriceCents) * $1.quantity } }
     private var minimumDelivery: Int { Int(restaurant?.minimumDeliveryCents ?? 0) }
-    private var freeDeliveryFrom: Int { Int(restaurant?.freeDeliveryFromCents ?? 0) }
+    private var feeTiers: [DeliveryFeeTierDto] { restaurant?.deliveryFeeTiers ?? [] }
+    /// Fee read on the subtotal of the dishes, options and supplements included, before any fee (same rule as the server).
+    private var tieredFee: Int? { DeliveryFee.cents(tiers: feeTiers, amountCents: subtotal + supplements) }
     private var deliveryMinimumReached: Bool { mode != "DELIVERY" || subtotal + supplements >= minimumDelivery }
     private var deliveryAddressAvailable: Bool {
         guard mode == "DELIVERY" else { return true }
@@ -42,8 +44,7 @@ struct CartView: View {
     }
     private var fee: Int {
         guard mode == "DELIVERY" else { return 0 }
-        if freeDeliveryFrom > 0 && subtotal + supplements >= freeDeliveryFrom { return 0 }
-        return Int(restaurant?.deliveryFeeCents ?? 0)
+        return tieredFee ?? 0
     }
     private var total: Int { subtotal + supplements + fee }
 
@@ -128,14 +129,19 @@ struct CartView: View {
                 if cartIsValidated {
                 row("Sous-total", subtotal)
                 row("Suppléments", supplements)
-                if mode == "DELIVERY" { row("Frais de livraison", fee) }
+                if mode == "DELIVERY", tieredFee != nil { row("Frais de livraison", fee) }
                 if mode == "DELIVERY", minimumDelivery > 0 {
                     Text("Minimum de livraison : \(euros(minimumDelivery))")
                         .font(.caption).foregroundStyle(deliveryMinimumReached ? Theme.muted : Theme.redInk)
                 }
-                if mode == "DELIVERY", freeDeliveryFrom > 0 {
-                    Text("Livraison offerte dès \(euros(freeDeliveryFrom))")
-                        .font(.caption).foregroundStyle(Theme.muted)
+                if mode == "DELIVERY" {
+                    if tieredFee == nil {
+                        Text("Frais de livraison indisponibles pour ce restaurant. Actualisez la carte.")
+                            .font(.caption).foregroundStyle(Theme.redInk)
+                    } else {
+                        Text("Livraison : " + DeliveryFee.schedule(feeTiers).joined(separator: " ; ") + ". Frais calculés sur le montant des plats, avant frais.")
+                            .font(.caption).foregroundStyle(Theme.muted)
+                    }
                 }
                 row("Total", total).bold()
                 } else {
@@ -149,6 +155,10 @@ struct CartView: View {
             if model.settings?.ordersEnabled != true {
                 Text(model.settings == nil ? "Impossible de vérifier l'ouverture des commandes. Actualisez la carte." : "Les commandes en ligne ne sont pas encore ouvertes.")
                     .font(.subheadline).foregroundStyle(Theme.redInk)
+                if let link = ExternalOrdering.url(restaurantId: restaurantId) {
+                    Link(ExternalOrdering.label, destination: link).font(.subheadline.bold())
+                    Text(ExternalOrdering.note).font(.caption).foregroundStyle(Theme.muted)
+                }
             }
             if mode == "DELIVERY", model.isLoggedIn, addressId != nil, !deliveryAddressAvailable {
                 Text("Cette adresse est en dehors de la zone de livraison du restaurant.")
@@ -210,7 +220,7 @@ struct CartView: View {
     private func submit() {
         guard !submitting, !cart.isEmpty, cart.count <= 50, cartIsValidated else { return }
         guard model.isLoggedIn else { showAuth = true; return }
-        guard model.settings?.ordersEnabled == true, deliveryMinimumReached, deliveryAddressAvailable else { return }
+        guard model.settings?.ordersEnabled == true, deliveryMinimumReached, deliveryAddressAvailable, mode != "DELIVERY" || tieredFee != nil else { return }
         guard let slotStart else { return }
         let contactPhone = phone.trimmingCharacters(in: .whitespacesAndNewlines)
         guard contactPhone.range(of: "^(\\+33|0)[1-9](\\s?\\d{2}){4}$", options: .regularExpression) != nil else {
@@ -240,7 +250,7 @@ struct CartView: View {
                     error = "Les tarifs ou les options du panier ont été actualisés. Vérifiez le total puis confirmez."
                     return
                 }
-                guard model.settings?.ordersEnabled == true, deliveryMinimumReached, deliveryAddressAvailable else { return }
+                guard model.settings?.ordersEnabled == true, deliveryMinimumReached, deliveryAddressAvailable, mode != "DELIVERY" || tieredFee != nil else { return }
                 var body = CreateOrderDto(restaurantId: restaurantId, mode: mode, slotStart: slotStart, addressId: mode == "DELIVERY" ? addressId : nil,
                                           contactPhone: contactPhone, note: note.isEmpty ? nil : note,
                                           items: cart.map { OrderItemInputDto(productId: $0.productId, quantity: Double($0.quantity), choiceIds: $0.choices.map(\.choiceId)) })

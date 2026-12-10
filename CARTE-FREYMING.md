@@ -6,7 +6,7 @@ Le fichier n’est pas écrit à la main : il est produit par `node tools/build-
 
 Les options des pizzas et flamms (préparation, double pâte fromage, suppléments d’ingrédients) sont écrites par `tools/options-communes.cjs`, qui sert aussi à la carte de Forbach : depuis le 10 décembre 2026, ces groupes sont identiques dans les deux cartes (voir « Réponses du propriétaire » ci-dessous et [CARTE-FORBACH.md](CARTE-FORBACH.md)).
 
-**Le dépliant n’est pas daté.** Aucun de ces prix n’est « en vigueur » tant que le restaurant ne l’a pas confirmé : `tarifs_valides` reste `false`, le site affiche « Prix du dépliant de Freyming (non daté), à confirmer auprès du restaurant avant commande », et rien n’ouvre les commandes ni les paiements.
+**Prix confirmés le 10 décembre 2026.** Le dépliant n’est pas daté, mais le propriétaire a répondu « b1 les prix de freyming sont les bons » : le site affiche « Prix de la carte de Freyming, confirmés par le propriétaire le 10 décembre 2026. La commande n’est pas encore ouverte sur ce site. Mousse au chocolat : prix de la carte de Forbach, à confirmer. » `tarifs_valides` reste `false` : rien n’ouvre les commandes ni les paiements ici. Voir « Réponses A11 à B13 » plus bas.
 
 ## Ce qui a été transcrit
 
@@ -19,11 +19,11 @@ Les options des pizzas et flamms (préparation, double pâte fromage, supplémen
 | Spécialités italiennes | 2 | arancini (imprimé « Arancini à la viande »), lasagnes bolognaise |
 | Viandes | 5 | escalopes, avec pâtes fraîches et salade |
 | Salades | 10 | dont « Parisienne », absente de Forbach |
-| Desserts | 2 | pizza Nutella (imprimée « Pizza dessert », 3 tailles), tiramisu au choix |
+| Desserts | 3 | pizza Nutella (imprimée « Pizza dessert », 3 tailles), tiramisu au choix, mousse au chocolat (ajoutée par la réponse B10, absente du dépliant) |
 | Boissons | 9 | dont « Lambrusco », absent de Forbach |
-| **Total** | **74** | 72 lignes du dépliant + les deux articles « à composer » |
+| **Total** | **75** | 72 lignes du dépliant + les deux articles « à composer » + la mousse au chocolat (réponse B10) |
 
-Les identifiants sont de la forme `freyming--<slug>`, distincts de tous les `forbach--…`. Les familles reprennent les identifiants de Forbach. Les produits imprimés seulement sur le dépliant Forbach (pizza Carbo n° 27, tiramisu Nutella en ligne séparée, mousse au chocolat, sodas 50 cl, San Pellegrino, Bitburger, Licorne Black) ne sont pas proposés à Freyming.
+Les identifiants sont de la forme `freyming--<slug>`, distincts de tous les `forbach--…`. Les familles reprennent les identifiants de Forbach. Les produits imprimés seulement sur le dépliant Forbach (sodas 50 cl, San Pellegrino, Bitburger, Licorne Black) ne sont pas proposés à Freyming ; la mousse au chocolat l’est depuis la réponse B10 du propriétaire. La pizza Carbo n° 27 et la ligne « Tiramisu Nutella » du dépliant Forbach ne sont plus vendues à Forbach non plus (réponses B5 et B10).
 
 ## Faits imprimés repris
 
@@ -76,11 +76,11 @@ Le mécanisme `unavailableFormats` (un choix déclaré « non proposé » dans u
 
 ## Visuels
 
-Soixante-dix plats existent aussi à Forbach : leur illustration Forbach est copiée à l’identique dans `web/assets/img/plats/freyming/<slug>.jpg` (le générateur supprime de ce dossier tout fichier qui n’est le visuel d’aucun produit, et `--check` le signale). Ce sont des visuels d’illustration générés. Ce sont les visuels du plat de même nom à Forbach, pas des photos des plats de Freyming : pour huit d’entre eux la composition imprimée diffère un peu de celle de Forbach (Sicilienne, Bacon, Kansas, escalopes parmigiana et curry, salades César et Saumon, pizza Nutella — « Pizza dessert » sur le dépliant — dont le visuel montre une pizza Nutella à la banane) : le texte fait foi.
+Soixante et onze plats illustrés existent aussi à Forbach (les soixante-dix d’origine et la mousse au chocolat, ajoutée le 10 décembre 2026) : leur illustration Forbach est copiée à l’identique dans `web/assets/img/plats/freyming/<slug>.jpg` (le générateur supprime de ce dossier tout fichier qui n’est le visuel d’aucun produit, et `--check` le signale). Ce sont des visuels d’illustration générés. Ce sont les visuels du plat de même nom à Forbach, pas des photos des plats de Freyming : pour huit d’entre eux la composition imprimée diffère un peu de celle de Forbach (Sicilienne, Bacon, Kansas, escalopes parmigiana et curry, salades César et Saumon, pizza Nutella — « Pizza dessert » sur le dépliant — dont le visuel montre une pizza Nutella à la banane) : le texte fait foi.
 
 **Photo à fournir** — quatre plats propres à Freyming n’ont aucun visuel et n’empruntent celui d’aucun autre plat (fiche sans image sur le site, `imageUrl` nul côté serveur, cadre neutre dans l’application) :
 
-- n° 27 Sucuk (`freyming--sucuk`)
+- n° 27 Sucuk (`freyming--sucuk`) — sans photo à Forbach aussi (`forbach--sucuk`) depuis la réponse B5
 - Flamm Carbo (`freyming--flamm-carbo`)
 - Salade Parisienne (`freyming--salade-parisienne`)
 - Lambrusco 75 cl (`freyming--lambrusco`)
@@ -89,8 +89,8 @@ Les 44 visuels du catalogue provisoire (`web/assets/img/plats/*.jpg` et leurs `D
 
 ## Ce qui reste à confirmer ou à faire
 
-- La date et la validité du dépliant, donc tous les prix.
-- **Livraison** : le bloc `secteurs` (frais 2,50 €, minimum 15 €, gratuité dès 30 €, communes, codes postaux) est repris tel quel de `menu.json`. Ce sont des valeurs de travail, **pas** le barème imprimé à Freyming (« livraison sur secteur + 2 €, offerte pour 25 € de commande » ; « hors secteur + 4 €, offerte pour 40 € », avec deux listes de communes). Sans serveur, le site affiche « À confirmer » pour la livraison ; avec le serveur, ce sont ces valeurs de travail que le seed enregistre (`deliveryFeeCents`, `deliveryMinimumCents`, `freeDeliveryFromCents`) : **à corriger avant toute ouverture des commandes à Freyming**, sinon le serveur appliquerait 2,50 € / 15 € / 30 € au lieu du barème imprimé.
+- La date du dépliant reste inconnue ; ses prix ont été confirmés par le propriétaire le 10 décembre 2026 (réponse B1). Le prix de la mousse au chocolat (3 €, repris du dépliant Forbach) ne l’a pas été.
+- **Livraison** : depuis les réponses B12, B13 et « oui » du 10 décembre 2026, le bloc `secteurs[].livraison` porte le barème donné par le propriétaire pour les deux restaurants (5 € pour moins de 25 € de commande, 4 € de 25 à moins de 30 €, 3 € de 30 à moins de 35 €, 2 € de 35 à moins de 40 €, offerte à partir de 40 €) et aucun minimum de commande ; le seed l’enregistre (`deliveryFeeTiers`, `deliveryMinimumCents` = 0). Les anciennes valeurs de travail (2,50 € / 15 € / 30 €) ont disparu. Le barème imprimé à Freyming (« livraison sur secteur + 2 €, offerte pour 25 € de commande » ; « hors secteur + 4 €, offerte pour 40 € », avec deux listes de communes) reste consigné dans le relevé ; il n’est plus appliqué. Restent ouverts : un éventuel minimum de commande, et les communes livrées (codes postaux repris de `menu.json`, non confirmés).
 - Horaires et coordonnées : non modifiés ici ; les mentions imprimées figurent dans le relevé (`coordonnees_imprimees`).
 - Les points 1 à 13 ci-dessus (les montants du calzone, de la pâte épaisse et de la double pâte ne sont plus en attente : réponses du 10 décembre 2026).
 - **Côté serveur et application** : une famille est une ligne partagée par les deux restaurants. Son nom renvoyé par l’API est celui de Forbach ; son sous-titre n’est renvoyé que s’il est identique dans les deux cartes (sinon `null`, et le site affiche celui de `menu-autres.json`). L’application iOS n’affiche pas ce sous-titre. Un nom ou un sous-titre par restaurant demanderait une évolution du schéma.
@@ -99,3 +99,19 @@ Les 44 visuels du catalogue provisoire (`web/assets/img/plats/*.jpg` et leurs `D
 - Vérifications refaites le 10 décembre 2026, après l’alignement des options, sur une base PostgreSQL locale jetable : migrations, seed (deux fois), `server/test/restaurant-lifecycle.postgres.cjs` et `server/test/catalogue.postgres.cjs` (dont des commandes Freyming : calzone et pâte épaisse à 9 € en 29 cm et 25 € en 40x60 cm sur la n° 1, et une commande Forbach aux mêmes montants). Non faites : `auth.postgres.cjs` et `orders.postgres.cjs` (non concernés), compilation et tests iOS (contrôle statique seulement, `node ios/Scripts/verify-catalogue.cjs`).
 - Vérifications refaites le même jour après les réponses A6 à A10, sur une base PostgreSQL locale jetable : migrations, seed (deux fois), `server/test/catalogue.postgres.cjs` (dont trois commandes Freyming de la n° 29 : base seule à 10,50 € en 29 cm, trois ingrédients inclus à 21 € en 40 cm, trois inclus et trois suppléments payants à 48 € en 40x60 cm ; un quatrième ingrédient inclus et l’absence de base sont refusés) et `server/test/restaurant-lifecycle.postgres.cjs`. Non faites : `auth.postgres.cjs`, `orders.postgres.cjs`, compilation et tests iOS (le nouveau cas XCTest de la Spéciale est écrit, pas exécuté).
 - Après vérification des réponses A6 à A10 (10 décembre 2026) : sur une base PostgreSQL locale jetable, migrations, seed (deux fois), `catalogue.postgres.cjs` (13 tests, dont deux commandes Freyming de la n° 29 refusées parce qu’un supplément payant était demandé alors qu’une place d’ingrédient inclus restait libre, sans commande créée), `restaurant-lifecycle.postgres.cjs` (1 test), `auth.postgres.cjs` et `orders.postgres.cjs` (11 tests) ; dans Chromium, à 390 et 1440 px, pour Forbach et Freyming : supplément grisé tant qu’une place incluse est libre, passage automatique parmi les inclus quand une place se libère, deux lignes de panier distinctes aux bons prix (12,50 € et 2 × 11,50 € en 29 cm), panier identique après rechargement. Mode connecté (site relié à l’API réelle) et XCTest iOS : non exécutés.
+- Vérifications refaites le 10 décembre 2026 après les réponses A11 à B13 : voir la fin de la section suivante.
+
+## Réponses A11 à B13 (10 décembre 2026)
+
+Les mots du propriétaire sont consignés tels que reçus dans `docs/carte-2026-12/reponses-proprietaire.json` ; le détail commun aux deux cartes (tableau des prix de Forbach, barème de livraison, bouton « Commander sur ocadre.com ») est dans [CARTE-FORBACH.md](CARTE-FORBACH.md). Ce qui change dans la carte de Freyming, et rien d’autre :
+
+- **B1** — les prix du dépliant de Freyming sont confirmés ; aucun ne change. La mention « non daté, à confirmer » disparaît du site.
+- **B9, Sicilienne (n° 3)** — « huile piquante » ajoutée à la composition ; la pizza porte la marque « épicé ».
+- **B10, desserts** — la **Mousse au chocolat** est ajoutée (`freyming--mousse-chocolat`), au prix du dépliant Forbach (3 €), seul prix imprimé connu : c’est une lecture du site, signalée « à confirmer » sous les prix. Sa photo est la copie exacte de celle de Forbach. Le Tiramisu (4 €, nature / nutella / speculos) ne change pas ; Forbach adopte la même ligne.
+- **B11, Escalope parmigiana** — 14,50 € (déjà le prix imprimé à Freyming) ; « mozzarella » ajoutée à la composition.
+- **B13, Napolitaine (n° 1)** — « Pepperoni (saucisson) » dans la composition.
+- **Livraison** — barème par paliers ci-dessus, sans minimum.
+- **A12** — bouton « Commander sur ocadre.com » vers `https://ocadre.com/pizzeria-merlebach-ocadre/` (adresse que le site portait déjà dans `secteurs[].espace_client`).
+- **B3** — ouvert le midi du lundi au vendredi : le site le disait déjà (`horaires.ferme_midi` = samedi et dimanche).
+
+Le relevé `catalogue.json` n’est pas modifié : il continue de dire ce que le dépliant imprime (par exemple « Anchois, oignons, olives » pour la Sicilienne, aucun dessert « mousse » à Freyming).

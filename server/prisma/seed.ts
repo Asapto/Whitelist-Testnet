@@ -1,6 +1,7 @@
 import 'dotenv/config';
 import { Prisma, PrismaClient } from '@prisma/client';
 import { readCatalogue, readOtherCatalogue, catalogueOptionId } from '../src/common/catalogue';
+import { tiersFromCatalogue } from '../src/common/delivery-fee';
 
 const prisma = new PrismaClient();
 const origin = (process.env.APP_ORIGIN || 'http://localhost:3000').replace(/\/+$/, '');
@@ -20,9 +21,9 @@ async function main() {
       postalCode: address?.[2] || sector.codes_postaux[0], city: address?.[3] || sector.nom,
       phone: sector.telephone, imageUrl: `${origin}/assets/img/storefront.jpg`, isActive: true,
       deliveryEnabled: sector.modes.includes('livraison'), deliveryPostalCodes: sector.codes_postaux,
-      deliveryFeeCents: Math.round(sector.livraison.frais * 100),
+      // Fee schedule by order amount (owner's answer of 10 December 2026); no minimum order was given.
+      deliveryFeeTiers: tiersFromCatalogue(sector.livraison.paliers),
       deliveryMinimumCents: Math.round(sector.livraison.minimum * 100),
-      freeDeliveryFromCents: Math.round(sector.livraison.gratuite_des * 100),
     };
     const restaurant = await prisma.restaurant.upsert({ where: { slug: sector.id }, create: { id: sector.id, slug: sector.id, ...data }, update: data });
     const hours = [1, 2, 3, 4, 5, 6, 7].flatMap((dayOfWeek) => {
