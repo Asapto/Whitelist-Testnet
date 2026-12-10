@@ -204,6 +204,12 @@
    "date": "2026-12-10",
    "texte": "b18 la flamm forestière 40x60 est à 27,50 €",
    "note": "Texte reçu. Répond à la question B18. 27,50 € est le prix imprimé à Freyming, déjà appliqué à Forbach depuis la réponse B1 (plats communs) : rien ne change sur le site."
+  },
+  {
+   "id": "message-b19",
+   "date": "2026-12-10",
+   "texte": "b19 le + 5 € vaut pour rustico et scampi",
+   "note": "Texte reçu. Répond en partie à la question B19. Les deux cartes appliquaient déjà + 5 € aux deux sauces : rien ne change sur le site."
   }
  ],
  "decisions": {
@@ -623,6 +629,22 @@
    "format": "40x60 cm",
    "prix_euros": 27.5,
    "lecture": "Mots du propriétaire : « la flamm forestière 40x60 est à 27,50 € ». Le dépliant de Forbach imprime 24 € (même prix que la Gratinée) ; celui de Freyming imprime 27,50 €. Les deux cartes affichaient déjà 27,50 € depuis la réponse B1 : la réponse confirme ce prix, aucun fichier de carte ne change."
+  },
+  "sauces_pates_rustico_scampi": {
+   "restaurants": [
+    "forbach",
+    "merlebach"
+   ],
+   "sources": [
+    "message-b19"
+   ],
+   "supplement_euros": 5,
+   "lecture": "Mots du propriétaire : « le + 5 € vaut pour rustico et scampi ». Le dépliant de Freyming n’imprime qu’un seul « + 5 € » entre les deux lignes ; le site l’appliquait déjà aux deux sauces dans les deux restaurants. La réponse confirme cette lecture, aucun fichier de carte ne change.",
+   "points_ouverts": [
+    "« pignons de pain » imprimé à Forbach (probablement « pignons de pin ») : non tranché.",
+    "Composition de Rustico plus courte à Freyming qu’à Forbach : non tranché.",
+    "Lecture du prix des pâtes (9,80 € + sauce, premier fromage sans supplément, donc 10,80 € au minimum) : non confirmée."
+   ]
   }
  },
  "non_tranche": [
@@ -642,6 +664,7 @@
   "Napolitaine (réponse B13) : saucisson piquant ou non ? La pizza ne porte pas la marque « épicé ».",
   "Livraison (réponses B12, B13, « oui » et b14 : pas de minimum de commande) : bornes 25, 30, 35 et 40 € incluses dans le palier supérieur (lecture du site) ; montants intermédiaires issus de l’exemple de la question ; zones et communes livrées toujours non confirmées, « sur secteur » / « hors secteur » du dépliant Freyming non repris.",
   "Horaires (réponse B3) : heures des services non précisées. Siège (réponse B4) : « 18 rue François, 57800 Freyming-Merlebach » non mentionné.",
-  "Photos des dépliants (B17) : « b17 (je dois voir avec le gérant », précisé « b17 c'est les photos des dépliants ». En attente du gérant : quelles photos sont celles de la maison, lesquelles viennent de la banque d’images 123RF. Le site n’utilise aucune photo des dépliants."
+  "Photos des dépliants (B17) : « b17 (je dois voir avec le gérant », précisé « b17 c'est les photos des dépliants ». En attente du gérant : quelles photos sont celles de la maison, lesquelles viennent de la banque d’images 123RF. Le site n’utilise aucune photo des dépliants.",
+  "Pâtes (réponse b19) : + 5 € confirmé pour Rustico et Scampi. Restent ouverts : « pignons de pain » / « pignons de pin », la composition de Rustico (différente entre les deux dépliants), et la lecture du prix des pâtes (9,80 € + sauce, soit 10,80 € au minimum)."
  ]
 }

@@ -177,6 +177,8 @@ Mention imprimée : « Photographies non contractuelles. Crédits photos : Aroba
 ### B19. Sauces Rustico et Scampi
 « pignons de pain » est imprimé (Forbach, Saint-Avold) : probablement « pignons de pin ». À Betting, la composition de Rustico est plus courte (« pesto tomate séchée, jambon de Parme ») et un seul « + 5 € » est imprimé entre les lignes Rustico et Scampi : vaut-il pour les deux ? Les neuf autres sauces n’ont aucune composition imprimée. Prix des pâtes : « PÂTES 9,80 € + 1 SAUCE (+ 1 € à + 5 €) + 1 FROMAGE » est lu comme 9,80 € plus le montant de la sauce, premier fromage sans supplément (donc 10,80 € au minimum) : est-ce bien ainsi que le restaurant facture ?
 
+> **Réponse du 10 décembre 2026 (partielle, déjà appliquée).** « b19 le + 5 € vaut pour rustico et scampi ». Les deux cartes appliquaient déjà + 5 € aux deux sauces ; rien ne change. **Toujours ouvert** : « pignons de pain » ou « pignons de pin », la composition de Rustico (plus courte à Freyming), et la lecture du prix des pâtes (9,80 € plus la sauce, donc 10,80 € au minimum).
+
 ### B20. Desserts
 Tiramisu à 4,50 € (Forbach, Saint-Avold) ou 4 € « au choix : nature / nutella / speculos » (Betting). « Pizza Nutella » Normale (4 personnes) 11 € / Maxi (8 personnes) 20 € à Forbach ; « Pizza dessert » 2-4 pers. 11 €, 4-8 pers. 20 €, 8-12 pers. 30 € à Betting et Saint-Avold, avec une composition différente. Quelle version par secteur ?
 
