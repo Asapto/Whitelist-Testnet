@@ -597,7 +597,7 @@ body {
 }
 
 @media (max-width: 820px) {
-  /* au-dessus de la barre fixe « Commander en ligne » (≈ 72 px) ou de la barre panier */
+  /* au-dessus de la barre fixe « Préparer ma commande » (≈ 72 px) ou de la barre panier */
   /* à droite : les titres et boutons mobiles sont alignés à gauche ou centrés (≤ 278 px), la pastille ne les recouvre pas */
   .cookie {
     left: auto;
@@ -3081,7 +3081,7 @@ summary {
     scroll-margin-bottom: 104px;
   }
 
-  /* Le héros mobile garde un seul CTA rouge : la barre fixe porte déjà « Commander en ligne » */
+  /* Le héros mobile garde un seul CTA rouge : la barre fixe porte déjà « Préparer ma commande » */
   .hero-mat__cta .btn--primary {
     display: none;
   }

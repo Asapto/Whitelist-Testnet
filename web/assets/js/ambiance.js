@@ -97,6 +97,29 @@
   document.querySelectorAll(".menu").forEach(function (el) { el.classList.add("amb-glass-nav"); });
   document.querySelectorAll(".carte-tools").forEach(function (el) { el.classList.add("amb-glass-tools"); });
 
+  /* La bande de verre au-dessus des onglets ne sert qu'une fois la barre collée sous l'en-tête :
+     avant, elle dessinait un rectangle vide entre la tête de la carte et les onglets. */
+  var glassTools = document.querySelectorAll(".carte-tools");
+  if (glassTools.length) {
+    var stuckQueued = false;
+    var markStuck = function () {
+      stuckQueued = false;
+      glassTools.forEach(function (el) {
+        var limit = parseFloat(getComputedStyle(el).top);
+        var stuck = el.offsetParent !== null && !isNaN(limit) && el.getBoundingClientRect().top <= limit + 1;
+        el.classList.toggle("is-collee", stuck);
+      });
+    };
+    var queueStuck = function () {
+      if (stuckQueued) return;
+      stuckQueued = true;
+      (window.requestAnimationFrame || window.setTimeout)(markStuck);
+    };
+    window.addEventListener("scroll", queueStuck, { passive: true });
+    window.addEventListener("resize", queueStuck);
+    markStuck();
+  }
+
   if (word && !word.querySelector(".amb-word__ink")) {
     var title = word.textContent.trim();
     var measure = document.createElement("span");

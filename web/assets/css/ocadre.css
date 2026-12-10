@@ -4809,7 +4809,7 @@ body.modal-open {
   }
 }
 @media (max-width: 899px) {
-  /* téléphone : la barre du bas porte déjà « Commander en ligne » ; un seul bouton rouge plein par écran */
+  /* téléphone : la barre du bas porte déjà « Préparer ma commande » ; un seul bouton rouge plein par écran */
   .carte-ouvre .btn--primary {
     display: none;
   }

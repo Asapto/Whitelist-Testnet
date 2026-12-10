@@ -98,7 +98,9 @@ html.rideau-on .rideau { display: none; }
   background: rgba(36, 26, 24, 0.96);
   border-bottom-color: var(--amb-glass-line);
 }
-.ambiance .amb-glass-tools.carte-tools::before { background: rgba(36, 26, 24, 0.97); }
+/* La bande au-dessus des onglets n'apparaît qu'une fois la barre collée sous l'en-tête (classe posée par ambiance.js). */
+.ambiance .amb-glass-tools.carte-tools::before { background: transparent; }
+.ambiance .amb-glass-tools.carte-tools.is-collee::before { background: rgba(36, 26, 24, 0.97); }
 @supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
   .ambiance .amb-glass.entaille {
     --e-fond: linear-gradient(132deg, rgba(90, 62, 49, 0.45), rgba(36, 26, 24, 0.84) 66%);
@@ -120,7 +122,7 @@ html.rideau-on .rideau { display: none; }
   .ambiance .amb-glass-control.entete__menu,
   .ambiance .amb-glass-control.entete__repli,
   .ambiance .amb-glass-tools.carte-tools,
-  .ambiance .amb-glass-tools.carte-tools::before {
+  .ambiance .amb-glass-tools.carte-tools.is-collee::before {
     -webkit-backdrop-filter: blur(18px);
     backdrop-filter: blur(18px);
   }
